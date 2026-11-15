@@ -135,7 +135,18 @@ final class HighlightController {
 			return new WP_Error( 'ink_hooglig_vol', __( 'Jy het te veel gedeeltes in hierdie stuk uitgelig.', 'ink-core' ), array( 'status' => 409 ) );
 		}
 
-		return new WP_REST_Response( array( 'id' => $id ), 201 );
+		// Marking text is also a hartjie for the work, like a line heart on a poem
+		// (once per member; idempotent). Removing the mark leaves the hartjie as it is.
+		LikeStore::add( $post_id, get_current_user_id() );
+
+		return new WP_REST_Response(
+			array(
+				'id'    => $id,
+				'liked' => LikeStore::has( $post_id, get_current_user_id() ),
+				'count' => LikeStore::count( $post_id ),
+			),
+			201
+		);
 	}
 
 	/**

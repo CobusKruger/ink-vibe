@@ -224,25 +224,6 @@ final class Gala {
 	}
 
 	/**
-	 * The link from a year to its results (K5), only for a year with published results. Standard
-	 * link recipe like {@see self::seeAll()}; PROVISIONAL (undesigned, no audit id): see
-	 * {@see UitslaePage}.
-	 *
-	 * @param int    $year The year.
-	 * @param string $home The site's home URL.
-	 * @return string
-	 */
-	private static function resultsLink( int $year, string $home ): string {
-		/* translators: %d: the competition year. */
-		$label = sprintf( __( 'Uitslae %d', 'ink-core' ), $year );
-
-		return '<a class="ink-komp-gala__alles ink-link--ink" href="' . esc_url( rtrim( $home, '/' ) . UitslaePage::path( $year ) ) . '">'
-			. esc_html( $label )
-			. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-link__icon--end' )
-			. '</a>';
-	}
-
-	/**
 	 * The "Evenings past" column. Only the active year's nodes carry audit ids, so they stay
 	 * unique; `kompetisies.js` moves them with the year. Pure.
 	 *
@@ -275,7 +256,6 @@ final class Gala {
 				. ( '' === $gala->highlight ? '' : '<p class="ink-komp-gala__hoogtepunt"' . $stamp( 'competitions-gala-past-highlight' ) . '>' . esc_html( '"' . $gala->highlight . '"' ) . '</p>' )
 				. ( '' === $figs ? '' : '<div class="ink-komp-gala__fotos"' . $stamp( 'competitions-gala-past-grid' ) . '>' . $figs . '</div>' )
 				. ( count( $gala->photoIds ) > count( $shown ) ? self::seeAll( $gala->year, $home, $stamp( 'competitions-gala-past-all' ) ) : '' )
-				. ( $gala->hasResults() ? self::resultsLink( $gala->year, $home ) : '' )
 				. '</div>';
 		}
 

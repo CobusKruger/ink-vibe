@@ -15,6 +15,10 @@
  * NOT leak onto gedig (gated to storie/artikel only, see the enqueue function
  * in functions.php).
  *
+ * Marking text also hearts the piece (like a line heart on a poem): the save
+ * response carries the work's hartjie state, which the floating heart mirrors.
+ * Removing a mark leaves the hartjie as it is.
+ *
  * Saved for signed-in members (owner decision after the first migration
  * rehearsal: Lovable kept highlights in React state only, which made them
  * pointless): the script is only enqueued for a signed-in member, each new
@@ -61,6 +65,25 @@
 
 	var HIGHLIGHTER_SVG = svg( '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>' );
 	var CLOSE_SVG = svg( '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>' );
+
+	// The reading page's floating "enkel" heart (its click handling lives in line-reactions.js).
+	function floatingHeart() {
+		return document.querySelector( '.ink-reaksie-tellers--enkel[data-ink-post]' );
+	}
+
+	function heartCount( btn ) {
+		var el = btn.querySelector( '.ink-reaksie-tellers__telling' );
+		return el ? ( parseInt( el.textContent, 10 ) || 0 ) : 0;
+	}
+
+	function setHeart( btn, active, count ) {
+		var el = btn.querySelector( '.ink-reaksie-tellers__telling' );
+		btn.classList.toggle( 'is-active', active );
+		btn.setAttribute( 'aria-pressed', active ? 'true' : 'false' );
+		if ( el ) {
+			el.textContent = String( Math.max( 0, count ) );
+		}
+	}
 
 	function removeTooltip() {
 		if ( tooltip && tooltip.parentNode ) {
@@ -311,9 +334,20 @@
 			if ( ! where || ! restUrl ) {
 				return;
 			}
+
+			// Marking text also hearts the piece (optimistic; the server confirms).
+			var heart = floatingHeart();
+			var heartWas = heart ? heart.classList.contains( 'is-active' ) : false;
+			if ( heart && ! heartWas ) {
+				setHeart( heart, true, heartCount( heart ) + 1 );
+			}
+
 			request( 'POST', restUrl, { post_id: postId, para: where.para, start: where.start, end: where.end, quote: quote } )
 				.then( function ( data ) {
 					entry.serverId = data.id;
+					if ( heart && 'undefined' !== typeof data.count ) {
+						setHeart( heart, !! data.liked, parseInt( data.count, 10 ) || 0 );
+					}
 					// Removed while the save was in flight: take the saved row back too.
 					if ( -1 === highlights.indexOf( entry ) ) {
 						request( 'DELETE', restUrl + '/' + data.id ).catch( function () {} );
@@ -322,6 +356,9 @@
 				.catch( function () {
 					// Not saved: take the highlight back rather than pretend it will survive a reload.
 					removeHighlight( entry.id );
+					if ( heart && ! heartWas ) {
+						setHeart( heart, false, heartCount( heart ) - 1 );
+					}
 				} );
 		} );
 

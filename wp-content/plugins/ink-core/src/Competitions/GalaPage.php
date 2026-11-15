@@ -309,9 +309,7 @@ final class GalaPage {
 	 * @return string
 	 */
 	public static function toHtml( int $year, array $photos, string $pager, string $back, string $results = '' ): string {
-		/* translators: %d: the competition year. */
-		$results_label = sprintf( __( 'Uitslae %d', 'ink-core' ), $year );
-		$figs          = '';
+		$figs = '';
 
 		foreach ( $photos as $photo ) {
 			$size  = $photo['width'] > 0 && $photo['height'] > 0 ? ' width="' . $photo['width'] . '" height="' . $photo['height'] . '"' : '';
@@ -334,8 +332,8 @@ final class GalaPage {
 				__( 'Ink se Presige Gala-aand %d', 'ink-core' ),
 				$year
 			) ) . '</h1>'
-			. ( '' === $results ? '' : '<p><a class="ink-link--ink" href="' . esc_url( $results ) . '">'
-				. esc_html( $results_label )
+			. ( '' === $results ? '' : '<p class="ink-komp-gala-fotos__uitslae"><a class="ink-link--ink" href="' . esc_url( $results ) . '">'
+				. esc_html__( 'Klik hier om al die wenners te sien', 'ink-core' )
 				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-link__icon--end' )
 				. '</a></p>' )
 			. '<div class="ink-komp-gala-fotos__rooster" data-ink-gala-fotos>' . $figs . '</div>'

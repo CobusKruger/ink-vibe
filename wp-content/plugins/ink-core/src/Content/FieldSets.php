@@ -301,6 +301,60 @@ final class FieldSets {
 
 		wp_enqueue_media();
 		wp_enqueue_script( 'ink-admin-media-field', plugins_url( 'assets/js/admin-media-field.js', INK_CORE_FILE ), array(), INK_CORE_VERSION, true );
+
+		$post_id = isset( $_GET['post'] ) ? absint( wp_unslash( $_GET['post'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen id.
+		wp_add_inline_script(
+			'ink-admin-media-field',
+			'window.inkMediaField = ' . wp_json_encode(
+				array(
+					'photos' => PostTypes::KOMPETISIE === $screen->post_type ? $this->galaPhotoData( get_post( $post_id ) ) : array(),
+					'text'   => array(
+						'landscape'     => __( 'Landskap', 'ink-core' ),
+						'portrait'      => __( 'Portret', 'ink-core' ),
+						'pickLandscape' => __( 'Kies \'n landskapfoto uit die gala se foto\'s', 'ink-core' ),
+						'pickPortrait'  => __( 'Kies \'n portretfoto uit die gala se foto\'s', 'ink-core' ),
+						'showAll'       => __( 'Wys ook die ander rigting', 'ink-core' ),
+						'library'       => __( 'Kies uit die hele biblioteek', 'ink-core' ),
+						'close'         => __( 'Maak toe', 'ink-core' ),
+						'none'          => __( 'Geen foto\'s van hierdie rigting in die gala se foto\'s nie. Kies eers die gala se foto\'s hierbo.', 'ink-core' ),
+						'addUploaded'   => __( 'Voeg alle opgelaaide foto\'s by', 'ink-core' ),
+						/* translators: %d: number of photos in the gala list. */
+						'count'         => __( '%d foto\'s gekies', 'ink-core' ),
+					),
+				)
+			) . ';',
+			'before'
+		);
+	}
+
+	/**
+	 * The gala's photos for the admin pickers: the stored list plus the images uploaded to the
+	 * post, with thumbnail and pixel size so the screen can tell landscape from portrait.
+	 *
+	 * @param WP_Post|null $post The competition post.
+	 * @return list<array{id:int, title:string, thumb:string, width:int, height:int}>
+	 */
+	private function galaPhotoData( ?WP_Post $post ): array {
+		if ( null === $post || $post->ID <= 0 ) {
+			return array();
+		}
+
+		$out = array();
+
+		foreach ( array_keys( $this->photoChoices( $post ) ) as $id ) {
+			$meta  = wp_get_attachment_metadata( (int) $id );
+			$thumb = wp_get_attachment_image_url( (int) $id, 'thumbnail' );
+
+			$out[] = array(
+				'id'     => (int) $id,
+				'title'  => (string) get_the_title( (int) $id ),
+				'thumb'  => is_string( $thumb ) ? $thumb : '',
+				'width'  => is_array( $meta ) ? (int) ( $meta['width'] ?? 0 ) : 0,
+				'height' => is_array( $meta ) ? (int) ( $meta['height'] ?? 0 ) : 0,
+			);
+		}
+
+		return $out;
 	}
 
 	/**
@@ -418,14 +472,15 @@ final class FieldSets {
 				echo '</select>';
 			} elseif ( 'media' === $field['input'] || 'gallery' === $field['input'] ) {
 				printf(
-					'<input type="%1$s" id="%2$s" name="%3$s" value="%4$s" class="regular-text" data-ink-media="%5$s" data-ink-media-kies="%6$s" data-ink-media-verwyder="%7$s" />',
+					'<input type="%1$s" id="%2$s" name="%3$s" value="%4$s" class="regular-text" data-ink-media="%5$s" data-ink-media-kies="%6$s" data-ink-media-verwyder="%7$s"%8$s />',
 					'media' === $field['input'] ? 'number' : 'text',
 					esc_attr( $id ),
 					esc_attr( $key ),
 					esc_attr( (string) $value ),
 					esc_attr( $field['input'] ),
 					esc_attr__( 'Kies', 'ink-core' ),
-					esc_attr__( 'Verwyder', 'ink-core' )
+					esc_attr__( 'Verwyder', 'ink-core' ),
+					isset( $field['orient'] ) ? ' data-ink-orient="' . esc_attr( (string) $field['orient'] ) . '"' : ''
 				);
 			} else {
 				printf(
@@ -1031,7 +1086,7 @@ final class FieldSets {
 			),
 			self::textField( self::kompetisieKey( 'uitgawe' ), __( 'Edisie', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'beskrywing' ), __( 'Beskrywing', 'ink-core' ), 'textarea' ),
-			self::textField( self::kompetisieKey( 'oopdatum' ), __( 'Oopdatum', 'ink-core' ), 'date' ),
+			self::textField( self::kompetisieKey( 'oopdatum' ), __( 'Begindatum', 'ink-core' ), 'date' ),
 			self::textField( self::kompetisieKey( 'sluitingsdatum' ), __( 'Sluitingsdatum', 'ink-core' ), 'date' ),
 			self::textField( self::kompetisieKey( 'inskrywing_nota' ), __( 'Inskrywing', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'naaswenner_nota' ), __( 'Naaswenner', 'ink-core' ) ),
@@ -1080,9 +1135,10 @@ final class FieldSets {
 		for ( $n = 1; $n <= self::GALA_FOTO_SLOTS; $n++ ) {
 			$fields[] = array(
 				'key'      => self::kompetisieKey( "gala_foto{$n}" ),
-				'label'    => sprintf( '%1$s %2$d: %3$s', __( 'Uitgesoekte foto', 'ink-core' ), $n, 1 === $n ? __( 'die breë foto bo-aan', 'ink-core' ) : __( 'foto', 'ink-core' ) ),
+				'label'    => sprintf( '%1$s %2$d: %3$s', __( 'Uitgesoekte foto', 'ink-core' ), $n, 1 === $n ? __( 'die breë foto bo-aan (net landskap)', 'ink-core' ) : __( 'foto (net portret)', 'ink-core' ) ),
 				'type'     => 'integer',
 				'input'    => 'media',
+				'orient'   => 1 === $n ? 'landscape' : 'portrait',
 				'sanitize' => 'absint',
 			);
 			$fields[] = self::textField( self::kompetisieKey( "gala_foto{$n}_onderskrif" ), sprintf( '%1$s %2$d: %3$s', __( 'Uitgesoekte foto', 'ink-core' ), $n, __( 'onderskrif', 'ink-core' ) ) );
@@ -1091,7 +1147,7 @@ final class FieldSets {
 		// Every photo of the gala, for "Sien alles". The imported galas have theirs from the old Fotos Pages.
 		$fields[] = array(
 			'key'      => self::kompetisieKey( 'gala_fotos' ),
-			'label'    => __( 'Alle foto\'s van die gala: laat leeg en laai die foto\'s op hierdie bladsy op (Voeg media by), of kies uit die biblioteek', 'ink-core' ),
+			'label'    => __( 'Alle foto\'s van die gala (kies hier eers, dan die uitgesoekte foto\'s hieronder)', 'ink-core' ),
 			'type'     => 'string',
 			'input'    => 'gallery',
 			'sanitize' => array( self::class, 'sanitizeIdList' ),
