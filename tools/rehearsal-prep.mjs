@@ -36,7 +36,9 @@
  *   4. copies the uploads, plugins and themes in, then makes the prod copy safe:
  *      deactivates FluentSMTP (it would send through prod's mail server), sets
  *      WP_ENVIRONMENT_TYPE=local, INK_MAIL_SINK and DISABLE_WP_CRON (no membership,
- *      renewal or scheduled mail fires), and puts PayFast in sandbox mode.
+ *      renewal or scheduled mail fires), turns off WordPress automatic updates
+ *      (AUTOMATIC_UPDATER_DISABLED: prod's auto-update settings arrive with the database, and
+ *      the local plugin versions must stay those copied from prod), and puts PayFast in sandbox mode.
  *      [--stop-at prod ends here]
  *   5. deploys ink-core + ink-foundation (deploy-to-local.mjs)
  *   6. activates them, deactivates the retired plugins (the prod database arrives with
@@ -279,7 +281,8 @@ if (!fromProd) {
   wp(site, ['config', 'set', 'WP_ENVIRONMENT_TYPE', 'local', '--type=constant', '--quiet'], { bare: true });
   wp(site, ['config', 'set', 'INK_MAIL_SINK', mailSink, '--type=constant', '--quiet'], { bare: true });
   wp(site, ['config', 'set', 'DISABLE_WP_CRON', 'true', '--raw', '--type=constant', '--quiet'], { bare: true });
-  console.log('  WP_ENVIRONMENT_TYPE=local, INK_MAIL_SINK set, DISABLE_WP_CRON=true');
+  wp(site, ['config', 'set', 'AUTOMATIC_UPDATER_DISABLED', 'true', '--raw', '--type=constant', '--quiet'], { bare: true });
+  console.log('  WP_ENVIRONMENT_TYPE=local, INK_MAIL_SINK set, DISABLE_WP_CRON=true, AUTOMATIC_UPDATER_DISABLED=true');
   if (wp(site, ['option', 'patch', 'update', 'woocommerce_payfast_settings', 'testmode', 'yes'], { bare: true, capture: true, allowFail: true }) !== null) {
     console.log('  PayFast: sandbox mode');
   }
@@ -323,6 +326,8 @@ if (retired.length > 0) {
 wp(site, ['config', 'set', 'WP_ENVIRONMENT_TYPE', 'local', '--type=constant', '--quiet'], { bare: true });
 wp(site, ['config', 'set', 'INK_MAIL_SINK', mailSink, '--type=constant', '--quiet'], { bare: true });
 wp(site, ['config', 'set', 'INK_MIGRATION_DATA_DIR', migrationData.split(path.sep).join('/'), '--type=constant', '--quiet'], { bare: true });
+// Kept off after step 6 too: cron runs again from here, and with it WordPress's background updater.
+wp(site, ['config', 'set', 'AUTOMATIC_UPDATER_DISABLED', 'true', '--raw', '--type=constant', '--quiet'], { bare: true });
 // ink-core's mail sink is in place now; WordPress cron runs as it will on the new site.
 wp(site, ['config', 'delete', 'DISABLE_WP_CRON', '--type=constant', '--quiet'], { bare: true, allowFail: true });
 wp(site, ['option', 'delete', STAGE_OPTION, '--quiet'], { bare: true, allowFail: true });

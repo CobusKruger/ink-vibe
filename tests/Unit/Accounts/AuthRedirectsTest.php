@@ -69,6 +69,33 @@ test( 'loginFailed redirects to teken-in with the failed notice and preserves th
 	expect( $sut->halted )->toBeTrue();
 } );
 
+test( 'loginFailed sends a pending-approval login to the wag notice', function (): void {
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/teken-in/?meld_aan=wag&log=toets' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\Approval::ERROR_CODE, 'x' ) );
+} );
+
+test( 'loginFailed sends a rejected login to the afgekeur notice', function (): void {
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/teken-in/?meld_aan=afgekeur&log=toets' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\Approval::ERROR_CODE_REJECTED, 'x' ) );
+} );
+
+test( 'loginFailed keeps the generic notice for a wrong password', function (): void {
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/teken-in/?meld_aan=fout&log=toets' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->loginFailed( 'toets', new WP_Error( 'incorrect_password', 'x' ) );
+} );
+
 // --- registrationUrl() ---
 
 test( 'registrationUrl replaces any earlier registration URL (BuddyPress /register/) with /registreer/', function (): void {

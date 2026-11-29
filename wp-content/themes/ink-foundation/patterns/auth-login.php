@@ -53,9 +53,16 @@
 		// `?meld_aan=fout` marker + the attempted username, rather than on WordPress
 		// core's raw, unbranded `wp-login.php` error screen.
 		$ink_meld_aan_gebruikersnaam = isset( $_GET['log'] ) && is_scalar( $_GET['log'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['log'] ) ) : '';
-		if ( isset( $_GET['meld_aan'] ) && 'fout' === $_GET['meld_aan'] ) :
+		// `wag` / `afgekeur`: a login blocked by Ink\Accounts\Approval (manual approval on); same copy as Approval's WP_Error.
+		$ink_meld_aan = isset( $_GET['meld_aan'] ) && is_scalar( $_GET['meld_aan'] ) ? (string) $_GET['meld_aan'] : '';
+		$ink_meld_aan_boodskappe = array(
+			'fout'     => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
+			'wag'      => __( 'Jou rekening wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
+			'afgekeur' => __( 'Jou rekening is ongelukkig afgekeur.', 'ink-foundation' ),
+		);
+		if ( isset( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ) ) :
 			?>
-			<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html__( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ); ?></p>
+			<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ); ?></p>
 		<?php endif; ?>
 		<form data-audit-id="auth-form" name="loginform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
 			<p data-audit-id="auth-email-field" class="ink-auth-field">

@@ -51,12 +51,14 @@ class AuthRedirects {
 
 	public const NOTICE_FAILED   = 'fout';
 	public const NOTICE_COMPLETE = 'voltooi';
+	public const NOTICE_PENDING  = 'wag';
+	public const NOTICE_REJECTED = 'afgekeur';
 
 	/**
 	 * Register the redirect hooks. Invoked from {@see Module::register()}.
 	 */
 	public function register(): void {
-		add_action( 'wp_login_failed', array( $this, 'loginFailed' ), 10, 1 );
+		add_action( 'wp_login_failed', array( $this, 'loginFailed' ), 10, 2 );
 		add_action( 'lost_password', array( $this, 'lostPasswordFailed' ), 10, 1 );
 		// Priority 1: must run before BuddyPress's own `login_form_register`
 		// handler (default priority 10) so ITS screen never gets a chance to
@@ -129,10 +131,23 @@ class AuthRedirects {
 	 * visitor does not have to retype it (WordPress core's own raw screen does
 	 * the same).
 	 *
-	 * @param string $username The attempted (unsanitised) username/e-mail.
+	 * A login blocked by {@see Approval::blockPendingLogin()} gets its own notice
+	 * (`wag` / `afgekeur`) instead of the generic `fout`, so the member sees why.
+	 *
+	 * @param string        $username The attempted (unsanitised) username/e-mail.
+	 * @param WP_Error|null $error    The error that failed the login (WP 5.4+).
 	 */
-	public function loginFailed( string $username ): void {
-		$url = add_query_arg( self::LOGIN_NOTICE_ARG, self::NOTICE_FAILED, home_url( self::LOGIN_URL_PATH ) );
+	public function loginFailed( string $username, $error = null ): void {
+		$notice = self::NOTICE_FAILED;
+		if ( $error instanceof WP_Error ) {
+			if ( $error->get_error_code() === Approval::ERROR_CODE ) {
+				$notice = self::NOTICE_PENDING;
+			} elseif ( $error->get_error_code() === Approval::ERROR_CODE_REJECTED ) {
+				$notice = self::NOTICE_REJECTED;
+			}
+		}
+
+		$url = add_query_arg( self::LOGIN_NOTICE_ARG, $notice, home_url( self::LOGIN_URL_PATH ) );
 		$url = add_query_arg( 'log', rawurlencode( $username ), $url );
 
 		$this->redirect( $url );
