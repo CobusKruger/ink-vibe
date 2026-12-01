@@ -336,6 +336,22 @@
 	margin-right: auto;
 }
 
+/* The winners under one award: work cards in a grid. */
+.ink-komp-uitslae__lys {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--s-24);
+	margin: 0 0 var(--wp--preset--spacing--s-40);
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 768px) {
+	.ink-komp-uitslae__lys {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 .ink-komp-gala-fotos__terug {
 	display: inline-flex;
 	align-items: center;

@@ -28,22 +28,28 @@ final class WorkCard {
 	/**
 	 * One work card.
 	 *
-	 * Keys: `title`, `permalink` (required); `genre` (the pill label), `type` (the bydrae post type,
-	 * for the genre tone), `read_label` (e.g. "3 min"), `excerpt`, `author`, `avatar_url`,
-	 * `extra_class`, `audit` (fidelity-audit prefix, first card only).
+	 * Keys: `title` (required); `permalink` (without one the title is plain text and there is no
+	 * "Lees" link); `genre` (the pill label), `type` (the bydrae post type, for the genre tone) or `tone` (a tone class that wins over it, e.g. `ink-tone-accent`),
+	 * `read_minutes` (whole minutes, shown as "3 min"; 0 or absent shows none), `date` (a ready label),
+	 * `excerpt`, `author`, `author_url`, `avatar_url`, `actions_html` (trusted markup for a row of
+	 * actions under the footer, e.g. the writer's own pin and edit buttons), `extra_class`,
+	 * `audit` (fidelity-audit prefix, first card only). The card is text only: it never shows an image.
 	 *
-	 * @param array<string, string> $card The card data.
+	 * @param array<string, string|int> $card The card data.
 	 * @return string
 	 */
 	public static function html( array $card ): string {
 		$title     = (string) ( $card['title'] ?? '' );
 		$permalink = (string) ( $card['permalink'] ?? '' );
 		$genre     = (string) ( $card['genre'] ?? '' );
-		$tone      = GenreTone::forType( (string) ( $card['type'] ?? '' ) );
-		$read      = (string) ( $card['read_label'] ?? '' );
+		$tone      = '' !== (string) ( $card['tone'] ?? '' ) ? (string) $card['tone'] : GenreTone::forType( (string) ( $card['type'] ?? '' ) );
+		$read      = self::readLabel( (int) ( $card['read_minutes'] ?? 0 ) );
+		$date      = (string) ( $card['date'] ?? '' );
 		$excerpt   = (string) ( $card['excerpt'] ?? '' );
 		$author    = (string) ( $card['author'] ?? '' );
 		$avatar    = (string) ( $card['avatar_url'] ?? '' );
+		$author_url = (string) ( $card['author_url'] ?? '' );
+		$actions   = (string) ( $card['actions_html'] ?? '' );
 		$extra     = (string) ( $card['extra_class'] ?? '' );
 		$audit     = (string) ( $card['audit'] ?? '' );
 
@@ -51,7 +57,7 @@ final class WorkCard {
 
 		$meta = '';
 
-		if ( '' !== $genre || '' !== $read ) {
+		if ( '' !== $genre || '' !== $read || '' !== $date ) {
 			$meta = '<div class="ink-work-card__meta"' . $aid( '-meta' ) . '>';
 
 			if ( '' !== $genre ) {
@@ -61,6 +67,10 @@ final class WorkCard {
 			if ( '' !== $read ) {
 				$meta .= '<span class="ink-work-card__leestyd ink-meta"' . $aid( '-time' ) . '>' . self::icon( self::ICON_CLOCK )
 					. '<span>' . esc_html( $read ) . '</span></span>';
+			}
+
+			if ( '' !== $date ) {
+				$meta .= '<span class="ink-work-card__datum ink-meta"' . $aid( '-date' ) . '>' . esc_html( $date ) . '</span>';
 			}
 
 			$meta .= '</div>';
@@ -77,19 +87,58 @@ final class WorkCard {
 		}
 
 		if ( '' !== $author ) {
-			$author_html .= '<span class="ink-work-card__outeur"' . $aid( '-author' ) . '>' . esc_html( $author ) . '</span>';
+			$author_html .= '' !== $author_url
+				? '<a class="ink-work-card__outeur"' . $aid( '-author' ) . ' href="' . esc_url( $author_url ) . '">' . esc_html( $author ) . '</a>'
+				: '<span class="ink-work-card__outeur"' . $aid( '-author' ) . '>' . esc_html( $author ) . '</span>';
 		}
+
+		$title_html = '' !== $permalink
+			? '<a class="ink-work-card__titel ink-heading-h3-card"' . $aid( '-title' ) . ' href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a>'
+			: '<span class="ink-work-card__titel ink-heading-h3-card"' . $aid( '-title' ) . '>' . esc_html( $title ) . '</span>';
+
+		$lees_html = '' !== $permalink
+			? '<a class="ink-work-card__lees"' . $aid( '-read' ) . ' href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true">'
+				. esc_html__( 'Lees', 'ink-core' ) . self::icon( self::ICON_ARROW ) . '</a>'
+			: '';
+
+		$actions_html = '' !== $actions ? '<div class="ink-work-card__aksies"' . $aid( '-actions' ) . '>' . $actions . '</div>' : '';
 
 		return '<li class="ink-card ink-work-card' . ( '' !== $extra ? ' ' . esc_attr( $extra ) : '' ) . '"' . $aid( '' ) . '>'
 			. '<div class="ink-work-card__inhoud"' . $aid( '-body' ) . '>'
 			. $meta
-			. '<a class="ink-work-card__titel ink-heading-h3-card"' . $aid( '-title' ) . ' href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a>'
+			. $title_html
 			. $excerpt_html
 			. '<div class="ink-work-card__voet"' . $aid( '-footer' ) . '>'
 			. '<span class="ink-work-card__skrywer">' . $author_html . '</span>'
-			. '<a class="ink-work-card__lees"' . $aid( '-read' ) . ' href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true">'
-			. esc_html__( 'Lees', 'ink-core' ) . self::icon( self::ICON_ARROW ) . '</a>'
-			. '</div></div></li>';
+			. $lees_html
+			. '</div>'
+			. $actions_html
+			. '</div></li>';
+	}
+
+	/**
+	 * Reading time in whole minutes for a body of text (words at 200 a minute, rounded up, at
+	 * least 1; 0 for an empty body). The same rule as `Ink\Discovery\ReadingTime`, kept here so
+	 * every module that builds a card can use it without a new module dependency. Pure.
+	 *
+	 * @param string $text The body text, markup already stripped.
+	 * @return int
+	 */
+	public static function minutesFromText( string $text ): int {
+		$words = (int) preg_match_all( '/\S+/u', $text );
+
+		return $words > 0 ? max( 1, (int) ceil( $words / 200 ) ) : 0;
+	}
+
+	/**
+	 * The reading-time label ("3 min"), or '' without minutes. Pure.
+	 *
+	 * @param int $minutes Whole minutes.
+	 * @return string
+	 */
+	private static function readLabel( int $minutes ): string {
+		/* translators: %d: the estimated reading time in whole minutes. */
+		return $minutes > 0 ? sprintf( _n( '%d min', '%d min', $minutes, 'ink-core' ), $minutes ) : '';
 	}
 
 	/**

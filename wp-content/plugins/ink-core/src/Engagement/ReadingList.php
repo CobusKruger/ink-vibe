@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Engagement;
 
+use Ink\Content\WorkCard;
 use Ink\I18n\Terms;
 use Ink\Kernel\QaFixture;
 
@@ -90,6 +91,10 @@ final class ReadingList {
 				'title'     => $title,
 				'permalink' => (string) get_permalink( $post ),
 				'type'      => $post->post_type,
+				'excerpt'   => has_excerpt( $post ) ? (string) get_the_excerpt( $post ) : (string) wp_trim_words( wp_strip_all_tags( (string) $post->post_content ), 24, '…' ),
+				'read_minutes' => WorkCard::minutesFromText( wp_strip_all_tags( (string) $post->post_content ) ),
+				'author'    => (string) get_the_author_meta( 'display_name', (int) $post->post_author ),
+				'author_url' => (string) get_author_posts_url( (int) $post->post_author ),
 			);
 		}
 
@@ -99,7 +104,7 @@ final class ReadingList {
 	/**
 	 * Build the leeslys list HTML. Pure — Terms + escaping only.
 	 *
-	 * @param list<array{title:string, permalink:string, type:string}> $cards The saved works.
+	 * @param list<array{title:string, permalink:string, type:string, excerpt?:string, read_minutes?:int, author?:string, author_url?:string}> $cards The saved works.
 	 * @return string
 	 */
 	public static function toHtml( array $cards ): string {
@@ -127,13 +132,20 @@ final class ReadingList {
 
 		$html .= '<ul class="ink-leeslys__list" data-audit-id="profiel-reading-list">';
 		foreach ( array_values( $cards ) as $i => $card ) {
-			// Fidelity join keys on the FIRST card only (maps/my-profiel.csv).
-			$audit = static fn( string $suffix ): string => 0 === $i ? ' data-audit-id="profiel-reading-' . $suffix . '"' : '';
-
-			$html .= '<li class="ink-leeslys__item ink-card"' . $audit( 'card' ) . '>'
-				. '<span class="ink-leeslys__type ink-pill ' . esc_attr( \Ink\Content\GenreTone::forType( (string) $card['type'] ) ) . '"' . $audit( 'type' ) . '>' . esc_html( Terms::label( $card['type'] ) ) . '</span>'
-				. '<a class="ink-leeslys__title ink-heading-h4"' . $audit( 'card-title' ) . ' href="' . esc_url( $card['permalink'] ) . '">' . esc_html( $card['title'] ) . '</a>'
-				. '</li>';
+			// Fidelity join keys (prefix `profiel-reading`) go on the FIRST card only (maps/my-profiel.csv).
+			$html .= WorkCard::html(
+				array(
+					'title'        => (string) $card['title'],
+					'permalink'    => (string) $card['permalink'],
+					'genre'        => Terms::label( $card['type'] ),
+					'type'         => (string) $card['type'],
+					'read_minutes' => (int) ( $card['read_minutes'] ?? 0 ),
+					'excerpt'      => (string) ( $card['excerpt'] ?? '' ),
+					'author'       => (string) ( $card['author'] ?? '' ),
+					'author_url'   => (string) ( $card['author_url'] ?? '' ),
+					'audit'        => 0 === $i ? 'profiel-reading' : '',
+				)
+			);
 		}
 		$html .= '</ul></section>';
 

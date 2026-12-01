@@ -234,7 +234,7 @@ test( 'opleidingHtml shows the heading, the cards side by side and the link to t
 	$html = SinglePage::opleidingHtml( array( $card, array_merge( $card, array( 'title' => 'Ritme' ) ) ), 'https://ink.test/opleiding/' );
 
 	expect( $html )->toContain( 'Nuttig vir hierdie uitdaging' )
-		->and( substr_count( $html, 'ink-opleiding__item ink-card' ) )->toBe( 2 )
+		->and( substr_count( $html, '<li class="ink-card ink-work-card"' ) )->toBe( 2 )
 		->and( $html )->toContain( 'Lees meer in die opleidings-afdeling' )
 		->and( $html )->toContain( 'href="https://ink.test/opleiding/"' );
 } );

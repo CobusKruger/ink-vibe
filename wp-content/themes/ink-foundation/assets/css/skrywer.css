@@ -23,7 +23,7 @@
 .ink-skrywerprofiel__omslag {
 	position: relative;
 	width: 100%;
-	height: 12rem;
+	height: 15rem; /* board ImageCrop README: 240px band */
 	overflow: hidden;
 }
 
@@ -67,6 +67,11 @@
 
 .ink-skrywerprofiel__foto {
 	flex-shrink: 0;
+}
+
+.ink-skrywerprofiel.has-omslag .ink-skrywerprofiel__foto .ink-avatar {
+	/* board: avatar overlaps the band by 80px with a 4px surface ring */
+	box-shadow: 0 0 0 4px var(--wp--preset--color--surface);
 }
 
 .ink-skrywerprofiel__foto .ink-avatar {
@@ -301,101 +306,6 @@
 	list-style: none;
 }
 
-/* `Card card-hover`: the padding sits on `CardContent` (p-6 flex flex-col h-full). */
-.ink-skrywerprofiel__vasgespel-item.ink-card {
-	padding: 0;
-	transition: all 0.3s ease;
-}
-
-.ink-skrywerprofiel__vasgespel-item.ink-card:hover {
-	transform: translateY(-4px);
-	box-shadow: var(--wp--preset--shadow--lg);
-}
-
-.ink-skrywerprofiel__vasgespel-skakel {
-	display: block;
-	height: 100%;
-	color: inherit;
-	text-decoration: none;
-}
-
-.ink-skrywerprofiel__vasgespel-inhoud {
-	display: flex;
-	flex-direction: column;
-	height: 100%;
-	box-sizing: border-box;
-	padding: var(--wp--preset--spacing--s-24);
-}
-
-/* `flex items-center gap-2 mb-3` */
-.ink-skrywerprofiel__vasgespel-meta {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-8);
-	margin-bottom: var(--wp--preset--spacing--s-12);
-}
-
-/* Badge icon `h-3 w-3 mr-1`. */
-.ink-skrywerprofiel__vasgespel-tipe svg {
-	width: 12px;
-	height: 12px;
-}
-
-/* `font-serif text-xl text-foreground leading-snug hover:text-terracotta` */
-.ink-skrywerprofiel__vasgespel-titel-skakel {
-	margin: 0;
-	line-height: 1.375;
-	transition: color 0.15s ease;
-}
-
-.ink-skrywerprofiel__vasgespel-titel-skakel:hover {
-	color: var(--wp--preset--color--primary);
-}
-
-/* `text-muted-foreground mt-3 leading-relaxed text-sm line-clamp-3 flex-1` */
-.ink-skrywerprofiel__vasgespel-uittreksel {
-	flex: 1;
-	margin: var(--wp--preset--spacing--s-12) 0 0;
-	overflow: hidden;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	font-size: var(--wp--preset--font-size--sm);
-	line-height: 1.625;
-	color: var(--wp--preset--color--muted-text);
-}
-
-/* `mt-5 pt-4 border-t border-border flex items-center justify-between text-xs text-muted-foreground` */
-.ink-skrywerprofiel__vasgespel-voet {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-top: 1.25rem;
-	padding-top: var(--wp--preset--spacing--s-16);
-	border-top: 1px solid var(--wp--preset--color--border);
-	font-size: var(--wp--preset--font-size--xs);
-	line-height: 1rem;
-	color: var(--wp--preset--color--muted-text);
-}
-
-/* `flex items-center gap-3`; each count `inline-flex items-center gap-1`, icons `h-3.5 w-3.5` */
-.ink-skrywerprofiel__vasgespel-tellings {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-12);
-}
-
-.ink-skrywerprofiel__vasgespel-telling {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-4);
-}
-
-.ink-skrywerprofiel__vasgespel-telling svg {
-	width: 14px;
-	height: 14px;
-}
-
 /* ── INK-only: Lesergradering section (F19) + rating form (F20) ─────────── */
 
 .ink-skrywerprofiel__oordele {
@@ -447,18 +357,10 @@
 /* ── md (768px) ─────────────────────────────────────────────────────────── */
 
 @media (min-width: 768px) {
-	.ink-skrywerprofiel__omslag {
-		height: 16rem;
-	}
-
 	.ink-skrywerprofiel__kop {
 		flex-direction: row;
 		align-items: flex-end;
 		gap: var(--wp--preset--spacing--s-32);
-	}
-
-	.ink-skrywerprofiel.has-omslag .ink-skrywerprofiel__kop {
-		margin-top: -6rem;
 	}
 
 	.ink-skrywerprofiel__leuse {

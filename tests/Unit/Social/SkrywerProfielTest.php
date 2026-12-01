@@ -197,7 +197,7 @@ test( 'toHtml omits the Prestasies heading when there is nothing to show', funct
 	expect( $html )->not->toContain( 'ink-skrywerprofiel__prestasies-lys' );
 } );
 
-test( 'toHtml renders each pinned card\'s excerpt, age and engagement counts', function (): void {
+test( 'toHtml renders each pinned card as a work card: genre pill, reading time and excerpt', function (): void {
 	$html = SkrywerProfiel::toHtml(
 		array(
 			'name'      => 'Anja Brand',
@@ -212,19 +212,15 @@ test( 'toHtml renders each pinned card\'s excerpt, age and engagement counts', f
 					'permalink'    => '/vlerke',
 					'type'         => 'gedig',
 					'excerpt'      => 'n Gedig oor vlug.',
-					'daysAgo'      => '3 dae gelede',
-					'hartjies'     => 42,
-					'hartjieLabel' => '42 hartjies',
-					'gemeenskap'   => 7,
+					'readMinutes'  => 3,
 				),
 			),
 		)
 	);
 
 	expect( $html )->toContain( 'n Gedig oor vlug.' );
-	expect( $html )->toContain( '3 dae gelede' );
-	expect( $html )->toContain( '42' );
-	expect( $html )->toContain( 'ink-skrywerprofiel__vasgespel-tellings' );
+	expect( $html )->toContain( 'ink-work-card' );
+	expect( $html )->toContain( '3 min' );
 	expect( $html )->toContain( 'Sien alle skrywes' );
 } );
 

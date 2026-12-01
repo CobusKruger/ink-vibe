@@ -1157,11 +1157,20 @@ function ink_foundation_enqueue_profiel_edit(): void {
 		)
 	);
 
-	// Profile-picture upload (pencil on the avatar; works without opening "Wysig profiel").
+	// Shared ImageCrop dialog (profile photo round, cover image 3:1) + its My Profiel wiring
+	// (pencil on the avatar and the "Foto en omslag" rows of "Wysig profiel").
+	wp_enqueue_script(
+		'ink-foundation-image-crop',
+		get_theme_file_uri( 'assets/js/image-crop.js' ),
+		array(),
+		(string) $theme->get( 'Version' ),
+		true
+	);
+
 	wp_enqueue_script(
 		'ink-foundation-profiel-foto',
 		get_theme_file_uri( 'assets/js/profiel-foto.js' ),
-		array(),
+		array( 'ink-foundation-image-crop' ),
 		(string) $theme->get( 'Version' ),
 		true
 	);
@@ -1170,11 +1179,21 @@ function ink_foundation_enqueue_profiel_edit(): void {
 		'ink-foundation-profiel-foto',
 		'inkProfielFoto',
 		array(
-			'restUrl'   => esc_url_raw( rest_url( 'ink/v1/profiel/foto' ) ),
-			'nonce'     => wp_create_nonce( 'wp_rest' ),
+			'fotoUrl'     => esc_url_raw( rest_url( 'ink/v1/profiel/foto' ) ),
+			'omslagUrl'   => esc_url_raw( rest_url( 'ink/v1/profiel/omslag' ) ),
+			'nonce'       => wp_create_nonce( 'wp_rest' ),
+			// Copy from the design board "My profiel · Foto en omslag" (ImageCrop).
+			'fotoTitle'   => __( 'Sny profielfoto', 'ink-foundation' ),
+			'fotoHint'    => __( 'Sleep om te posisioneer.', 'ink-foundation' ),
+			'omslagTitle' => __( 'Sny omslagfoto', 'ink-foundation' ),
+			'omslagHint'  => __( 'Sleep om te posisioneer. Dit verskyn bo-aan jou openbare bladsy.', 'ink-foundation' ),
+			'zoomText'    => __( 'Zoem', 'ink-foundation' ),
+			'removeText'  => __( 'Verwyder foto', 'ink-foundation' ),
+			'cancelText'  => __( 'Kanselleer', 'ink-foundation' ),
+			'saveText'    => __( 'Stoor', 'ink-foundation' ),
 			// Copy-debt: transient status text, not yet ratified Afrikaans.
-			'savingText' => __( 'Aan die werk...', 'ink-foundation' ),
-			'errorText'  => __( 'Dit het nie gewerk nie. Probeer weer.', 'ink-foundation' ),
+			'savingText'  => __( 'Aan die werk...', 'ink-foundation' ),
+			'errorText'   => __( 'Dit het nie gewerk nie. Probeer weer.', 'ink-foundation' ),
 		)
 	);
 }

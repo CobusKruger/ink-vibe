@@ -228,10 +228,8 @@
 
 /* ── §6 Featured bydraes — "Die redakteur se keuse" (ink/uitgesoekte-bydraes) ────
    Band = primitives `section-band` + `container`; eyebrow, `h2-section`, the
-   `link slide`, `card feature`, `pill soft`, meta items/rows, `h2-block` /
-   `h3-card` titles and the 32px avatar are all primitives. Here: the header row,
-   the asymmetric grid and Lovable's per-element card rhythm (mb-3 / mb-2 / mt-4,
-   measured live; the card interior is a flex column, so no margin collapses). */
+   `link slide`, and the cards (the shared `ink-work-card`) are primitives. Here: the header row
+   and the two-column grid. */
 .ink-uitgesoekte-bydraes__kop {
 	display: flex;
 	align-items: flex-end;
@@ -264,6 +262,9 @@
 
 /* Single column < 768px; two equal columns ≥ 768px (owner, 2026-11-06: no spanning card). */
 .ink-uitgesoekte-bydraes__rooster {
+	margin: 0;
+	padding: 0;
+	list-style: none;
 	display: grid;
 	grid-template-columns: 1fr;
 	gap: var(--wp--preset--spacing--s-24);
@@ -275,95 +276,10 @@
 	}
 }
 
-.ink-uitgesoekte-bydraes__kaart-inhoud {
-	flex: 1 1 0%;
-}
-
-/* MECHANISM (accepted, maps/tuis.csv): Lovable's whole card is one link. Here the
-   title link's overlay covers the card (so the card is the click and hover target, and
-   the title takes the hover colour as Lovable's `group-hover`), and the author link
-   sits above it. */
-.ink-uitgesoekte-bydraes__kaart {
-	position: relative;
-}
-
-.ink-uitgesoekte-bydraes__werk a::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-}
-
-.ink-uitgesoekte-bydraes__meta-top {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-8);
-	margin-bottom: var(--wp--preset--spacing--s-12);
-}
-
-.ink-uitgesoekte-bydraes__werk {
-	margin: 0 0 var(--wp--preset--spacing--s-8);
-}
-
-.ink-uitgesoekte-bydraes__werk a {
-	color: var(--wp--preset--color--ink-text);
-	text-decoration: none;
-	transition: color 0.15s ease;
-}
-
-.ink-uitgesoekte-bydraes__werk a:hover,
-.ink-uitgesoekte-bydraes__werk a:focus-visible {
-	color: var(--wp--preset--color--primary);
-}
-
-.ink-uitgesoekte-bydraes__uittreksel {
-	margin: 0 0 var(--wp--preset--spacing--s-12);
-	color: var(--wp--preset--color--muted-text);
-	font-size: var(--wp--preset--font-size--sm);
-	line-height: 1.625;
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
 /* "Leer verder": the link to Opleiding under the grid. */
 .ink-uitgesoekte-bydraes__verder {
 	margin-top: var(--wp--preset--spacing--s-40);
 	text-align: center;
-}
-
-.ink-uitgesoekte-bydraes__voet {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-top: var(--wp--preset--spacing--s-16);
-}
-
-.ink-uitgesoekte-bydraes__outeur {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-12);
-}
-
-.ink-uitgesoekte-bydraes__outeur-naam {
-	position: relative;
-	z-index: 1;
-	color: var(--wp--preset--color--ink-text);
-	font-size: var(--wp--preset--font-size--sm);
-	line-height: 1.25rem;
-	font-weight: var(--wp--custom--font-weight--medium);
-	text-decoration: none;
-}
-
-/* Lovable `flex items-center gap-4 text-muted-foreground text-sm`. */
-.ink-uitgesoekte-bydraes__tellers {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-16);
-	color: var(--wp--preset--color--muted-text);
-	font-size: var(--wp--preset--font-size--sm);
-	line-height: 1.25rem;
 }
 
 /* ── §7 Borg (sponsor) strip (ink/borg-strook) ───────────────────────────────────

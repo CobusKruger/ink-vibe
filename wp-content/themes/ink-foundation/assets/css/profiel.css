@@ -308,44 +308,15 @@ main > .ink-profiel-oortjies {
 
 .ink-bydraes__lys {
 	display: grid;
-	gap: var(--wp--preset--spacing--s-16);
+	gap: var(--wp--preset--spacing--s-24);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.ink-bydraes__item.ink-card {
-	padding: 20px; /* Lovable CardContent p-5 */
-}
-
-.ink-bydraes__meta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-8);
-	margin-bottom: var(--wp--preset--spacing--s-4);
-}
-
-.ink-bydraes__werk-titel {
-	display: block;
-	text-decoration: none;
-}
-
-.ink-bydraes__werk-titel:hover {
-	color: var(--wp--preset--color--primary);
-}
-
-.ink-bydraes__voet {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-8) var(--wp--preset--spacing--s-16);
-	margin-top: var(--wp--preset--spacing--s-12);
-}
-
 /* The action cluster (pin + Sien + Wysig) sits at the trailing edge; the
    auto-margin goes on the FIRST item of that group only. */
-.ink-bydraes__voet .ink-vasgespel__knoppie {
+.ink-work-card__aksies .ink-vasgespel__knoppie {
 	margin-left: auto;
 }
 
@@ -370,24 +341,13 @@ main > .ink-profiel-oortjies {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * Leeslys (`ink-core` Engagement/ReadingList.php — `ink-card` items,
+ * Leeslys (`ink-core` Engagement/ReadingList.php — shared `ink-work-card` items,
  * `ink-card--empty` leeg, `ink-heading-*` titles, `ink-pill` genre tone type).
  * ───────────────────────────────────────────────────────────────────────── */
 
 .ink-leeslys__list {
 	display: grid;
-	gap: var(--wp--preset--spacing--s-12);
-}
-
-.ink-leeslys__item {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-12);
-}
-
-.ink-leeslys__title:hover {
-	color: var(--wp--preset--color--primary);
+	gap: var(--wp--preset--spacing--s-24);
 }
 
 .ink-leeslys__heading,

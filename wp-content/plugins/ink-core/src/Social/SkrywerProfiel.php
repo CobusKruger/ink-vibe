@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Ink\Social;
 
 use Ink\Content\PostTypes;
+use Ink\Content\WorkCard;
 use Ink\Discovery\ReadingTime;
 use Ink\Engagement\Api as EngagementApi;
 use Ink\I18n\Terms;
@@ -332,12 +333,10 @@ final class SkrywerProfiel {
 	 * Reads {@see PinnedWorks::forUser()} (in pin = display order) and resolves
 	 * each id to a card, skipping any that is no longer a published bydrae (a
 	 * stale pin never renders a broken card). Each card carries real per-post
-	 * data only — excerpt, publish-age, hartjie/gemeenskapsreaksie counts,
-	 * the latter three via the shared {@see WorkCardFacts} helper (also used by
-	 * {@see FollowingFeed} — the identical per-post shape, a second caller).
+	 * data only: the excerpt and the reading time in minutes.
 	 *
 	 * @param int $author_id The skrywer.
-	 * @return list<array{title:string, permalink:string, type:string, excerpt:string, daysAgo:string, readTime:string, hartjies:int, hartjieLabel:string, gemeenskap:int}>
+	 * @return list<array{title:string, permalink:string, type:string, excerpt:string, readMinutes:int}>
 	 */
 	private static function pinnedCards( int $author_id ): array {
 		$cards = array();
@@ -351,19 +350,13 @@ final class SkrywerProfiel {
 				continue;
 			}
 
-			$engagement = WorkCardFacts::engagement( $post_id );
-
 			$cards[] = array(
-				'title'        => get_the_title( $post_id ),
-				'permalink'    => (string) get_permalink( $post_id ),
-				'type'         => (string) get_post_type( $post_id ),
-				'excerpt'      => (string) get_the_excerpt( $post_id ),
-				'daysAgo'      => WorkCardFacts::daysAgoLabelForPost( $post_id ),
-				// Read time (Writer.tsx:430, F15) — the shared word-count rule + "%d min" label.
-				'readTime'     => ReadingTime::label( ReadingTime::minutesFromText( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) ) ),
-				'hartjies'     => $engagement['hartjies'],
-				'hartjieLabel' => $engagement['hartjieLabel'],
-				'gemeenskap'   => $engagement['gemeenskap'],
+				'title'       => get_the_title( $post_id ),
+				'permalink'   => (string) get_permalink( $post_id ),
+				'type'        => (string) get_post_type( $post_id ),
+				'excerpt'     => (string) get_the_excerpt( $post_id ),
+				// Read time (Writer.tsx:430, F15) — the shared word-count rule.
+				'readMinutes' => ReadingTime::minutesFromText( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) ),
 			);
 		}
 
@@ -645,46 +638,20 @@ final class SkrywerProfiel {
 				. '<ul class="ink-skrywerprofiel__vasgespel-lys" data-audit-id="skrywer-werk-grid">';
 
 			foreach ( array_values( $pinned ) as $card_index => $card ) {
-				// Audit-ids on the FIRST card only (repeater convention, maps/skrywer.csv).
-				$aid        = static fn ( string $role ): string => 0 === $card_index ? ' data-audit-id="skrywer-workcard' . $role . '"' : '';
-				$type       = (string) $card['type'];
-				$excerpt    = isset( $card['excerpt'] ) ? (string) $card['excerpt'] : '';
-				$days_ago   = isset( $card['daysAgo'] ) ? (string) $card['daysAgo'] : '';
-				$read_time  = isset( $card['readTime'] ) ? (string) $card['readTime'] : '';
-				$hartjies_n = isset( $card['hartjies'] ) ? (int) $card['hartjies'] : 0;
-				$h_label    = isset( $card['hartjieLabel'] ) ? (string) $card['hartjieLabel'] : '';
-				$gemeenskap = isset( $card['gemeenskap'] ) ? (int) $card['gemeenskap'] : 0;
+				// Audit-ids on the FIRST card only (repeater convention, maps/skrywer.csv). The shared work card.
+				$type = (string) $card['type'];
 
-				// The whole card is the link (Writer.tsx:421, F14).
-				$html .= '<li class="ink-card ink-skrywerprofiel__vasgespel-item"' . $aid( '' ) . '>'
-					. '<a class="ink-skrywerprofiel__vasgespel-skakel"' . $aid( '-link' ) . ' href="' . esc_url( (string) $card['permalink'] ) . '">'
-					. '<div class="ink-skrywerprofiel__vasgespel-inhoud"' . $aid( '-body' ) . '>'
-					. '<div class="ink-skrywerprofiel__vasgespel-meta"' . $aid( '-meta' ) . '>'
-					. '<span class="ink-pill ' . esc_attr( \Ink\Content\GenreTone::forType( $type ) ) . ' ink-skrywerprofiel__vasgespel-tipe"' . $aid( '-type' ) . '>' . self::typeIcon( $type ) . esc_html( Terms::label( $type ) ) . '</span>';
-
-				if ( '' !== $read_time ) {
-					$html .= '<span class="ink-meta ink-skrywerprofiel__vasgespel-leestyd"' . $aid( '-time' ) . '>' . self::icon( self::ICON_CLOCK ) . esc_html( $read_time ) . '</span>';
-				}
-
-				$html .= '</div>'
-					. '<h3 class="ink-heading-h3-card ink-skrywerprofiel__vasgespel-titel-skakel"' . $aid( '-title' ) . '>' . esc_html( (string) $card['title'] ) . '</h3>';
-
-				if ( '' !== $excerpt ) {
-					$html .= '<p class="ink-skrywerprofiel__vasgespel-uittreksel"' . $aid( '-excerpt' ) . '>' . esc_html( $excerpt ) . '</p>';
-				}
-
-				$html .= '<div class="ink-skrywerprofiel__vasgespel-voet"' . $aid( '-footer' ) . '>';
-
-				if ( '' !== $days_ago ) {
-					$html .= '<span class="ink-skrywerprofiel__vasgespel-tyd"' . $aid( '-age' ) . '>' . esc_html( $days_ago ) . '</span>';
-				}
-
-				$html .= '<span class="ink-skrywerprofiel__vasgespel-tellings"' . $aid( '-stats' ) . '>'
-					. '<span class="ink-skrywerprofiel__vasgespel-telling"' . $aid( '-stat' ) . ' aria-label="' . esc_attr( $h_label ) . '">' . self::icon( self::ICON_HEART ) . esc_html( number_format_i18n( $hartjies_n ) ) . '</span>'
-					. '<span class="ink-skrywerprofiel__vasgespel-telling">' . self::icon( self::ICON_MESSAGE ) . esc_html( number_format_i18n( $gemeenskap ) ) . '</span>'
-					. '</span>';
-
-				$html .= '</div></div></a></li>';
+				$html .= WorkCard::html(
+					array(
+						'title'        => (string) $card['title'],
+						'permalink'    => (string) $card['permalink'],
+						'genre'        => Terms::label( $type ),
+						'type'         => $type,
+						'read_minutes' => isset( $card['readMinutes'] ) ? (int) $card['readMinutes'] : 0,
+						'excerpt'      => isset( $card['excerpt'] ) ? (string) $card['excerpt'] : '',
+						'audit'        => 0 === $card_index ? 'skrywer-workcard' : '',
+					)
+				);
 			}
 
 			$html .= '</ul></div></section>';
@@ -724,11 +691,6 @@ final class SkrywerProfiel {
 	private const ICON_CALENDAR_DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>';
 	private const ICON_SHARE         = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>';
 	private const ICON_BOOK_OPEN     = '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>';
-	private const ICON_FEATHER       = '<path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/>';
-	private const ICON_SCROLL_TEXT   = '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>';
-	private const ICON_CLOCK         = '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
-	private const ICON_HEART         = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>';
-	private const ICON_MESSAGE       = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>';
 	private const ICON_ARROW         = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
 	private const ICON_TROPHY        = '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>';
 
@@ -745,24 +707,5 @@ final class SkrywerProfiel {
 		return '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" '
 			. 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
 			. 'class="ink-icon"' . ( '' !== $audit_id ? ' data-audit-id="' . esc_attr( $audit_id ) . '"' : '' ) . ' aria-hidden="true" focusable="false">' . $paths . '</svg>';
-	}
-
-	/**
-	 * The type icon inside a work-card type pill (Writer.tsx:425-427, F17).
-	 *
-	 * @param string $type A readable bydrae post type.
-	 * @return string
-	 */
-	private static function typeIcon( string $type ): string {
-		switch ( $type ) {
-			case PostTypes::GEDIG:
-				return self::icon( self::ICON_FEATHER );
-			case PostTypes::STORIE:
-				return self::icon( self::ICON_BOOK_OPEN );
-			case PostTypes::ARTIKEL:
-				return self::icon( self::ICON_SCROLL_TEXT );
-			default:
-				return '';
-		}
 	}
 }

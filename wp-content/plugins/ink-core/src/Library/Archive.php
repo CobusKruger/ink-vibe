@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Ink\Library;
 
 use Ink\Content\PostTypes;
+use Ink\Content\WorkCard;
 use Ink\Content\Taxonomies;
 use Ink\Kernel\ArchiveRender;
 use Ink\Kernel\QaFixture;
@@ -122,21 +123,6 @@ final class Archive {
 	 * @var string
 	 */
 	private const ICON_SEARCH = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
-
-	/**
-	 * The decorative clock-icon path (read-time, mirrors Training\Hub).
-	 *
-	 * @var string
-	 */
-	private const ICON_CLOCK = '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
-
-	/**
-	 * The decorative arrow-icon path (card "Lees" hover affordance, mirrors
-	 * Training\Hub's ICON_ARROW).
-	 *
-	 * @var string
-	 */
-	private const ICON_ARROW = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
 
 	/**
 	 * Register the server-rendered block.
@@ -324,7 +310,7 @@ final class Archive {
 	 * no featured image.
 	 *
 	 * @param \WP_Post $post The library item.
-	 * @return array{title:string, permalink:string, author:string, genre:string, excerpt:string, read_minutes:int, image:string}
+	 * @return array{title:string, permalink:string, author:string, genre:string, excerpt:string, read_minutes:int}
 	 */
 	private static function card( \WP_Post $post ): array {
 		return array(
@@ -334,7 +320,6 @@ final class Archive {
 			'genre'        => self::primaryGenre( $post ),
 			'excerpt'      => self::excerptFor( $post ),
 			'read_minutes' => self::readMinutes( wp_strip_all_tags( (string) $post->post_content ) ),
-			'image'        => self::imageHtml( $post ),
 		);
 	}
 
@@ -354,23 +339,6 @@ final class Archive {
 	}
 
 	/**
-	 * The item's cover-image markup, resolved via WP core (already-escaped,
-	 * responsive `srcset`/`sizes` included) — '' when the item has no featured
-	 * image. Impure. See class docblock for why this is biblioteek-specific
-	 * (`Hub::card()` has no equivalent — no image-crop-parity note on that page).
-	 *
-	 * @param \WP_Post $post The library item.
-	 * @return string
-	 */
-	private static function imageHtml( \WP_Post $post ): string {
-		if ( ! has_post_thumbnail( $post ) ) {
-			return '';
-		}
-
-		return (string) get_the_post_thumbnail( $post, 'medium_large', array( 'loading' => 'lazy' ) );
-	}
-
-	/**
 	 * Reading-time whole minutes from a body's word count. Pure — see
 	 * {@see self::WORDS_PER_MINUTE}'s docblock for why this is a local copy.
 	 *
@@ -385,23 +353,6 @@ final class Archive {
 		}
 
 		return max( 1, (int) ceil( $words / self::WORDS_PER_MINUTE ) );
-	}
-
-	/**
-	 * The Afrikaans read-time label for a minute count ("8 min"). Pure (formatter
-	 * only) — the invariant abbreviation doesn't inflect, mirrors
-	 * {@see \Ink\Training\Hub::readTimeLabel()}.
-	 *
-	 * @param int $minutes The whole-minute estimate.
-	 * @return string e.g. "8 min". Empty string when there is no read-time.
-	 */
-	private static function readTimeLabel( int $minutes ): string {
-		if ( $minutes <= 0 ) {
-			return '';
-		}
-
-		/* translators: %d: the estimated reading time in whole minutes. */
-		return sprintf( _n( '%d min', '%d min', $minutes, 'ink-core' ), $minutes );
 	}
 
 	/**
@@ -725,58 +676,25 @@ final class Archive {
 	 * style targets `.wp-block-group`, never matched a bare `<li>` — mirrors the
 	 * same no-op fix already made in {@see \Ink\Training\Hub::cardHtml()}).
 	 *
-	 * @param array{title?:string, permalink?:string, author?:string, genre?:string, excerpt?:string, read_minutes?:int, image?:string} $card  The item.
+	 * @param array{title?:string, permalink?:string, author?:string, genre?:string, excerpt?:string, read_minutes?:int} $card  The item.
 	 * @param string                                                                                                                    $extra Optional extra CSS class.
 	 * @param string                                                                                                                    $audit Fidelity-audit id prefix (first card of each repeater only; '' = none).
 	 * @return string
 	 */
 	private static function cardHtml( array $card, string $extra = '', string $audit = '' ): string {
-		$class = 'ink-biblioteek__item ink-card' . ( '' !== $extra ? ' ' . $extra : '' );
-
-		$title     = (string) ( $card['title'] ?? '' );
-		$permalink = (string) ( $card['permalink'] ?? '' );
-		$author    = (string) ( $card['author'] ?? '' );
-		$genre     = (string) ( $card['genre'] ?? '' );
-		$excerpt   = (string) ( $card['excerpt'] ?? '' );
-		$image     = (string) ( $card['image'] ?? '' );
-		$read_time = self::readTimeLabel( (int) ( $card['read_minutes'] ?? 0 ) );
-
-		$image_html = '' !== $image
-			? '<div class="ink-biblioteek__item-beeld"' . self::auditAttr( $audit, '-image' ) . '>' . $image . '</div>'
-			: '';
-
-		$meta = '';
-
-		if ( '' !== $genre || '' !== $read_time ) {
-			$meta = '<div class="ink-biblioteek__item-meta"' . self::auditAttr( $audit, '-meta' ) . '>';
-
-			if ( '' !== $genre ) {
-				$meta .= '<span class="ink-biblioteek__genre ink-pill ink-tone-accent"' . self::auditAttr( $audit, '-badge' ) . '>' . esc_html( $genre ) . '</span>';
-			}
-
-			if ( '' !== $read_time ) {
-				$meta .= '<span class="ink-biblioteek__item-leestyd ink-meta"' . self::auditAttr( $audit, '-time' ) . '>' . self::icon( self::ICON_CLOCK )
-					. '<span>' . esc_html( $read_time ) . '</span></span>';
-			}
-
-			$meta .= '</div>';
-		}
-
-		$excerpt_html = '' !== $excerpt
-			? '<p class="ink-biblioteek__item-uittreksel"' . self::auditAttr( $audit, '-excerpt' ) . '>' . esc_html( $excerpt ) . '</p>'
-			: '';
-
-		return '<li class="' . esc_attr( $class ) . '"' . self::auditAttr( $audit, '' ) . '>'
-			. $image_html
-			. '<div class="ink-biblioteek__item-inhoud"' . self::auditAttr( $audit, '-body' ) . '>'
-			. $meta
-			. '<a class="ink-biblioteek__titel ink-heading-h3-card"' . self::auditAttr( $audit, '-title' ) . ' href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a>'
-			. $excerpt_html
-			. '<div class="ink-biblioteek__item-voet"' . self::auditAttr( $audit, '-footer' ) . '>'
-			. '<span class="ink-biblioteek__outeur"' . self::auditAttr( $audit, '-author' ) . '>' . esc_html( $author ) . '</span>'
-			. '<a class="ink-biblioteek__lees"' . self::auditAttr( $audit, '-read' ) . ' href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true">'
-			. esc_html__( 'Lees', 'ink-core' ) . self::icon( self::ICON_ARROW ) . '</a>'
-			. '</div></div></li>';
+		return WorkCard::html(
+			array(
+				'title'        => (string) ( $card['title'] ?? '' ),
+				'permalink'    => (string) ( $card['permalink'] ?? '' ),
+				'genre'        => (string) ( $card['genre'] ?? '' ),
+				'tone'         => 'ink-tone-accent',
+				'read_minutes' => (int) ( $card['read_minutes'] ?? 0 ),
+				'excerpt'      => (string) ( $card['excerpt'] ?? '' ),
+				'author'       => (string) ( $card['author'] ?? '' ),
+				'extra_class'  => $extra,
+				'audit'        => $audit,
+			)
+		);
 	}
 
 	/**
@@ -792,17 +710,5 @@ final class Archive {
 		$stamped = preg_replace( '/^<([a-z][a-z0-9]*)\b/i', '<$1 data-audit-id="' . esc_attr( $id ) . '"', $html, 1 );
 
 		return null !== $stamped ? $stamped : $html;
-	}
-
-	/**
-	 * The ` data-audit-id="{prefix}{suffix}"` attribute, or '' when no prefix is
-	 * given (every card but the first of its repeater). Pure.
-	 *
-	 * @param string $prefix The card's audit-id prefix, or ''.
-	 * @param string $suffix The element-role suffix ('' for the card itself).
-	 * @return string
-	 */
-	private static function auditAttr( string $prefix, string $suffix ): string {
-		return '' !== $prefix ? ' data-audit-id="' . esc_attr( $prefix . $suffix ) . '"' : '';
 	}
 }

@@ -418,6 +418,7 @@ final class SinglePage {
 					'genre'       => (string) ( $entry['type_label'] ?? '' ),
 					'type'        => (string) ( $entry['type'] ?? '' ),
 					'excerpt'     => (string) ( $entry['excerpt'] ?? '' ),
+					'read_minutes' => (int) ( $entry['read_minutes'] ?? 0 ),
 					'author'      => (string) ( $entry['author'] ?? '' ),
 					'audit'       => 0 === $index ? 'uitdaging-entry' : '',
 				)
@@ -516,7 +517,7 @@ final class SinglePage {
 	 * card-row shape is built in exactly one place.
 	 *
 	 * @param int $uitdaging_id The producing uitdaging post id.
-	 * @return list<array{title:string, permalink:string, type_label:string, excerpt:string, author:string, avatar_url:string}>
+	 * @return list<array{title:string, permalink:string, type_label:string, excerpt:string, author:string, avatar_url:string, read_minutes:int}>
 	 */
 	private static function resolveEntries( int $uitdaging_id ): array {
 		$query   = self::runQuery( self::entriesQueryArgs( $uitdaging_id ) );
@@ -537,6 +538,7 @@ final class SinglePage {
 					'type_label' => Terms::label( $post->post_type ),
 					'type'       => $post->post_type,
 					'excerpt'    => self::excerptFor( $post ),
+					'read_minutes' => \Ink\Content\WorkCard::minutesFromText( wp_strip_all_tags( (string) $post->post_content ) ),
 					'author'     => get_the_author_meta( 'display_name', $author_id ),
 					'avatar_url' => (string) get_avatar_url( $author_id, array( 'size' => 64 ) ),
 				);
@@ -587,6 +589,7 @@ final class SinglePage {
 				'title'     => get_the_title( $post ),
 				'permalink' => (string) get_permalink( $post ),
 				'excerpt'   => self::excerptFor( $post ),
+				'read_minutes' => \Ink\Content\WorkCard::minutesFromText( wp_strip_all_tags( (string) $post->post_content ) ),
 				'category'  => $category,
 				'author'    => (string) get_the_author_meta( 'display_name', (int) $post->post_author ),
 			);
@@ -598,10 +601,9 @@ final class SinglePage {
 	/**
 	 * The "Nuttig vir hierdie uitdaging" section. Pure — escaping only. Empty without cards.
 	 *
-	 * Cards reuse the Opleiding archive card classes (`ink-opleiding__item …`, styled
-	 * globally), laid out side by side by `ink-uitdaging__opleiding-lys`.
+	 * Cards are the shared work card ({@see \Ink\Content\WorkCard}), laid out side by side by `ink-uitdaging__opleiding-lys`.
 	 *
-	 * @param list<array{title:string, permalink:string, excerpt:string, category:string, author:string}> $cards       The picked entries.
+	 * @param list<array{title:string, permalink:string, excerpt:string, category:string, author:string, read_minutes?:int}> $cards       The picked entries.
 	 * @param string                                                                                       $archive_url The opleidings-afdeling URL ('' = no link).
 	 * @return string
 	 */
@@ -613,22 +615,16 @@ final class SinglePage {
 		$items = '';
 
 		foreach ( $cards as $card ) {
-			$pill = '' !== $card['category']
-				? '<div class="ink-opleiding__item-meta"><span class="ink-opleiding__item-pil ink-pill ink-tone-accent">' . esc_html( $card['category'] ) . '</span></div>'
-				: '';
-
-			$excerpt = '' !== $card['excerpt']
-				? '<p class="ink-opleiding__item-uittreksel">' . esc_html( $card['excerpt'] ) . '</p>'
-				: '';
-
-			$items .= '<li class="ink-opleiding__item ink-card">'
-				. '<div class="ink-opleiding__item-inhoud">'
-				. $pill
-				. '<a class="ink-opleiding__titel ink-heading-h3-card" href="' . esc_url( $card['permalink'] ) . '">' . esc_html( $card['title'] ) . '</a>'
-				. $excerpt
-				. '<div class="ink-opleiding__item-voet">'
-				. '<span class="ink-opleiding__outeur">' . esc_html( $card['author'] ) . '</span>'
-				. '</div></div></li>';
+			$items .= \Ink\Content\WorkCard::html(
+				array(
+					'title'        => $card['title'],
+					'permalink'    => $card['permalink'],
+					'genre'        => $card['category'],
+					'read_minutes' => (int) ( $card['read_minutes'] ?? 0 ),
+					'excerpt'      => $card['excerpt'],
+					'author'       => $card['author'],
+				)
+			);
 		}
 
 		$link = '' !== $archive_url

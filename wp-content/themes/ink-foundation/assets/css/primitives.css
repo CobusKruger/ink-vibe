@@ -771,8 +771,8 @@
 
 /* Work card (WorkCard component, owner ruling 2026-11-16): the one card for a piece of writing,
    built on the archive card (Biblioteek, Opleiding, Uitdagings, writer page). Body padding sits on
-   the inner div, not the card. Rendered by `Ink\Content\WorkCard`. The older per-page copies
-   (`ink-biblioteek__item`, `ink-opleiding__item`, ...) migrate onto this. */
+   the inner div, not the card. Rendered by `Ink\Content\WorkCard`; every listing of writing
+   (Tuis, Ontdek, Biblioteek, Opleiding, Uitdaging, Uitslae, the profile and the writer page) uses it. */
 .ink-work-card {
 	display: flex;
 	flex-direction: column;
@@ -846,6 +846,25 @@
 	font-size: var(--wp--preset--font-size--xs);
 	font-style: italic;
 	line-height: 1rem;
+}
+
+a.ink-work-card__outeur {
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+
+a.ink-work-card__outeur:hover,
+a.ink-work-card__outeur:focus-visible {
+	color: var(--wp--preset--color--primary);
+}
+
+/* A row of the card's own actions (the writer's pin and edit buttons) under the footer. */
+.ink-work-card__aksies {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8) var(--wp--preset--spacing--s-16);
+	margin-top: var(--wp--preset--spacing--s-12);
 }
 
 .ink-work-card__lees {
@@ -3355,4 +3374,186 @@ a.ink-link--ink:hover {
 	.ink-photo:hover {
 		transform: none;
 	}
+}
+
+/* ==========================================================================
+   Image crop (shared): `ink-foto-veld` form row + `ink-crop` dialog.
+   One component for the profile photo (round 1:1) and the cover image (wide 3:1);
+   only the frame differs. Board: "My profiel · Foto en omslag"; script:
+   assets/js/image-crop.js.
+   ========================================================================== */
+
+.ink-foto-veld {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+.ink-foto-veld__voorskou {
+	flex-shrink: 0;
+	overflow: hidden;
+	background-color: var(--wp--preset--color--muted);
+	background-size: cover;
+	background-position: center;
+	border: 1px solid var(--wp--preset--color--border);
+}
+
+.ink-foto-veld__voorskou img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ink-foto-veld__voorskou--rond {
+	width: 64px;
+	height: 64px;
+	border-radius: var(--wp--custom--radius--full);
+}
+
+.ink-foto-veld__voorskou--breed {
+	width: 144px;
+	height: 48px;
+	border-radius: var(--wp--custom--radius--md);
+}
+
+.ink-foto-veld__tekst {
+	flex: 1;
+	min-width: 0;
+}
+
+.ink-foto-veld__etiket,
+.ink-foto-veld__wenk {
+	margin: 0;
+}
+
+.ink-foto-veld__etiket {
+	font-weight: 600;
+}
+
+.ink-foto-veld__wenk {
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-foto-veld__aksies {
+	flex-shrink: 0;
+}
+
+/* The dialog overlay (a modal above the edit-profile modal, z-index 100). */
+.ink-crop-dialoog {
+	position: fixed;
+	inset: 0;
+	z-index: 110;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--wp--preset--spacing--s-16);
+}
+
+.ink-crop-dialoog__agtergrond {
+	position: absolute;
+	inset: 0;
+	background-color: color-mix(in srgb, var(--wp--preset--color--ink-text) 40%, transparent);
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+}
+
+.ink-crop {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 32rem;
+	max-height: calc(100vh - 2rem);
+	overflow-y: auto;
+}
+
+.ink-crop__titel {
+	margin: 0 0 var(--wp--preset--spacing--s-4);
+}
+
+.ink-crop__wenk {
+	margin: 0 0 var(--wp--preset--spacing--s-16);
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}
+
+/* Stage: the picture is its background, panned and zoomed by the script. */
+.ink-crop__verhoog {
+	position: relative;
+	height: 280px;
+	overflow: hidden;
+	border-radius: var(--wp--custom--radius--lg);
+	background-color: var(--wp--preset--color--ink-text);
+	background-repeat: no-repeat;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+}
+
+.ink-crop__verhoog.is-sleep {
+	cursor: grabbing;
+}
+
+.ink-crop__verhoog--breed {
+	height: 200px;
+}
+
+/* Frame: what is kept. The outside is dimmed by a huge spread shadow. */
+.ink-crop__raam {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	box-sizing: border-box;
+	pointer-events: none;
+	border: 2px solid var(--wp--preset--color--surface);
+	box-shadow: 0 0 0 999px color-mix(in srgb, var(--wp--preset--color--ink-text) 55%, transparent);
+}
+
+.ink-crop__raam--rond {
+	width: 220px;
+	height: 220px;
+	border-radius: var(--wp--custom--radius--full);
+}
+
+/* 3:1 with a faint thirds guide. */
+.ink-crop__raam--breed {
+	width: calc(100% - 32px);
+	aspect-ratio: 3 / 1;
+	border-radius: var(--wp--custom--radius--md);
+	background-image: linear-gradient(to right, transparent calc(33.333% - 0.5px), color-mix(in srgb, var(--wp--preset--color--surface) 40%, transparent) calc(33.333% - 0.5px) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px) calc(66.666% - 0.5px), color-mix(in srgb, var(--wp--preset--color--surface) 40%, transparent) calc(66.666% - 0.5px) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px));
+}
+
+.ink-crop__beheer {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-12);
+	margin-top: var(--wp--preset--spacing--s-16);
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-crop__beheer input[type="range"] {
+	flex: 1;
+	accent-color: var(--wp--preset--color--primary);
+}
+
+.ink-crop__aksies {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+	margin-top: var(--wp--preset--spacing--s-24);
+}
+
+.ink-crop__verwyder {
+	margin-right: auto;
+}
+
+.ink-crop__status {
+	margin: var(--wp--preset--spacing--s-8) 0 0;
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--danger);
+	text-align: right;
 }

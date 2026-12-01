@@ -62,7 +62,7 @@ test( 'toHtml renders the H2 + a matching "Nuwe bydrae" button', function (): vo
 	expect( $html )->toContain( 'https://ink.test/skryf/' );
 } );
 
-test( 'toHtml renders one unified row per own work: type, always "Gepubliseer", date, read count, pin toggle, view + edit actions', function (): void {
+test( 'toHtml renders one unified row per own work: work card (title link, genre pill, date), read count, pin toggle, edit action', function (): void {
 	$html = BydraesSurface::toHtml(
 		array(
 			array(
@@ -83,13 +83,13 @@ test( 'toHtml renders one unified row per own work: type, always "Gepubliseer", 
 	expect( $html )->toContain( 'ink-bydraes__lys' );
 	expect( $html )->toContain( 'Vlerke' );
 	expect( $html )->toContain( 'Gedig' );
-	expect( $html )->toContain( 'Gepubliseer' );
+	expect( $html )->toContain( 'ink-work-card' );
+	expect( $html )->toContain( 'ink-work-card__aksies' );
 	expect( $html )->not->toContain( 'Konsep' );
 	expect( $html )->toContain( '3 September 2026' );
 	expect( $html )->toContain( '12 lesers' );
 	expect( $html )->toContain( 'https://ink.test/vlerke/' );
 	expect( $html )->toContain( 'https://ink.test/wp-admin/post.php?post=7&action=edit' );
-	expect( $html )->toContain( '>Sien<' );
 	expect( $html )->toContain( '>Wysig<' );
 
 	// The pin toggle is PinnedWorksManager::toggleHtml() verbatim — same markup
@@ -176,6 +176,9 @@ function ink_bydraes_stage_query( array $works ): void {
 		}
 	);
 	Functions\when( 'get_post_type' )->alias( static fn ( $post ) => $post->post_type );
+	Functions\when( 'has_excerpt' )->justReturn( false );
+	Functions\when( 'wp_strip_all_tags' )->returnArg( 1 );
+	Functions\when( 'wp_trim_words' )->returnArg( 1 );
 	Functions\when( 'get_post_time' )->justReturn( 1757116800 );
 	Functions\when( 'date_i18n' )->alias( static fn ( $format, $ts ) => 'DATE:' . $ts );
 	Functions\when( 'get_option' )->justReturn( 'j F Y' );

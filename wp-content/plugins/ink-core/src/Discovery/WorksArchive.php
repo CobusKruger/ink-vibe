@@ -11,6 +11,7 @@ namespace Ink\Discovery;
 
 use Ink\Challenges\Api as WinnersApi;
 use Ink\Content\PostTypes;
+use Ink\Content\WorkCard;
 use Ink\Engagement\Api as EngagementApi;
 use Ink\Kernel\ArchiveRender;
 use Ink\Kernel\QaFixture;
@@ -533,169 +534,35 @@ final class WorksArchive {
 	// --- Lucide inner-SVG paths (§0.9 — emitted inline by the block PHP), mirroring
 	// {@see \Ink\Discovery\FeaturedStream}'s icon set. ---
 
-	private const ICON_CLOCK       = '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
-	private const ICON_HEART       = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>';
-	private const ICON_MESSAGE     = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>';
 	private const ICON_FEATHER     = '<path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/>';
 	private const ICON_BOOK_OPEN   = '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>';
 	private const ICON_SCROLL_TEXT = '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>';
 
 	/**
-	 * One works-archive card. Pure — formatters + escaping only. Mirrors
-	 * {@see \Ink\Discovery\FeaturedStream::cardHtml()}'s meta-top/footer shape
-	 * (category pill + read-time, author avatar + name, Heart/MessageCircle
-	 * counts) so the Ontdek card and the Tuisblad featured card read identically.
+	 * One works-archive card: the shared work card ({@see WorkCard}), with the post type as the
+	 * genre pill and its tone. Pure — formatters + escaping only.
 	 *
 	 * @param array<array-key, mixed> $card  The card row.
 	 * @param bool                    $audit Stamp the fidelity-audit join keys (first card only).
 	 * @return string
 	 */
 	private static function cardHtml( array $card, bool $audit = false ): string {
-		$base    = 'ink-ontdek-werke';
-		$title   = (string) ( $card['title'] ?? '' );
-		$url     = (string) ( $card['permalink'] ?? '' );
-		$excerpt = (string) ( $card['excerpt'] ?? '' );
+		$type = (string) ( $card['type'] ?? '' );
 
-		$html = '<li class="' . esc_attr( $base . '__item ink-card' ) . '"' . self::auditAttr( 'stories-card', $audit ) . '>'
-			. '<div class="' . esc_attr( $base . '__meta-top' ) . '"' . self::auditAttr( 'stories-card-meta', $audit ) . '>'
-			. self::typePillHtml( $base, (string) ( $card['type'] ?? '' ), $audit );
-
-		$read_time = ReadingTime::label( (int) ( $card['read_minutes'] ?? 0 ) );
-
-		if ( '' !== $read_time ) {
-			$html .= '<span class="' . esc_attr( $base . '__leestyd ink-meta' ) . '"' . self::auditAttr( 'stories-card-time', $audit ) . '>'
-				. self::icon( self::ICON_CLOCK, $audit ? 'stories-card-time-icon' : '' )
-				. '<span>' . esc_html( $read_time ) . '</span>'
-				. '</span>';
-		}
-
-		$html .= '</div>'
-			. '<a class="' . esc_attr( $base . '__title ink-heading-h3-card' ) . '"' . self::auditAttr( 'stories-card-title', $audit ) . ' href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>';
-
-		if ( '' !== $excerpt ) {
-			$html .= '<p class="' . esc_attr( $base . '__uittreksel' ) . '"' . self::auditAttr( 'stories-card-excerpt', $audit ) . '>' . esc_html( $excerpt ) . '</p>';
-		}
-
-		$html .= '<div class="' . esc_attr( $base . '__voet' ) . '"' . self::auditAttr( 'stories-card-footer', $audit ) . '>'
-			. self::authorHtml( $base, $card, $audit )
-			. self::countsHtml( $base, $card, $audit )
-			. '</div></li>';
-
-		return $html;
-	}
-
-	/**
-	 * The card's type pill — the shared primitives.css pill with the same
-	 * per-type tone as the reading pages (sage `gedig` / brand-orange `storie` /
-	 * grey `artikel`), not a bespoke Ontdek-only style. Pure.
-	 *
-	 * Direct product-owner instruction (Theme-Fidelity fourth-pass re-audit,
-	 * Ontdek page, 2026-09-05, item #7): "The excerpt cards must use pills that
-	 * match the reading pages: sage for poems, brand orange for stories and
-	 * gray for articles." Before this fix `.ink-ontdek-werke__type` hardcoded
-	 * `color: primary` (orange) for every type — Storie was already correct by
-	 * accident, Gedig and Artikel were not. The tone classes (`ink-tone-*`) are
-	 * the same ones the reading-page badges use, so the two surfaces cannot drift
-	 * apart. Any type outside the three readable ones gets the pill's default tone.
-	 *
-	 * @param string $base  The BEM base class.
-	 * @param string $type  The bydrae post type (`gedig`/`storie`/`artikel`), or ''.
-	 * @param bool   $audit Stamp the fidelity-audit join key (first card only).
-	 * @return string
-	 */
-	private static function typePillHtml( string $base, string $type, bool $audit = false ): string {
-		// The one filled pill (primitives.css) in the genre tone (Gedig sage, Storie slate blue,
-		// Artikel dusty plum; owner ruling 2026-11-16).
-		$classes = $base . '__type ink-pill';
-
-		switch ( $type ) {
-			case PostTypes::GEDIG:
-				$classes .= ' ink-tone-gedigte';
-				break;
-			case PostTypes::STORIE:
-				$classes .= ' ink-tone-stories';
-				break;
-			case PostTypes::ARTIKEL:
-				$classes .= ' ink-tone-artikels';
-				break;
-		}
-
-		return '<span class="' . esc_attr( $classes ) . '"' . self::auditAttr( 'stories-card-pill', $audit ) . '>' . esc_html( Terms::label( $type ) ) . '</span>';
-	}
-
-	/**
-	 * The card's author (avatar + name). Pure.
-	 *
-	 * @param string                  $base  The BEM base class.
-	 * @param array<array-key, mixed> $card  The card row.
-	 * @param bool                    $audit Stamp the fidelity-audit join keys (first card only).
-	 * @return string
-	 */
-	private static function authorHtml( string $base, array $card, bool $audit = false ): string {
-		$author = (string) ( $card['author'] ?? '' );
-		$avatar = (string) ( $card['avatar_url'] ?? '' );
-
-		$html = '<div class="' . esc_attr( $base . '__author' ) . '"' . self::auditAttr( 'stories-card-author', $audit ) . '>';
-
-		if ( '' !== $avatar ) {
-			$html .= '<img class="' . esc_attr( $base . '__foto ink-avatar ink-avatar--28' ) . '"' . self::auditAttr( 'stories-card-avatar', $audit ) . ' src="' . esc_url( $avatar ) . '" '
-				. 'alt="' . esc_attr( $author ) . '" width="28" height="28" loading="lazy" decoding="async" />';
-		}
-
-		if ( '' !== $author ) {
-			$html .= ArchiveRender::authorLabel( $base . '__author-naam', $author, (string) ( $card['author_url'] ?? '' ), self::auditAttr( 'stories-card-author-name', $audit ) );
-		}
-
-		return $html . '</div>';
-	}
-
-	/**
-	 * The card's Heart / MessageCircle engagement counts. Pure.
-	 *
-	 * @param string                  $base  The BEM base class.
-	 * @param array<array-key, mixed> $card  The card row.
-	 * @param bool                    $audit Stamp the fidelity-audit join keys (first card only).
-	 * @return string
-	 */
-	private static function countsHtml( string $base, array $card, bool $audit = false ): string {
-		$hart_count     = (int) ( $card['hart_count'] ?? 0 );
-		$response_count = (int) ( $card['response_count'] ?? 0 );
-
-		return '<div class="' . esc_attr( $base . '__tellers' ) . '"' . self::auditAttr( 'stories-card-stats', $audit ) . '>'
-			. self::countHtml( $base, self::ICON_HEART, $hart_count, EngagementApi::hartjieCountLabel( $hart_count ), $audit )
-			. self::countHtml( $base, self::ICON_MESSAGE, $response_count, self::responseCountLabel( $response_count ) )
-			. '</div>';
-	}
-
-	/**
-	 * One engagement count: an aria-hidden icon + visible number, the whole span
-	 * carrying the full verb-less accessible label. Pure.
-	 *
-	 * @param string $base  The BEM base class.
-	 * @param string $icon  The Lucide inner-SVG paths.
-	 * @param int    $count The count value.
-	 * @param string $label The full accessible label.
-	 * @param bool   $audit Stamp the fidelity-audit join keys (first count of the first card only).
-	 * @return string
-	 */
-	private static function countHtml( string $base, string $icon, int $count, string $label, bool $audit = false ): string {
-		return '<span class="' . esc_attr( $base . '__teller ink-meta' ) . '"' . self::auditAttr( 'stories-card-stat', $audit ) . ' aria-label="' . esc_attr( $label ) . '">'
-			. self::icon( $icon, $audit ? 'stories-card-stat-icon' : '' )
-			. '<span aria-hidden="true">' . esc_html( (string) $count ) . '</span>'
-			. '</span>';
-	}
-
-	/**
-	 * The verb-less Gemeenskapsreaksie-count label (MessageCircle). Pure. Mirrors
-	 * {@see \Ink\Discovery\FeaturedStream::responseCountLabel()}.
-	 *
-	 * @param int $n The response count.
-	 * @return string
-	 */
-	private static function responseCountLabel( int $n ): string {
-		$label = 1 === $n ? Terms::label( 'gemeenskapsreaksie' ) : Terms::label( 'gemeenskapsreaksie_plural' );
-
-		return (string) $n . ' ' . $label;
+		return WorkCard::html(
+			array(
+				'title'        => (string) ( $card['title'] ?? '' ),
+				'permalink'    => (string) ( $card['permalink'] ?? '' ),
+				'genre'        => Terms::label( $type ),
+				'type'         => $type,
+				'read_minutes' => (int) ( $card['read_minutes'] ?? 0 ),
+				'excerpt'      => (string) ( $card['excerpt'] ?? '' ),
+				'author'       => (string) ( $card['author'] ?? '' ),
+				'author_url'   => (string) ( $card['author_url'] ?? '' ),
+				'avatar_url'   => (string) ( $card['avatar_url'] ?? '' ),
+				'audit'        => $audit ? 'stories-card' : '',
+			)
+		);
 	}
 
 	/**

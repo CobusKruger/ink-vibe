@@ -141,27 +141,27 @@ test( 'toHtml has no spanning card: every card is standard, and the grid is foll
 
 	expect( $html )->toContain( 'ink-uitgesoekte-bydraes__rooster' );
 	expect( $html )->not->toContain( '--uitgesoek' );
-	expect( substr_count( $html, '<article' ) )->toBe( 2 );
+	expect( substr_count( $html, '<li class="ink-card ink-work-card"' ) )->toBe( 2 );
 	expect( $html )->toContain( 'Leer verder' )->toContain( 'href="/opleiding/"' );
 	expect( strpos( $html, 'Leer verder' ) )->toBeGreaterThan( strpos( $html, 'Tweede' ) );
 } );
 
 // --- toHtml(): card content (§6) ---
 
-test( 'toHtml renders the card: pill, read-time, h3 title link, excerpt, avatar (alt) + author', function (): void {
+test( 'toHtml renders the shared work card: pill, read-time, title link, excerpt, avatar (alt) + author', function (): void {
 	$html = FeaturedStream::toHtml( array( ink_featured_item() ) );
 
 	// Category pill.
-	expect( $html )->toContain( 'ink-uitgesoekte-bydraes__pil' );
+	expect( $html )->toContain( 'ink-work-card__genre ink-pill' );
 	expect( $html )->toContain( 'Kortverhaal' );
 
 	// Read-time (ink-core-computed) — "8 min" with a Clock icon.
-	expect( $html )->toContain( 'ink-uitgesoekte-bydraes__leestyd' );
+	expect( $html )->toContain( 'ink-work-card__leestyd' );
 	expect( $html )->toContain( '8 min' );
 
-	// Title is an h3 (correct order under the section h2), linked to the work.
-	// The first card keeps the featured-lead fidelity-audit join key.
-	expect( $html )->toContain( '<h3 class="ink-uitgesoekte-bydraes__werk ink-heading-h3" data-audit-id="featured-lead-title"><a href="https://ink.test/storie/fluister">Fluister in die tuin</a></h3>' );
+	// The title is the work card's link to the work. The first card keeps the featured-lead
+	// fidelity-audit join key.
+	expect( $html )->toContain( '<a class="ink-work-card__titel ink-heading-h3-card" data-audit-id="featured-lead-title" href="https://ink.test/storie/fluister">Fluister in die tuin</a>' );
 
 	// Excerpt.
 	expect( $html )->toContain( 'Sy het die briewe' );
@@ -185,40 +185,15 @@ test( 'the category pill carries the genre tone keyed on the POST TYPE, not the 
 	foreach ( $tones as $type => $tone ) {
 		$html = FeaturedStream::toHtml( array( ink_featured_item( array( 'category_slug' => $type ) ) ) );
 
-		expect( $html )->toContain( 'ink-uitgesoekte-bydraes__pil ink-pill ' . $tone );
-		expect( $html )->not->toContain( '__pil--' );
+		expect( $html )->toContain( 'ink-work-card__genre ink-pill ' . $tone );
 	}
 
-	// An unknown / absent type degrades to the neutral base pill — never an
-	// unstyled `--skryfwerk` class and never a class built from unvalidated input.
+	// An unknown / absent type degrades to the neutral muted tone, never a class built from unvalidated input.
 	$unknown = FeaturedStream::toHtml( array( ink_featured_item( array( 'category_slug' => 'skryfwerk' ) ) ) );
-	expect( $unknown )->toContain( 'class="ink-uitgesoekte-bydraes__pil ink-pill"' );
-	expect( $unknown )->not->toContain( '__pil--' );
+	expect( $unknown )->toContain( 'ink-work-card__genre ink-pill ink-tone-muted' );
 
 	$absent = FeaturedStream::toHtml( array( ink_featured_item() ) );
-	expect( $absent )->toContain( 'class="ink-uitgesoekte-bydraes__pil ink-pill"' );
-	expect( $absent )->not->toContain( '__pil--' );
-} );
-
-test( 'toHtml renders verb-less engagement counts with full accessible labels (Heart = hartjies, MessageCircle = reaksies)', function (): void {
-	$html = FeaturedStream::toHtml( array( ink_featured_item( array( 'hart_count' => 342, 'response_count' => 12 ) ) ) );
-
-	// Heart count: verb-less number visible, full label on the accessible name.
-	expect( $html )->toContain( 'aria-label="342 hartjies"' );
-	expect( $html )->toContain( '>342<' );
-	expect( $html )->not->toContain( 'mense het gehou' ); // never vanity-framed.
-
-	// MessageCircle count: the controlled-vocabulary Gemeenskapsreaksie label.
-	expect( $html )->toContain( 'aria-label="12 Gemeenskapsreaksies"' );
-	expect( $html )->toContain( '>12<' );
-} );
-
-test( 'toHtml uses the singular hartjie/Gemeenskapsreaksie form for a count of one (_n)', function (): void {
-	$html = FeaturedStream::toHtml( array( ink_featured_item( array( 'hart_count' => 1, 'response_count' => 1 ) ) ) );
-
-	expect( $html )->toContain( 'aria-label="1 hartjie"' );
-	expect( $html )->not->toContain( '1 hartjies' );
-	expect( $html )->toContain( 'aria-label="1 Gemeenskapsreaksie"' );
+	expect( $absent )->toContain( 'ink-work-card__genre ink-pill ink-tone-muted' );
 } );
 
 // --- toHtml(): graceful sub-part omission (non-vacuous) ---
@@ -227,11 +202,11 @@ test( 'toHtml omits the read-time gracefully when a body is empty (0 min → no 
 	$html = FeaturedStream::toHtml( array( ink_featured_item( array( 'read_minutes' => 0 ) ) ) );
 
 	// Non-vacuous: the card still renders...
-	expect( $html )->toContain( 'ink-uitgesoekte-bydraes__kaart' );
+	expect( $html )->toContain( 'ink-work-card' );
 	expect( $html )->toContain( 'Fluister in die tuin' );
 
 	// ...but no read-time chip / "0 min" surfaces.
-	expect( $html )->not->toContain( 'ink-uitgesoekte-bydraes__leestyd' );
+	expect( $html )->not->toContain( 'ink-work-card__leestyd' );
 	expect( $html )->not->toContain( '0 min' );
 } );
 
@@ -242,6 +217,6 @@ test( 'toHtml omits the avatar gracefully when there is none (no empty img)', fu
 	expect( $html )->toContain( 'Elena Vasquez' );
 
 	// ...but no orphan <img> with an empty src.
-	expect( $html )->not->toContain( 'ink-uitgesoekte-bydraes__foto' );
+	expect( $html )->not->toContain( 'ink-work-card__foto' );
 	expect( $html )->not->toContain( 'src=""' );
 } );

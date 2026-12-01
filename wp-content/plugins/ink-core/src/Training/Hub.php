@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Ink\Training;
 
 use Ink\Content\PostTypes;
+use Ink\Content\WorkCard;
 use Ink\Content\Taxonomies;
 use Ink\Kernel\ArchiveRender;
 use Ink\Kernel\QaFixture;
@@ -122,21 +123,6 @@ final class Hub {
 	 * @var string
 	 */
 	private const ICON_SEARCH = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
-
-	/**
-	 * The decorative clock-icon path (read-time, mirrors Discovery\FeaturedStream).
-	 *
-	 * @var string
-	 */
-	private const ICON_CLOCK = '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
-
-	/**
-	 * The decorative arrow-icon path (card "Lees" affordance, mirrors
-	 * Challenges\CurrentChallenge's ICON_ARROW).
-	 *
-	 * @var string
-	 */
-	private const ICON_ARROW = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
 
 	/**
 	 * The decorative library-icon path (intro eyebrow badge; Lucide "library" glyph,
@@ -432,23 +418,6 @@ final class Hub {
 	}
 
 	/**
-	 * The Afrikaans read-time label for a minute count ("8 min"). Pure (formatter
-	 * only) — the invariant abbreviation doesn't inflect, mirroring
-	 * {@see \Ink\Discovery\ReadingTime::label()}.
-	 *
-	 * @param int $minutes The whole-minute estimate.
-	 * @return string e.g. "8 min". Empty string when there is no read-time.
-	 */
-	private static function readTimeLabel( int $minutes ): string {
-		if ( $minutes <= 0 ) {
-			return '';
-		}
-
-		/* translators: %d: the estimated reading time in whole minutes. */
-		return sprintf( _n( '%d min', '%d min', $minutes, 'ink-core' ), $minutes );
-	}
-
-	/**
 	 * A decorative inline Lucide icon (§0.9): 16px, currentColor, aria-hidden. Pure.
 	 * `$paths` is a trusted class-internal SVG literal (never user input). Mirrors
 	 * {@see \Ink\Discovery\FeaturedStream::icon()} (each module keeps its own copy —
@@ -725,48 +694,19 @@ final class Hub {
 	 * @return string
 	 */
 	private static function cardHtml( array $card, string $extra = '', string $audit = '' ): string {
-		$class = 'ink-opleiding__item ink-card' . ( '' !== $extra ? ' ' . $extra : '' );
-
-		$title     = (string) ( $card['title'] ?? '' );
-		$permalink = (string) ( $card['permalink'] ?? '' );
-		$author    = (string) ( $card['author'] ?? '' );
-		$excerpt   = (string) ( $card['excerpt'] ?? '' );
-		$category  = (string) ( $card['category'] ?? '' );
-		$read_time = self::readTimeLabel( (int) ( $card['read_minutes'] ?? 0 ) );
-
-		$meta = '';
-
-		if ( '' !== $category || '' !== $read_time ) {
-			$meta = '<div class="ink-opleiding__item-meta"' . self::auditAttr( $audit, '-meta' ) . '>';
-
-			if ( '' !== $category ) {
-				$meta .= '<span class="ink-opleiding__item-pil ink-pill ink-tone-accent"' . self::auditAttr( $audit, '-badge' ) . '>' . esc_html( $category ) . '</span>';
-			}
-
-			if ( '' !== $read_time ) {
-				$meta .= '<span class="ink-opleiding__item-leestyd ink-meta"' . self::auditAttr( $audit, '-time' ) . '>' . self::icon( self::ICON_CLOCK )
-					. '<span>' . esc_html( $read_time ) . '</span></span>';
-			}
-
-			$meta .= '</div>';
-		}
-
-		$excerpt_html = '' !== $excerpt
-			? '<p class="ink-opleiding__item-uittreksel"' . self::auditAttr( $audit, '-excerpt' ) . '>' . esc_html( $excerpt ) . '</p>'
-			: '';
-
-		// The body wrapper mirrors Lovable's `<Card>` › `<CardContent className="p-6">`
-		// (and Library\Archive's `__item-inhoud`), so the card itself carries no padding.
-		return '<li class="' . esc_attr( $class ) . '"' . self::auditAttr( $audit, '' ) . '>'
-			. '<div class="ink-opleiding__item-inhoud"' . self::auditAttr( $audit, '-body' ) . '>'
-			. $meta
-			. '<a class="ink-opleiding__titel ink-heading-h3-card"' . self::auditAttr( $audit, '-title' ) . ' href="' . esc_url( $permalink ) . '">' . esc_html( $title ) . '</a>'
-			. $excerpt_html
-			. '<div class="ink-opleiding__item-voet"' . self::auditAttr( $audit, '-footer' ) . '>'
-			. '<span class="ink-opleiding__outeur"' . self::auditAttr( $audit, '-author' ) . '>' . esc_html( $author ) . '</span>'
-			. '<a class="ink-opleiding__lees"' . self::auditAttr( $audit, '-read' ) . ' href="' . esc_url( $permalink ) . '" tabindex="-1" aria-hidden="true">'
-			. esc_html__( 'Lees', 'ink-core' ) . self::icon( self::ICON_ARROW ) . '</a>'
-			. '</div></div></li>';
+		return WorkCard::html(
+			array(
+				'title'        => (string) ( $card['title'] ?? '' ),
+				'permalink'    => (string) ( $card['permalink'] ?? '' ),
+				'genre'        => (string) ( $card['category'] ?? '' ),
+				'tone'         => 'ink-tone-accent',
+				'read_minutes' => (int) ( $card['read_minutes'] ?? 0 ),
+				'excerpt'      => (string) ( $card['excerpt'] ?? '' ),
+				'author'       => (string) ( $card['author'] ?? '' ),
+				'extra_class'  => $extra,
+				'audit'        => $audit,
+			)
+		);
 	}
 
 	/**
@@ -782,17 +722,5 @@ final class Hub {
 		$stamped = preg_replace( '/^<([a-z][a-z0-9]*)\b/i', '<$1 data-audit-id="' . esc_attr( $id ) . '"', $html, 1 );
 
 		return null !== $stamped ? $stamped : $html;
-	}
-
-	/**
-	 * The ` data-audit-id="{prefix}{suffix}"` attribute, or '' when no prefix is
-	 * given (every card but the first of its repeater). Pure.
-	 *
-	 * @param string $prefix The card's audit-id prefix, or ''.
-	 * @param string $suffix The element-role suffix ('' for the card itself).
-	 * @return string
-	 */
-	private static function auditAttr( string $prefix, string $suffix ): string {
-		return '' !== $prefix ? ' data-audit-id="' . esc_attr( $prefix . $suffix ) . '"' : '';
 	}
 }

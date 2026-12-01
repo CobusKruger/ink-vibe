@@ -11,6 +11,7 @@ namespace Ink\Discovery;
 
 use Ink\Content\PostTypes;
 use Ink\Content\Taxonomies;
+use Ink\Content\WorkCard;
 use Ink\Engagement\Api as EngagementApi;
 use Ink\I18n\Terms;
 use Ink\Kernel\QaFixture;
@@ -90,9 +91,6 @@ final class FeaturedStream {
 
 	// --- Lucide inner-SVG paths (§0.9 — emitted inline by the block PHP). ---
 
-	private const ICON_CLOCK   = '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
-	private const ICON_HEART   = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>';
-	private const ICON_MESSAGE = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>';
 
 	/**
 	 * Register the server-rendered block.
@@ -314,13 +312,13 @@ final class FeaturedStream {
 		$audit_prefixes = array( 'featured-lead', 'featured-card' ); // Both are standard cards now; see MAX_ITEMS.
 
 		foreach ( $rows as $index => $item ) {
-			$cards .= self::cardHtml( $item, false, $audit_prefixes[ $index ] ?? '' );
+			$cards .= self::cardHtml( $item, $audit_prefixes[ $index ] ?? '' );
 		}
 
 		return '<section class="' . esc_attr( $base . ' alignfull ink-band' ) . '" data-audit-id="featured" aria-labelledby="' . esc_attr( $title_id ) . '">'
 			. '<div class="' . esc_attr( $base . '__houer ink-container' ) . '" data-audit-id="featured-container">'
 			. $header
-			. '<div class="' . esc_attr( $base . '__rooster' ) . '" data-audit-id="featured-grid">' . $cards . '</div>'
+			. '<ul class="' . esc_attr( $base . '__rooster' ) . '" data-audit-id="featured-grid">' . $cards . '</ul>'
 			. '<a class="' . esc_attr( $base . '__alles-mobiel ink-link' ) . '" data-audit-id="featured-all-link-mobile" href="' . esc_url( self::allWorksUrl() ) . '">'
 			. esc_html( Terms::label( 'sien_alle_werke' ) ) . ' →</a>'
 			. '<div class="' . esc_attr( $base . '__verder' ) . '">'
@@ -330,202 +328,28 @@ final class FeaturedStream {
 	}
 
 	/**
-	 * One featured-work card (§6). Pure — formatters + escaping only.
+	 * One featured-work card: the shared work card ({@see WorkCard}), with the first genre term
+	 * (else the type label) as the pill and the post type for its tone. Pure.
 	 *
-	 * The featured (first) card carries a `--uitgesoek` modifier (spans two columns,
-	 * larger title/excerpt — styled by the theme). Card title is an `h3` (correct
-	 * order under the section `h2`). Counts are verb-less (the icon does the verb):
-	 * the visible glyph is `aria-hidden` and the count carries the full accessible
-	 * label ("342 hartjies") so assistive tech reads it in full.
-	 *
-	 * @param array<array-key, mixed> $item     The card row.
-	 * @param bool                    $featured Whether this is the featured (spanning) card.
-	 * @param string                  $aid      The fidelity-audit id prefix, or '' for none.
-	 * @return string
-	 */
-	private static function cardHtml( array $item, bool $featured, string $aid = '' ): string {
-		$base    = 'ink-uitgesoekte-bydraes';
-		$classes = $base . '__kaart ink-card--feature' . ( $featured ? ' ' . $base . '__kaart--uitgesoek' : '' );
-		// Primitives: the spanning card's title is `heading h2-block`, a standard card's `h3-card`.
-		$title_role = $featured ? 'ink-heading-h2-block' : 'ink-heading-h3';
-
-		$title    = (string) ( $item['title'] ?? '' );
-		$url      = (string) ( $item['url'] ?? '' );
-		$category = (string) ( $item['category'] ?? '' );
-		$type     = (string) ( $item['category_slug'] ?? '' );
-		$excerpt  = (string) ( $item['excerpt'] ?? '' );
-
-		$title_html = '' !== $url
-			? '<a href="' . esc_url( $url ) . '">' . esc_html( $title ) . '</a>'
-			: esc_html( $title );
-
-		$out = '<article class="' . esc_attr( $classes ) . '"' . self::auditId( $aid ) . '>'
-			. '<div class="' . esc_attr( $base . '__kaart-inhoud' ) . '"' . self::auditId( $aid, 'body' ) . '>'
-			. self::metaTopHtml( $base, $category, $type, (int) ( $item['read_minutes'] ?? 0 ), $aid )
-			. '<h3 class="' . esc_attr( $base . '__werk ' . $title_role ) . '"' . self::auditId( $aid, 'title' ) . '>' . $title_html . '</h3>';
-
-		if ( '' !== $excerpt ) {
-			$out .= '<p class="' . esc_attr( $base . '__uittreksel' ) . '"' . self::auditId( $aid, 'excerpt' ) . '>' . esc_html( $excerpt ) . '</p>';
-		}
-
-		$out .= self::footerHtml( $base, $item, $aid );
-
-		return $out . '</div></article>';
-	}
-
-	/**
-	 * The card's top meta row: category pill + read-time (Clock icon + "N min"). Pure.
-	 *
-	 * The pill is the single filled `ink-pill` plus the genre tone class (`ink-tone-gedigte` /
-	 * `-stories` / `-artikels`), keyed on the POST TYPE, not on the pill's visible text:
-	 * {@see categoryLabel()} prefers the first `genre` TERM name, which is editorial free text
-	 * and cannot be matched reliably. Only the three known reader-facing bydrae types get a
-	 * tone; anything else (including a filter-seam row that supplies no type) falls through to
-	 * the base pill.
-	 *
-	 * @param string $base     The BEM base class.
-	 * @param string $category The category (genre) label.
-	 * @param string $type     The bydrae post type (`gedig`/`storie`/`artikel`), or ''.
-	 * @param int    $minutes  The read-time in whole minutes.
-	 * @param string $aid      The fidelity-audit id prefix, or '' for none.
-	 * @return string
-	 */
-	private static function metaTopHtml( string $base, string $category, string $type, int $minutes, string $aid = '' ): string {
-		// Lovable's row is a plain flex layout (no type of its own): layout in home.css.
-		$out = '<div class="' . esc_attr( $base . '__meta-top' ) . '"' . self::auditId( $aid, 'meta' ) . '>';
-
-		if ( '' !== $category ) {
-			$pil_classes = $base . '__pil ink-pill';
-
-			if ( in_array( $type, PostTypes::readableTypes(), true ) ) {
-				$pil_classes .= ' ' . self::pillTone( $type );
-			}
-
-			$out .= '<span class="' . esc_attr( $pil_classes ) . '"' . self::auditId( $aid, 'pill' ) . '>' . esc_html( $category ) . '</span>';
-		}
-
-		$read_time = ReadingTime::label( $minutes );
-
-		if ( '' !== $read_time ) {
-			$out .= '<span class="' . esc_attr( $base . '__leestyd ink-meta' ) . '"' . self::auditId( $aid, 'time' ) . '>'
-				. self::icon( self::ICON_CLOCK )
-				. '<span>' . esc_html( $read_time ) . '</span>'
-				. '</span>';
-		}
-
-		return $out . '</div>';
-	}
-
-	/**
-	 * The genre tone class for a bydrae type's pill (sage / slate blue / dusty plum), matching
-	 * the reading pages' type badge. Pure.
-	 *
-	 * @param string $type The bydrae post type.
-	 * @return string
-	 */
-	private static function pillTone( string $type ): string {
-		$tones = array(
-			'gedig'   => 'ink-tone-gedigte',
-			'storie'  => 'ink-tone-stories',
-			'artikel' => 'ink-tone-artikels',
-		);
-
-		return $tones[ $type ] ?? '';
-	}
-
-	/**
-	 * The card footer: author (avatar + name) + the Heart / MessageCircle counts. Pure.
-	 *
-	 * @param string                  $base The BEM base class.
 	 * @param array<array-key, mixed> $item The card row.
 	 * @param string                  $aid  The fidelity-audit id prefix, or '' for none.
 	 * @return string
 	 */
-	private static function footerHtml( string $base, array $item, string $aid = '' ): string {
-		$author = (string) ( $item['author'] ?? '' );
-		$avatar = (string) ( $item['avatar_url'] ?? '' );
-
-		$author_html = '<div class="' . esc_attr( $base . '__outeur' ) . '"' . self::auditId( $aid, 'author' ) . '>';
-
-		if ( '' !== $avatar ) {
-			// Avatar alt falls back to the author name so it is never empty (a11y).
-			$author_html .= '<img class="' . esc_attr( $base . '__foto ink-avatar ink-avatar--32' ) . '"' . self::auditId( $aid, 'avatar' ) . ' src="' . esc_url( $avatar ) . '" '
-				. 'alt="' . esc_attr( $author ) . '" width="32" height="32" loading="lazy" decoding="async" />';
-		}
-
-		if ( '' !== $author ) {
-			// MECHANISM (accepted, maps/tuis.csv): Lovable's whole card is one link and the
-			// name a plain span. Here the name keeps its profile link (the archive cards'
-			// author link), in the text colour, above the title's whole-card link (home.css).
-			$author_url   = (string) ( $item['author_url'] ?? '' );
-			$author_html .= '' === $author_url
-				? '<span class="' . esc_attr( $base . '__outeur-naam' ) . '"' . self::auditId( $aid, 'author-name' ) . '>' . esc_html( $author ) . '</span>'
-				: '<a class="' . esc_attr( $base . '__outeur-naam' ) . '"' . self::auditId( $aid, 'author-name' ) . ' href="' . esc_url( $author_url ) . '">' . esc_html( $author ) . '</a>';
-		}
-
-		$author_html .= '</div>';
-
-		$hart_count     = (int) ( $item['hart_count'] ?? 0 );
-		$response_count = (int) ( $item['response_count'] ?? 0 );
-
-		$counts = '<div class="' . esc_attr( $base . '__tellers' ) . '"' . self::auditId( $aid, 'stats' ) . '>'
-			. self::countHtml( $base, self::ICON_HEART, $hart_count, EngagementApi::hartjieCountLabel( $hart_count ), self::auditId( $aid, 'stat' ) )
-			. self::countHtml( $base, self::ICON_MESSAGE, $response_count, self::responseCountLabel( $response_count ) )
-			. '</div>';
-
-		return '<div class="' . esc_attr( $base . '__voet' ) . '"' . self::auditId( $aid, 'footer' ) . '>' . $author_html . $counts . '</div>';
-	}
-
-	/**
-	 * One engagement count: an aria-hidden icon + visible number, the whole span
-	 * carrying the full verb-less accessible label. Pure.
-	 *
-	 * @param string $base  The BEM base class.
-	 * @param string $icon  The Lucide inner-SVG paths.
-	 * @param int    $count The count value.
-	 * @param string $label The full accessible label (e.g. "342 hartjies").
-	 * @param string $audit A pre-built ` data-audit-id` attribute, or ''.
-	 * @return string
-	 */
-	private static function countHtml( string $base, string $icon, int $count, string $label, string $audit = '' ): string {
-		return '<span class="' . esc_attr( $base . '__teller ink-meta ink-meta--sm' ) . '"' . $audit . ' aria-label="' . esc_attr( $label ) . '">'
-			. self::icon( $icon )
-			. '<span aria-hidden="true">' . esc_html( (string) $count ) . '</span>'
-			. '</span>';
-	}
-
-	/**
-	 * The verb-less Gemeenskapsreaksie-count label (MessageCircle). Pure.
-	 *
-	 * Uses the controlled-vocabulary `gemeenskapsreaksie(_plural)` labels from the
-	 * {@see Terms} registry — the same single source {@see \Ink\Engagement\ResponsesList}
-	 * uses for its heading, so the count reads identically everywhere (e.g.
-	 * "1 Gemeenskapsreaksie" / "12 Gemeenskapsreaksies").
-	 *
-	 * @param int $n The response count.
-	 * @return string
-	 */
-	private static function responseCountLabel( int $n ): string {
-		$label = 1 === $n ? Terms::label( 'gemeenskapsreaksie' ) : Terms::label( 'gemeenskapsreaksie_plural' );
-
-		return (string) $n . ' ' . $label;
-	}
-
-	/**
-	 * A ` data-audit-id="<prefix>[-<role>]"` attribute (leading space) — the
-	 * fidelity-audit join key (docs/fidelity-remediation/README.md R3) — or '' when
-	 * the card carries no audit prefix. Pure.
-	 *
-	 * @param string $prefix The card's audit-id prefix ('' = not audited).
-	 * @param string $role   The element role suffix, or '' for the card itself.
-	 * @return string
-	 */
-	private static function auditId( string $prefix, string $role = '' ): string {
-		if ( '' === $prefix ) {
-			return '';
-		}
-
-		return ' data-audit-id="' . esc_attr( '' === $role ? $prefix : $prefix . '-' . $role ) . '"';
+	private static function cardHtml( array $item, string $aid = '' ): string {
+		return WorkCard::html(
+			array(
+				'title'        => (string) ( $item['title'] ?? '' ),
+				'permalink'    => (string) ( $item['url'] ?? '' ),
+				'genre'        => (string) ( $item['category'] ?? '' ),
+				'type'         => (string) ( $item['category_slug'] ?? '' ),
+				'read_minutes' => (int) ( $item['read_minutes'] ?? 0 ),
+				'excerpt'      => (string) ( $item['excerpt'] ?? '' ),
+				'author'       => (string) ( $item['author'] ?? '' ),
+				'author_url'   => (string) ( $item['author_url'] ?? '' ),
+				'avatar_url'   => (string) ( $item['avatar_url'] ?? '' ),
+				'audit'        => $aid,
+			)
+		);
 	}
 
 	/**
@@ -544,18 +368,5 @@ final class FeaturedStream {
 	 */
 	private static function trainingUrl(): string {
 		return home_url( '/opleiding/' );
-	}
-
-	/**
-	 * A decorative inline Lucide icon (§0.9): 16px, currentColor, aria-hidden. Pure.
-	 * `$paths` is a trusted class-internal SVG literal (never user input).
-	 *
-	 * @param string $paths The inner SVG markup.
-	 * @return string
-	 */
-	private static function icon( string $paths ): string {
-		return '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" '
-			. 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
-			. 'class="ink-icon" aria-hidden="true" focusable="false">' . $paths . '</svg>';
 	}
 }

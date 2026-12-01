@@ -126,8 +126,8 @@ test( 'toHtml renders the heading, controls and a card per item, escaping every 
 	expect( $html )->toContain( '/biblioteek/versamelde' );
 	expect( $html )->toContain( 'Lid Een' );
 	expect( $html )->toContain( 'Die handboek' );
-	// Per-card genre badge (AC: title -> permalink, genre badge, author).
-	expect( $html )->toContain( 'ink-biblioteek__genre' );
+	// The card is the shared work card; the genre badge shows when the card has a genre.
+	expect( $html )->toContain( 'ink-work-card__titel' );
 	// Genre filter pills; there is no "Alles" pill.
 	expect( $html )->toContain( 'ink-biblioteek__filter' );
 	expect( $html )->not->toContain( 'Alles' );
@@ -262,7 +262,7 @@ test( 'toHtml renders the alignfull class on the root — the bands are full-ble
 	expect( $html )->toContain( 'ink-container' );
 } );
 
-test( 'a card renders its excerpt, read-time and cover image, omitting each when absent', function (): void {
+test( 'a card renders its excerpt and read-time (never an image), omitting each when absent', function (): void {
 	ink_biblioteek_render_stubs();
 
 	$with = array(
@@ -271,23 +271,20 @@ test( 'a card renders its excerpt, read-time and cover image, omitting each when
 		'author'       => 'Lid Een',
 		'excerpt'      => 'n Kort uittreksel.',
 		'read_minutes' => 4,
-		'image'        => '<img src="cover.jpg" alt="Omslag" />',
 	);
 
 	$html = Archive::toHtml( array( $with ), array(), array(), array( 'paged' => 1, 'max_pages' => 1, 'genre' => null, 'search' => '' ) );
-	expect( $html )->toContain( 'ink-biblioteek__item-uittreksel' );
+	expect( $html )->toContain( 'ink-work-card__uittreksel' );
 	expect( $html )->toContain( 'n Kort uittreksel.' );
-	expect( $html )->toContain( 'ink-biblioteek__item-leestyd' );
+	expect( $html )->toContain( 'ink-work-card__leestyd' );
 	expect( $html )->toContain( '4 min' );
-	expect( $html )->toContain( 'ink-biblioteek__item-beeld' );
-	expect( $html )->toContain( '<img src="cover.jpg" alt="Omslag" />' );
+	expect( $html )->not->toContain( '<img' );
 
 	$without = array( 'title' => 'Sonder ekstras', 'permalink' => '/biblioteek/sonder-ekstras', 'author' => 'Lid Twee' );
 
 	$bare = Archive::toHtml( array( $without ), array(), array(), array( 'paged' => 1, 'max_pages' => 1, 'genre' => null, 'search' => '' ) );
-	expect( $bare )->not->toContain( 'ink-biblioteek__item-uittreksel' );
-	expect( $bare )->not->toContain( 'ink-biblioteek__item-leestyd' );
-	expect( $bare )->not->toContain( 'ink-biblioteek__item-beeld' );
+	expect( $bare )->not->toContain( 'ink-work-card__uittreksel' );
+	expect( $bare )->not->toContain( 'ink-work-card__leestyd' );
 } );
 
 test( 'orderGenres puts Gedigte first, sorts the rest alphabetically and decodes entities', function (): void {

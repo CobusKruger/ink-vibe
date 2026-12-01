@@ -188,9 +188,9 @@ test( 'toHtml colours each card type pill via the shared ink-pill primitive at t
 
 	// The one filled pill with the genre tone: sage for Gedig, slate blue for Storie,
 	// dusty plum for Artikel (owner ruling 2026-11-16).
-	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-tone-gedigte' );
-	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-tone-stories' );
-	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-tone-artikels' );
+	expect( $html )->toContain( 'ink-work-card__genre ink-pill ink-tone-gedigte' );
+	expect( $html )->toContain( 'ink-work-card__genre ink-pill ink-tone-stories' );
+	expect( $html )->toContain( 'ink-work-card__genre ink-pill ink-tone-artikels' );
 	expect( $html )->not->toContain( 'ink-lees-tipe' );
 } );
 

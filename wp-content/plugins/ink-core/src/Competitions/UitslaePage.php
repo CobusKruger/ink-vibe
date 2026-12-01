@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
+use Ink\Content\WorkCard;
 use Ink\I18n\Terms;
 use Ink\Kernel\SystemPages;
 
@@ -29,8 +30,8 @@ defined( 'ABSPATH' ) || exit;
  * LAYOUT IS PROVISIONAL (K5, 2026-11-11). The Lovable design (`../verse-haven`) has no competition
  * results route or winner list, so there is no ratified build spec or audit-ids. The markup is
  * structural and minimal and reuses shared primitives only (band, container, eyebrow,
- * `ink-heading-h1-index`, `ink-heading-h2-section`, `ink-heading-h3`, static `ink-card--feature`,
- * `ink-photo`, `ink-link--ink`, back link `ink-nav-link--footer`); there is no page CSS and no
+ * `ink-heading-h1-index`, `ink-heading-h2-section`, `ink-heading-h3`, the shared work card,
+ * `ink-link--ink`, back link `ink-nav-link--footer`); there is no page CSS and no
  * audit-id. The owner must ratify a design before any fidelity claim.
  *
  * @phpstan-type WinnerRow array{name:string, url:string, entry:string, note:string, photo:array{url:string, width:int, height:int}|null}
@@ -308,20 +309,24 @@ final class UitslaePage {
 			$cards = '';
 
 			foreach ( $group['winners'] as $winner ) {
-				$name   = '' === $winner['url'] ? esc_html( $winner['name'] ) : '<a class="ink-link--ink" href="' . esc_url( $winner['url'] ) . '">' . esc_html( $winner['name'] ) . '</a>';
-				$cards .= '<div class="ink-komp-uitslae__wenner ink-card--feature ink-card--static">'
-					. ( null === $winner['photo'] ? '' : '<img class="ink-photo" src="' . esc_url( $winner['photo']['url'] ) . '" alt="' . esc_attr( $winner['name'] ) . '"'
-						. ( $winner['photo']['width'] > 0 && $winner['photo']['height'] > 0 ? ' width="' . $winner['photo']['width'] . '" height="' . $winner['photo']['height'] . '"' : '' )
-						. ' loading="lazy" decoding="async" />' )
-					. '<h3 class="ink-heading-h3">' . $name . '</h3>'
-					. ( '' === $winner['entry'] ? '' : '<p class="ink-komp-uitslae__inskrywing">' . esc_html( $winner['entry'] ) . '</p>' )
-					. ( '' === $winner['note'] ? '' : '<p class="ink-komp-uitslae__aantekening">' . esc_html( $winner['note'] ) . '</p>' )
-					. '</div>';
+				// The shared work card, text only: the entry is the title (the award is the section heading above), the winner
+				// the author (linked to their profile when they have one) and the judges' note the excerpt.
+				// A winner without an entry title shows their name as the title. No link: the entry has no page.
+				$has_entry = '' !== $winner['entry'];
+				$cards    .= WorkCard::html(
+					array(
+						'title'       => $has_entry ? $winner['entry'] : $winner['name'],
+						'excerpt'     => $winner['note'],
+						'author'      => $has_entry ? $winner['name'] : '',
+						'author_url'  => $has_entry ? $winner['url'] : '',
+						'extra_class' => 'ink-card--static',
+					)
+				);
 			}
 
 			$awards .= '<div class="ink-komp-uitslae__toekenning">'
 				. '<h2 class="ink-heading-h2-section">' . esc_html( $group['award'] ) . '</h2>'
-				. $cards
+				. '<ul class="ink-komp-uitslae__lys">' . $cards . '</ul>'
 				. '</div>';
 		}
 

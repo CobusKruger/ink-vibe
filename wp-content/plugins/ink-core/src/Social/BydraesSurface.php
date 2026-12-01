@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Ink\Social;
 
 use Ink\Content\PostTypes;
+use Ink\Content\WorkCard;
 use Ink\Discovery\Api as DiscoveryApi;
 use Ink\I18n\Terms;
 use Ink\Kernel\QaFixture;
@@ -156,6 +157,8 @@ final class BydraesSurface {
 				'title'      => $title,
 				'type'       => $type,
 				'type_label' => Terms::label( $type ),
+				'excerpt'    => has_excerpt( $post ) ? (string) get_the_excerpt( $post ) : (string) wp_trim_words( wp_strip_all_tags( (string) $post->post_content ), 24, '…' ),
+				'read_minutes' => WorkCard::minutesFromText( wp_strip_all_tags( (string) $post->post_content ) ),
 				'date'       => is_int( $timestamp ) ? date_i18n( get_option( 'date_format' ), $timestamp ) : '',
 				'read_count' => $read_count,
 				'read_label' => class_exists( DiscoveryApi::class ) ? DiscoveryApi::readerLabel( $read_count ) : '',
@@ -237,7 +240,7 @@ final class BydraesSurface {
 	/**
 	 * Build the Bydraes-tab list HTML. Pure — escaping only.
 	 *
-	 * @param list<array{id:int, title:string, type:string, type_label:string, date:string, read_count:int, read_label:string, is_pinned:bool, edit_url:string, view_url:string}> $rows The writer's own works.
+	 * @param list<array{id:int, title:string, type:string, type_label:string, date:string, read_count:int, read_label:string, is_pinned:bool, edit_url:string, view_url:string, excerpt?:string, read_minutes?:int}> $rows The writer's own works.
 	 * @return string
 	 */
 	public static function toHtml( array $rows ): string {
@@ -267,33 +270,31 @@ final class BydraesSurface {
 				$pin = (string) preg_replace( '/^<button\b/', '<button data-audit-id="profiel-posts-pin"', $pin, 1 );
 			}
 
-			$html .= '<li class="ink-card ink-bydraes__item"' . $audit( 'card' ) . '>'
-				. '<div class="ink-bydraes__meta"' . $audit( 'card-meta' ) . '>'
-				. '<span class="ink-pill ' . esc_attr( \Ink\Content\GenreTone::forType( (string) $row['type'] ) ) . ' ink-bydraes__tipe"' . $audit( 'type' ) . '>' . esc_html( (string) $row['type_label'] ) . '</span>'
-				// Always "Gepubliseer" — never "Konsep" (§7 decision 3, no draft
-				// concept exists in the submission flow to render one).
-				. '<span class="ink-pill ink-tone-accent ink-bydraes__status"' . $audit( 'status' ) . '>' . esc_html__( 'Gepubliseer', 'ink-core' ) . '</span>';
-
-			if ( '' !== (string) $row['date'] ) {
-				$html .= '<span class="ink-meta ink-bydraes__datum"' . $audit( 'date' ) . '>' . esc_html( (string) $row['date'] ) . '</span>';
-			}
-
-			$html .= '</div>'
-				. '<a class="ink-heading-h4 ink-bydraes__werk-titel"' . $audit( 'card-title' ) . ' href="' . esc_url( (string) $row['view_url'] ) . '">' . esc_html( (string) $row['title'] ) . '</a>'
-				. '<div class="ink-bydraes__voet"' . $audit( 'actions' ) . '>'
-				. '<span class="ink-meta ink-bydraes__lesers"' . $audit( 'readers' ) . '>' . esc_html( (string) $row['read_label'] ) . '</span>'
+			$actions = '<span class="ink-meta ink-bydraes__lesers"' . $audit( 'readers' ) . '>' . esc_html( (string) $row['read_label'] ) . '</span>'
 				// The EXACT vasgespel.js-wired toggle markup — see the class docblock.
-				. $pin
-				. '<a class="ink-btn ink-btn--sm ink-btn--primary ink-bydraes__sien"' . $audit( 'view-btn' ) . ' href="' . esc_url( (string) $row['view_url'] ) . '">' . esc_html__( 'Sien', 'ink-core' ) . '</a>';
+				. $pin;
 
 			if ( '' !== $edit_url ) {
 				// Graceful degrade: get_edit_post_link() returns '' when the current
 				// user lacks edit capability on the post — never a broken/empty href.
-				$html .= '<a class="ink-btn ink-btn--sm ink-btn--subtle ink-bydraes__wysig"' . $audit( 'edit-btn' ) . ' href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Wysig', 'ink-core' ) . '</a>';
+				$actions .= '<a class="ink-btn ink-btn--sm ink-btn--subtle ink-bydraes__wysig"' . $audit( 'edit-btn' ) . ' href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Wysig', 'ink-core' ) . '</a>';
 			}
 
-			$html .= '</div>'
-				. '</li>';
+			// The shared work card; the writer's own actions (readers, pin, edit) sit in its action row.
+			// "Gepubliseer" is no longer shown: every listed work is published, there is no draft state.
+			$html .= WorkCard::html(
+				array(
+					'title'        => (string) $row['title'],
+					'permalink'    => (string) $row['view_url'],
+					'genre'        => (string) $row['type_label'],
+					'type'         => (string) $row['type'],
+					'read_minutes' => (int) ( $row['read_minutes'] ?? 0 ),
+					'date'         => (string) $row['date'],
+					'excerpt'      => (string) ( $row['excerpt'] ?? '' ),
+					'actions_html' => $actions,
+					'audit'        => 0 === $i ? 'profiel-posts-card' : '',
+				)
+			);
 		}
 
 		$html .= '</ul></section>';
