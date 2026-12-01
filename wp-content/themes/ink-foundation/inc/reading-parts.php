@@ -1,7 +1,7 @@
 <?php
 /**
  * Reading-page parts shared by the storie and artikel patterns (and the gedig byline):
- * Lovable's `ReadStory.tsx` node for node — header > container > inner column, a byline
+ * The design, node for node — header > container > inner column, a byline
  * whose avatar and name are one author link followed by the read time, the body article
  * > container > 672px column, the sticky engagement bar > container > pill, the author
  * band and the responses band. Emitted as raw HTML around the dynamic blocks, so
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 if ( ! function_exists( 'ink_foundation_reading_byline' ) ) {
 	/**
 	 * The byline row: one author link (avatar + name), a bullet, and the read time
-	 * (Lovable shows read time, not the date; spec 02 section 8). Impure (post reads).
+	 * (the design shows read time, not the date; spec 02 section 8). Impure (post reads).
 	 *
 	 * @return string
 	 */
@@ -55,7 +55,7 @@ if ( ! function_exists( 'ink_foundation_reading_byline' ) ) {
 
 if ( ! function_exists( 'ink_foundation_reading_share_button' ) ) {
 	/**
-	 * The engagement bar's share button (Lovable `reading-share-btn`): the Share2 icon.
+	 * The engagement bar's share button (the design `reading-share-btn`): the Share2 icon.
 	 * `assets/js/lees-deel.js` opens the device share sheet, or copies the link. Pure.
 	 *
 	 * @return string
@@ -95,7 +95,7 @@ if ( ! function_exists( 'ink_foundation_reading_hint' ) ) {
 	/**
 	 * The reading hint: one quiet line under the byline, muted text with a small icon in the genre
 	 * colour, no pill and no background (ReadingHint component, owner ruling 2026-11-17). A poem
-	 * gets a heart, a story or article a highlighter. Lovable shows it to everyone; INK to
+	 * gets a heart, a story or article a highlighter. The design shows it to everyone; INK to
 	 * signed-in readers only, because the highlighter and line reactions load only for them
 	 * (functions.php). Owner ruling (2026-11-02): the hint stays members-only. Recorded as
 	 * `divergence` in maps/lees-{storie,gedig,artikel}.csv (`storie-hint`, `gedig-hint`,

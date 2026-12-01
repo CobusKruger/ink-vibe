@@ -744,7 +744,7 @@ AF: Dit het nie gewerk nie. Probeer weer.
 
 - **Reads as:** ▢
 - **Now shows:** `[NEEDS HUMAN AFRIKAANS] — "no bio yet" fallback copy not yet authored in ui-copy-translations.md.`
-- **English hint:** (No Lovable equivalent — a fallback line shown in the "Oor my" card when the member hasn't written a bio yet, in place of the bio text itself.)
+- **English hint:** (No earlier equivalent — a fallback line shown in the "Oor my" card when the member hasn't written a bio yet, in place of the bio text itself.)
 - **Note:** Replaces the bio text when the member has written none.
 - **Code:** `wp-content/themes/ink-foundation/patterns/my-profiel.php:257`
 - **Goes to:** `ui-copy-translations.md` › My Profiel-bladsy (row per ID; new rows for the NEW ones)
@@ -755,7 +755,7 @@ AF: Oor my
 
 - **Reads as:** ▢
 - **Now shows:** `[NEEDS HUMAN AFRIKAANS] — Bydraes-tab empty-state copy not yet authored in ui-copy-translations.md.`
-- **English hint:** (No Lovable equivalent — shown in the Bydraes tab when the member has no published works yet, in place of the post list.)
+- **English hint:** (No earlier equivalent — shown in the Bydraes tab when the member has no published works yet, in place of the post list.)
 - **Note:** Replaces the list of works.
 - **Code:** `wp-content/plugins/ink-core/src/Social/BydraesSurface.php:196`
 - **Goes to:** `ui-copy-translations.md` › My Profiel-bladsy (row per ID; new rows for the NEW ones)

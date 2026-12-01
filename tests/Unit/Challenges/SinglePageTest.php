@@ -206,7 +206,7 @@ test( 'toHtml composes the status line and entries list inside the section shell
 	expect( $html )->toContain( 'ink-uitdaging__status' );
 	expect( $html )->toContain( 'ink-uitdaging__inskrywings' );
 	// The anchor target for the pattern-level "Lees inskrywings" CTA button
-	// (reading-uitdaging.php) — mirrors Lovable's `href="#submissions"` jump-link.
+	// (reading-uitdaging.php) — a `href="#submissions"` jump-link.
 	expect( $html )->toContain( 'id="inskrywings"' );
 } );
 
@@ -216,7 +216,7 @@ test( 'inskrywingsSectionHtml (Post-Epic-19 third pass, workstream 6b) wraps the
 	expect( $html )->toContain( 'id="inskrywings"' );
 	expect( $html )->toContain( 'ink-uitdaging__inskrywings' );
 	// The status meta row does NOT live in this section any more — it moved to the
-	// hero (VARIANT_KOP), matching Lovable's `Challenge.tsx` meta-row position.
+	// hero (VARIANT_KOP), matching the design's meta-row position.
 	expect( $html )->not->toContain( 'ink-uitdaging__status' );
 } );
 

@@ -15,9 +15,9 @@
  * editorial brief (opdrag, literêre middele, reëls, prys, hulpbronne) is authored as
  * the uitdaging post body and renders through core `post-content` — a single authored
  * blob (Story 12.1 decision), not split into the separate Prompt/Rules/Prize zones
- * the Lovable reference (`Challenge.tsx`) shows; splitting it would need new post-meta
+ * the design shows; splitting it would need new post-meta
  * fields, a content-model change out of scope for a visual-fidelity pass (see
- * `docs/theme-fidelity-rework-plan.md`, workstream 6 report). Lovable's separate
+ * `docs/theme-fidelity-rework-plan.md`, workstream 6 report). The design's separate
  * "Learning resources for this challenge" card grid (hulpbronne) has NO WP
  * counterpart at all, in any form — confirmed absent this pass (workstream 6b), not
  * folded into the opdrag blob either; it would need a new resource-link content
@@ -30,7 +30,7 @@
  * embeds via its `variant` attribute (`kop` in the hero, `inskrywings` in its own
  * section below the opdrag). Workstream 6b's structural-correspondence audit found
  * the two previously fused into ONE embed placed in the hero, so the entries list
- * rendered ABOVE the prompt/opdrag content — the opposite of Lovable's order (Hero →
+ * rendered ABOVE the prompt/opdrag content — the opposite of the design's order (Hero →
  * Prompt → Resources → Submissions → CTA). Splitting the block fixed the order
  * without changing where any business logic lives. No WP comments UI — comments are
  * disabled site-wide.
@@ -39,9 +39,9 @@
  * `docs/ui-copy-translations.md` ("Uitdaging-detailbladsy" section) — never
  * freehand-translated here. The hero badge deliberately does NOT use that sheet's
  * "Weeklikse uitdaging" ("Weekly Challenge") string: INK's real cadence model is
- * Maandeliks/Jaarliks, never weekly, so that literal translation of Lovable's mockup
+ * Maandeliks/Jaarliks, never weekly, so that literal translation of the design's mockup
  * copy would misstate a real uitdaging's cadence; the badge keeps the existing
- * data-true type label instead. Lovable's "Editor's pick" (Trophy icon) meta item
+ * data-true type label instead. The design's "Editor's pick" (Trophy icon) meta item
  * also has ratified copy ("Die redakteur se keuse") but NO backing data anywhere in
  * the codebase — no per-uitdaging "is this an editor's pick" flag exists — so it is
  * deliberately NOT rendered here rather than shown as a permanent, potentially false
@@ -55,7 +55,7 @@
  * directly beneath the title.
  *
  * DIVERGENCE (accepted, owner 2026-11-01, `owner-rulings.md`): the results banner between the
- * hero and the prompt. `Challenge.tsx` has no link to the results. It renders only when the
+ * hero and the prompt. The design has no link to the results. It renders only when the
  * round has results (`Ink\Challenges\ResultsBanner`).
  *
  * @package Ink\Foundation

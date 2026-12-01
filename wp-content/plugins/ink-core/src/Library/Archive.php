@@ -518,10 +518,10 @@ final class Archive {
 		$active_genre = $nav['genre'] ?? null;
 
 		// The heading + search sit together in an intro band (Library-layout parity —
-		// mirrors Lovable's Library.tsx header section, and Training\Hub::toHtml()'s
+		// mirrors the design's header section, and Training\Hub::toHtml()'s
 		// established order); the featured shelf, then the genre filter, follow below.
 		//
-		// Layout (fidelity Stage 4, row 08a): Library.tsx is a run of full-bleed
+		// Layout (fidelity Stage 4, row 08a): the design's page is a run of full-bleed
 		// sibling bands — a tinted intro band with its own container, then the shelf
 		// and the browse area as `container py-12 md:py-16` sections. The archive root
 		// is therefore `alignfull` and emits those bands itself; the pattern shell adds

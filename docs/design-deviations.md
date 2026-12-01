@@ -1,12 +1,13 @@
-# Intentional deviations from the Lovable design
+# Intentional deviations from the earlier design
 
-Compiled 2026-11-15 from owner statements only: `docs/fidelity-remediation/stage-2-rulings.md`,
-`docs/lovable-delta-2026-10/specs/owner-rulings.md`, `specs/06-chrome.md` §11, and the owner's
+Compiled 2026-11-15 from owner statements only: `docs/rulings/stage-2-rulings.md`,
+`docs/rulings/owner-rulings-2026-10.md`, `docs/page-specs/06-chrome.md` §11, and the owner's
 messages in the Claude Code sessions of 2026-11-05 to 2026-11-15. No code was compared.
 
-Rule: Lovable is the visual source of truth. Everything below is a **disclosed, owner-approved**
-difference. Do not "fix" it back to the design (README R6). Copy is separate: Afrikaans always
-wins over Lovable's English.
+The earlier design (retired 2026-12-01) is no longer a reference; the Claude Design canvas "INK Site
+Design" is. These are **disclosed, owner-approved** differences from that earlier design. Check each
+against the canvas before changing it, and do not "fix" one back without an owner ruling. Copy is
+separate: Afrikaans always wins over the design's English.
 
 Source tags: **S2** = stage-2-rulings · **OR** = owner-rulings · **CH** = 06-chrome · **Chat** = owner
 message, date given.
@@ -17,14 +18,14 @@ message, date given.
 
 | # | Deviation | Source |
 |---|---|---|
-| 1.1 | Every button uses the serif font (primary, outline, ghost, sage-outline, subtle, search, CTA). Chips, tabs, the bare "Reply" text and count icon buttons keep Lovable's font | S2 |
+| 1.1 | Every button uses the serif font (primary, outline, ghost, sage-outline, subtle, search, CTA). Chips, tabs, the bare "Reply" text and count icon buttons keep the design's font | S2 |
 | 1.2 | CTA buttons: 18px, 48px high | S2 |
-| 1.3 | Home CTA "Explore stories": transparent, 2px white border, white text, inverts on hover (Lovable's is illegible). Lovable was patched to match | S2 |
-| 1.4 | "Read Full Story" hover: filled `bg-gold text-ink border-gold` (Lovable's label vanishes). Lovable was patched to match | S2 |
+| 1.3 | Home CTA "Explore stories": transparent, 2px white border, white text, inverts on hover (the earlier design's was illegible) | S2 |
+| 1.4 | "Read Full Story" hover: filled `bg-gold text-ink border-gold` (the earlier design's label vanished) | S2 |
 | 1.5 | Home hero and community hero stay different from each other | S2 HR-3 |
-| 1.6 | Reading pages have tighter section padding than Lovable's per-section padding | S2 SB-1 |
+| 1.6 | Reading pages have tighter section padding than the design's per-section padding | S2 SB-1 |
 | 1.7 | Both eyebrow styles are kept (left-aligned and centred) | S2 EB-1 |
-| 1.8 | Forms with no Lovable equivalent (contact form, others) use the `/auth` field and button recipe | S2 |
+| 1.8 | Forms with no design equivalent (contact form, others) use the `/auth` field and button recipe | S2 |
 | 1.9 | Ontdek date filter and the "Soek" button are kept | S2 CHIP-1, SRCH-1 |
 | 1.10 | Required-field bubble reads "Vul hierdie veld in" (script sets the custom validity message) | S2 NR-2 |
 | 1.11 | Pills are not uppercase. Applies to winner-card pills, the Kompetisies hero pill and the Digkuns pill | Chat 11-07, 11-08 |
@@ -38,14 +39,14 @@ message, date given.
 | 2.3 | No Magazine link | CH D1 |
 | 2.4 | Extra Opleiding link | CH D1 |
 | 2.5 | Closing "contribution" CTA removed on Opleiding and Biblioteek | CH, OR 11-01 |
-| 2.6 | The new logo and "Skryf in Afrikaans" text follow Lovable, but the logo's hover tilt goes the **other way**. The logo is also the favicon | Chat 11-06 |
+| 2.6 | The new logo and "Skryf in Afrikaans" text follow the design, but the logo's hover tilt goes the **other way**. The logo is also the favicon | Chat 11-06 |
 
 ## 3. Tuis (home)
 
 | # | Deviation | Source |
 |---|---|---|
-| 3.1 | **In die kollig:** 8 cards in two equal columns at every width from 768 (Lovable: 4, first spans), plus a centred "Leer verder →" link to `/opleiding/` | OR 11-06, Chat 11-06 |
-| 3.2 | **Wenners:** 5 cards (adds Brons Gedig) plus a link tile "Lees vorige wenners →" to `/ontdek/?werke_sorteer=wenners` (Lovable: 2 cards, no link) | OR 11-06 |
+| 3.1 | **In die kollig:** 8 cards in two equal columns at every width from 768 (earlier design: 4, first spans), plus a centred "Leer verder →" link to `/opleiding/` | OR 11-06, Chat 11-06 |
+| 3.2 | **Wenners:** 5 cards (adds Brons Gedig) plus a link tile "Lees vorige wenners →" to `/ontdek/?werke_sorteer=wenners` (earlier design: 2 cards, no link) | OR 11-06 |
 | 3.3 | Section order as in `CLAUDE.md`. Where the dev page differs, the dev page is wrong | CLAUDE.md |
 | 3.4 | InkPols featured items are `glans-1..3` with a free-text `tipe` (not fixed Gedig, Storie, Artikel) | OR 11-03 |
 | 3.5 | If a month has no round yet, the hero keeps showing the last one. A round runs from the 1st to the last day of its month | OR 11-01 |
@@ -53,12 +54,12 @@ message, date given.
 
 ## 4. Winner cards (Tuis, Ontdek, Uitslae)
 
-Lovable's 2026-11-07 tier changes were adopted, then the owner overrode parts of them. Current rule:
+The earlier design's 2026-11-07 tier changes were adopted, then the owner overrode parts of them. Current rule:
 
 | # | Deviation | Source |
 |---|---|---|
 | 4.1 | Stories and Artikels do not use Gradering. They always use the **Goud** styling | Chat 11-07 |
-| 4.2 | Goud, Silwer and Brons **all use the crown** as the watermark; only the colour differs (Lovable: crown, award, feather) | Chat 11-07 |
+| 4.2 | Goud, Silwer and Brons **all use the crown** as the watermark; only the colour differs (earlier design: crown, award, feather) | Chat 11-07 |
 | 4.3 | The pill matches its card: gold for Goud, Stories and Artikels; silver for Silwer; bronze for Brons. No gold pill on a bronze card | Chat 11-07 |
 | 4.4 | Pill text is the category only ("Gedig", "Storie", "Artikel"), never "Goud Gedig". The pill styling is unchanged. "Wenner" and "Algehele wenner" use sentence case | Chat 11-06, 11-07 |
 | 4.5 | The same card styling is applied to the winner cards on the results page | Chat 11-06 |
@@ -78,7 +79,7 @@ Lovable's 2026-11-07 tier changes were adopted, then the owner overrode parts of
 - Dark hero kept: the annual competition is a momentous occasion (OR 11-01). "Dark is the only difference": padding, spacing and font sizes match the standard.
 - Hero and "Three categories, one annual prize" are always present with editable default text, and are overridden when a competition is loaded. The hero is never empty (Chat 11-08).
 - The Annual Awards Gala block always shows, using the last gala when there is none new. Photos take the right half (Chat 11-08).
-- One wide and four portrait feature photos, **admin-picked with captions** (Lovable: 3 small plus a gap). Random order is not used (Chat 11-08, 11-11).
+- One wide and four portrait feature photos, **admin-picked with captions** (earlier design: 3 small plus a gap). Random order is not used (Chat 11-08, 11-11).
 - Each gala year shows 4 photos, then "Sien alles" to a gallery page with infinite scroll. Only "Sien alles" is shown below the photos on `/kompetisies/`. The gala page's link reads "Klik hier om al die wenners te sien" (OR 11-02, Chat 11-11).
 - Gala year chips scroll sideways, not wrap (OR 11-01).
 - "Submit a listing" opens an email to `skryfafrikaans@ink.org.za` with the subject "Nuwe kompetisie kennisgewing".
@@ -122,10 +123,10 @@ Lovable's 2026-11-07 tier changes were adopted, then the owner overrode parts of
 
 ## 6. Not yet ruled (do not treat as accepted)
 
-[stage-4-owner-questions.md](fidelity-remediation/stage-4-owner-questions.md) has about 60 open items. Examples:
+About 60 items were left open when the earlier design was retired. Examples:
 - The footer social links and the footer clean-up.
 - The auth page layout: tabs versus separate pages, and the header on auth and 404 pages.
-- Skryf: one form versus Lovable's two steps.
+- Skryf: one form versus the earlier design's two steps.
 - Biblioteek 16:9 card covers.
 - The home hero stats row and the community "By the numbers" band.
 - Registreer asking for username and e-mail with no password.

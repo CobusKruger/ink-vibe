@@ -10,12 +10,12 @@
  * buttons `ink-btn ink-btn--lg ink-btn--neutral|--primary`, notice `ink-notice
  * ink-notice--waarskuwing`, success card `ink-card--panel-lg` + icon
  * `ink-icon-tile--circle-xl`, eyebrow `ink-eyebrow`.
- * Lovable reference: `ink-lovable/src/pages/Write.tsx`. Enqueued on Skryf only.
+ * Design reference: the  page. Enqueued on Skryf only.
  */
 
-/* ── Page shell — Write.tsx `main.py-8 md:py-12` + `container px-4 max-w-4xl`
-   (768px narrow content column per worklist s1, was Lovable's 864; the inline px-16 and the 768 contentSize sit on the block).
-   The success view widens to `max-w-5xl` (Write.tsx:155 → 992px content). ── */
+/* ── Page shell — the design `main.py-8 md:py-12` + `container px-4 max-w-4xl`
+   (768px narrow content column per worklist s1, was the design's 864; the inline px-16 and the 768 contentSize sit on the block).
+   The success view widens to `max-w-5xl` (the design → 992px content). ── */
 .ink-skryf-shell {
 	padding-top: var(--wp--preset--spacing--s-32);
 	padding-bottom: var(--wp--preset--spacing--s-32);
@@ -93,7 +93,7 @@
 	display: block;
 }
 
-/* Per-type hover border (Write.tsx `accentClasses[...].border`). */
+/* Per-type hover border (the design `accentClasses[...].border`). */
 .ink-skryf-type--gedig:hover {
 	border-color: var(--wp--preset--color--primary);
 }
@@ -137,7 +137,7 @@
 	color: var(--wp--preset--color--muted-text);
 }
 
-/* ── §2 Text fields — Write.tsx per-instance overrides on the shared field ── */
+/* ── §2 Text fields — per-instance overrides (as in the design) on the shared field ── */
 .ink-skryf-field {
 	margin: 0;
 }
@@ -264,7 +264,7 @@
 }
 
 /* ── §7 Success screen (post-plaas) ───────────────────────────────────────── */
-/* Full container width (Write.tsx:157 has no max-w on the card). */
+/* Full container width (the design has no max-w on the card). */
 .ink-skryf-success {
 	text-align: center;
 }
@@ -274,7 +274,7 @@
 	margin: 0 auto var(--wp--preset--spacing--s-16);
 }
 
-/* icon `mb-4` → h1 `mb-2` → lead (Write.tsx:158-164), not the 24px blockGap. */
+/* icon `mb-4` → h1 `mb-2` → lead, not the 24px blockGap. */
 .ink-skryf-success > .ink-skryf-success__heading {
 	margin-top: 0;
 	margin-bottom: var(--wp--preset--spacing--s-8);
@@ -303,7 +303,7 @@
 	}
 }
 
-/* Eyebrow — `ink-eyebrow` as an icon row (Write.tsx:184). */
+/* Eyebrow — `ink-eyebrow` as an icon row. */
 .ink-skryf-success__eyebrow {
 	display: flex;
 	align-items: center;
@@ -316,7 +316,7 @@
 	height: 16px;
 }
 
-/* Engage prompt: h2 `mt-2`, text `text-sm mt-1` (Write.tsx:188-193). */
+/* Engage prompt: h2 `mt-2`, text `text-sm mt-1`. */
 .ink-skryf-shell > .ink-skryf-success__h2 {
 	margin-top: var(--wp--preset--spacing--s-8);
 }

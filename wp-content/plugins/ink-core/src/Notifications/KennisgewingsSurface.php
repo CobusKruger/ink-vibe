@@ -319,7 +319,7 @@ final class KennisgewingsSurface {
 
 			$html .= '<li class="' . esc_attr( $classes ) . '"' . $audit( 'item' ) . ' data-ink-kennisgewing-status="' . esc_attr( $status ) . '">'
 				// Icon tile (square-sm: primary/10 unread, neutral read) + unread status dot —
-				// the shared primitives (Profile.tsx NotificationRow); kennisgewings.js flips
+				// the shared primitives (the design's notification row); kennisgewings.js flips
 				// both on mark-all-read.
 				. '<span class="ink-icon-tile ink-icon-tile--sm' . ( 'unread' === $status ? '' : ' ink-icon-tile--neutral' ) . ' ink-kennisgewings__ikoon" aria-hidden="true"' . $audit( 'icon' ) . '></span>'
 				. '<p class="ink-kennisgewings__teks"' . $audit( 'text' ) . '>' . esc_html( (string) $row['text'] ) . '</p>'

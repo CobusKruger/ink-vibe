@@ -8,16 +8,16 @@
  * Presentation only (three-layer separation): a static marketing/conversion page.
  * No business logic, no post queries, no server-rendered ink-core block. Story
  * 15.2's AC (epics.md) and EXPERIENCE.md's page-map row for gemeenskap both scope
- * this page to "value props, principles, how-it-works, and CTAs" — Lovable's
- * Community.tsx ALSO carries a live statistics counter strip and a "This Month's
+ * this page to "value props, principles, how-it-works, and CTAs" — the design's
+ * the design ALSO carries a live statistics counter strip and a "This Month's
  * Spotlight" featured-writer/-reader block, neither mentioned in either citation.
  * Both are dynamic-data surfaces (would need a real ink-core data source, not
  * fakeable with hardcoded numbers/quotes). Story 15.2's AC #3 documents these as
  * DEFERRED pending a future ink-core block — NOT "out of scope forever": the AC
- * explicitly names them as real Lovable-design surfaces that need live data, and
+ * explicitly names them as real design surfaces that need live data, and
  * docs/ui-copy-translations.md already carries fully ratified Afrikaans copy for
  * both (Statistieke + Kollig sections) waiting on that future build. Re-confirmed
- * 2026-09-05 (Theme-Fidelity third pass, page 12): not a stale decision (Lovable's
+ * 2026-09-05 (Theme-Fidelity third pass, page 12): not a stale decision (the design's
  * content hasn't changed since the citation), but the "out of scope" framing this
  * docblock used to carry overstated Story 15.2's actual "deferred" language — a
  * genuine open feature-vs-style scope item, same class as my-profiel's/ontdek's
@@ -26,18 +26,18 @@
  *
  * Theme-Fidelity re-audit (page 12, 2026-09) rebuilt this pattern's markup against
  * real getComputedStyle() measurement of both DOMs (not the earlier screenshot-only
- * pass) and found the previous version diverged from Lovable on nearly every
+ * pass) and found the previous version diverged from the design on nearly every
  * section: hero content was left-aligned instead of centered with a ~768px reading
- * column, the H1/H2s used the sitewide fluid/flat presets instead of Lovable's
+ * column, the H1/H2s used the sitewide fluid/flat presets instead of the design's
  * actual fixed Tailwind-breakpoint steps, the eyebrow labels were muted-grey/14px
  * instead of primary-coloured/12px/wider-tracked, the "Vir skrywers"/"Vir lesers"
- * benefit lists were a flat 4-card grid instead of Lovable's single bordered card
+ * benefit lists were a flat 4-card grid instead of the design's single bordered card
  * per audience (icon + heading + intro + an icon-led vertical list), "Hoe INK
  * werk" was a plain bullet list instead of numbered circular step badges, the
- * principles cards used the generic boxed `is-style-card` instead of Lovable's
+ * principles cards used the generic boxed `is-style-card` instead of the design's
  * left-border accent treatment, and — the largest single defect — the closing CTA
  * band had backgroundColor/textColor set backwards (light `secondary` bg + dark
- * `ink-text` copy) where Lovable's is a genuinely DARK inverted section (near-black
+ * `ink-text` copy) where the design's is a genuinely DARK inverted section (near-black
  * bg, light copy); it read as the wrong section entirely. All fixed below; the
  * section-specific LAYOUT lives in theme.json's global `styles.css` under the
  * `.ink-gemeenskap-*` namespace; every primitive (bands, eyebrows, headings,
@@ -285,7 +285,7 @@
 
 <!-- wp:group {"tagName":"section","align":"full","className":"ink-gemeenskap-cta ink-band ink-band--dark ink-band--lg","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
 <section class="wp-block-group alignfull ink-gemeenskap-cta ink-band ink-band--dark ink-band--lg" data-audit-id="gemeenskap-cta" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
-	<!-- Lovable narrows only the paragraph (`max-w-xl`); the h2 and the button row span the container (spine S-15). -->
+	<!-- The design narrows only the paragraph (`max-w-xl`); the h2 and the button row span the container (spine S-15). -->
 	<!-- wp:group {"align":"wide","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"0"}},"layout":{"type":"default"}} -->
 	<div class="wp-block-group alignwide" data-audit-id="gemeenskap-cta-inner">
 		<!-- wp:heading {"textAlign":"center","level":2,"className":"ink-heading-h2-on-dark","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-16"}}}} -->

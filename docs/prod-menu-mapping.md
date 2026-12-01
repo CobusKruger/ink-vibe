@@ -67,7 +67,7 @@ Biblioteek holds curated reference and collection material, not member contribut
 ## Open items
 
 - Skenkings & Donasies: new page, or part of Oor INK / Lidmaatskap?
-- Gala-Aande and the competition pages: resolved. Built as `/kompetisies/` and `/kompetisies/gala/<jaar>/`, rows added to `design-handoff/page-map.csv` (2026-11-02).
+- Gala-Aande and the competition pages: resolved. Built as `/kompetisies/` and `/kompetisies/gala/<jaar>/` (2026-11-02).
 - Kinderliedjies parentage.
 - Boekwinkel: revisit once the production page is fixed.
 
@@ -77,4 +77,4 @@ Biblioteek holds curated reference and collection material, not member contribut
 2. Add the third Ontdek tab (Projek wenners) in `patterns/ontdek.php`, with a server-rendered block in `ink-core/Discovery`.
 3. Add the shelf filter (Gedigte, Woordeboeke, collections) to the Biblioteek archive block in `ink-core/Library`.
 4. Update the redirect map for the moved URLs (Migration module).
-5. Update `design-handoff/page-map.csv` and `migration-plan.md`.
+5. Update `migration-plan.md`.

@@ -15,17 +15,17 @@ use Ink\Kernel\Scalar;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The `ink/wenner-kollig` block: the winners section of Tuis (Lovable `ChallengeSection.tsx`).
+ * The `ink/wenner-kollig` block: the winners section of Tuis.
  *
  * Its payload comes from {@see self::FEATURED_FILTER}, which {@see WinnersPost::featured()}
  * hooks; a round with no placed winner collapses the section.
  *
- * DIVERGENCE (accepted, D10, handoff permitted #1): five cards in pairs, not Lovable's two:
+ * DIVERGENCE (accepted, D10, handoff permitted #1): five cards in pairs, not the design's two:
  * Goud Gedig + Storie, Silwer Gedig + Artikel, then Brons Gedig and a "Lees vorige wenners" link
- * to the Ontdek Wenners view (owner, 2026-11-06). **Pair by type, not position:** Lovable's
- * `winner-card` is the prose card and `winner-gedig-card` the poem, and Lovable puts prose left
+ * to the Ontdek Wenners view (owner, 2026-11-06). **Pair by type, not position:** the design's
+ * `winner-card` is the prose card and `winner-gedig-card` the poem, and the design puts prose left
  * where D10 puts Gedig left, so horizontal position drift on those ids is expected. The second
- * pair repeats the recipes with no ids: Lovable has no node for it, and a repeated id stops the
+ * pair repeats the recipes with no ids: the design has no node for it, and a repeated id stops the
  * diff.
  *
  * Copy: D10 labels, not "Best Story" (`03-tuis` §5). `Lees die volledige storie` is ratified for
@@ -286,7 +286,7 @@ final class FeaturedWinners {
 	}
 
 	/**
-	 * One winner card. Only the two slots with a Lovable counterpart carry audit ids. Pure.
+	 * One winner card. Only the two slots with a design counterpart carry audit ids. Pure.
 	 *
 	 * @param array<string, mixed>                                                      $winner The slot's view.
 	 * @param array{prefix:string, poem:bool, icon:string, label:string, button:string, tier?:string, small?:bool} $slot   The slot's definition.
@@ -294,7 +294,7 @@ final class FeaturedWinners {
 	 */
 	public static function cardHtml( array $winner, array $slot ): string {
 		$prefix = $slot['prefix'];
-		// Lovable's treatment per Gradering (ChallengeSection.tsx `treatmentClasses`): Goud is the base recipe;
+		// The design's treatment per Gradering: Goud is the base recipe;
 		// Silwer and Brons swap the surface and the pill, and the lower-tier home cards run smaller (`compact`).
 		$tier    = (string) ( $slot['tier'] ?? 'goud' );
 		$variant = in_array( $tier, array( 'silwer', 'brons' ), true ) ? $tier : '';

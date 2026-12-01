@@ -12,7 +12,7 @@
  * heart) ships site-wide on the `is-style-ink-footer` block style (functions.php) — NOT
  * in home.css, which is front-page-only. Copy is authored Afrikaans through the
  * `ink-foundation` text domain (Gate D); the wordmark is the two-line "Skryf in / Afrikaans"
- * lockup (Lovable Wordmark.tsx), linked home. The ink-splat + heart are decorative inline SVGs (aria-hidden).
+ * lockup (the design), linked home. The ink-splat + heart are decorative inline SVGs (aria-hidden).
  * Org copy is Afrikaans (stigtingsjaar 2016, as on Oor ink; the copyright shows the current year) — never US non-profit boilerplate.
  *
  * @package Ink\Foundation

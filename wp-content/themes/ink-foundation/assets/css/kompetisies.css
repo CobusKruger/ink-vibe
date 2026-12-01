@@ -6,7 +6,7 @@
  * a class from primitives.css (R8).
  */
 
-/* the page's text base, as Lovable's body */
+/* the page's text base, as the design's body */
 .ink-kompetisies {
 	font-size: var(--wp--preset--font-size--md);
 	line-height: 1.5rem;
@@ -274,7 +274,7 @@
 }
 
 /* DIVERGENCE (accepted, owner 2026-11-01): all years in one row that slides sideways and
-   never wraps; the page itself doesn't scroll. Lovable has three years and no overflow. */
+   never wraps; the page itself doesn't scroll. The design has three years and no overflow. */
 .ink-komp-gala__jare {
 	display: flex;
 	gap: var(--wp--preset--spacing--s-8);

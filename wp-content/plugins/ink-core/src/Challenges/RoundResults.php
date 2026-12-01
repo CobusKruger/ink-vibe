@@ -36,7 +36,7 @@ final class RoundResults {
 	public const ROWS_FILTER = 'ink_uitslae_rows';
 
 	/**
-	 * How many opening lines of a poem stand as its excerpt: Lovable shows four.
+	 * How many opening lines of a poem stand as its excerpt: the design shows four.
 	 *
 	 * @var int
 	 */

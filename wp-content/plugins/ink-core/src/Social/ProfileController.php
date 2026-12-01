@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * The `ink/v1/profiel` REST endpoint — the real inline edit-profile modal's
  * persistence layer (name / tagline / bio, each independently optional).
  *
- * Unlike Lovable's demo-only "Edit profile" modal, this is a real write path.
+ * Unlike the design's demo-only "Edit profile" modal, this is a real write path.
  * Per AD-6 §2 gated by `is_user_logged_in()` + the REST nonce. There is
  * deliberately NO target-user parameter at all — the route always writes to
  * `get_current_user_id()` — so "you can only edit your own profile" is a

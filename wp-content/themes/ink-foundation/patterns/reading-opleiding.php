@@ -14,7 +14,7 @@
  *
  * Post-Epic-19 fidelity pass (opleiding workstream): brought the header up to the
  * same reading-page baseline already established by reading-storie.php/
- * reading-gedig.php (Library.tsx has no dedicated single-article reading route to
+ * reading-gedig.php (the design has no dedicated single-article reading route to
  * mirror 1:1, so this follows the site's own established reading-page convention
  * instead — pill type badge via the shared `ink-pill` primitive, centered larger
  * title, centered avatar byline) — a resource-article genre treatment distinct from

@@ -10,10 +10,10 @@
  * `ink-stat-label`, icon tile `ink-icon-tile--sm`, status dot `ink-status-dot`,
  * fields `ink-label--caps` / `ink-field`. Markup: `patterns/my-profiel.php`,
  * `patterns/lidmaatskap-hernu.php` and the ink-core Social / Notifications
- * renderers. Lovable reference: `ink-lovable/src/pages/Profile.tsx`.
+ * renderers. Design reference: the  page.
  *
- * Tab shape: Lovable's segmented `TabsList` (`ink-segmented` >
- * `ink-segmented__tab`, finding F7 — "Lovable wins").
+ * Tab shape: the design's segmented `TabsList` (`ink-segmented` >
+ * `ink-segmented__tab`, finding F7 — "the design wins").
  */
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -173,7 +173,7 @@ main > .ink-profiel-oortjies {
 	margin: 0;
 }
 
-/* Lovable `CardContent p-6`; heading row `mb-3`, glance heading `mb-4`. */
+/* The design `CardContent p-6`; heading row `mb-3`, glance heading `mb-4`. */
 .ink-profiel-oormy > *,
 .ink-profiel-oogopslag > *,
 .ink-profiel-onlangs > *,
@@ -542,7 +542,7 @@ main > .ink-profiel-oortjies {
 	color: var(--wp--preset--color--ink-text);
 }
 
-/* Renew: Lovable puts it in a `Card` > `CardContent p-6` (F31); the shared
+/* Renew: the design puts it in a `Card` > `CardContent p-6` (F31); the shared
    pattern renders a padded full-bleed section, re-dressed here as the card. */
 #lidmaatskap [data-audit-id="profiel-membership-renew"] {
 	box-sizing: border-box;
@@ -629,7 +629,7 @@ main > .ink-profiel-oortjies {
 	backdrop-filter: blur(4px);
 }
 
-/* The modal card (`ink-card`): Lovable `Card className="w-full max-w-lg"`. */
+/* The modal card (`ink-card`): the design `Card className="w-full max-w-lg"`. */
 .ink-profiel-redigeer__venster {
 	position: relative;
 	z-index: 1;
@@ -647,7 +647,7 @@ main > .ink-profiel-oortjies {
 	margin-bottom: var(--wp--preset--spacing--s-16);
 }
 
-/* Lovable `div` > inline `label` + `Input className="mt-1"` (F36). */
+/* The design `div` > inline `label` + `Input className="mt-1"` (F36). */
 .ink-profiel-redigeer__veld {
 	display: block;
 	margin: 0 0 var(--wp--preset--spacing--s-16);

@@ -13,11 +13,11 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Renders the `ink/profiel-redigeer` block: the real inline "Wysig profiel"
- * modal (name / tagline / bio + a read-only avatar), matching Lovable's
- * `Profile.tsx` interaction shape — hidden by default, opened via a trigger,
+ * modal (name / tagline / bio + a read-only avatar), matching the design's
+ * interaction shape — hidden by default, opened via a trigger,
  * an inline overlay/dialog (never a page navigation) — with a REAL persistence
  * layer behind it ({@see ProfileController}'s `ink/v1/profiel` route), unlike
- * Lovable's demo-only modal.
+ * the design's demo-only modal.
  *
  * NOT YET embedded in `my-profiel.php`'s live template (that is the later
  * identity-strip build step) — this is a self-contained, independently
@@ -45,7 +45,7 @@ defined( 'ABSPATH' ) || exit;
  * raise fresh questions (fallback behaviour, size variants, cache invalidation,
  * moderation of writer-uploaded images) that belong to their own reviewed pass,
  * not a name/tagline/bio persistence change. The modal shows the current
- * Gravatar-resolved avatar for visual completeness (matching Lovable's shape)
+ * Gravatar-resolved avatar for visual completeness (matching the design's shape)
  * with no edit control — name/tagline/bio ship fully real and working; avatar
  * upload is an explicit, separate follow-up.
  *

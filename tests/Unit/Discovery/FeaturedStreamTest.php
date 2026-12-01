@@ -124,7 +124,7 @@ test( 'toHtml renders the eyebrow + serif title + focusable "Sien alle skrywes" 
 	// The section is labelled by its title (a11y).
 	expect( $html )->toContain( 'aria-labelledby="ink-uitgesoekte-bydraes__titel"' );
 
-	// No Lovable placeholder copy ever reaches output.
+	// No placeholder copy ever reaches output.
 	expect( $html )->not->toContain( 'Titel van die werk' );
 	expect( $html )->not->toContain( '[skrywer]' );
 } );

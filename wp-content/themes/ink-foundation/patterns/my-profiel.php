@@ -86,7 +86,7 @@ $ink_avatar       = function_exists( 'get_avatar' ) ? (string) get_avatar(
 $ink_display_name = (string) get_the_author_meta( 'display_name', $ink_user_id );
 $ink_public_url   = (string) get_author_posts_url( $ink_user_id );
 
-// Lucide icons from Profile.tsx (fidelity row 02, F4/F8): trusted, hard-coded path data.
+// Lucide icons from the design (fidelity row 02, F4/F8): trusted, hard-coded path data.
 $ink_icon  = static function ( string $paths ): string {
 	return '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink-icon" aria-hidden="true" focusable="false">' . $paths . '</svg>';
 };
@@ -132,16 +132,16 @@ $ink_kennisgewings_html = class_exists( '\Ink\Notifications\KennisgewingsSurface
 $ink_lid_sedert         = class_exists( '\Ink\Entitlement\Api' ) ? \Ink\Entitlement\Api::memberSinceFor( $ink_user_id ) : null;
 $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_sedert );
 ?>
-<?php // Identity band (My Profiel rebuild, Tier-0 structural match to Profile.tsx's <section className="border-b border-border bg-cream/40">): a full-bleed tinted band housing ONLY the identity strip, distinct from the tab-shell section below (Lovable never puts the tabs inside this band). ?>
+<?php // Identity band (My Profiel rebuild, Tier-0 structural match to the design's bottom-bordered section on a 40% cream tint): a full-bleed tinted band housing ONLY the identity strip, distinct from the tab-shell section below (the design never puts the tabs inside this band). ?>
 <!-- wp:group {"tagName":"section","className":"ink-band ink-band--flush ink-band--intro ink-profiel-identiteit-band","align":"full","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
 <section class="wp-block-group alignfull ink-band ink-band--flush ink-band--intro ink-profiel-identiteit-band" data-audit-id="profiel-identity">
 	<?php // No "constrained" layout anywhere in this pattern: it clamps un-aligned children to contentSize (768px) — the bug the earlier WIDTH BUG FIX passes chased wrapper by wrapper (fidelity F11/F34). ?>
-	<?php // Fidelity Stage 4 (row 02): Lovable's `container mx-auto px-4 py-10 md:py-14` — the `ink-container` primitive; the py lives in profiel.css. ?>
+	<?php // Fidelity Stage 4 (row 02): the design's `container mx-auto px-4 py-10 md:py-14` — the `ink-container` primitive; the py lives in profiel.css. ?>
 	<!-- wp:group {"className":"ink-container ink-profiel-identiteit-houer","lock":{"move":true,"remove":true}} -->
 	<div class="wp-block-group ink-container ink-profiel-identiteit-houer" data-audit-id="profiel-identity-container">
 
 		<?php // Identity strip (My Profiel rebuild §5.1): avatar, "Jou profiel" eyebrow, serif H1 name, Gradering badge + wins-needed, tagline, three actions. ?>
-		<?php // Row = avatar | text | actions (Profile.tsx:175 `flex flex-col md:flex-row md:items-center gap-6`; F2 — no extra person wrapper). Flex rules in profiel.css. ?>
+		<?php // Row = avatar | text | actions (the design: `flex flex-col md:flex-row md:items-center gap-6`; F2 — no extra person wrapper). Flex rules in profiel.css. ?>
 		<!-- wp:group {"className":"ink-profiel-identiteit","lock":{"move":true,"remove":true}} -->
 		<div class="wp-block-group ink-profiel-identiteit" data-audit-id="profiel-identity-row">
 
@@ -184,7 +184,7 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 
 			<!-- wp:group {"className":"ink-profiel-identiteit__aksies","layout":{"type":"flex","flexWrap":"wrap"}} -->
 			<div class="wp-block-group ink-profiel-identiteit__aksies" data-audit-id="profiel-identity-actions">
-				<?php // A real <button>, not a link — matches Lovable's onClick-only "Edit profile" control and the codebase's own convention for JS-triggered controls (vasgespel/volg toggles are also <button type="button">, never <a>). Styled by the shared `ink-btn ink-btn--outline` primitive (primitives.css), which — unlike the `.wp-block-button.is-style-*` block-style chain — matches a bare button. ?>
+				<?php // A real <button>, not a link — matches the design's onClick-only "Edit profile" control and the codebase's own convention for JS-triggered controls (vasgespel/volg toggles are also <button type="button">, never <a>). Styled by the shared `ink-btn ink-btn--outline` primitive (primitives.css), which — unlike the `.wp-block-button.is-style-*` block-style chain — matches a bare button. ?>
 				<!-- wp:html -->
 				<button type="button" class="ink-btn ink-btn--outline ink-profiel-identiteit__wysig" data-ink-profiel-redigeer-trigger data-audit-id="profiel-identity-edit-btn"><?php echo $ink_icon( $ink_icons['pencil'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted inline svg. ?><?php echo esc_html__( 'Wysig profiel', 'ink-foundation' ); ?></button>
 				<!-- /wp:html -->
@@ -216,8 +216,8 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 <?php // The real "Wysig profiel" edit modal (Ink\Social\ProfileEditor) — hidden by default (fixed-position overlay when open); opened by the trigger button above via profiel-edit.js. Lives outside both bands — its own overlay, not part of either's document flow. ?>
 <!-- wp:ink/profiel-redigeer /-->
 
-<?php // Tab shell + all 7 panels — a SEPARATE full-bleed section from the identity band above (Tier-0 structural match: Lovable's tabs live in their own `container mx-auto px-4 py-10`, not inside the bordered identity <section>). ?>
-<?php // Fidelity Stage 4 (row 02): Lovable's `section.container mx-auto px-4 py-10` — the `ink-container` primitive (py in profiel.css), no constrained clamp (F11). ?>
+<?php // Tab shell + all 7 panels — a SEPARATE full-bleed section from the identity band above (Tier-0 structural match: the design's tabs live in their own `container mx-auto px-4 py-10`, not inside the bordered identity <section>). ?>
+<?php // Fidelity Stage 4 (row 02): the design's `section.container mx-auto px-4 py-10` — the `ink-container` primitive (py in profiel.css), no constrained clamp (F11). ?>
 <!-- wp:group {"tagName":"section","className":"ink-container ink-profiel-oortjies","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
 <section class="wp-block-group ink-container ink-profiel-oortjies" data-audit-id="profiel-tabs-section">
 	<!-- wp:group {"className":"ink-profiel-oortjies__binne","lock":{"move":true,"remove":true}} -->
@@ -256,12 +256,12 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 			<!-- wp:columns {"align":"wide","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":{"left":"var:preset|spacing|s-24","top":"var:preset|spacing|s-24"}}}} -->
 			<div class="wp-block-columns" data-audit-id="profiel-overview-grid">
 
-				<?php // "Oor my" — bio + Wysig affordance (2/3-width, matches Lovable's lg:col-span-2). ?>
+				<?php // "Oor my" — bio + Wysig affordance (2/3-width, matches the design's lg:col-span-2). ?>
 				<!-- wp:column {"width":"66.66%","lock":{"move":true,"remove":true}} -->
 				<div class="wp-block-column" data-audit-id="profiel-about-col" style="flex-basis:66.66%">
 					<!-- wp:group {"className":"is-style-card ink-profiel-oormy","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-16"}}} -->
 					<div class="wp-block-group is-style-card ink-profiel-oormy" data-audit-id="profiel-about-card">
-						<?php // Heading + "Wysig" affordance side by side (Tier-0 structural match to Profile.tsx's <div className="flex items-center justify-between mb-3"> — Lovable's Edit control sits beside the "About" heading, not after the bio text). ?>
+						<?php // Heading + "Wysig" affordance side by side (Tier-0 structural match to the design's `flex items-center justify-between mb-3` row — the design's Edit control sits beside the "About" heading, not after the bio text). ?>
 						<!-- wp:html -->
 						<div class="ink-profiel-oormy__kop" data-audit-id="profiel-about-head">
 							<h2 class="ink-heading-h3 ink-heading--regular ink-profiel-oormy__titel" data-audit-id="profiel-about-title"><?php echo esc_html__( 'Oor my', 'ink-foundation' ); ?></h2>

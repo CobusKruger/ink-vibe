@@ -5,7 +5,7 @@
  *
  *   node tools/local.mjs info                       # what was found in Local's registry
  *   node tools/local.mjs wp <args…>                 # e.g. wp ink migrate-all
- *   node tools/local.mjs mysql [args…] [< file.sql] # e.g. mysql < tools/fidelity/create-capture-user.sql
+ *   node tools/local.mjs mysql [args…] [< file.sql] # e.g. mysql < file.sql
  *   node tools/local.mjs mysqldump [args…] > out.sql
  */
 

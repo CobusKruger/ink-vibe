@@ -50,7 +50,7 @@
 	// Real disable/enable wiring (Epic 19 lees-gedig fidelity pass, finding #14):
 	// the submit button is server-rendered `disabled` (the textarea starts
 	// empty); this keeps it in sync as the visitor types, so it can never be
-	// clicked while the textarea is blank — matching Lovable's own
+	// clicked while the textarea is blank — matching the design's own
 	// `disabled={!critiqueText.trim()}` behaviour. Previously the button stayed
 	// clickable regardless of content, a real (not just cosmetic) bug.
 	function syncSubmitState( form ) {
@@ -69,7 +69,7 @@
 	// earlier pass gave it a "focus the compose textarea" behaviour that the
 	// product owner flagged as actively misleading (it looked like opening a
 	// real reply thread); a follow-up pass then left it rendered but inert to
-	// match Lovable's own dead `<button>Reply</button>` — but a control with
+	// match the design's own dead `<button>Reply</button>` — but a control with
 	// no effect when activated is a defect regardless of what the reference
 	// does, so `Ink\Engagement\ResponsesList` no longer renders it at all.
 	// Nothing here needs to reference it any more.

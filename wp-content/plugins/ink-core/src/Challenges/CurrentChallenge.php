@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * keeps showing the last one). A closed round's payload has no `deadline`, so its card
  * shows no "Sluit", and `is_open` tells a caller which of the two it got.
  *
- * The Tuisblad surfaces the live challenge twice (the Lovable design): a COMPACT card
+ * The Tuisblad surfaces the live challenge twice (the design): a COMPACT card
  * in the hero right column (§3) and a larger FEATURE card in the feature band below the
  * hero (§5). Both are the same block; the `variant` attribute picks the DOM. The
  * open-uitdaging query + the deadline/entry-count reads live HERE in `ink-core`
@@ -398,7 +398,7 @@ final class CurrentChallenge {
 		$out .= '<div class="' . esc_attr( $base . '__hoek' ) . '"' . self::auditId( $aid . '-corner' ) . ' aria-hidden="true"></div>';
 		$out .= '<div class="' . esc_attr( $base . '__inhoud' ) . '"' . self::auditId( $aid . '-body' ) . '>';
 		$out .= self::headerHtml( $base, $variant, self::VARIANT_FEATURE === $variant ? $deadline : $short_date, $eyebrow, $type_counts );
-		// Lovable wraps the theme in quotes on the hero card.
+		// The design wraps the theme in quotes on the hero card.
 		$shown = self::VARIANT_FEATURE === $variant ? $title : '"' . $title . '"';
 		$out  .= '<h2 class="' . esc_attr( $base . '__titel ' . $title_role ) . '"' . self::auditId( $aid . '-title' ) . '>' . esc_html( $shown ) . '</h2>';
 
@@ -503,7 +503,7 @@ final class CurrentChallenge {
 
 	/**
 	 * The fidelity-audit join-key prefix for a variant: the compact card pairs with
-	 * Lovable's hero spotlight card, the feature card with `ChallengeSection`'s left
+	 * the design's hero spotlight card, the feature card with `ChallengeSection`'s left
 	 * card (docs/fidelity-remediation/maps/tuisblad.csv). Pure.
 	 *
 	 * @param string $variant The card variant.

@@ -5,7 +5,7 @@
  * Categories: featured, ink-foundation
  * Description: Tuisblad-held (Epic 19, Storie 19.2, §2) — twee-kolom-uitleg (≥1024px: inhoud links, uitdaging-kaart regs) met kenteken-pil, gradiënt-opskrif en die plus-patroon-tekstuur. Enkel-kolom onder 1024px via home.css. Presentasie alleen (drie-laag-skeiding): geen besigheidslogika nie.
  *
- * The markup follows Lovable's HeroSpotlight.tsx node for node (section > container >
+ * The markup follows the design node for node (section > container >
  * grid > content | aside), emitted as raw HTML so WordPress's group layout adds no
  * wrappers, block-gap margins or positioning of its own (acceptance 2026-11-02, as the
  * header). The RIGHT column hosts the `ink/huidige-uitdaging` block in its COMPACT
@@ -14,7 +14,7 @@
  * `ink-foundation` text domain; never AI-translated. The gradient accent phrase is an
  * inline `.ink-text-gradient` span (§0.3).
  *
- * MECHANISM (accepted, maps/tuis.csv): Lovable's "Share your work" is a `<button>` with
+ * MECHANISM (accepted, maps/tuis.csv): the design's "Share your work" is a `<button>` with
  * no destination; here it is a link to /skryf/, styled by the same recipe.
  *
  * @package Ink\Foundation

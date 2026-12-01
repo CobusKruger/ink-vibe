@@ -124,7 +124,7 @@ final class FollowingList {
 				. '</div></section>';
 		}
 
-		// A persistent header CTA (Tier-0 structural match to Profile.tsx's
+		// A persistent header CTA (Tier-0 structural match to the design's
 		// always-visible "Discover writers" button, not only the empty state's) —
 		// reuses the SAME "Ontdek skrywers" copy/URL the empty state above already
 		// carries; no new string, no new destination.

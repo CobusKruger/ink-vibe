@@ -100,7 +100,7 @@ test( 'toHtml gives each grid item a tier modifier class, degrading unknown/empt
 	expect( $html )->toContain( 'ink-borg-erkenning__item--brons' ); // untiered Kwela → brons.
 } );
 
-// --- CTA carries the decorative heart icon (Lovable SponsorsSection.tsx parity) ---
+// --- CTA carries the decorative heart icon (design parity) ---
 
 test( 'toHtml prefixes the CTA with the decorative heart icon', function (): void {
 	$html = RecognitionSection::toHtml( array() );

@@ -211,7 +211,7 @@ Note: subscription data does not need a separate import. WooCommerce Memberships
 
 **Volume:** low. One issue per month if published regularly; back catalogue is small enough to handle manually.
 
-**Current state (corrected 2026-10-29):** prod has no InkPols CPT. The `/inkpols/` index and the seven issues are root Pages holding a PDF block, with no structured metadata (`lovable-delta-2026-10/inkpols.md` §1).
+**Current state (corrected 2026-10-29):** prod has no InkPols CPT. The `/inkpols/` index and the seven issues are root Pages holding a PDF block, with no structured metadata (`page-specs/inkpols.md` §1).
 
 **Target state:** the `inkpols_uitgawe` CPT: naam (the post title), titel, beskrywing, issue date, cover, PDF and three featured items (`inkpols.md` §2). There is no volume or issue number.
 

@@ -336,9 +336,9 @@
 
 ---
 
-## Design delta 2026-11 (verse-haven `71c0847..cbd9d3a`): decisions, not new scope rows
+## Design delta 2026-11 (earlier design, `71c0847..cbd9d3a`): decisions, not new scope rows
 
-> Per the design-sync Rule 3, features the design introduced are recorded as **decisions** in `ink-consolidated-spec.md` §14, not added here as scope. Each was ruled by the owner; the feature rows above carry only the notes that change them. This table is the pointer.
+> Features the design introduced are recorded as **decisions** in `ink-consolidated-spec.md` §14, not added here as scope. Each was ruled by the owner; the feature rows above carry only the notes that change them. This table is the pointer.
 
 | Design element | Decision | Touches |
 |---|---|---|

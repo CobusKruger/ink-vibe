@@ -6,7 +6,7 @@
  * Inserter: no
  * Description: Leessjabloon vir 'n InkPols-uitgawe: balk, flipbook, inhoud en vorige/volgende (N3).
  *
- * Presentation only. The three ink-core blocks emit their own bands. Lovable has no
+ * Presentation only. The three ink-core blocks emit their own bands. The design has no
  * post-content section, so the single has no body section (`04-inkpols` §1). The group has no
  * padding: it takes the blocks out of `main`'s constrained layout.
  *

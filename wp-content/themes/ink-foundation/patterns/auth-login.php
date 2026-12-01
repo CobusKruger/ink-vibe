@@ -20,7 +20,7 @@
  * classes — replaced with the same hand-authored `ink-auth-*` markup shape the
  * other two auth patterns already use, so all three are stylable/consistent
  * and the "Wagwoord vergeet?" link can sit inline with the password label
- * (Lovable's `Auth.tsx` layout) instead of the block's own fixed-below-form
+ * (the design's layout) instead of the block's own fixed-below-form
  * position.
  *
  * "Teken in" -> "Meld aan" (INK design worklist section 2, 2026-12: the visible

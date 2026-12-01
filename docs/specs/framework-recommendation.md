@@ -45,7 +45,7 @@ The two specs in this folder give a single coherent PRD/architecture/epic chain.
 2. **Product Brief** → `ink-consolidated-spec.md §1, §3, §4` (purpose, scope, users).
 3. **PRD** → `ink-consolidated-spec.md` §5–§8, §11, §13 plus `ink-feature-list.md` (functional requirements as epics/features with acceptance criteria).
 4. **Architecture** → `ink-consolidated-spec.md §6` (three-layer model, CPTs, user meta, taxonomies, follow graph) + §10 (plugin integration points).
-5. **Design system** → `ink-consolidated-spec.md §9` + `design-handoff/*` (tokens, page-map, archetypes) as the architect's UI/front-end input.
+5. **Design system** → `ink-consolidated-spec.md §9` + the Claude Design canvas "INK Site Design" as the architect's UI/front-end input.
 6. **Epic/story sharding** → use `ink-feature-list.md`'s 18 epics directly (listed in build/dependency order); each feature row is a story seed with layer, data source, and acceptance hints already attached. Prioritise P0 → P1 → P2.
 7. **Resolve open decisions first** → clear `ink-consolidated-spec.md §14` (especially the terminology reconciliation for the follow decision, historical-challenge scope, and hosting/CDN) before the architect locks the relevant epics.
 8. **Sequence around migration** → treat Epic 16 (migration & redirects) as a release-gating track running alongside feature epics, per the migration order in §11.

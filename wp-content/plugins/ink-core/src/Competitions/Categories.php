@@ -12,7 +12,7 @@ namespace Ink\Competitions;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * `ink/kompetisies-kategoriee`, from `Competitions.tsx:115`. Shows the current edition, else the
+ * `ink/kompetisies-kategoriee`, from the design. Shows the current edition, else the
  * default announcement (owner, 2026-11-08), so its heading, intro and three columns are edited
  * on the site. Hidden when the edition shown has no category. A blank slot simply doesn't come
  * back from {@see Edition::categories()}; the Enter buttons only show for a real edition.

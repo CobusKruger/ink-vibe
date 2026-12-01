@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Renders the two blocks either side of the flipbook ({@see Viewer}), from
- * `MagazineIssue.tsx`: `ink/inkpols-besonderhede` (the top bar) and `ink/inkpols-inhoud`
+ * the design: `ink/inkpols-besonderhede` (the top bar) and `ink/inkpols-inhoud`
  * (contents and the older/newer links).
  *
  * DIVERGENCE (accepted, `inkpols.md` §2, permitted #6): no download button

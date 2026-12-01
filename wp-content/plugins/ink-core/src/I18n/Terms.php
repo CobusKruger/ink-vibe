@@ -71,7 +71,7 @@ final class Terms {
 			'gratis_lid'                    => __( 'Gratis lid', 'ink-core' ),
 
 			// Auth CTAs (Epic 19 fourth-pass fidelity fix, 2026-09-05, direct
-			// product-owner instruction): the two logged-out header actions, Lovable's
+			// product-owner instruction): the two logged-out header actions, the design's
 			// "Sign in"/"Join Inkwell". "Meld aan" was a competing, inconsistent label
 			// for the same sign-in concept scattered across the auth pages, the write
 			// gate and the membership-renewal fallback — the PO's instruction was that

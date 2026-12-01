@@ -8,7 +8,7 @@
  * lives in this file). No REST call, no business logic.
  *
  * The label swap is UNCONDITIONAL — it always confirms on click, the same
- * way the Lovable `Writer.tsx` reference's `onShare()` always fires its toast
+ * way the design's `onShare()` always fires its toast
  * without even checking a copy result. Gating the confirmation behind
  * `navigator.clipboard.writeText()` resolving was a real bug: on any
  * environment where the Clipboard API is unavailable, denied, or slow (a

@@ -1,17 +1,17 @@
 /**
  * reading.css — lees-gedig, lees-storie and lees-artikel (all three share
- * Lovable `ReadStory.tsx`). Enqueued on `is_singular(array('gedig','storie',
+ * the design's reading page). Enqueued on `is_singular(array('gedig','storie',
  * 'artikel'))` (functions.php, `ink_foundation_enqueue_reading_engagement_assets()`).
  *
  * Fidelity remediation Stage 3 (R8): the bar's look is the primitives `toolbar`
  * and its controls are `button-icon-label` / `button-icon`; badges, hint pills,
  * avatars, cards and buttons are primitives too (`assets/css/primitives.css`). This
  * file keeps only page layout and page text, for the markup in inc/reading-parts.php,
- * which follows ReadStory.tsx node for node (acceptance 2026-11-02). Rules are scoped
+ * which follows the design node for node (acceptance 2026-11-02). Rules are scoped
  * under `.ink-reading-main` where they replace the older theme.json layout rules.
  */
 
-/* ── Header (ReadStory.tsx:142-204): max-w-3xl column; badge mb-4, h1 mb-4, byline
+/* ── Header: max-w-3xl column; badge mb-4, h1 mb-4, byline
    gap-4 muted with a gap-2 author link, aside mt-8, hint mt-6. ── */
 .ink-reading-main .ink-lees-intro {
 	max-width: 48rem;
@@ -62,7 +62,7 @@
 	margin-top: var(--wp--preset--spacing--s-24);
 }
 
-/* ── Body (ReadStory.tsx:207-223): container > max-w-2xl column. Lovable's
+/* ── Body: container > max-w-2xl column. The design's
    `.prose-literary` is line-height 1.8 and paragraph margin-bottom 1.5em (27px at 18px). ── */
 .ink-lees-kolom {
 	max-width: 42rem;
@@ -78,7 +78,7 @@
 	margin-block: 0 1.5em;
 }
 
-/* ── Floating action bar (ReadStory.tsx:226-257): a full-width `sticky bottom-6 z-40`
+/* ── Floating action bar: a full-width `sticky bottom-6 z-40`
    wrapper > container > the `max-w-md mx-auto` pill (toolbar primitive) with its four
    controls spread `justify-between`. ── */
 .ink-reading-main .ink-reaksie-bar {
@@ -99,7 +99,7 @@
 	margin: 0;
 }
 
-/* Block-level icons: each control is the 20px icon (Lovable), not a 26px line box. */
+/* Block-level icons: each control is the 20px icon (the design), not a 26px line box. */
 .ink-reaksie-bar svg {
 	display: block;
 }
@@ -109,7 +109,7 @@
 	font-weight: var(--wp--custom--font-weight--medium);
 }
 
-/* The share button: Lovable's bare `text-muted-foreground hover:text-foreground` icon button. */
+/* The share button: the design's bare `text-muted-foreground hover:text-foreground` icon button. */
 .ink-lees-deel {
 	padding: 0;
 	border: 0;
@@ -123,7 +123,7 @@
 	color: var(--wp--preset--color--ink-text);
 }
 
-/* ── Author band (ReadStory.tsx:260-285): container > max-w-2xl row, column centred
+/* ── Author band: container > max-w-2xl row, column centred
    below sm; the text column is centred below sm, left from sm. ── */
 .ink-reading-main .ink-outeur-kaart {
 	max-width: 42rem;
@@ -141,7 +141,7 @@
 	}
 }
 
-/* ── Responses (ReadStory.tsx:288-378): max-w-2xl column; h2 mb-8; the compose card is
+/* ── Responses: max-w-2xl column; h2 mb-8; the compose card is
    block flow (intro mb-4, chips mb-4, textarea mb-4, right-aligned submit); the list is
    `space-y-6`; each card holds a `flex items-start gap-4` row; the meta row is
    `flex items-center gap-2 mb-2` with the date pushed right. ── */
@@ -205,7 +205,7 @@
 	color: var(--wp--preset--color--muted-text);
 }
 
-/* Winner aside (ReadStory.tsx:176-183; ink/lees-wenner). Surface = `card award-aside`, link =
+/* Winner aside (ink/lees-wenner). Surface = `card award-aside`, link =
  * `eyebrow card gold`, attribution = `stat-label`. Here: placement and page text. */
 .ink-lees-wenner {
 	width: 100%;
@@ -238,14 +238,14 @@
 	margin: var(--wp--preset--spacing--s-12) 0 0;
 }
 
-/* Poem column: Lovable `max-w-xl` (ReadStory.tsx:209). */
+/* Poem column: the design `max-w-xl`. */
 .ink-lees-kolom--gedig {
 	max-width: 36rem;
 }
 
 /* ── Parity resets for the markup port (acceptance 2026-11-02) ── */
 
-/* The bookmark is Lovable's bare icon button, a block in the pill. */
+/* The bookmark is the design's bare icon button, a block in the pill. */
 .ink-reaksie-bar__pil .ink-leeslys-knoppie {
 	display: block;
 }
@@ -266,7 +266,7 @@
 	gap: normal;
 }
 
-/* Lovable's date is a plain `text-xs text-muted-foreground ml-auto` span; the badge is
+/* The design's date is a plain `text-xs text-muted-foreground ml-auto` span; the badge is
    `flex items-center gap-1`; the upvote is a <button> (centred text). */
 .ink-reaksies__datum {
 	margin-left: auto;
@@ -306,7 +306,7 @@
 	justify-content: normal;
 }
 
-/* ── Poem body (PoetryReader.tsx): the container keeps the page type (16/24); each line is
+/* ── Poem body: the container keeps the page type (16/24); each line is
    `text-lg md:text-xl leading-relaxed` (18/29.25, 20/28 from md), `px-2 py-0.5`, left-aligned,
    border-box; stanzas are block flow with `space-y-2`. ── */
 .ink-reading-main .ink-gedig {
@@ -338,7 +338,7 @@
 	}
 }
 
-/* The dedication (PoetryReader.tsx:27): `text-center italic text-muted-foreground mb-12 text-sm
+/* The dedication: `text-center italic text-muted-foreground mb-12 text-sm
    tracking-wide`, set in the poem's serif; present only when the poem has one. */
 .ink-reading-main .ink-gedig__toewyding {
 	margin: 0 0 var(--wp--preset--spacing--s-48);
@@ -351,10 +351,10 @@
 }
 
 /* DIVERGENCE (accepted, owner 2026-11-06): the line's hover background is `muted` at 80%
-   (theme.json .ink-gedig__line:hover); Lovable's hover:bg-muted/40 was too faint to notice.
+   (theme.json .ink-gedig__line:hover); the design's hover:bg-muted/40 was too faint to notice.
    Recorded in maps/lees-gedig.csv, gedig-stanza-line. */
 
-/* The line's heart (Lovable: a 14px svg in the text span). Ours is a real button, reset to
+/* The line's heart (the design: a 14px svg in the text span). Ours is a real button, reset to
    the same box: no type of its own, no centring, clipped like an svg root. */
 .ink-reading-main .ink-gedig__react {
 	display: block;
@@ -366,7 +366,7 @@
 	white-space: normal;
 }
 
-/* Lovable's heart is h-3.5 w-3.5 (14px). The shared .ink-icon-btn svg rule forces 20px, which
+/* The design's heart is h-3.5 w-3.5 (14px). The shared .ink-icon-btn svg rule forces 20px, which
    overflowed this 14px clipped box and cut the heart off. */
 .ink-reading-main .ink-gedig__react svg {
 	display: block;

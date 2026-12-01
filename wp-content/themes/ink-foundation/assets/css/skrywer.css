@@ -5,15 +5,15 @@
  * Every primitive on this page lives in `primitives.css` (R8): `ink-container`,
  * `ink-band--*`, `ink-heading-*`, `ink-pill`, `ink-meta`, `ink-eyebrow`,
  * `ink-stat-label`, `ink-card`, `ink-icon-tile--sm`, `ink-btn`, `ink-link`,
- * `ink-avatar--hero`. Lovable reference: `ink-lovable/src/pages/Writer.tsx`.
+ * `ink-avatar--hero`. Design reference: the  page.
  * Markup: `ink-core/src/Social/SkrywerProfiel.php`.
  *
  * Fidelity Stage 4 (row 06, F1): moved here from `theme.json` `styles.css` and
- * rebuilt around Writer.tsx's sibling sections (full-bleed bands + 1400px
+ * rebuilt around the design's sibling sections (full-bleed bands + 1400px
  * containers) instead of one 768px column.
  */
 
-/* ── 1 · Cover + identity (Writer.tsx:183-252) ─────────────────────────── */
+/* ── 1 · Cover + identity ─────────────────────────── */
 
 .ink-skrywerprofiel__kop-seksie {
 	position: relative;
@@ -138,7 +138,7 @@
 	gap: var(--wp--preset--spacing--s-12);
 }
 
-/* ── 2 · Stats strip (Writer.tsx:255-288) ───────────────────────────────── */
+/* ── 2 · Stats strip ───────────────────────────────── */
 
 /* `container py-6 grid grid-cols-2 md:grid-cols-4 gap-6 items-center` */
 .ink-skrywerprofiel__statistieke-rooster {
@@ -173,7 +173,7 @@
 	color: var(--wp--preset--color--muted-text);
 }
 
-/* ── 3 · About + accomplishments (Writer.tsx:291-314) ───────────────────── */
+/* ── 3 · About + accomplishments ───────────────────── */
 
 /* `container py-12 md:py-16 grid lg:grid-cols-3 gap-10` */
 .ink-skrywerprofiel__oor-prestasies {
@@ -198,7 +198,7 @@
 }
 
 /* `text-xs uppercase tracking-wider text-muted-foreground mb-4`; an `h3`, so
-   Lovable's base heading rule makes it Lora. */
+   the design's base heading rule makes it Lora. */
 .ink-skrywerprofiel__prestasies-titel {
 	margin: 0 0 var(--wp--preset--spacing--s-16);
 	font-family: var(--wp--preset--font-family--heading);
@@ -243,7 +243,7 @@
 	color: var(--wp--preset--color--muted-text);
 }
 
-/* ── 4 · Curated works (Writer.tsx:317-344, 417-466) ────────────────────── */
+/* ── 4 · Curated works ────────────────────── */
 
 /* `container py-12 md:py-16` */
 .ink-skrywerprofiel__vasgespel-houer {
@@ -317,7 +317,7 @@
 	gap: var(--wp--preset--spacing--s-16);
 }
 
-/* ── 5 · CTA (Writer.tsx:347-370) ───────────────────────────────────────── */
+/* ── 5 · CTA ───────────────────────────────────────── */
 
 /* `container py-16 md:py-20` */
 .ink-skrywerprofiel__cta {

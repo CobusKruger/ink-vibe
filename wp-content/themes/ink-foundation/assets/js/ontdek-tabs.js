@@ -5,7 +5,7 @@
  * panels are server-rendered up-front (AD-7, no REST for discovery), so with
  * this script disabled the two sections simply stack and the nav still jumps to
  * them. With it enabled, only the active panel shows and the nav behaves like
- * Lovable's `Browse.tsx` `TabButton` (one visible section, an `aria-selected`
+ * The design's `TabButton` (one visible section, an `aria-selected`
  * tab, `#hash` still updates so the state is bookmarkable/shareable).
  *
  * No business logic here — pure show/hide + a class toggle; the theme performs

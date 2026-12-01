@@ -76,9 +76,9 @@ final class SinglePage {
 	 * The hero meta-row variant (Post-Epic-19 theme-fidelity third pass, workstream
 	 * 6b) — renders ONLY the sluitingsdatum/status/participants meta row
 	 * ({@see self::statusHtml()}), no entries. Splits the block so the pattern can
-	 * place the meta row in the hero (matching the Lovable `Challenge.tsx` meta-row
+	 * place the meta row in the hero (matching the design's meta-row
 	 * position, before the CTA buttons) while the entries list renders in its own
-	 * section further down the page (matching Lovable's later "Entries from the
+	 * section further down the page (matching the design's later "Entries from the
 	 * community" position) — the third-pass structural-correspondence audit found
 	 * the two were wrongly fused into one block embed, rendering entries ABOVE the
 	 * prompt/opdrag content instead of below it.
@@ -108,7 +108,7 @@ final class SinglePage {
 
 	/**
 	 * Lucide `calendar` icon path data (Post-Epic-19 fidelity pass, workstream 6) —
-	 * mirrors the sluitingsdatum meta-row icon in the Lovable `Challenge.tsx`
+	 * mirrors the sluitingsdatum meta-row icon in the design
 	 * reference. Local to this class, matching the per-class icon-constant house
 	 * style ({@see \Ink\Training\Hub::ICON_CLOCK}, {@see \Ink\Library\Archive::ICON_CLOCK}).
 	 *
@@ -328,7 +328,7 @@ final class SinglePage {
 	 *                                   count (Post-Epic-19 theme-fidelity third
 	 *                                   pass, workstream 6b — the "[N] skrywers het
 	 *                                   ingeskryf" meta-row item, previously entirely
-	 *                                   missing from this row; Lovable's `Challenge.tsx`
+	 *                                   missing from this row; the design's
 	 *                                   meta row shows it between the deadline and the
 	 *                                   (WP-only, deliberate — see class docblock)
 	 *                                   Oop/Gesluit pill). Defaults to 0 (renders "0
@@ -356,7 +356,7 @@ final class SinglePage {
 		// Post-Epic-19 fidelity pass (workstream 6): a plain inline text line is easy
 		// to miss and doesn't scale down cleanly ("date readability", page-map.csv's
 		// flagged responsive risk for this page). Restyled as an icon-led meta row
-		// (matches the Lovable `Challenge.tsx` deadline row) plus a coloured Oop/
+		// (matches the design's deadline row) plus a coloured Oop/
 		// Gesluit pill — legible at a glance, distinct at any viewport width, never
 		// relies on inline punctuation (the old " · ") to separate the two facts.
 		// `data-audit-id`s are the fidelity-audit join keys
@@ -368,7 +368,7 @@ final class SinglePage {
 			. '<time class="ink-uitdaging__sluitingsdatum">' . esc_html( $formatted_deadline ) . '</time>'
 			. '</span>'
 			// Post-Epic-19 theme-fidelity third pass (workstream 6b): the
-			// participants meta item, missing entirely until now — Lovable's
+			// participants meta item, missing entirely until now — the design's
 			// meta row carries it (Users icon + "[N] writers entered"); ratified
 			// Afrikaans copy from `docs/ui-copy-translations.md`.
 			. '<span data-audit-id="uitdaging-meta-participants" class="ink-uitdaging__deelnemers-ry ink-meta ink-meta--sm">'
@@ -385,7 +385,7 @@ final class SinglePage {
 	 * Renders a graceful empty state (no `<ul>`/`<li>` shell) when the round has no
 	 * linked entries. Each entry is rendered as a card — type-label pill, title,
 	 * excerpt, author avatar + name (Post-Epic-19 fidelity pass, workstream 6, avatar
-	 * added workstream 6b; matches the Lovable `Challenge.tsx` "Entries from the
+	 * added workstream 6b; matches the design's "Entries from the
 	 * community" card grid). `excerpt`/`type_label`/`author`/`avatar_url` are
 	 * optional so a minimal `{title, permalink}` entry (e.g. a caller with no
 	 * excerpt/author context) still renders a valid, if plainer, card rather than
@@ -483,7 +483,7 @@ final class SinglePage {
 	 */
 	public static function toHtml( string $status_html, string $entries_html ): string {
 		// The `id` is the anchor target for the pattern-level "Lees inskrywings"
-		// CTA button (reading-uitdaging.php) — mirrors Lovable's `href="#submissions"`
+		// CTA button (reading-uitdaging.php) — a `href="#submissions"`
 		// jump-link (Post-Epic-19 fidelity pass, workstream 6). Retained for the
 		// unsplit (no-`variant`) combined rendering; the split `VARIANT_KOP` /
 		// `VARIANT_INSKRYWINGS` embeds used by the current pattern compose the two
@@ -500,7 +500,7 @@ final class SinglePage {
 	 * CTA button (migrated here from {@see self::toHtml()} — Post-Epic-19
 	 * theme-fidelity third pass, workstream 6b structural-correspondence finding:
 	 * the entries list previously rendered fused inside the hero, ABOVE the
-	 * prompt/opdrag content, where Lovable's `Challenge.tsx` "Entries from the
+	 * prompt/opdrag content, where the design's "Entries from the
 	 * community" grid renders well below it, after the resources section).
 	 *
 	 * @param string $entries_html The entries-list markup.

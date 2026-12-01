@@ -357,9 +357,9 @@ final class GedigBody {
 		$tokens  = self::tokenize( $body );
 		$allowed = ProseFormat::allowedInlineTags();
 
-		// Lovable PoetryReader.tsx:31: the stanzas sit in one `gedig-stanzas` column (stanza breaks
+		// The stanzas sit in one `gedig-stanzas` column (stanza breaks
 		// are the spacer divs between them).
-		// Lovable PoetryReader.tsx:26-30: an optional centred line "— dedication —" before the
+		// An optional centred line "— dedication —" before the
 		// stanzas, shown only when the poem has one.
 		$dedication  = trim( $dedication );
 		$html        = '<div class="ink-gedig" data-audit-id="gedig-poem">'
@@ -429,8 +429,8 @@ final class GedigBody {
 			// to-fit, `display:inline-block`) rather than positioned straight off
 			// the full-width `<p>` — this is the anchor the theme's per-line heart
 			// toggle (Story 7.3 post-Epic-19 fidelity pass) positions itself
-			// against, so it sits right after each line's own text (Lovable's
-			// `PoetryReader.tsx` wraps its line text in an identical
+			// against, so it sits right after each line's own text (the design's
+			// poem reader wraps its line text in an identical
 			// `relative inline-block` span for the same reason), not pinned to a
 			// fixed column unrelated to line length.
 			$html      .= '<p class="' . $classes . '" data-ink-line="' . esc_attr( (string) $token['index'] ) . '"' . ( $first_line ? ' data-audit-id="gedig-stanza-line"' : '' ) . '>'

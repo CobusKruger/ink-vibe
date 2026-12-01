@@ -14,12 +14,12 @@ use Ink\Kernel\Sast;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * `ink/kompetisies-hero`, from `Competitions.tsx:73`. Dark is the only difference from the
+ * `ink/kompetisies-hero`, from the design. Dark is the only difference from the
  * standard elements (owner). Always a full hero (owner, 2026-11-08): with no competition open it
  * shows the default announcement (an editor-written `kompetisie` post marked `standaard`, else
  * {@see Edition::builtIn()}), with no pills and no buttons, because there is nothing to enter
  * yet. A real edition replaces it. The Enter button goes to `/skryf/` (ruled); the guidelines
- * button has no target, as Lovable's.
+ * button has no target, as in the design.
  *
  * @package Ink\Core
  */
@@ -81,7 +81,7 @@ final class Hero {
 				. '</span>';
 		}
 
-		// DIVERGENCE (owner, 2026-11-08): Lovable's badge is all caps; INK writes sentence case
+		// DIVERGENCE (owner, 2026-11-08): the design's badge is all caps; INK writes sentence case
 		// everywhere, so `ink-pill--gold` has no text-transform.
 		$badge_html = '<span class="ink-komp-held__kenteken ink-pill ink-pill--tint-lg ink-pill--gold"' . Markup::aid( 'competitions-hero-badge' ) . '>'
 			. Markup::icon( Markup::TROPHY, 'competitions-hero-badge-icon' )
@@ -99,7 +99,7 @@ final class Hero {
 			. '</button>'
 			. '</div>';
 
-		// PROVISIONAL (K3, 2026-11-11): Lovable has no "results" hero state. The owner's line is shown
+		// PROVISIONAL (K3, 2026-11-11): the design has no "results" hero state. The owner's line is shown
 		// as one existing primary hero button in the existing actions row (no new CSS, no audit-id)
 		// below the generic announcement. The owner must ratify a design before any fidelity claim.
 		if ( '' !== $results && $year > 0 ) {

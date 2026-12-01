@@ -46,7 +46,7 @@ test( 'the Tuisblad assembles hero, challenge, featured works, sponsors and CTA 
 	expect( $markup )->toContain( 'ink-foundation/hero' );     // the hero pattern reference
 
 	// The single page <h1> lives in the hero pattern's left column (19.2, §2 AC).
-	expect( $hero )->toContain( '<h1 data-audit-id="hero-h1"' ); // raw HTML since the Lovable structure port (2026-11-02)
+	expect( $hero )->toContain( '<h1 data-audit-id="hero-h1"' ); // raw HTML since the structure port (2026-11-02)
 
 	// Exactly ONE visible <h1> across the assembled page: the hero owns it, and the
 	// front-page template + other assembled sections carry none.

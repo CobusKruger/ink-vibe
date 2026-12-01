@@ -12,7 +12,7 @@
  * AND, on gedig/storie alike, to the floating "enkel" heart button
  * `Ink\Engagement\ReactionTotals::toHtmlEnkel()` renders — both write through the
  * `ink/v1/reaksie` REST endpoint. This is a boolean per-line "resonance" toggle —
- * Lovable's `PoetryReader.tsx` design has exactly one reaction affordance per
+ * The design's design has exactly one reaction affordance per
  * line (a heart), not a toolbar of reaction types — so every write always sends
  * `reaction: 'hartjie'`, the one enum case `Ink\Kernel\Reaction` and
  * `Ink\Engagement\ReactionController` treat as valid here (see
@@ -101,7 +101,7 @@
 
 		// The heart is positioned off the inner `.ink-gedig__line-text` span
 		// (shrink-to-fit), not the full-width line `<p>` — it sits right after
-		// each line's own text, the way Lovable's `relative inline-block` text
+		// each line's own text, the way the design's `relative inline-block` text
 		// wrapper does, not pinned to a fixed column unrelated to line length.
 		var textEl = lineEl.querySelector( '.ink-gedig__line-text' ) || lineEl;
 

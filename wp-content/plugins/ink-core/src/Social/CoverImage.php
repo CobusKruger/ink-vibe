@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * Owns the writer's optional profile cover-image attachment id.
  *
  * The public Skrywerprofiel (Story 9.4) shows a wide banner behind the avatar,
- * mirroring the Lovable reference (`Writer.tsx`'s `cover` field) — a feature the
+ * mirroring the design (its `cover` field) — a feature the
  * pre-existing block had no data source for at all. Stored as a single
  * `ink_skrywer_omslag_id` user-meta (a Media Library attachment id), following
  * the codebase's existing JS-free "attachment id number field" convention (see

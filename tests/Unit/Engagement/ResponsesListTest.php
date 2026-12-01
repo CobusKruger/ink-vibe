@@ -56,7 +56,7 @@ test( 'toHtml renders a plain (non count-prefixed) heading, typed badges and esc
 
 	$html = ResponsesList::toHtml( 42, $responses, 1 );
 
-	// Fourth pass (docs/theme-fidelity-audit-handoff.md, 2026-09-05): Lovable's
+	// Fourth pass (docs/theme-fidelity-audit-handoff.md, 2026-09-05): the design's
 	// own heading is a plain static string, never count-prefixed — "1
 	// Gemeenskapsreaksie(s)" must NOT appear anywhere in the markup.
 	expect( $html )->toContain( 'Gemeenskapsreaksies' );
@@ -94,7 +94,7 @@ test( 'toHtml renders the authored instruction line before the type radios', fun
 } );
 
 test( 'toHtml renders the compose form BEFORE the existing-response list', function (): void {
-	// Fourth pass: `ReadStory.tsx`'s literal JSX order is compose-card, THEN
+	// Fourth pass: the design's literal markup order is compose-card, THEN
 	// `critiques.map(...)` — this class used to render the inverse.
 	$responses = array(
 		array(
@@ -114,7 +114,7 @@ test( 'toHtml renders the compose form BEFORE the existing-response list', funct
 test( 'toHtml renders no Reply action at all', function (): void {
 	// A prior pass first wired Reply to focus the compose textarea (flagged by
 	// the product owner as misleading), then left it rendered but inert to
-	// match Lovable's own dead `<button>Reply</button>` — but a control with no
+	// match the design's own dead `<button>Reply</button>` — but a control with no
 	// effect when activated is a defect regardless of the reference, so it was
 	// removed outright, not just de-wired.
 	$responses = array(

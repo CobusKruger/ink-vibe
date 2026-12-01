@@ -20,14 +20,14 @@
  * Separate render context: `wp-login.php` renders standalone (no `wp_head`, so
  * neither theme.json's `--wp--preset--*` properties nor `primitives.css` exist
  * here). The theme tokens this skin needs are therefore mirrored ONCE below as
- * local custom properties carrying theme.json's (Lovable) palette values, and
+ * local custom properties carrying theme.json's (the design) palette values, and
  * the rules apply the /auth recipes from `primitives.css` (Fidelity remediation
  * Stage 3): card `ink-card--lg`, field `ink-field`, button `ink-btn--primary`.
  * Keep the mirror in step with theme.json `settings.color.palette`.
  */
 
 body.login {
-	/* theme.json token mirror (Lovable palette) */
+	/* theme.json token mirror (the design palette) */
 	--ink-login-primary: #ec3b13; /* color.primary */
 	--ink-login-primary-light: #f06242; /* color.primary-light */
 	--ink-login-primary-foreground: #fff; /* color.primary-foreground */

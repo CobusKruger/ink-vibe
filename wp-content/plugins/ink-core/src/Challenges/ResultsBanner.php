@@ -20,10 +20,10 @@ defined( 'ABSPATH' ) || exit;
  *  - `konteks` = `rondte`: the current round, on its own page, only when it has results.
  *
  * DIVERGENCE (accepted, owner 2026-11-01, `owner-rulings.md`; `maps/uitslae.csv`
- * status `divergence`): the banner on the round page. Lovable's `Challenge.tsx` has no link
+ * status `divergence`): the banner on the round page. The design has no link
  * to the results. It takes no eyebrow there: the round page already states the month, and the
  * ruling names recipes GAP-03-01, -02, -03, -05, -06 only. Its ids are prefixed `round-` so
- * nothing pretends to pair with Lovable.
+ * nothing pretends to pair with the design.
  *
  * @package Ink\Core
  */

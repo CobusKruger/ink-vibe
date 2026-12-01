@@ -43,7 +43,7 @@
 /* §0.4 Plus-pattern texture: moved to primitives.css §19 (`ink-texture`, `ink-hero-texture`). */
 
 /* ── §0.6 Motion helpers ─────────────────────────────────────────────────────────
-   fade-up fires once on mount; ink-hover-scale = Lovable `hover:scale-105` on the
+   fade-up fires once on mount; ink-hover-scale = the design `hover:scale-105` on the
    borg chips. Both are disabled under prefers-reduced-motion (foot of this file). */
 @keyframes ink-fade-up {
 	from {
@@ -68,7 +68,7 @@
 	transform: scale(1.05);
 }
 
-/* ── §2 Hero — two-column split (Lovable HeroSpotlight.tsx, node for node) ───────
+/* ── §2 Hero — two-column split (the design, node for node) ───────
    grid gap-8 lg:gap-12 items-center, lg:grid-cols-2; content rhythm badge mb-6 /
    h1 mb-4 / p mb-6 (leading-relaxed); actions flex-wrap gap-3. */
 .ink-hero-grid {
@@ -104,7 +104,7 @@
 	gap: var(--wp--preset--spacing--s-12);
 }
 
-/* Lovable's aside fades in 0.15s after the content. */
+/* The design's aside fades in 0.15s after the content. */
 .ink-hero-aside.ink-animate-fade-up {
 	animation-delay: 0.15s;
 	opacity: 0;
@@ -131,7 +131,7 @@
 	background-color: color-mix(in srgb, var(--wp--preset--color--primary) 5%, transparent);
 }
 
-/* Stage 4: Lovable spaces the card body with per-element margins, not a uniform gap:
+/* Stage 4: the design spaces the card body with per-element margins, not a uniform gap:
    head mb-4 (16) / title mb-3 (12) / description mb-6 (24) / meta row mb-6 (24). */
 .ink-huidige-uitdaging__inhoud {
 	position: relative;
@@ -164,7 +164,7 @@
 }
 
 /* CTA placement: start-aligned; the compact (hero) card's CTA is full-width below
-   640px (Lovable `w-full sm:w-auto`); the feature card's is not. */
+   640px (the design `w-full sm:w-auto`); the feature card's is not. */
 .ink-huidige-uitdaging__aksie {
 	align-self: flex-start;
 }
@@ -176,7 +176,7 @@
 	}
 }
 
-/* Compact (hero) card, as Lovable's spotlight: the card does not clip (its corner tint
+/* Compact (hero) card, as the design's spotlight: the card does not clip (its corner tint
    is inside the radius), the body is plain block flow over the tint (relative z-10),
    the badge row does not wrap, and the CTA is an inline button. */
 .ink-huidige-uitdaging--kompak {
@@ -206,7 +206,7 @@
 	font-size: var(--wp--preset--font-size--sm);
 }
 
-/* Lovable `text-sm md:text-base leading-relaxed`: md:text-base also resets the
+/* The design `text-sm md:text-base leading-relaxed`: md:text-base also resets the
    line-height to 24px, so it is 14/22.75 below 768 and 16/24 from 768. */
 @media (min-width: 768px) {
 	.ink-huidige-uitdaging--kompak .ink-huidige-uitdaging__uittreksel {
@@ -247,7 +247,7 @@
 	}
 }
 
-/* Lovable's mobile view-all link: below the grid, hidden from md (F2). */
+/* The design's mobile view-all link: below the grid, hidden from md (F2). */
 .ink-uitgesoekte-bydraes__alles-mobiel {
 	display: block;
 	margin-top: var(--wp--preset--spacing--s-32);
@@ -285,7 +285,7 @@
 /* ── §7 Borg (sponsor) strip (ink/borg-strook) ───────────────────────────────────
    Band = primitives `section-band tint-stone-soft`; eyebrow `accent`, `h2-sub`,
    `tier-chip` per tier and the `outline` lg button are primitives. Here: the
-   centred column released to the full wide width, and Lovable's per-element
+   centred column released to the full wide width, and the design's per-element
    margins (mt-2 / mb-4 heading, mb-10 intro and chip row, gap-8 → md:gap-12). */
 .ink-borg-strook {
 	text-align: center;
@@ -318,7 +318,7 @@
 }
 
 /* The sponsor logo/name inside a chip. The link is inline, so the name keeps
-   Lovable's inline span box. */
+   the design's inline span box. */
 .ink-borg-strook__logo {
 	display: block;
 	max-height: var(--wp--preset--spacing--s-32);
@@ -338,7 +338,7 @@
    A rounded gradient panel (primary → primary-light, 135°), centred, with two faint
    decorative circles. The heading (`h2-on-dark`) and both buttons (`on-dark` /
    `outline-on-dark`) are primitives. */
-/* DIVERGENCE (accepted, owner 2026-09-05): bottom padding 64, not Lovable's 80; the
+/* DIVERGENCE (accepted, owner 2026-09-05): bottom padding 64, not the design's 80; the
    reason is in patterns/cta-band.php. */
 .ink-cta {
 	padding-bottom: var(--wp--preset--spacing--s-64);
@@ -351,7 +351,7 @@
 	padding: var(--wp--preset--spacing--s-40);
 	border-radius: var(--wp--custom--radius--xxxl);
 	color: var(--wp--preset--color--primary-foreground);
-	/* Lovable `bg-gradient-to-br` is corner-to-corner, not a fixed 135°. */
+	/* The design `bg-gradient-to-br` is corner-to-corner, not a fixed 135°. */
 	background-image: linear-gradient(
 		to bottom right,
 		var(--wp--preset--color--primary),
@@ -394,13 +394,13 @@
 	position: relative;
 }
 
-/* Interior rhythm (Lovable CallToAction.tsx): mb-4 after the heading, mb-8 after the
+/* Interior rhythm (the design): mb-4 after the heading, mb-8 after the
    paragraph. */
 .ink-cta-band__inhoud > h2 {
 	margin: 0 0 var(--wp--preset--spacing--s-16);
 }
 
-/* DIVERGENCE (disclosed): body at FULL surface-alt, not Lovable's white/80 (a11y
+/* DIVERGENCE (disclosed): body at FULL surface-alt, not the design's white/80 (a11y
    contrast floor); max 672px, centred, text-lg 18/28. */
 .ink-cta-band__teks {
 	max-width: 42rem;
@@ -410,7 +410,7 @@
 	line-height: 1.75rem;
 }
 
-/* Button row: Lovable `flex flex-col sm:flex-row gap-4 justify-center`. */
+/* Button row: the design `flex flex-col sm:flex-row gap-4 justify-center`. */
 .ink-cta-band__knoppies {
 	display: flex;
 	flex-direction: column;

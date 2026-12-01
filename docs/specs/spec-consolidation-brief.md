@@ -9,7 +9,7 @@ Look at all the documents in ./docs. The idea was to do a lot of advance plannin
 
 I want you to go through all the documents in that folder and prepare a single spec under `./docs/specs` that structures all the existing information in a way that is suitable for ingestion to a system like Spec-kit or BMAD.
 
-Include project purpose and principles, technology stack, architectural decisions, integration of the Lovable design elements already completed and the integration points of the various plugins.
+Include project purpose and principles, technology stack, architectural decisions, integration of the design elements already completed and the integration points of the various plugins.
 
 Then, create a second document with an comprehensive feature list that may be fed to Spec-kit or BMAD.
 

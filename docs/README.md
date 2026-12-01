@@ -35,30 +35,21 @@ This `README.md` is the entry point and index for the planning work. As new plan
   Detailed migration plan covering every data domain: users, tiers, subscriptions, posts, library, training, InkPols, challenges, sponsors, BuddyPress data, media, redirects, and the order of operations.
 - [afrikaans-terms.md](./afrikaans-terms.md)
   Official Afrikaans terminology guide. Defines the correct UI terms, code identifiers, action language, status messages, and terms to avoid. The source of truth for all user-facing language on the new site.
-- [lovable-block-theme-playbook.md](./lovable-block-theme-playbook.md)
-  Implementation playbook for converting Lovable designs into a WordPress block theme system. Defines token standardisation, reusable layout primitives, page archetypes, and quality gates.
-- [design-handoff-workflow.md](./design-handoff-workflow.md)
-  Operational workflow for exporting Lovable design information into this repo and making it consumable by implementation agents.
-- [spec-kit-guidance.md](./spec-kit-guidance.md)
-  Lightweight, specification-first delivery guide for this project when BMAD feels too heavy for current scope.
-- [bmad-vs-spec-kit-recommendation.md](./bmad-vs-spec-kit-recommendation.md)
-  Side-by-side comparison of BMAD and Spec-Kit for this project, with a practical recommendation and adoption path.
-- [hybrid-bmad-spec-kit-execution-guide.md](./hybrid-bmad-spec-kit-execution-guide.md)
-  Concrete operating guide for using BMAD and Spec-Kit together, including a "start building tonight" action sequence.
-- [spec-kit/README.md](./spec-kit/README.md)
-  Working folder for Spec-Kit feature packs (spec, technical design, delivery checklist), including a starter `foundation-theme` slice.
 
-### Design handoff
+### Design
 
-- [design-handoff/README.md](./design-handoff/README.md)
-  Design source folder consumed by implementation agents. Contains design tokens (`theme-tokens.json`, `token-map.md`), the page map, per-page mocks, and the agent brief.
-- [mockup-readiness-assessment.md](./mockup-readiness-assessment.md)
-  Page-by-page assessment of the Lovable mockup. Documents which pages are reference-ready, which are partial, and which are missing. Identifies genuine design gaps vs. assembly-only work.
+- The design reference is the Claude Design canvas "INK Site Design" (https://claude.ai/artifact/Jt2Mu13Qg9kRu3V2wrQXkr). The work list is the doc "INK: implementation worklist for Claude Code" (https://claude.ai/artifact/PWorLTjnD2w78s4BqCEs4w).
+- [page-specs/](./page-specs/)
+  Per-page build specs (data and behaviour).
+- [rulings/](./rulings/)
+  Owner rulings (`owner-rulings-2026-10.md`, `stage-2-rulings.md`).
+- [design-deviations.md](./design-deviations.md)
+  Deliberate deviations from the earlier design, with owner rulings.
 
 ### Content and copy
 
 - [ui-copy-translations.md](./ui-copy-translations.md)
-  Working translation document for all UI strings in the Lovable mockup. Maps English copy to approved Afrikaans equivalents, page by page. The source for copy used during theme implementation.
+  Working translation document for the UI strings of the earlier mockup. Maps English placeholder copy to approved Afrikaans equivalents, page by page.
 - [Biblioteek organisasie.md](./Biblioteek%20organisasie.md)
   Content structure planning for the Biblioteek section — archive depth, date browsing, pagination, and author filtering requirements.
 
@@ -68,8 +59,6 @@ This `README.md` is the entry point and index for the planning work. As new plan
   Survey of all 25 active and 8 inactive plugins on the staging site. Documents which plugins stay, which are replaced, and which are removed.
 - [testing-and-quality-harness.md](./testing-and-quality-harness.md)
   Installation and configuration guide for the automated test + quality harness (AD-8 / NFR-9): toolchain install, the four PHP gates (Pest unit, PHPStan, PHPCS/WPCS, Deptrac), every config file explained, how agents run the suite in this folder, the CI pipeline, and the deferred integration/E2E (Story 18.8).
-- [bmad-guidance.md](./bmad-guidance.md)
-  Reference notes on the BMAD 6 methodology and suggested role assignments for this project.
 
 ## Suggested document flow
 
@@ -85,16 +74,8 @@ The current documents roughly answer these questions:
    See [migration-plan.md](./migration-plan.md).
 5. What is the correct Afrikaans term for every concept in the site?
    See [afrikaans-terms.md](./afrikaans-terms.md).
-6. How do we translate Lovable designs into maintainable block-theme implementation?
-  See [lovable-block-theme-playbook.md](./lovable-block-theme-playbook.md).
-7. How do we store and present design-system assets for agent implementation?
-  See [design-handoff-workflow.md](./design-handoff-workflow.md).
-8. What is a lighter alternative to BMAD for this project?
-  See [spec-kit-guidance.md](./spec-kit-guidance.md).
-9. Which method should we use now: BMAD or Spec-Kit?
-  See [bmad-vs-spec-kit-recommendation.md](./bmad-vs-spec-kit-recommendation.md).
-10. How do we run BMAD and Spec-Kit together in practice?
-  See [hybrid-bmad-spec-kit-execution-guide.md](./hybrid-bmad-spec-kit-execution-guide.md).
+6. What does the design require, and what has the owner ruled?
+  See the Claude Design canvas, [page-specs/](./page-specs/) and [rulings/](./rulings/).
 
 ## Next likely planning documents
 

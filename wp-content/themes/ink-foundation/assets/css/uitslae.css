@@ -1,5 +1,5 @@
 /**
- * uitslae.css: a round's results page (Lovable ChallengeResults.tsx; ink/uitslae).
+ * uitslae.css: a round's results page (the design; ink/uitslae).
  *
  * Enqueued on the results view only (ink_foundation_enqueue_uitslae_assets()). Layout and page
  * text only (R8): bands, headings, cards, pills, tabs, avatars and buttons are primitives.

@@ -21,7 +21,7 @@
  * Quality Gate D: term labels come from the ink-core terminology registry; the
  * per-plan descriptions, FAQ answers, and CTA prose are the human-authored
  * Afrikaans curated in docs/ui-copy-translations.md, never invented or lifted
- * from the Lovable mock.
+ * from the design mock.
  * NO vanity savings / %-off framing anywhere (FR-4 / Storie 4.1-AC3 / 4.5).
  * Structural wrappers are locked (move/remove) per the Storie 1.6 strategy; the
  * content inside stays editable for non-technical staff (NFR-6).

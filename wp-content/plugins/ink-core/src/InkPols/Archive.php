@@ -16,10 +16,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Renders the `ink/inkpols-argief` block: the hero with the current issue, then the past
- * issues with year chips (`Magazine.tsx`). The block emits its own bands, so the root is
+ * issues with year chips. The block emits its own bands, so the root is
  * `alignfull` and the pattern adds no padding.
  *
- * Audit ids: past issues 0..4 and the first two year chips carry the ids Lovable has (the
+ * Audit ids: past issues 0..4 and the first two year chips carry the ids the design has (the
  * chips by position, `04-inkpols` §10). Later instances are real data and carry none, so
  * the ids stay unique.
  *
@@ -45,7 +45,7 @@ final class Archive {
 	public const MAX_ISSUES = 500;
 
 	/**
-	 * How many past issues carry audit ids: Lovable has five.
+	 * How many past issues carry audit ids: the design has five.
 	 *
 	 * @var int
 	 */

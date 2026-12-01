@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  *    first). A second competition in one year (the `-2` key of spec §14.4) has NO defined route and
  *    is not invented here: such a year shows its newest edition with published results.
  *
- * LAYOUT IS PROVISIONAL (K5, 2026-11-11). The Lovable design (`../verse-haven`) has no competition
+ * LAYOUT IS PROVISIONAL (K5, 2026-11-11). The design has no competition
  * results route or winner list, so there is no ratified build spec or audit-ids. The markup is
  * structural and minimal and reuses shared primitives only (band, container, eyebrow,
  * `ink-heading-h1-index`, `ink-heading-h2-section`, `ink-heading-h3`, the shared work card,

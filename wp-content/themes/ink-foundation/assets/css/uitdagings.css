@@ -20,7 +20,7 @@
 	margin: 0;
 }
 
-/* --- Lovable's max-w-4xl on the current band (the hero is the shared ArchiveHeader). The past band keeps the standard
+/* --- the design's max-w-4xl on the current band (the hero is the shared ArchiveHeader). The past band keeps the standard
    wide container (DIVERGENCE: maps/uitdagings.csv): its cards are INK's standard cards. --- */
 .ink-uitdagings__houer.ink-container {
 	max-width: 56rem;

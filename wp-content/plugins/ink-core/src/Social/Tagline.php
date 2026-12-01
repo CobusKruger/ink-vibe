@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * Owns a skrywer's optional short tagline (user-meta `ink_skrywer_leuse`).
  *
  * The My Profiel identity strip shows an italic quoted line under the writer's
- * name (Lovable `Profile.tsx`) — deliberately a NEW, short field, separate from
+ * name — deliberately a NEW, short field, separate from
  * BuddyPress/WP core's `description` meta (the longer "Oor my" bio, which stays
  * exactly as-is; see {@see SkrywerProfiel::render()}'s `bio` mapping). Stored as
  * a single `ink_skrywer_leuse` user-meta, following the same "one small class

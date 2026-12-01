@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * `toHtml()` contract (`04-inkpols` §3). Pure: Terms and escaping only.
  *
  * DIVERGENCE (accepted, `inkpols.md` §2, permitted #6): covers keep the A4 ratio of the real
- * issues (recipe `ink-cover`, disclosed in `primitives.css`), where Lovable uses 3:4; and no
+ * issues (recipe `ink-cover`, disclosed in `primitives.css`), where the design uses 3:4; and no
  * download button is ever emitted (`magazine-btn-pdf`, `magazine-current-btn-pdf`).
  *
  * @package Ink\Core

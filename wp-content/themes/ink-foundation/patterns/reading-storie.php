@@ -6,11 +6,11 @@
  * Inserter: no
  * Description: Leessjabloon vir 'n storie (prosa) — tipe-etiket, titel, byskrif en 'n leesbare hoofkolom op die 768px-leesmaat (Argetipe C, Storie 7.1, FR-24).
  *
- * Presentation only (three-layer separation). The page follows Lovable's `ReadStory.tsx`
+ * Presentation only (three-layer separation). The page follows the design's
  * prose branch node for node (acceptance 2026-11-02): raw-HTML wrappers around the dynamic
  * blocks, so WordPress's group layout adds no wrappers, block-gap margins or positioning.
  * Fragments (byline with read time, type badge, hint, share) come from inc/reading-parts.php.
- * The header column is Lovable's max-w-3xl (768px, `.ink-lees-intro`, reading.css). Copy is
+ * The header column is the design's max-w-3xl (768px, `.ink-lees-intro`, reading.css). Copy is
  * authored Afrikaans (docs/ui-copy-translations.md); the type label comes from the terminology
  * registry via ink_foundation_term().
  *

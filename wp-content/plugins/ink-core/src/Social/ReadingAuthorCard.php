@@ -2,7 +2,7 @@
 /**
  * The reading-page author card server block — lees-gedig fidelity pass
  * (docs/theme-fidelity-audit-handoff.md §6, finding #15), reused unchanged on
- * lees-storie in the third pass (Lovable's `ReadStory.tsx` Author Section is
+ * lees-storie in the third pass (the design's Author Section is
  * shared, unconditional code — not gated by `isPoetry` — so both reading
  * pages render this block).
  *
@@ -112,7 +112,7 @@ final class ReadingAuthorCard {
 		$profile = (string) get_author_posts_url( $author_id );
 		$prefix  = self::auditIdPrefix();
 
-		// Lovable ReadStory.tsx:262-268: a <div> row with the avatar <img> as its first child.
+		// A <div> row with the avatar <img> as its first child.
 		$html  = '<div class="ink-outeur-kaart" data-audit-id="reading-author-card">';
 		$html .= (string) $avatar;
 		$html .= '<div class="ink-outeur-kaart__inhoud" data-audit-id="reading-author-body">';
@@ -155,7 +155,7 @@ final class ReadingAuthorCard {
 			return 'gedig';
 		}
 
-		// Artikel is Lovable's prose branch: ReadStory.tsx's ternary has no third id.
+		// Artikel is the design's prose branch: its ternary has no third id.
 		if ( is_singular( array( 'storie', 'artikel' ) ) ) {
 			return 'storie';
 		}

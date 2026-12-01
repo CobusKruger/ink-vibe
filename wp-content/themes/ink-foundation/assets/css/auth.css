@@ -6,12 +6,12 @@
  * `ink-field`, hint `ink-hint`, notice `ink-notice`, checkbox `ink-checkbox`,
  * buttons `ink-btn ink-btn--primary|--neutral ink-btn--block`, link `ink-link`,
  * divider `ink-divider--label`) lives in `primitives.css` (Fidelity remediation
- * Stage 3, R8). Lovable reference: `ink-lovable/src/pages/Auth.tsx` +
- * `ForgotPassword.tsx` (stacked `space-y-4` form, `space-y-2` fields).
+ * Stage 3, R8). Design reference: the  page +
+ * the forgot-password design (stacked `space-y-4` form, `space-y-2` fields).
  * Enqueued on the three auth pages only.
  */
 
-/* ── Page frame — Lovable `min-h-screen flex items-center justify-center px-4
+/* ── Page frame — the design `min-h-screen flex items-center justify-center px-4
  * py-12` around a `max-w-md` (448px) column. Padding + contentSize live on the
  * section block itself (s-48/s-16, 448px); this centres the card vertically in
  * a viewport-tall band. The card keeps the full column width (`w-full`). ── */
@@ -29,7 +29,7 @@
 	width: 100%;
 }
 
-/* ── Card head — Lovable `ForgotPassword.tsx`: h1 `mb-2`, intro `text-sm`
+/* ── Card head — the design: h1 `mb-2`, intro `text-sm`
  * (14/20) `mb-6`. The card's 24px block gap supplies the intro → form gap;
  * this tightens heading → intro to 8px. ── */
 .ink-auth-card > .ink-heading-h2-block + [data-audit-id="auth-intro"] {
@@ -41,14 +41,14 @@
 	line-height: 1.25rem;
 }
 
-/* Switch line — Lovable `text-center text-sm`, 16px under the form
+/* Switch line — the design `text-center text-sm`, 16px under the form
  * (`space-y-4`). */
 .ink-auth-card > .ink-auth-form + .ink-auth-switch {
 	margin-block-start: var(--wp--preset--spacing--s-16);
 	text-align: center;
 }
 
-/* ── Form rhythm — Lovable `space-y-4` between fields (the Field itself, `ink-form-field`, is
+/* ── Form rhythm — the design `space-y-4` between fields (the Field itself, `ink-form-field`, is
  * in primitives.css). ── */
 .ink-auth-remember,
 .ink-auth-submit {
@@ -61,14 +61,14 @@
 	margin-top: var(--wp--preset--spacing--s-16);
 }
 
-/* "Onthou my" — no Lovable equivalent; checkbox + label on one row. */
+/* "Onthou my" — no design equivalent; checkbox + label on one row. */
 .ink-auth-remember label {
 	display: flex;
 	align-items: center;
 	gap: var(--wp--preset--spacing--s-8);
 }
 
-/* Social divider — Lovable `my-6`. */
+/* Social divider — the design `my-6`. */
 .ink-auth-card .ink-divider--label {
 	margin: var(--wp--preset--spacing--s-24) 0;
 }

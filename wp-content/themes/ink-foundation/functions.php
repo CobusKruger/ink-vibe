@@ -359,7 +359,7 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_uitdagings_assets' );
  * block's raw, unstyled `wp_login_form()` markup, and `registreer` /
  * `wagwoord-herstel` already carried `.ink-auth-*` classes with ZERO matching
  * CSS anywhere — the same "zero CSS" gap already found and fixed on kontak/
- * skryf. See `assets/css/auth.css`'s own docblock for the Lovable-reference
+ * skryf. See `assets/css/auth.css`'s own docblock for the design-reference
  * note (the live preview returned Internal Server Error site-wide this
  * session).
  */
@@ -387,7 +387,7 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_auth_assets' );
  * engagement bar included).
  *
  * `reading.css` carries the floating engagement bar's `position:sticky`
- * treatment (the sticky-bottom pill matching Lovable's `ReadStory.tsx` "Floating
+ * treatment (the sticky-bottom pill matching the design's "Floating
  * Action Bar", a component shared unconditionally between poetry and prose) —
  * before this file there was NO dedicated reading-page stylesheet anywhere
  * (the `.ink-reaksie-bar` pill styling itself lives in theme.json's global
@@ -472,10 +472,10 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_uitslae_assets' );
  * core's own per-block-name render filter (`render_block_core/{name}`).
  *
  * Artikel deliberately gets the literal string `"storie-title"`, NOT a new
- * `"artikel-title"` value — mirrors `ReadStory.tsx`'s own
+ * `"artikel-title"` value — mirrors the design's own
  * `data-audit-id={isPoetry ? "gedig-title" : "storie-title"}` ternary, which
  * has no third branch: Article and Short Story share the identical id in
- * Lovable's own source.
+ * the design's own source.
  */
 function ink_foundation_audit_id_reading_title( string $block_content ): string {
 	if ( ! function_exists( 'is_singular' ) ) {
@@ -522,7 +522,7 @@ add_filter( 'render_block_core/post-content', 'ink_foundation_audit_id_reading_p
  * (docs/fidelity-remediation/maps/lees-storie.csv). The byline ids are generic
  * (`reading-*`, not page-prefixed) so every reading page that renders the same
  * byline shares them; the prose wrapper keeps the `storie-` literal of
- * {@see ink_foundation_audit_id_reading_paragraph()} (Lovable's
+ * {@see ink_foundation_audit_id_reading_paragraph()} (the design's
  * `.prose-literary` exists on the prose branch only).
  *
  * @param string              $block_content The rendered block.
@@ -606,7 +606,7 @@ add_filter( 'render_block_core/navigation', 'ink_foundation_audit_id_navigation'
 
 /**
  * Stamp the header template part's `<header>` with its join key: it is the design's
- * `<header>` (Header.tsx:28). Template parts print their own wrapper, so a filter does it.
+ * `<header>`. Template parts print their own wrapper, so a filter does it.
  *
  * @param string              $block_content The rendered block.
  * @param array<string,mixed> $block         The parsed block.
@@ -625,8 +625,8 @@ add_filter( 'render_block_core/template-part', 'ink_foundation_audit_id_header_p
 /**
  * Stamp each header nav link's `<a>` with its fidelity-audit join key, keyed by
  * the link's authored URL, trailing slash included (06-chrome §2,
- * inc/header-nav.php). `/biblioteek/` pairs with Lovable's "Library"; `/opleiding/`
- * has no Lovable nav counterpart (D1: SCOPE).
+ * inc/header-nav.php). `/biblioteek/` pairs with the design's "Library"; `/opleiding/`
+ * has no design nav counterpart (D1: SCOPE).
  *
  * @param string              $block_content The rendered block.
  * @param array<string,mixed> $block         The parsed block.
@@ -648,7 +648,7 @@ add_filter( 'render_block_core/navigation-link', 'ink_foundation_audit_id_naviga
 /**
  * Auto-link bare URLs in a storie/artikel's prose body (Theme-Fidelity fourth
  * pass, docs/theme-fidelity-audit-handoff.md, 2026-09-05, item 10 — a genuine
- * product-owner-requested NEW feature, not a Lovable fidelity fix; Lovable's
+ * product-owner-requested NEW feature, not a design fidelity fix; the design's
  * own sample prose bodies never contain a bare URL to diff against).
  *
  * Styled like the site footer's own nav-link recipe — confirmed live via
@@ -835,7 +835,7 @@ add_filter( 'login_headertext', 'ink_foundation_login_headertext' );
  * nonce, post id, the Afrikaans control label, the login URL for a guest's
  * floating-heart click).
  *
- * Post-Epic-19 fidelity pass: Lovable's `PoetryReader.tsx` gives each line ONE
+ * Post-Epic-19 fidelity pass: the design's gives each line ONE
  * heart toggle, not a picker of reaction types — so the client always sends the
  * single `hartjie` enum case (a safe, already-valid `Ink\Kernel\Reaction` case
  * for this write path, confirmed against `Ink\Engagement\ReactionController`) and
@@ -895,8 +895,8 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_line_reactions' );
  * `ink_foundation_enqueue_text_highlight_reactions()`/`text-highlight-
  * reactions.js`, which reused gedig's whole-paragraph hartjie/duim_op/wow
  * REST-backed "resonance" mechanism — confirmed, on a fresh read of
- * `HighlightableText.tsx`/`HighlightsPanel.tsx`, to be architecturally wrong:
- * Lovable's real storie/artikel interaction is select-text → "Highlight"
+ * the design's highlight component and panel, to be architecturally wrong:
+ * The design's real storie/artikel interaction is select-text → "Highlight"
  * tooltip → confirm → add to an in-memory, session-local highlight list/
  * counter. No REST call, no login gate, no persistence — see
  * `highlightable-text.js`'s own docblock for the full citation).
@@ -1266,7 +1266,7 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_profiel_tabs' );
  * before this file `my-profiel.php` rendered bare block markup with no
  * dedicated stylesheet at all, mirroring `reading.css`'s narrow,
  * single-page-scoped enqueue pattern. Deliberately near-empty for now (see the
- * file's own docblock) — the full Lovable-fidelity styling pass is a later
+ * file's own docblock) — the full design-fidelity styling pass is a later
  * build step.
  */
 function ink_foundation_enqueue_profiel_assets(): void {
@@ -1750,7 +1750,7 @@ function ink_foundation_register_block_styles(): void {
 	// themselves are the primitives `nav-link` recipe (primitives.css). Token-only (Gate A); the surface/95 translucency uses
 	// the color-mix convention with an opaque `surface` fallback first (§0.7).
 	//
-	// The `<header>` template part is the design's `<header>` (Header.tsx:28): sticky, tint,
+	// The `<header>` template part is the design's `<header>`: sticky, tint,
 	// blur and border; the inner group is its `.container`. A `backdrop-filter` makes a
 	// containing block for any `position:fixed` descendant. None exists since 06-chrome
 	// retired core's overlay; a future one must not sit inside the header, or it sizes
@@ -1813,10 +1813,10 @@ function ink_foundation_register_block_styles(): void {
 				. 'color:var(--wp--preset--color--ink-text);'
 				. 'text-decoration:none;'
 				. '}'
-				// Stage 4 (fidelity): Lovable's `<main>` starts flush under the sticky
+				// Stage 4 (fidelity): the design's `<main>` starts flush under the sticky
 				// header; WP's root blockGap put 24px between them on every page.
 				. '.wp-site-blocks > header.wp-block-template-part + *{margin-block-start:0;}'
-				// Wordmark: Lovable Wordmark.tsx two-line lockup, fixed sizes (0.7rem / 1.3rem)
+				// Wordmark: the design two-line lockup, fixed sizes (0.7rem / 1.3rem)
 				// whatever the wrapper's font-size. Shared with the footer (both render on every page).
 				. '.ink-wordmark{display:inline-flex;flex-direction:column;}'
 				. '.ink-wordmark__small,.ink-wordmark__big{'
@@ -1828,7 +1828,7 @@ function ink_foundation_register_block_styles(): void {
 				. '}'
 				. '.ink-wordmark__small{font-size:.7rem;}'
 				. '.ink-wordmark__big{font-size:1.3rem;}'
-				// Below 1024 the row is the logo and the menu toggle (Header.tsx:40,65,112;
+				// Below 1024 the row is the logo and the menu toggle (the design;
 				// 06-chrome H1, H2). ACCEPTED DIVERGENCE (owner, 2026-11-02): the design
 				// switches at 768; INK's longer link list needs one clean row at every
 				// width, so 1024 here, in primitives.css and in header-menu.js.
@@ -1841,19 +1841,19 @@ function ink_foundation_register_block_styles(): void {
 				. '}'
 				// The panel sits flush under the row. The header is sticky, so a panel
 				// taller than a short screen scrolls inside itself or its end is
-				// unreachable. Lovable has no such rule; disclosed, no effect at 390x844.
+				// unreachable. The design has no such rule; disclosed, no effect at 390x844.
 				. '.wp-block-group.is-style-ink-header > .ink-mobile-menu{max-width:none;margin:0;}'
 				. '@media (max-width:1023.98px) and (max-height:640px){'
 				. '.wp-block-group.is-style-ink-header > .ink-mobile-menu{box-sizing:border-box;max-height:calc(100dvh - 65px);overflow-y:auto;}'
 				. '}'
-				// Logo hover (Lovable: `transition-transform group-hover:rotate-12`
+				// Logo hover (the design: `transition-transform group-hover:rotate-12`
 				// on the feather icon, triggered by hovering the whole logo Link).
 				// The feather icon here is a sibling of — not wrapped by — the
 				// site-title's own <a>, so there is no single link to hover; target
 				// the shared `.ink-header-brand` lockup group instead (hovering
 				// anywhere in the lockup, icon or text, rotates the icon).
 				// DELIBERATE DIVERGENCE (owner, 2026-11-06): the logo tilts the other
-				// way, anticlockwise (-12deg); Lovable tilts clockwise (rotate-12).
+				// way, anticlockwise (-12deg); the design tilts clockwise (rotate-12).
 				. '.wp-block-group.is-style-ink-header .ink-header-feather{'
 				. 'transition:transform .2s ease;'
 				. '}'
@@ -1898,9 +1898,9 @@ function ink_foundation_register_block_styles(): void {
 				. '.wp-block-group.is-style-ink-footer .ink-footer-kolomme{grid-template-columns:repeat(4, 1fr);}'
 				. '}'
 				// Stage 4 (fidelity): the grid's default-layout blockGap pushed columns
-				// 2–4 down 24px; Lovable's columns are top-aligned.
+				// 2–4 down 24px; the design's columns are top-aligned.
 				. '.wp-block-group.is-style-ink-footer .ink-footer-kolomme > *{margin-block-start:0;}'
-				// Wordmark: Lovable `text-lg` is 18/28; 14px text is 14/20 (`text-sm`).
+				// Wordmark: the design `text-lg` is 18/28; 14px text is 14/20 (`text-sm`).
 				. '.wp-block-group.is-style-ink-footer .ink-footer-logo-link{display:flex;align-items:center;gap:.625rem;color:var(--wp--preset--color--ink-text);text-decoration:none;}'
 				. '.wp-block-group.is-style-ink-footer .has-sm-font-size{line-height:1.25rem;}'
 				. '.wp-block-group.is-style-ink-footer .ink-footer-handelsmerk{'
@@ -1914,7 +1914,7 @@ function ink_foundation_register_block_styles(): void {
 				. '}'
 				. '.wp-block-group.is-style-ink-footer .ink-footer-blurb{'
 				. 'margin:0;'
-				. 'line-height:1.625;' // Lovable `leading-relaxed`.
+				. 'line-height:1.625;' // The design `leading-relaxed`.
 				. '}'
 				. '.wp-block-group.is-style-ink-footer .ink-footer-kolom h3{'
 				. 'margin:0 0 var(--wp--preset--spacing--s-16);'
@@ -1926,7 +1926,7 @@ function ink_foundation_register_block_styles(): void {
 				. 'display:flex;'
 				. 'flex-direction:column;'
 				. 'gap:var(--wp--preset--spacing--s-8);'
-				// Lovable `text-sm text-muted-foreground` on the list (14/20 rows).
+				// The design `text-sm text-muted-foreground` on the list (14/20 rows).
 				. 'font-size:var(--wp--preset--font-size--sm);'
 				. 'line-height:1.25rem;'
 				. 'color:var(--wp--preset--color--muted-text);'
@@ -1939,7 +1939,7 @@ function ink_foundation_register_block_styles(): void {
 				. 'border-top:1px solid var(--wp--preset--color--border);'
 				. 'gap:var(--wp--preset--spacing--s-16);'
 				. '}'
-				// Lovable `flex-col items-center md:flex-row`: stacked and centred < 768px.
+				// The design `flex-col items-center md:flex-row`: stacked and centred < 768px.
 				. '@media (max-width:767px){'
 				. '.wp-block-group.is-style-ink-footer .ink-footer-onderbalk{flex-direction:column;align-items:center;}'
 				. '}'
@@ -2390,7 +2390,7 @@ if ( ! function_exists( 'ink_foundation_icon' ) ) {
 	/**
 	 * Render an inline SVG icon — the shared theme icon convention (Epic 19, §0.9).
 	 *
-	 * The Lovable design carries a Lucide icon on nearly every button and card.
+	 * The design carries a Lucide icon on nearly every button and card.
 	 * The theme has no icon *system*: icons are hand-placed inline `<svg>` inside
 	 * the button/card flex row (locked static patterns), or emitted by the
 	 * `ink-core` block PHP in the dynamic sections. This helper standardises the

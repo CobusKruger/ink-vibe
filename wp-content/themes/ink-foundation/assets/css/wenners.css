@@ -1,5 +1,5 @@
 /* Winner cards (ink/wenner-kollig + the Ontdek Wenners view). Loaded on the front page, the QA gallery and Ontdek. Primitives live in primitives.css. */
-/* ── §5 Winners (ink/wenner-kollig, Lovable ChallengeSection.tsx) ─────────────────
+/* ── §5 Winners (ink/wenner-kollig, the design) ─────────────────
    Surface = `card winner`; pill = `pill caps` + `caps-gold`; poem = `accent-block poem`;
    avatar = `gold-ring`; button = `button-outline gold`. Here: layout and page text.
    DIVERGENCE (accepted, D10): five cards, then a link tile; disclosed in FeaturedWinners.php. */

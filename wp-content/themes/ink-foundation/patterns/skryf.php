@@ -28,7 +28,7 @@ $ink_skryf_ph         = array(
 	'storie'  => __( "Begin jou storie hier...\n\nWenk: Kortverhale is gewoonlik tussen 1 000 en 7 500 woorde.", 'ink-foundation' ),
 	'artikel' => __( "Begin met &#8217;n sterk openingsreël...\n\nWenk: Begin met die idee, grond dit dan in &#8217;n storie.", 'ink-foundation' ),
 );
-// Per-type icon (Lucide glyphs, matching the Lovable reference's type-card
+// Per-type icon (Lucide glyphs, matching the design's type-card
 // icons exactly — feather/book-open/newspaper): theme presentation only, via
 // the shared ink_foundation_icon() convention (§0.9).
 $ink_skryf_icons      = array(
@@ -113,8 +113,8 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 
 	<?php
 	/*
-	 * NOT BUILT — flagged, not guessed at (Epic-19 third-pass, skryf page): Lovable's
-	 * Write.tsx success screen renders a 3-card "Lift another writer today" community-
+	 * NOT BUILT — flagged, not guessed at (Epic-19 third-pass, skryf page): the design's
+	 * the design success screen renders a 3-card "Lift another writer today" community-
 	 * works recommendation grid here (title/excerpt/author/read-time/likes/comments per
 	 * card), sourced from a static `communityWorks` demo array in the React source — not
 	 * live data. No ink-core facade currently surfaces "N real published pieces to
@@ -178,7 +178,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		</fieldset>
 
 		<?php
-		// Field order matches Lovable's Write.tsx exactly: type picker -> challenges
+		// Field order matches the design's exactly: type picker -> challenges
 		// (optional) -> title -> body (Epic-19 third-pass re-audit finding — the prior
 		// build placed challenges AFTER the body field, a real structural/Tier-0
 		// mismatch never caught by property-diffing alone).
@@ -208,7 +208,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 
 		<?php
 		// K2: open competitions, in their own group beside the challenges. Same primitives and the
-		// same classes as the challenge group (no new CSS); no audit ids, as Lovable has no such group.
+		// same classes as the challenge group (no new CSS); no audit ids, as the design has no such group.
 		// Copy is a copy-debt marker until the owner supplies Afrikaans (SKRYF-KOMP-*).
 		$ink_skryf_competitions = isset( $ink_skryf['open_competitions'] ) && is_array( $ink_skryf['open_competitions'] ) ? $ink_skryf['open_competitions'] : array();
 		if ( ! empty( $ink_skryf_competitions ) ) :
@@ -248,7 +248,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		<?php
 		// Optional gedig dedication (owner-approved 2026-11-02): shown above the poem as
 		// "— text —". Only a gedig keeps it, so skryf-counter.js hides the field for the other
-		// types (and the server ignores it for them). Lovable's Write.tsx has no such field.
+		// types (and the server ignores it for them). The design has no such field.
 		?>
 		<p class="ink-skryf-field ink-skryf-field--toewyding" data-audit-id="skryf-dedication-field"<?php echo 'gedig' === $ink_skryf_first_slug ? '' : ' hidden'; ?>>
 			<label class="ink-label" for="ink-skryf-toewyding" data-audit-id="skryf-dedication-label"><?php echo esc_html__( 'Opgedra aan', 'ink-foundation' ); ?></label>

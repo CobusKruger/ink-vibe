@@ -8,7 +8,7 @@
  * endpoint (Story 9.2, AD-6).
  *
  * On the "Wie ek volg" list an unfollow removes the writer from view entirely
- * (matching Lovable's `unfollow()` behaviour, which drops the row from the
+ * (matching the design's `unfollow()` behaviour, which drops the row from the
  * list rather than leaving a dangling "Volg"-state row in a following-only
  * list) via the optional `data-ink-remove-on-unfollow` container hook.
  *
@@ -16,8 +16,8 @@
  * `window.inkVolg`.
  *
  * Skrywerprofiel places TWO buttons for the same skrywer on one page (the
- * header toggle + the closing CTA-band toggle, mirroring the Lovable
- * `Writer.tsx` reference, which keeps both in sync via one shared `following`
+ * header toggle + the closing CTA-band toggle, mirroring the design
+ * the design reference, which keeps both in sync via one shared `following`
  * React state). A click must therefore update every `.ink-volg-knoppie` for
  * that skrywer id on the page, not just the one that was clicked.
  */

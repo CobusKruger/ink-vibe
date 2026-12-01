@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
  * server-computed **countdown** ("Nog N dae" while open, "Sluit vandag" on the deadline day,
  * "Gesluit" once closed) derived from the inclusive end-of-day-SAST deadline ({@see Sast}).
  *
- * Disclosed divergences from `Challenges.tsx` (`07-uitdagings`, owner rulings; R6):
+ * Disclosed divergences from the design (`07-uitdagings`, owner rulings; R6):
  * - Past rounds are INK's cards and pager, not the design's rows (2026-11-01).
  * - The featured card's date slot holds the countdown, not a closing date (2026-11-02).
  * - A closed featured card says "Gesluit" and "Lees meer" and has no date slot.

@@ -66,7 +66,7 @@ final class FeaturedStream {
 
 	/**
 	 * How many bydraes the stream shows: eight cards in two columns (owner, 2026-11-06).
-	 * DIVERGENCE (accepted): Lovable shows four, the first spanning both columns.
+	 * DIVERGENCE (accepted): the design shows four, the first spanning both columns.
 	 *
 	 * @var int
 	 */
@@ -308,7 +308,7 @@ final class FeaturedStream {
 		$cards = '';
 
 		// Fidelity-audit join keys: the featured (spanning) card and the first standard
-		// card only, mirroring Lovable's `FeaturedWorks.tsx` (maps/tuisblad.csv).
+		// card only, mirroring the design (maps/tuisblad.csv).
 		$audit_prefixes = array( 'featured-lead', 'featured-card' ); // Both are standard cards now; see MAX_ITEMS.
 
 		foreach ( $rows as $index => $item ) {

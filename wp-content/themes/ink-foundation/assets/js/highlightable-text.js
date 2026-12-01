@@ -5,8 +5,8 @@
  * REPLACES `text-highlight-reactions.js` (deleted) — that client was
  * architecturally the wrong interaction: it reused gedig's whole-paragraph,
  * three-reaction (hartjie/duim_op/wow), REST-persisted "resonance" mechanism.
- * Lovable's ACTUAL storie/artikel interaction, read directly from
- * `src/components/reading/HighlightableText.tsx` + `HighlightsPanel.tsx`, is a
+ * The design's ACTUAL storie/artikel interaction, read directly from
+ * the design's highlight component and panel, is a
  * completely different mechanism: select arbitrary SUBSTRING text with the
  * browser's normal selection → a "Highlight" tooltip appears near the
  * selection → confirming it wraps the exact selected text in a `<mark>` and
@@ -20,7 +20,7 @@
  * Removing a mark leaves the hartjie as it is.
  *
  * Saved for signed-in members (owner decision after the first migration
- * rehearsal: Lovable kept highlights in React state only, which made them
+ * rehearsal: the design kept highlights in React state only, which made them
  * pointless): the script is only enqueued for a signed-in member, each new
  * highlight is saved to `ink/v1/hooglig` (paragraph index + character range +
  * the quoted text), and the member's saved highlights arrive in `cfg.saved` and
@@ -30,7 +30,7 @@
  * Granularity: exact character range (via `Range.extractContents()` +
  * `insertNode()`, which — unlike `Range.surroundContents()` — tolerates a
  * selection that crosses inline-mark boundaries, e.g. spans part of an
- * `<em>`), matching Lovable's own startOffset/endOffset substring model
+ * `<em>`), matching the design's own startOffset/endOffset substring model
  * (gedig's per-LINE granularity is a deliberate, different, already-ratified
  * precedent — not reused here).
  */
@@ -389,7 +389,7 @@
 
 		if ( ! startPara || ! endPara || startPara !== endPara ) {
 			// Cross-paragraph or outside-the-body selections are not a case
-			// Lovable's own HighlightableText.tsx handles cleanly either — skip
+			// The design's own highlight component handles cleanly either — skip
 			// quietly rather than producing a garbled highlight.
 			removeTooltip();
 			return;

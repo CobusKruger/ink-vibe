@@ -14,7 +14,7 @@
  * server-side via its Pattern-File-Header convention, so this is the same
  * mechanism, not a bespoke one). Fourth-pass fidelity fix (2026-09-05, direct
  * product-owner finding): every visitor used to see "Begin skryf" regardless of
- * auth state — Lovable's `Header.tsx` shows "Start Writing" only when `user` is
+ * auth state — the design shows "Start Writing" only when `user` is
  * set, and "Sign in" (ghost) + "Join Inkwell" (primary) otherwise. Logged-out now
  * renders `is-style-ink-ghost` "Teken in" (linking to `/teken-in`) + `is-style-ink-primary` "Sluit
  * aan" (`/registreer`); logged-in keeps "Begin skryf" exactly as before. Both new
@@ -36,7 +36,7 @@
  *
  * Row structure (Epic 19 lees-gedig re-audit, docs/theme-fidelity-audit-handoff.md
  * §6, finding #1 — this is the site-wide header, so the fix applies everywhere,
- * not just lees-gedig): Lovable's header row is THREE flex children (logo / nav /
+ * not just lees-gedig): the design's header row is THREE flex children (logo / nav /
  * auth) under one `justify-content:space-between`, with the nav itself carrying no
  * justify-content of its own (computes to the CSS-initial `normal`) and a 32px
  * column-gap. This row used to nest the nav + the "Begin skryf" button together
@@ -45,9 +45,9 @@
  * (`justify-content:flex-end`, 24px gap) instead of reading centered in its own
  * slot. Un-nesting them into three direct siblings of `.ink-header-row` and
  * dropping the nav's own justifyContent (so it falls back to the initial `normal`)
- * reproduces Lovable's computed values exactly; the column-gap is bumped from
+ * reproduces the design's computed values exactly; the column-gap is bumped from
  * `s-24` (24px) to `s-32` (32px) to match. The nav link colour itself was
- * re-measured fresh against Lovable and already matches (muted-foreground grey at
+ * re-measured fresh against the design and already matches (muted-foreground grey at
  * rest, not near-black — a stale claim in an earlier, uncorrected audit pass) so
  * it is deliberately left untouched here.
  *
@@ -84,7 +84,7 @@ $ink_header_logged_in = is_user_logged_in();
 
 <?php if ( $ink_header_logged_in ) : ?>
 	<?php
-	// Signed-in user menu (Lovable Header.tsx: Avatar + DropdownMenu). View-state only:
+	// Signed-in user menu (the design: Avatar + DropdownMenu). View-state only:
 	// initials from the display name (first letters of the first two words), the
 	// account email as the menu's muted heading, and the logout URL — all WordPress
 	// core reads, no business logic.

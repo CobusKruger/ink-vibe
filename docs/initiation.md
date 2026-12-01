@@ -52,8 +52,6 @@ The site has **five overlapping functional areas**:
 | [implementation-options.md](./implementation-options.md) | Strategy document covering plugin triage, architecture choices, and confirmed decisions across all 13 feature areas. |
 | [migration-plan.md](./migration-plan.md) | Migration plan for every data domain: users, tiers, subscriptions, posts, library, training, InkPols, challenges, sponsors, BuddyPress data, media, redirects, and order of operations. |
 | [afrikaans-terms.md](./afrikaans-terms.md) | The official Afrikaans terminology guide. The single source of truth for all UI labels, code identifiers, action language, and status messages on the site itself. |
-| [lovable-block-theme-playbook.md](./lovable-block-theme-playbook.md) | Practical implementation playbook for converting Lovable designs into a tokenised, reusable WordPress block theme system. |
-| [design-handoff-workflow.md](./design-handoff-workflow.md) | Workflow for exporting Lovable design assets into this repo and presenting them to implementation agents consistently. |
 
 ### How to use the documents
 
@@ -62,8 +60,7 @@ The site has **five overlapping functional areas**:
 3. **What decisions have been made about how to build it?** → [implementation-options.md](./implementation-options.md)
 4. **How do we migrate existing data?** → [migration-plan.md](./migration-plan.md)
 5. **What is the correct Afrikaans term for a given concept?** → [afrikaans-terms.md](./afrikaans-terms.md)
-6. **How do we implement Lovable designs in a maintainable block theme?** -> [lovable-block-theme-playbook.md](./lovable-block-theme-playbook.md)
-7. **How do we make design-system information and designed pages available to agents?** -> [design-handoff-workflow.md](./design-handoff-workflow.md)
+6. **What does the design require?** -> the Claude Design canvas "INK Site Design" and [page-specs/](./page-specs/)
 
 ---
 

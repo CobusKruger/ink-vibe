@@ -4,7 +4,7 @@
  * Slug: ink-foundation/archive-intro
  * Categories: text, ink-foundation
  *
- * Fidelity Stage 4 (row 03): Lovable `Browse.tsx:389-391` puts the band's
+ * Fidelity Stage 4 (row 03): the design puts the band's
  * py-14 md:py-20 on the inner `.container`, not the section, so the section is
  * `ink-band--flush` and `.ink-ontdek-intro__inner` carries the top padding
  * (theme.json). The bottom padding sits on the search band that follows

@@ -56,8 +56,8 @@ final class FollowingFeed {
 	public const PER_PAGE = 20;
 
 	/**
-	 * The author-avatar pixel size for each activity row (matches the Lovable
-	 * `Profile.tsx` activity-feed reference's `w-10 h-10`, i.e. 40px).
+	 * The author-avatar pixel size for each activity row (matches the design's
+	 * activity-feed reference `w-10 h-10`, i.e. 40px).
 	 *
 	 * @var int
 	 */
@@ -200,7 +200,7 @@ final class FollowingFeed {
 	/**
 	 * Build the feed HTML. Pure — Terms + escaping only.
 	 *
-	 * Each card renders the richer Lovable `Profile.tsx` activity-row shape:
+	 * Each card renders the richer activity-row shape of the design:
 	 * author avatar + name (linked to their public profile), a "published a new
 	 * [type] · [N]d ago" action line, the title (linked), an italic excerpt, the
 	 * hartjie/gemeenskap counts, and a decorative "Lees" affordance — the exact

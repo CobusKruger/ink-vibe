@@ -115,7 +115,7 @@ final class ReadingList {
 			// (PinnedWorksManager / ReadCountSurface / FollowingFeed all render
 			// an authored message instead of a bare empty list). Heading is
 			// ratified copy (product owner, 2026-09-06). The body line
-			// (Lovable: "Tap the bookmark on any story or poem and it will
+			// (The design's copy: "Tap the bookmark on any story or poem and it will
 			// land here for later.") has NO ratified Afrikaans yet — per the
 			// standing unauthored-copy workflow it is NOT invented inline, it
 			// carries the standard human-copy-pending marker (below) and is

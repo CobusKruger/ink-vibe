@@ -3,7 +3,7 @@
 > **Status:** Consolidated for spec-framework ingestion · **Date:** 2026-06-14 · **Amended:** 2026-06-20 (Sprint Change Proposal — administrative burden-reduction scope increase: R1–R9 + G1; see `_bmad-output/planning-artifacts/sprint-change-proposal-2026-06-20.md`)
 > **Generated from:** [`spec-consolidation-brief.md`](./spec-consolidation-brief.md) — the originating brief and its four scope rules. Validate this deliverable against it.
 > **Scope:** The *new* INK website only. Old-site detail is included only where it is a binding constraint on the new build (database reuse, plugin continuity, migration). All retrospective narrative about the old site is out of scope.
-> **Source documents synthesised:** `instructions.md`, `initiation.md`, `implementation-options.md`, `site-structure-audit.md`, `migration-plan.md`, `plugin-transition-guide.md`, `afrikaans-terms.md`, `ui-copy-translations.md`, `lovable-block-theme-playbook.md`, `design-handoff-workflow.md`, `mockup-readiness-assessment.md`, `design-handoff/*` (tokens, page-map, agent-brief, repo analysis).
+> **Source documents synthesised:** `instructions.md`, `initiation.md`, `implementation-options.md`, `site-structure-audit.md`, `migration-plan.md`, `plugin-transition-guide.md`, `afrikaans-terms.md`, `ui-copy-translations.md` and the Claude Design canvas "INK Site Design".
 
 ---
 
@@ -13,7 +13,7 @@ This is the single authoritative specification for the INK rebuild. It is struct
 
 - **Section 1–4** = product brief (purpose, principles, scope, users).
 - **Section 5–8** = architecture baseline (stack, three-layer model, data model, IA).
-- **Section 9** = design-system integration (Lovable → block theme).
+- **Section 9** = design-system integration (design → block theme).
 - **Section 10** = plugin stack and integration points.
 - **Section 11–13** = migration constraints, Afrikaans-first, and non-functional requirements.
 - **Section 14** = open decisions to resolve before/during build.
@@ -50,7 +50,7 @@ These are fixed constraints. Treat any deviation as requiring an explicit decisi
 4. **The terminology guide is the source of truth for concepts and labels** (`afrikaans-terms.md`), subject to the reconciliation noted in §14.
 5. **Preservation over convenience.** Data continuity (DB, members, subscriptions, content, media) outranks a clean-slate rebuild. This is a **brownfield** project.
 6. **Design tokens are canonical.** No hardcoded colours, spacing, or unnamed type sizes in templates; everything maps to `theme.json` tokens.
-7. **The Lovable mockup is design intent, not production code.** It informs visual direction; it is not ported or reused as an implementation.
+7. **The design is design intent, not production code.** It informs visual direction; it is not ported or reused as an implementation.
 8. **Editorial effort must stay low.** Features that depend on per-item manual editorial linking will be ignored under workload and must instead rely on shared taxonomy or automation.
 
 ---
@@ -117,7 +117,7 @@ create account → complete profile → prompt first social action after signup.
 | Translation tooling | Loco Translate | `.po`/`.mo` authoring for surviving plugins — **staging only, not on production** (§14.13); committed `.mo` ships with releases. Human-authored only. |
 | Moderation | custom `ink-core` form | Logged report path via a **custom `ink-core` report form** (resolved 2026-06-15, PRD OQ-4 — no third-party Report Content). |
 
-**Design-system source values** (from `design-handoff/tokens/theme-tokens.json`): serif **Lora** (display/heading) + sans **Inter** (body/UI); palette terracotta `#EA4015` (primary), cream `#EDE9E0` (secondary), sage `#4D8066` (accent), highlight `#FFE066`, plus muted gold and dark-mode tokens. Spacing scale 4–96; content width 768px, wide 1400px; radius and shadow scales defined; dark mode tokens present.
+**Design-system source values** (from the design canvas): serif **Lora** (display/heading) + sans **Inter** (body/UI); palette terracotta `#EA4015` (primary), cream `#EDE9E0` (secondary), sage `#4D8066` (accent), highlight `#FFE066`, plus muted gold and dark-mode tokens. Spacing scale 4–96; content width 768px, wide 1400px; radius and shadow scales defined; dark mode tokens present.
 
 ---
 
@@ -181,7 +181,7 @@ The promotion engine lives in `Ink\Tiers` (never reads Entitlement — the confl
 
 ### 6.5 Social graph — Follow (asymmetric) **[decision: 2026-06-14]**
 
-The site uses a **one-way follow** model (follower/following counts), per the Lovable design, **overriding** the terminology guide's earlier rejection of "follow". Implications:
+The site uses a **one-way follow** model (follower/following counts), per the design, **overriding** the terminology guide's earlier rejection of "follow". Implications:
 - BuddyPress **Friend Connections off**; follow is **implemented in `ink-core`** (no clean, maintained native BuddyPress follow; a trivial relationship model gives full control and Afrikaans copy alignment).
 - A **following-feed** (new publications by followed writers) is a custom `ink-core` feature, surfaced as the profile "activity" tab.
 - `afrikaans-terms.md` reconciled 2026-06-14: follow vocabulary added (`Volg` / `Volg tans` / `volgeling`, plural `volgelinge`), friendship terms replaced, and the follow-avoidance rule dropped. (`ui-copy-translations.md` "Volgers" also corrected to "volgelinge".)
@@ -235,21 +235,21 @@ Top-level navigation (Afrikaans):
 
 ---
 
-## 9. Lovable design integration
+## 9. Design integration
 
-**Principle:** Lovable is a *design source*, not runtime code (Principle 7). The translation model:
+**Principle:** the design is a *design source*, not runtime code (Principle 7). The translation model:
 
-- Lovable design language → **theme tokens in `theme.json`**.
-- Lovable page compositions → **block patterns and templates**.
-- Lovable interaction patterns → **block styles + lightweight front-end behaviour**.
+- Design design language → **theme tokens in `theme.json`**.
+- Design page compositions → **block patterns and templates**.
+- Design interaction patterns → **block styles + lightweight front-end behaviour**.
 
-**Reference discipline (read before implementing any page):** the mockup is a **layout + visual-system reference only** — read the source `.tsx` + tokens for structure and styling. **Do not lift copy or content from it** — its text is English placeholder. UI copy comes from `ui-copy-translations.md` and `afrikaans-terms.md`; real content comes from the migrated database. **No screenshots are kept in the handoff, deliberately** — a screenshot is a picture of placeholder content and invites literal copying; the tokens + source are the precise, authoritative reference.
+**Reference discipline (read before implementing any page):** the design canvas is a **layout + visual-system reference only**. **Do not lift copy or content from it** — its text is English placeholder. UI copy comes from `ui-copy-translations.md` and `afrikaans-terms.md`; real content comes from the migrated database.
 
 ### 9.7 React → WordPress translation (the source is a spec of intent, not code to transpile)
 
-The Lovable source is React + Tailwind + `shadcn/ui`; the build is a WordPress block theme + `ink-core`. **Extract design intent** (layout, hierarchy, spacing/scale, colour/type tokens, responsive breakpoints, interaction behaviour) and re-express it in WordPress primitives. Do **not** port React code.
+The design source was React + Tailwind + `shadcn/ui`; the build is a WordPress block theme + `ink-core`. **Extract design intent** (layout, hierarchy, spacing/scale, colour/type tokens, responsive breakpoints, interaction behaviour) and re-express it in WordPress primitives. Do **not** port React code.
 
-| Lovable (React) | WordPress target | Do NOT |
+| Earlier design (React) | WordPress target | Do NOT |
 |---|---|---|
 | Component composition / page structure | Block patterns + templates / template-parts | Emit React/JSX or `.tsx` |
 | Tailwind utility classes | Map to `theme.json` tokens + block styles | Copy classes or hardcode their px values |
@@ -262,7 +262,7 @@ The Lovable source is React + Tailwind + `shadcn/ui`; the build is a WordPress b
 Tailwind/`tailwind.config.ts` semantic aliases are already normalised into `theme-tokens.json` → use the `theme.json` tokens, not the raw classes. Reading the source is encouraged **with this lens applied**.
 
 ### 9.1 Design tokens
-Normalised tokens live in `design-handoff/tokens/theme-tokens.json` and map to `theme.json` via `design-handoff/tokens/token-map.md` (colour → `settings.color.palette`, typography → `settings.typography`, spacing → `settings.spacing.spacingSizes`, layout → `settings.layout`). **`theme.json` naming is the production source of truth**, even where Lovable names differ.
+Design tokens map to `theme.json` (colour → `settings.color.palette`, typography → `settings.typography`, spacing → `settings.spacing.spacingSizes`, layout → `settings.layout`). **`theme.json` naming is the production source of truth**, even where the design's names differ.
 
 ### 9.2 Layout primitives
 Every designed page is split into reusable primitives — template parts (header, footer, section shells), block patterns (hero, featured grid, archive intro, CTA bands, profile summaries), and block styles (button/card/emphasis variants). Block locking protects critical editorial structure while leaving content editable.
@@ -274,7 +274,7 @@ Every designed page is split into reusable primitives — template parts (header
 - **D — Community utility page:** profile, notifications, account, member interactions.
 
 ### 9.4 Page mapping & readiness
-Per-page WordPress targets are in `design-handoff/page-map.csv`. Mockup readiness (`mockup-readiness-assessment.md`), synced to verse-haven `cbd9d3a` on 2026-11-02:
+Page readiness as of 2026-11-02:
 
 | Readiness | Pages |
 |---|---|
@@ -283,14 +283,14 @@ Per-page WordPress targets are in `design-handoff/page-map.csv`. Mockup readines
 | Design-missing | None. The **footer** is not designed further and is deferred by the owner (known to be wrong). |
 | Assembly-only (no new design) | Lidmaatskap, Oor INK, Kontak |
 
-"Reference-ready" means a design exists. Several delta pages are built and have passed the capture gate on test data but are not accepted on real winner data until `docs/handoffs/winner-cleanup.md` lands (`page-map.csv` `status`). Divergences from the design are owner-approved and recorded in §14 #24-#36 and `docs/lovable-delta-2026-10/specs/owner-rulings.md`.
+"Reference-ready" means a design exists. Several delta pages were built on test data and are not accepted on real winner data until `docs/handoffs/winner-cleanup.md` lands. Divergences from the design are owner-approved and recorded in §14 #24-#36 and `docs/rulings/owner-rulings-2026-10.md`.
 
 **FR-25 poem spacing (owner ruling, 2026-11-02):** the gedig layout preserves line breaks and leading whitespace verbatim, but any run of consecutive blank lines (empty, whitespace-only, `&nbsp;`-only, empty paragraphs) collapses to a single stanza break, and blank lines at the very start or end of a poem render nothing. This replaces "blank-line/stanza spacing verbatim".
 
 **Genuine design gaps requiring decisions:** (1) Biblioteek organisation/archive depth — **deferred and non-blocking**: to be detailed later; does not gate Foundation, content models, or the other epics. The Biblioteek CPT + base archive can proceed now; date/archive browsing, pagination, and author filter are finalised later. *(Gedig reading layout and profile following-feed resolved 2026-06-14 — `PoetryReader.tsx`, `Profile.tsx` Activity tab. The Uitdagings list, results, InkPols and Kompetisies pages were designed 2026-11 and are no longer gaps.)*
 
 ### 9.5 Copy
-Approved Afrikaans UI copy is in `ui-copy-translations.md` (full page-by-page coverage). The Lovable mockup copy is English placeholder; all of it is replaced with approved Afrikaans during implementation. Note the document still contains placeholder org details (founding year, legal status) flagged in §14.
+Approved Afrikaans UI copy is in `ui-copy-translations.md` (full page-by-page coverage). The design copy is English placeholder; all of it is replaced with approved Afrikaans during implementation. Note the document still contains placeholder org details (founding year, legal status) flagged in §14.
 
 ### 9.6 Quality gates (release gates per template/pattern)
 A: design-system compliance (tokens only). B: layout consistency (mock intent or archetype). C: platform fit (stable in Site Editor; CPT/taxonomy integration works). D: language compliance (correct Afrikaans, no English leakage).
@@ -346,7 +346,7 @@ The new site **reuses the existing database** (cloned). Migration is mapped in d
 - **Posts → CPTs:** scripted reclassification by existing content-type category (old-site categories `Gedig`/`Verhaal`/`Artikel` → CPTs `gedig`/`storie`/`artikel`); `/biblioteek/` and `/opleiding/` sub-paths → respective CPTs; unclassifiable → `skryfwerk` automatically. **Do not hand-classify the `skryfwerk` bucket at volume** (`migration-plan.md`) — it is a holding bucket that preserves and keeps content searchable without per-post editorial effort. Several thousand posts.
 - **Old-site CPT disposition:** two old-site CPTs need handling on migration. (a) **Corrected 2026-11-02:** prod has no `inkpols` CPT: its issues are root Pages, so there is nothing to rename. The issues are created in `inkpols_uitgawe` from a CSV and the Pages redirect (see InkPols bullet below; `migration-plan.md` §InkPols). (b) The legacy `monthly_challenge` CPT (a near-empty placeholder on the old site) is **not** the source of truth for challenge history and is **not** migrated 1:1. `uitdaging` is itself a CPT (§6.2); the migration **builds its records from the challenge-round categories on existing posts** (§14.6), not from `monthly_challenge`. Fold any real data the old `monthly_challenge` records happen to hold into the matching `uitdaging` record, otherwise drop them. (The old `verhaal`→`storie` rename is covered in §6.2.)
 - **Redirects are mandatory.** Generate 301s during CPT migration (record old permalink before reassignment). **Keep `/biblioteek/` and `/opleiding/` prefixes** to preserve high-value archive URLs and cut redirect volume.
-- **InkPols:** low volume; prod keeps issues as **Pages**, not a CPT (`migration-plan.md`). A CSV step (`../migration-data/inkpols-uitgawes.csv`, `docs/lovable-delta-2026-10/inkpols.md`) creates `inkpols_uitgawe` posts with the *naam* as title and structured meta (date, cover, PDF, titel, beskrywing, three featured items); there is no volume or issue number. The old Pages 301 to `/inkpols/<naam-slug>/`. Retain PDFs in media.
+- **InkPols:** low volume; prod keeps issues as **Pages**, not a CPT (`migration-plan.md`). A CSV step (`../migration-data/inkpols-uitgawes.csv`, `docs/page-specs/inkpols.md`) creates `inkpols_uitgawe` posts with the *naam* as title and structured meta (date, cover, PDF, titel, beskrywing, three featured items); there is no volume or issue number. The old Pages 301 to `/inkpols/<naam-slug>/`. Retain PDFs in media.
 - **Challenges:** migrate historical challenges structurally in the once-off DB update (§14.6) — challenge categories on existing posts → `uitdagingsrondte` terms + an `uitdaging` record per round; new challenges use the CPT from launch. Historical rounds carry full brief/deadline only where that data exists in old content.
 - **Sponsors:** manual entry into `borg`.
 - **Media:** `wp-content/uploads/` migrates as-is; verify audio/video playback and InkPols PDFs.
@@ -415,7 +415,7 @@ The new site **reuses the existing database** (cloned). Migration is mapped in d
 | 27 | Results page and old result posts (D5, D11) | **Resolved 2026-10-30 / 2026-10-31 (owner).** Each round's results live at `/uitdaging/<slug>/uitslae/`; each old winners `post` 301s to **its own round's** page. The labels stay **"algehele wenner" / "wenner"**; "1ste/2de/3de plek" was withdrawn, but the real position is still stored. A **Meester** winner is shown as Goud on the podium. Stories and Artikels sit behind their own tabs (Verhale to Stories; Rubrieke, Meningstukke, Prosa, Algemeen to Artikels). The round page links to its results with a banner (approved divergence: the design has no link). | `Challenges/ResultsRoute`, `ResultsPage`. Accepted on real winner data only after `winner-cleanup.md`. |
 | 28 | Moderator citation shown only with opt-in (D6) | **Resolved 2026-10-26 (owner).** A citation shows **only if the author opted in**; otherwise it appears nowhere. The placement itself still shows. | Consistent with §7. Read only through `ModeratorFeedback::feedbackFor()`. |
 | 29 | Judges' letter and honourable mentions (D8) | **Resolved 2026-10-26 (owner).** Accepted as **new capture**: a per-round judges' letter field and honourable mentions (the parser no longer discards "Eervolle vermelding"). Both render only when present. | Fields `ink_uitdaging_brief`, `ink_uitdaging_vermeldings`. The working name "beoordelaarsbrief" is **unconfirmed**; the heading is copy-debt. The design's line that entries are judged anonymously and the panel doesn't see names is placeholder copy; the site does not assert it until the owner confirms. |
-| 30 | InkPols (D9) | **Resolved 2026-10-26 (owner).** The **naam** (e.g. "Julie/Augustus 2026") replaces issue number and season; three featured items (Storie, Gedig, Artikel, the design's order) are plain text; Real3D flipbook on the single page only; **no PDF download buttons**; A4 covers; metadata from a CSV for the seven existing issues, edited on the site after that. The home InkPols section is the only route to InkPols and is hidden when there are no issues. | `docs/lovable-delta-2026-10/inkpols.md`. Real metadata is needed before launch. |
+| 30 | InkPols (D9) | **Resolved 2026-10-26 (owner).** The **naam** (e.g. "Julie/Augustus 2026") replaces issue number and season; three featured items (Storie, Gedig, Artikel, the design's order) are plain text; Real3D flipbook on the single page only; **no PDF download buttons**; A4 covers; metadata from a CSV for the seven existing issues, edited on the site after that. The home InkPols section is the only route to InkPols and is hidden when there are no issues. | `docs/page-specs/inkpols.md`. Real metadata is needed before launch. |
 | 31 | Reading page: response upvote, poem dedication (owner, 2026-11-02) | **Resolved 2026-11-02 (owner).** All four recommendations approved: **build the response upvote** (design: `ReadStory.tsx`); **keep the "Select text" hint and the per-line heart members-only**; **add a poem dedication field** (design: `PoetryReader.tsx`); **keep poem lines member-only and persisted**. Poems: two or more consecutive blank lines collapse to one stanza break and blank lines at the start or end render nothing (FR-25, §9.4). | Upvote: REST `ink/v1/gemeenskapsreaksie/<id>/opstem`. Dedication: `ink_gedig_toewyding`, 200 characters. Their copy is copy-debt. |
 | 32 | Tuis winners and order (D10, D12) | **Resolved 2026-10-30 (owner).** Tuis order: hero (intro left, the active challenge right) → results banner → InkPols → winner cards → featured writing (recent posts for now) → sponsors → CTA → footer. The winners section shows **four** cards, not the design's two: Goud Gedig + Storie, then Silwer Gedig + Artikel, so the Artikel winner gets credit (approved divergence). "Nth wen" is a **lifetime** count derived from placements (`ink_tier_win_count` resets on promotion, #18), spelled 1ste, 8ste, 20ste and up, otherwise -de. A monthly round runs from the first to the last day of its month; with no new round yet the hero keeps the last one. | `Challenges/FeaturedWinners`, `Cadence`. |
 | 33 | Gradering counts Gedigte wins only (D7, D13) | **Resolved 2026-10-26 / 2026-10-31 (owner).** Gradering applies to **Gedigte only**: every win is recorded in all categories, but only poetry wins promote a poet; a win counts even if its post can't be found or the old result gives no grade. Storie and Artikel are single pools, not per-Gradering pools (this supersedes the per-Gradering pools of feature 12.5 for those types). Not a new decision: the code violated the rule. | The fix is in `docs/handoffs/winner-cleanup.md` §7 and is **not built yet**. |

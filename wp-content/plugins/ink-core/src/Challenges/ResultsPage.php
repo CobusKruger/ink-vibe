@@ -15,8 +15,8 @@ use Ink\I18n\Terms;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The `ink/uitslae` block: one server-rendered part per section of Lovable's
- * `ChallengeResults.tsx`, through the `deel` attribute. Each part owns its band, so a
+ * The `ink/uitslae` block: one server-rendered part per section of the design's
+ * results page, through the `deel` attribute. Each part owns its band, so a
  * section with nothing to show leaves no empty band. Thin {@see render()} over the pure
  * `*Html()` methods; {@see RoundResults} is the only data path.
  *
@@ -208,7 +208,7 @@ final class ResultsPage {
 		$html = '';
 
 		foreach ( $paragraphs as $index => $paragraph ) {
-			// Lovable's letter has two paragraphs, so a longer letter's rest carries no id.
+			// The design's letter has two paragraphs, so a longer letter's rest carries no id.
 			$aid   = $index < 2 ? ' data-audit-id="results-letter-p-' . (int) $index . '"' : '';
 			$html .= '<p class="ink-uitslae__brief-teks"' . $aid . '>' . esc_html( $paragraph ) . '</p>';
 		}
@@ -260,7 +260,7 @@ final class ResultsPage {
 	}
 
 	/**
-	 * The Gedigte panel: the three tiers, each with its heading even when empty (as Lovable
+	 * The Gedigte panel: the three tiers, each with its heading even when empty (as the design
 	 * codes it), then any win with no grade (D13) in the same shape, without ids. Pure.
 	 *
 	 * @param list<array<string, mixed>> $rows The Gedig rows.
@@ -305,7 +305,7 @@ final class ResultsPage {
 
 	/**
 	 * One podium: the first by position is the lead, the rest follow. '' with no rows, as
-	 * Lovable's `Podium` returns null. An empty `$slot` emits no audit ids. Pure.
+	 * the design's podium returns null. An empty `$slot` emits no audit ids. Pure.
 	 *
 	 * @param list<array<string, mixed>> $rows The rows.
 	 * @param string                     $slot The audit slot.
@@ -372,7 +372,7 @@ final class ResultsPage {
 				. esc_html__( 'Lees', 'ink-core' ) . self::icon( self::ICON_ARROW, '' === $prefix ? '' : $prefix . '-btn-icon', 'ink-uitslae__knoppie-ikoon' ) . '</a>'
 			: '';
 
-		// The winner-card treatment of the home page and Ontdek (Lovable `ChallengeResults.tsx`): the metal
+		// The winner-card treatment of the home page and Ontdek: the metal
 		// follows the Gradering (a Gedig only); Stories, Artikels and ungraded work are Goud, the base recipe and the elevated one.
 		$card_cl = 'ink-card--winner ink-card--winner-podium ink-wenners__kaart'
 			. ( '' === $variant ? ' ink-card--winner-elevated' : ' ink-card--winner-' . $variant )

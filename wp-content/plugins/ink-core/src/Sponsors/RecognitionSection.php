@@ -147,7 +147,7 @@ final class RecognitionSection {
 			$html .= '<ul class="ink-borg-erkenning__rooster" data-audit-id="sponsors-grid">';
 
 			// Fidelity-audit join keys go on the FIRST item of each tier only, mirroring
-			// Lovable's `SponsorsSection.tsx` (docs/fidelity-remediation/maps/oor-ink.csv).
+			// the design (docs/fidelity-remediation/maps/oor-ink.csv).
 			$audit_ids = array(
 				'goud'   => 'sponsors-chip-gold',
 				'silwer' => 'sponsors-chip-silver',
@@ -187,8 +187,8 @@ final class RecognitionSection {
 
 	/**
 	 * The decorative Lucide "Heart" (stroke) icon prefixing the CTA — the visible
-	 * label carries the meaning, so it is `aria-hidden`. Matches Lovable's
-	 * `SponsorsSection.tsx` CTA (`<Heart className="mr-2 h-4 w-4" />`) and the
+	 * label carries the meaning, so it is `aria-hidden`. Matches the design's
+	 * CTA (`<Heart className="mr-2 h-4 w-4" />`) and the
 	 * identical icon already inlined in {@see HomepageStrip::toHtml()}; kept as its
 	 * own copy here (not shared) to hold its own `ink-borg-erkenning__cta-ikoon`
 	 * class, per the file's own conflation-clean convention. Pure.

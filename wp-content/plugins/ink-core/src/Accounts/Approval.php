@@ -493,8 +493,8 @@ final class Approval {
 	 *
 	 * The plugin's first admin UI: a submenu under Users, its callback gated on the
 	 * live {@see Capabilities::MODERATE} cap (granted to editor + admin at
-	 * activation). WP-admin chrome only — no `theme.json`, no design-system, no
-	 * Lovable work. `add_users_page` itself takes the capability as its gate, and
+	 * activation). WP-admin chrome only — no `theme.json`, no design-system
+	 * work. `add_users_page` itself takes the capability as its gate, and
 	 * {@see renderQueue()} re-checks it (defence in depth).
 	 */
 	public function registerQueueScreen(): void {

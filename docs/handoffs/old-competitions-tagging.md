@@ -73,5 +73,5 @@ Not verified:
 - `docs/migration-tools/tag-old-competitions.sql`: the script.
 - `wp-content/plugins/ink-core/src/Competitions/Migration.php`: discovery and import. `Competitions/UitslaePage.php`, `Edition.php`, `Content/FieldSets.php`: the results body field.
 - `wp-content/plugins/ink-core/src/Migration/StaticRedirects.php`, `RedirectGenerator.php`: redirects.
-- Docs: `docs/migration-runbook.md` (step 2a and the `kompetisies` row), `docs/handoffs/competition-lifecycle.md`, `docs/lovable-delta-2026-10/specs/05-kompetisies.md` §14.
+- Docs: `docs/migration-runbook.md` (step 2a and the `kompetisies` row), `docs/handoffs/competition-lifecycle.md`, `docs/page-specs/05-kompetisies.md` §14.
 - Tests: `tests/Unit/Competitions/MigrationTest.php`, `tests/Unit/Migration/RedirectGeneratorTest.php`.

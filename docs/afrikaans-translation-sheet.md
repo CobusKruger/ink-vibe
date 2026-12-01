@@ -257,7 +257,7 @@ AF:
 
 ---
 
-## 10. My Profiel — "Wysig profiel" edit modal (new field/button copy, not in Lovable's ratified sheet)
+## 10. My Profiel — "Wysig profiel" edit modal (new field/button copy, not in the ratified sheet)
 
 The modal itself ("Wysig profiel" heading, "Naam", "Oor my") reuses copy already
 ratified elsewhere on this page. These five strings are new — the modal's tagline
@@ -286,27 +286,27 @@ AF:
 
 ---
 
-## 11. My Profiel — Oorsig/Bydraes tabs (new empty-state copy, not in Lovable's ratified sheet)
+## 11. My Profiel — Oorsig/Bydraes tabs (new empty-state copy, not in the ratified sheet)
 
 Two more empty-state strings from the Oorsig-tab and Bydraes-tab build, neither
 covered by the existing ratified sheet.
 
 OORSIG-BIO-LEEG
-EN: (No Lovable equivalent — a fallback line shown in the "Oor my" card when the
+EN: (No earlier equivalent — a fallback line shown in the "Oor my" card when the
 member hasn't written a bio yet, in place of the bio text itself.)
 AF:
 
 BYDRAES-LEEG
-EN: (No Lovable equivalent — shown in the Bydraes tab when the member has no
+EN: (No earlier equivalent — shown in the Bydraes tab when the member has no
 published works yet, in place of the post list.)
 AF:
 
 ---
 
-## 12. My Profiel — Aktiwiteit tab activity-row action phrase (new copy, not in Lovable's ratified sheet)
+## 12. My Profiel — Aktiwiteit tab activity-row action phrase (new copy, not in the ratified sheet)
 
 `FollowingFeed`'s Aktiwiteit-tab card gained a connecting phrase between the author
-name and the (already-ratified) type label + days-ago timing — Lovable's English
+name and the (already-ratified) type label + days-ago timing — the English
 reference reads "published a new {type} · {N}d ago"; only the connecting verb
 phrase itself is new copy (the type label and the days-ago timing either side of
 it already have ratified Afrikaans sources elsewhere and are reused, not
@@ -322,10 +322,10 @@ AF:
 
 ---
 
-## 13. 404 page (new template, fidelity remediation Stage 4 row 12)
+## 13. 404 page (new template)
 
-The 404 page now has Lovable's NotFound structure: a "404" heading (no copy
-needed), a one-line message and a link home. Lovable's English is placeholder
+The 404 page has a "404" heading (no copy
+needed), a one-line message and a link home. The English is placeholder
 only — author the Afrikaans fresh.
 
 404-BOODSKAP

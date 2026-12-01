@@ -12,15 +12,15 @@
  * / `ink/ontdek-skrywers` blocks (ink-core/Discovery) — all business logic stays
  * in ink-core (three-layer). The "Bydraes"/"Skrywers" nav is a real toggling
  * tab (Theme-Fidelity re-audit, page 11): `ontdek-tabs.js` shows one panel and
- * hides the other, matching Lovable's `Browse.tsx` `TabButton` behaviour; both
+ * hides the other, matching the design's `TabButton` behaviour; both
  * panels are server-rendered up-front (no REST/AJAX, AD-7) so the `#bydraes`/
  * `#skrywers` anchors still work — and both sections still render — with JS off.
  *
  * The "Bydraes"/"Skrywers" nav bar itself is sticky (Theme-Fidelity third-pass
- * re-audit, page 11): `.ink-ontdek-tabbalk` mirrors Lovable's `Browse.tsx`
+ * re-audit, page 11): `.ink-ontdek-tabbalk` mirrors the design's
  * `<section className="... sticky top-16 z-30 bg-background/95
  * backdrop-blur-sm">` — the theme has no sitewide sticky site-header to pin
- * below (unlike Lovable's `top-16`), so this sticks to the viewport top
+ * below (unlike the design's `top-16`), so this sticks to the viewport top
  * directly (`top:0`).
  *
  * The four inner `wp:group {"align":"wide"}` wrappers (soek / tabbalk
@@ -34,7 +34,7 @@
  * theme's `contentSize` (768px) instead of letting it inherit the wrapper's
  * already-correct `wideSize` (1368px) width. Dropping the redundant `layout`
  * leaves these as plain "flow" groups, so their block children render at the
- * wrapper's full width, matching Lovable's `Browse.tsx` (which only narrows
+ * wrapper's full width, matching the design's (which only narrows
  * the intro copy, never the search/results below it — see archive-intro.php).
  *
  * @package Ink\Foundation

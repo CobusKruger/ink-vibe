@@ -14,7 +14,7 @@ both times, product-owner-confirmed:
 > product-owner-confirmed to defer rather than build now):** the live page is a flat stack of
 > sections with **no tab shell, no identity strip (avatar/name/tagline/Edit-profile/New-post),
 > no "Wie ek volg" following-list, and no Kennisgewings/notifications panel** —
-> `EXPERIENCE.md`, `ui-copy-translations.md`, and Lovable's `Profile.tsx` all specify a 7-tab
+> `EXPERIENCE.md`, `ui-copy-translations.md`, and the earlier design's profile page all specify a 7-tab
 > design (Oorsig/Bydraes/Leeslys/Wie ek volg/Aktiwiteit/Kennisgewings/Lidmaatskap) that Story
 > 9.4 never actually built.
 
@@ -27,8 +27,8 @@ point here instead of re-describing the gap.
 
 Per the product owner's standing instruction: every visual element needs the **correct
 placement, size, colors, fonts, and layout** — not a checklist confirming a section exists.
-[[theme-fidelity-default-match-no-per-element-asks]] governs the default: match Lovable's
-`Profile.tsx` exactly on anything cosmetic (spacing, radius, color, type scale, hover states);
+[[theme-fidelity-default-match-no-per-element-asks]] governs the default: match the design's
+profile page (canvas) exactly on anything cosmetic (spacing, radius, color, type scale, hover states);
 only escalate genuine feature-vs-style conflicts (listed in §7) for a decision. Follow the
 project's own established verification method (Tier 0 structural correspondence → Tier 1
 `data-audit-id`-anchored measurement → Tier 2 live screenshots + real-triggered interaction
@@ -37,12 +37,12 @@ substantial differences after four prior passes") is required reading before mar
 of this "done": a resting-state screenshot alone has hidden real bugs multiple times already
 on this project.
 
-## 2. What must NOT be copied verbatim from Lovable
+## 2. What must NOT be copied verbatim from the earlier design
 
 Two deliberate, already-ratified INK departures from `Profile.tsx`'s demo content — copy the
 **shape**, never this **data**:
 
-1. **Membership pricing.** Lovable's Membership tab hardcodes fake USD plans ($8/1mo, $42/6mo
+1. **Membership pricing.** the earlier design's Membership tab hardcodes fake USD plans ($8/1mo, $42/6mo
    "Save 12%", $72/12mo "Save 25%"). INK's real renewal section
    (`patterns/lidmaatskap-hernu.php`, backed by `MembershipPlans`/`PlanPresenter`/`Api`) already
    reads real ZAR prices from WooCommerce at runtime and deliberately renders **no**
@@ -51,7 +51,7 @@ Two deliberate, already-ratified INK departures from `Profile.tsx`'s demo conten
    > hernuwings-UI.
    **Keep this section's data plumbing exactly as-is.** The only work here is visually
    restyling its existing plan cards (selected-state border/tint, radius, spacing, button
-   shape) to Lovable's look — see §5.7.
+   shape) to the design's look — see §5.7.
 2. **"12 lesings" → readers, not "lectures."** `ReadCountSurface::countLabel()` currently
    renders a per-work count as `_n( '%s lesing', '%s lesings', $n )`. Per the product owner:
    this is wrong — "lesing" reads as a lecture/public-reading event, not a page-view count —
@@ -93,8 +93,8 @@ Afrikaans for the identity strip, all 7 tab labels, the Oorsig cards, the Bydrae
 badges, the Kennisgewings-tab heading/button/four notification-template strings, and the
 Wie-ek-volg tab's heading/intro/empty-state/button. This build should be close to
 copy-debt-free. **One gap, now closed:** the Leeslys tab's empty-state heading had no ratified
-Afrikaans (Lovable: "Nothing saved yet"). Product owner ratified it 2026-09-06:
-**"Nog niks gestoor nie."** Still open: Lovable's accompanying body line ("Tap the bookmark on
+Afrikaans (earlier design: "Nothing saved yet"). Product owner ratified it 2026-09-06:
+**"Nog niks gestoor nie."** Still open: the earlier design's accompanying body line ("Tap the bookmark on
 any story or poem and it will land here for later.") has no ratified Afrikaans yet — route
 through the normal [[afrikaans-copy-debt-process]] before wiring it, don't invent it inline.
 
@@ -102,7 +102,7 @@ through the normal [[afrikaans-copy-debt-process]] before wiring it, don't inven
 
 ### 5.1 Identity strip (new)
 
-Lovable: avatar (with camera-edit overlay button) + "YOUR PROFILE" eyebrow + serif H1 name +
+Earlier design: avatar (with camera-edit overlay button) + "YOUR PROFILE" eyebrow + serif H1 name +
 italic quoted tagline, with Edit profile / New post / View public page actions at the right.
 Ratified copy: "Jou profiel" / "Wysig profiel" / "Nuwe bydrae" / "Sien openbare bladsy".
 
@@ -120,7 +120,7 @@ Data mapping:
   wiring it into the real edit form (§ below), and a fallback render (empty tagline → omit the
   italic line entirely, don't show empty quote marks).
 - Edit profile → **decided: build a real inline edit modal** (name/tagline/bio/avatar), matching
-  Lovable's interaction shape, with a REAL persistence layer behind it — unlike Lovable's
+  the design's interaction shape, with a REAL persistence layer behind it — unlike the earlier design's
   demo-only modal, this needs an actual save path (new REST route or admin-post handler writing
   `display_name`/the new tagline meta/BuddyPress `description`/avatar). This is real new-feature
   scope, not a restyle — size it as its own piece of work, likely comparable to the Kennisgewings
@@ -142,7 +142,7 @@ Reuse that script's pattern rather than inventing a second tab mechanism sitewid
 
 ### 5.3 Oorsig (Overview) tab
 
-- **Oor my** card: bio text + "Wysig" edit affordance (2/3-width column, matches Lovable's
+- **Oor my** card: bio text + "Wysig" edit affordance (2/3-width column, matches the design's
   `lg:col-span-2`).
 - **In 'n oogopslag** card (1/3-width): three stats — Bydraes / Wie ek volg / Ongelees — plus a
   membership one-liner ("INK-lid · hernieu [datum]"). Bydraes count = published own-works count
@@ -159,7 +159,7 @@ Reuse that script's pattern rather than inventing a second tab mechanism sitewid
 
 ### 5.4 Bydraes (Posts) tab
 
-Lovable: "Jou bydraes" H2 + New-post button, then a card per post (type + status badge, title,
+Earlier design: "Jou bydraes" H2 + New-post button, then a card per post (type + status badge, title,
 date, like/comment counts, Edit/View actions). Ratified badges: Gepubliseer / Konsep.
 
 - The published-post list, edit/view actions, and per-post metadata are buildable now —
@@ -186,14 +186,14 @@ The `ink/leeslys` block already exists and already gets embedded on this page �
 into this tab. **Fix the disclosed bug while here:** `ReadingList::toHtml()` currently renders a
 bare empty `<ul class="ink-leeslys__list"></ul>` with no message when the list is empty,
 inconsistent with every sibling section on this page (all of which show an authored "Jy het nog
-geen …" sentence) and with Lovable's explicit "Nothing saved yet" empty state. Heading now
+geen …" sentence) and with the earlier design's explicit "Nothing saved yet" empty state. Heading now
 ratified (§4: "Nog niks gestoor nie."); the body line is still copy-debt — ship the heading with
 a `[NEEDS HUMAN AFRIKAANS]`-flagged placeholder body per the standard process rather than
 leaving the silent bare-`<ul>` in place, and wire the real body line in once ratified.
 
 ### 5.6 Wie ek volg (Following) tab — new component
 
-Lovable: a card grid of followed writers (avatar, name, italic bio, unfollow icon-button), with
+Earlier design: a card grid of followed writers (avatar, name, italic bio, unfollow icon-button), with
 a header + "Ontdek skrywers" CTA and a full ratified empty state. Nothing renders this today —
 only the Aktiwiteit *feed* (`ink/volg-voer`) exists, which is a different list (followed
 writers' *works*, not the followed writers themselves).
@@ -215,7 +215,7 @@ Build a new small block, e.g. `ink/volg-lys` (`Ink\Social\FollowingList`), mirro
 
 `ink/volg-voer` already exists and is already embedded — move it into this tab as-is
 structurally, but its current card is a bare text list (type pill + title + author name).
-Lovable's activity row is richer: author avatar + name (linked) + "published a new [type] ·
+The earlier design's activity row is richer: author avatar + name (linked) + "published a new [type] ·
 [N]d ago" + title (linked) + italic excerpt + heart/comment counts + a "Read →" link. Restyle/
 extend `FollowingFeed::toHtml()`'s card markup to match — the underlying per-post data
 (excerpt, hartjie count, response count, published-days-ago) already has precedent elsewhere on
@@ -251,10 +251,10 @@ don't understaff it relative to the other tabs, which are mostly restyle-existin
 ### 5.9 Lidmaatskap (Membership) tab
 
 Keep `patterns/lidmaatskap-hernu.php` and its real WooCommerce-backed data exactly as-is (§2) —
-restyle its plan cards only (selected-state border/tint matching Lovable's
+restyle its plan cards only (selected-state border/tint matching the design's
 `border-terracotta bg-terracotta/5` treatment, card radius/spacing, button shape).
 
-Add the left-hand status card Lovable shows (INK-lid / Aktiewe lidmaatskap / Status: Aktief /
+Add the left-hand status card the design shows (INK-lid / Aktiewe lidmaatskap / Status: Aktief /
 Hernieu: [datum] / Lid sedert: [datum]) — copy is fully ratified (§4: "INK-lid" / "Aktiewe
 lidmaatskap" / "Status" / "Aktief" / "Hernieu" / "Lid sedert"). **Decided 2026-09-06: investigate
 and build the small facade addition** rather than ship without the card. `Ink\Entitlement`
@@ -281,7 +281,7 @@ pattern), and:
 - Every color/spacing/radius/shadow/type value must resolve to a `theme.json` token (Quality
   Gate A, standing rule) — the palette (`primary` `#EC3B13`, `surface`/`surface-alt`, `border`,
   `muted-text`, the `sm`/`md`/`lg` shadow scale) and spacing scale (`s-8` … `s-96`) already
-  cover everything Lovable's card/pill/avatar treatment needs; no new token should be required.
+  cover everything the design's card/pill/avatar treatment needs; no new token should be required.
 - Tab shell + new list components should visually match the **card style already established**
   elsewhere on the fidelity-reworked site (tuisblad's featured-stream cards, ontdek's rebuilt
   work cards) rather than inventing a third card visual language — reuse, don't reinvent.
@@ -292,7 +292,7 @@ All six open items from the original draft of this strategy were decided directl
 product owner. Recorded here as the standing answer — don't re-litigate:
 
 1. **Edit-profile destination** → **build a real inline edit modal** (name/tagline/bio/avatar,
-   with real persistence behind it, not Lovable's demo-only modal). Real new-feature scope. (§5.1)
+   with real persistence behind it, not the earlier design's demo-only modal). Real new-feature scope. (§5.1)
 2. **Tagline field** → **add a new short tagline meta field**, separate from the "Oor my" bio.
    (§5.1)
 3. **Bydraes tab "Konsep" (draft) status** → **omit the badge for now**; no real draft state
@@ -322,6 +322,6 @@ product owner. Recorded here as the standing answer — don't re-litigate:
 7. Fold in Oorsig / Bydraes (with relocated read-counts, §5.4/decision 5) / Leeslys / Aktiwiteit
    / Lidmaatskap content per §5.3–5.5, 5.7, 5.9 (mostly restyle + reuse, lower risk once the
    shell + steps 2–3 exist).
-8. `profiel.css` full pass + live Tier 0–2 verification against Lovable, tab by tab, with real
+8. `profiel.css` full pass + live Tier 0–2 verification against the canvas, tab by tab, with real
    triggered interactions (tab switch, unfollow click, pin/unpin, mark-all-read, edit-modal save)
    — not resting-state screenshots only.

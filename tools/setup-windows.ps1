@@ -6,20 +6,14 @@
 .DESCRIPTION
   winget:  Local (Flywheel), PHP 8.3, NVM for Windows, Python 3.12
   direct:  Composer and WP-CLI (not on winget), into ~\bin with .bat and Git Bash shims
-  nvm:     Node 24.12.0 (tools/fidelity/run.sh needs 20+)
+  nvm:     Node 24.12.0
   npm:     ink-vibe packages + Playwright Chromium in tmp\ms-playwright
   composer: ink-vibe PHP dev tools
 
   Run from an elevated Windows PowerShell:
     powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1
-    powershell -ExecutionPolicy Bypass -File tools\setup-windows.ps1 -IncludeVerseHaven
-
-.PARAMETER IncludeVerseHaven
-  Also runs `npm ci` in ..\verse-haven (adds node_modules there; nothing else changes).
 #>
-param(
-	[switch]$IncludeVerseHaven
-)
+param()
 
 $ErrorActionPreference = 'Stop'
 $Repo     = Split-Path -Parent $PSScriptRoot
@@ -156,17 +150,6 @@ try {
 	if ($LASTEXITCODE -ne 0) { throw 'composer install failed' }
 } finally {
 	Pop-Location
-}
-
-if ($IncludeVerseHaven) {
-	Say 'verse-haven: npm ci'
-	Push-Location (Join-Path (Split-Path -Parent $Repo) 'verse-haven')
-	try {
-		npm ci
-		if ($LASTEXITCODE -ne 0) { throw 'npm ci failed in verse-haven' }
-	} finally {
-		Pop-Location
-	}
 }
 
 Say 'Done'

@@ -161,7 +161,7 @@ class WinnersPost {
 	/**
 	 * The five home winner slots from a round's rows, in display order. Pure.
 	 *
-	 * DIVERGENCE (accepted, D10, handoff permitted #1): five cards, not Lovable's two: Goud
+	 * DIVERGENCE (accepted, D10, handoff permitted #1): five cards, not the design's two: Goud
 	 * Gedig + Storie, Silwer Gedig + Artikel, then Brons Gedig (owner, 2026-11-06). Each slot takes position 1, ties by lowest
 	 * post id as the home feed always has. Meester counts as Goud (D11). A slot with no winner
 	 * is left out. Storie and Artikel ignore the tier, so the Gradering fix changes nothing here.

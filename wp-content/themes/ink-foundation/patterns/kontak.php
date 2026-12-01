@@ -13,7 +13,7 @@
  * inside the server block (docs/afrikaans-copy-worklist.md).
  *
  * Theme visual-fidelity Phase 2, page 15 (docs/theme-fidelity-rework-plan.md).
- * No live Lovable route exists for this page (MISSING_IN_CURRENT_LOVABLE_REPO,
+ * No design page exists for this page (see
  * page-map.csv) — fidelity target is internal design-system consistency with
  * the 14 already-verified pages, same approach as page 13/lidmaatskap. Eyebrow
  * and h1 use the shared primitives (`ink-eyebrow`, `ink-heading-h1-index`,

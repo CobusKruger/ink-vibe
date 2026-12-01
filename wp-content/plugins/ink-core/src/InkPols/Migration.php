@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Creates one `inkpols_uitgawe` per row of `inkpols-uitgawes.csv` (`docs/migration-data.md`)
- * (`docs/lovable-delta-2026-10/inkpols.md` §3).
+ * (`inkpols.md` §3).
  *
  * Prod keeps its issues as root Pages with an embedded PDF, plus one `/inkpols/` index
  * Page, and carries no structured metadata, so every field comes from the CSV

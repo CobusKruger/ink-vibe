@@ -20,8 +20,7 @@
  *
  * Fidelity Stage 4 (row 18, Treatment C — OFF-RECIPE): the intro is the
  * index-page intro recipe (`ink-band--intro`, py 56 → 80 on the inner
- * container, left-aligned max-w-3xl copy, 18px relaxed lede — Lovable
- * `Browse.tsx:389-402`); the directory section is the Ontdek content-panel
+ * container, left-aligned max-w-3xl copy, 18px relaxed lede — as in the design); the directory section is the Ontdek content-panel
  * recipe (`ink-ontdek-paneel`). Both inner wide groups carry no `layout`, so
  * their children are not clamped to the 768px content size (see ontdek.php).
  *

@@ -108,7 +108,7 @@ test( 'categories of the default announcement show without Enter buttons; none m
 	expect( Categories::toHtml( Edition::builtIn(), '/skryf/' ) )->toBe( '' );
 } );
 
-test( 'categories: a blank slot does not render; ids follow Lovable; Enter goes to /skryf/', function (): void {
+test( 'categories: a blank slot does not render; ids follow the design; Enter goes to /skryf/', function (): void {
 	$html = Categories::toHtml(
 		ink_komp_edition(
 			array(

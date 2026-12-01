@@ -63,7 +63,7 @@ final class HomepageStrip {
 	 * The canonical sponsor tiers, in descending prominence. The single source for the
 	 * chip-modifier classification: a stored `borgvlak` (free-text {@see FieldSets::BORG_TIER})
 	 * is matched case-insensitively against these; anything else degrades to `brons`
-	 * (the neutral default chip, mirroring the Lovable design's fall-through).
+	 * (the neutral default chip, mirroring the design's fall-through).
 	 *
 	 * @var list<string>
 	 */
@@ -171,14 +171,14 @@ final class HomepageStrip {
 		$cta_label   = Terms::label( 'word_borg' );
 
 		// Fidelity-audit join keys go on the FIRST chip of each tier only, mirroring
-		// Lovable's `SponsorsSection.tsx` (docs/fidelity-remediation/maps/tuisblad.csv).
+		// the design (docs/fidelity-remediation/maps/tuisblad.csv).
 		$audit_ids = array(
 			'goud'   => 'sponsors-chip-gold',
 			'silwer' => 'sponsors-chip-silver',
 			'brons'  => 'sponsors-chip-bronze',
 		);
 
-		// Lovable lists the chips by tier, goud first; within a tier the campaign order stays.
+		// The design lists the chips by tier, goud first; within a tier the campaign order stays.
 		$rank = array_flip( self::TIERS );
 		$keys = array_keys( $sponsors );
 		usort(
@@ -213,9 +213,9 @@ final class HomepageStrip {
 		// Lucide "Heart" (stroke), decorative — the visible CTA label carries the meaning.
 		$heart = '<svg class="ink-borg-strook__cta-ikoon ink-btn__icon--start" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
 
-		// Lovable SponsorsSection.tsx node for node: band > container > eyebrow, heading,
+		// Node for node from the design: band > container > eyebrow, heading,
 		// intro, chip row, button. The block owns its band, so no active sponsor = no band.
-		// MECHANISM (accepted, maps/tuis.csv): Lovable's button has no destination; here it
+		// MECHANISM (accepted, maps/tuis.csv): the design's button has no destination; here it
 		// links to the contact page.
 		return '<section class="alignfull ink-band ink-band--stone-soft ink-borg-band" data-audit-id="sponsors" aria-label="' . esc_attr( $eyebrow ) . '">'
 			. '<div class="ink-container ink-borg-strook">'

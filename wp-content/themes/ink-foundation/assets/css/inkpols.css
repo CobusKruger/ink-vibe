@@ -8,7 +8,7 @@
  * DIVERGENCE (accepted, inkpols.md §2, permitted #6): covers are A4 (`ink-cover`).
  */
 
-/* the page's text base, as Lovable's body; the home section is a caller's band */
+/* the page's text base, as the design's body; the home section is a caller's band */
 .ink-inkpols,
 .ink-inkpols__huidig {
 	font-size: var(--wp--preset--font-size--md);

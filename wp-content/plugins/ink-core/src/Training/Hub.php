@@ -127,7 +127,7 @@ final class Hub {
 
 	/**
 	 * The decorative library-icon path (intro eyebrow badge; Lucide "library" glyph,
-	 * §0.9 icon convention — matches Lovable's Library.tsx eyebrow exactly).
+	 * §0.9 icon convention — matches the design's eyebrow exactly).
 	 *
 	 * @var string
 	 */
@@ -447,14 +447,14 @@ final class Hub {
 		$active_facet = $nav['vaardigheid'] ?? null;
 
 		// The eyebrow + heading + intro + search sit together in an intro band
-		// (Library-layout parity — mirrors Lovable's Library.tsx header section); the
+		// (Library-layout parity — mirrors the design's header section); the
 		// featured shelf, then the facet filter, follow below it. The eyebrow reuses
 		// the 'opleiding' section-name label (matches the curated
 		// docs/ui-copy-translations.md mapping: "The Learning Library" -> "Opleiding");
 		// the H1 and intro paragraph are distinct authored copy ('opleiding_h1'/
 		// 'opleiding_intro').
 		//
-		// Layout (fidelity Stage 4, row 08b): Library.tsx is a run of full-bleed
+		// Layout (fidelity Stage 4, row 08b): the design's page is a run of full-bleed
 		// sibling bands — a tinted intro band with its own container, then the shelf
 		// and the browse area as `container py-12 md:py-16` sections. The hub root is
 		// therefore `alignfull` and emits those bands itself; the pattern shell adds
@@ -529,7 +529,7 @@ final class Hub {
 
 	/**
 	 * The result-count line above the grid ("N artikel(s)[ in Kategorie][ wat
-	 * ooreenstem met "soekterm"]") — Library-layout parity (Lovable's
+	 * ooreenstem met "soekterm"]") — Library-layout parity (the design's
 	 * `{filtered.length} article(s)...` line, docs/ui-copy-translations.md
 	 * "Redakteur se rak en leë toestande" row). Pure — formatting + escaping only.
 	 *

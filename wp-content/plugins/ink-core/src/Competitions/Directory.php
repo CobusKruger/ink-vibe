@@ -12,10 +12,10 @@ namespace Ink\Competitions;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * `ink/kompetisies-gids`, from `Competitions.tsx:280`. Search and the chips run client-side
+ * `ink/kompetisies-gids`, from the design. Search and the chips run client-side
  * in `kompetisies.js`; without JS every listing shows.
  *
- * The card title has no hover recipe here. Lovable turns it primary on card hover
+ * The card title has no hover recipe here. The design turns it primary on card hover
  * (`group-hover:text-terracotta`), which is a reported open item, not a definition to invent.
  *
  * @package Ink\Core
@@ -30,7 +30,7 @@ final class Directory {
 	public const BLOCK = 'ink/kompetisies-gids';
 
 	/**
-	 * How many listings carry audit ids: Lovable has nine.
+	 * How many listings carry audit ids: the design has nine.
 	 *
 	 * @var int
 	 */
@@ -176,7 +176,7 @@ final class Directory {
 	}
 
 	/**
-	 * One listing. Ids follow Lovable's first nine; later cards are real data and carry none. Pure.
+	 * One listing. Ids follow the design's first nine; later cards are real data and carry none. Pure.
 	 *
 	 * @param Listing $listing The listing.
 	 * @param int     $i       Its position.

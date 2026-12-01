@@ -70,7 +70,7 @@ The four phases:
 - **Analyst** — research/context (we largely bypass).
 - **PM** — PRD, epics, stories.
 - **Architect** — architecture and implementation-readiness.
-- **UX Designer** *(optional, post-PRD)* — interface design. For INK this is mostly *done*: the Lovable design + `design-handoff/*` tokens are the UX input (spec §9).
+- **UX Designer** *(optional, post-PRD)* — interface design. For INK this is mostly *done*: the Claude Design canvas "INK Site Design" is the UX input (spec §9).
 - **Developer** — sprint planning, story implementation, code review.
 
 ### Workflows (the commands you actually run — v6.8 baseline)
@@ -103,7 +103,7 @@ The trick for INK is **seeding**, not generating. In each planning workflow, poi
 | **PRD** | `ink-consolidated-spec.md` §5–§13 **+** `ink-feature-list.md` (functional requirements) |
 | PRD **decision log** | `ink-consolidated-spec.md` §14 (16 dated, resolved decisions) |
 | **Architecture** | `ink-consolidated-spec.md` §6 (three-layer model, CPTs, user meta, taxonomies, follow graph) **+** §10 (plugin integration points) |
-| UX input | `ink-consolidated-spec.md` §9 **+** `design-handoff/*` (tokens, page-map, archetypes) |
+| UX input | `ink-consolidated-spec.md` §9 **+** the Claude Design canvas "INK Site Design" |
 | **Epics & stories** | `ink-feature-list.md` — the **18 epics in build/dependency order**; each feature row is a story seed with layer, priority, data source, and acceptance hints |
 
 ### Runbook (each step = a fresh chat)
@@ -112,7 +112,7 @@ The trick for INK is **seeding**, not generating. In each planning workflow, poi
 
 **Step 1 — PRD (`bmad-prd`, Create intent).** Instruct the PM agent: *"Derive the PRD from `ink-consolidated-spec.md` and `ink-feature-list.md`. These decisions are settled — do not re-elicit. Treat §14 as the decision log. Preserve the 18-epic structure and build/dependency order."* Review the generated PRD against our spec; where BMAD and our docs disagree, **our §14 decisions win** (they're dated and reasoned).
 
-**Step 2 — Architecture (`bmad-create-architecture`).** Seed from spec §5 (stack), §6 (three-layer model, data model), §10 (plugin integration points). Key non-negotiables to enforce in the architecture doc: the **theme / `ink-core` / platform** three-layer split (Principle 2), the **tier ≠ subscription** separation (§4), and **Afrikaans-first + test-harness as foundational** (Epic 1 features 1.10/1.11). UX is already provided — hand the architect `design-handoff/*` rather than running a fresh UX pass.
+**Step 2 — Architecture (`bmad-create-architecture`).** Seed from spec §5 (stack), §6 (three-layer model, data model), §10 (plugin integration points). Key non-negotiables to enforce in the architecture doc: the **theme / `ink-core` / platform** three-layer split (Principle 2), the **tier ≠ subscription** separation (§4), and **Afrikaans-first + test-harness as foundational** (Epic 1 features 1.10/1.11). UX is already provided — hand the architect the Claude Design canvas rather than running a fresh UX pass.
 
 **Step 3 — Epics & stories (`bmad-create-epics-and-stories`).** Feed `ink-feature-list.md` directly. Preserve epic order (it *is* build order) and the `P0/P1/P2` priorities. Each feature row already carries layer + acceptance hints, so stories should map close to 1:1.
 
@@ -138,7 +138,7 @@ Treat **Epic 16 (Migration & redirects)** as a **release-gating track running al
 - **Keep our three docs as source of truth.** BMAD's PRD/architecture/stories are *derived* artifacts. If a BMAD agent proposes something that contradicts a §14 decision, fix the BMAD artifact, not the decision — unless you're deliberately changing the decision (in which case update the spec's §14 first, then regenerate downstream).
 - **Don't let BMAD re-run discovery.** Skip Phase 1 (Analysis). When a planning agent starts asking elicitation questions that §1–§14 already answer, point it back at the doc.
 - **Fresh chat per workflow** — non-negotiable for clean runs.
-- **UX is mostly done.** The Lovable mockup is *design intent, not code* (Principle 7); enforce the React→WordPress translation discipline in spec §9.7 — extract layout/tokens, never port React or lift placeholder copy.
+- **UX is mostly done.** The design canvas is *design intent, not code* (Principle 7); enforce the React→WordPress translation discipline in spec §9.7 — extract layout/tokens, never port React or lift placeholder copy.
 - **Afrikaans-first & testing are cross-cutting**, seated in Epic 1 + standing acceptance criteria. Don't let them slip into their high-numbered epics (17/18) as first-touch work.
 - **Brownfield reality:** the DB is cloned and reused. Build/test against seed data; run the real migration (Epic 16) as its own gated track per §11.
 - **`bmad-correct-course`** is the tool for mid-build scope changes — use it rather than hand-editing stories.

@@ -133,7 +133,7 @@ test( 'every reading pattern embeds the reaction-totals (resonance counts) block
 test( 'no reading pattern embeds the leesprompte panel any more (Theme-Fidelity fourth pass)', function () use ( $ink_read ): void {
 	// Product-owner decision (docs/theme-fidelity-audit-handoff.md §6, fourth
 	// pass, 2026-09-05): the panel's authored copy read as broken Afrikaans, it
-	// matched nothing in Lovable, and it served no purpose — removed outright
+	// matched nothing in the design, and it served no purpose — removed outright
 	// (the `Ink\Engagement\ContextualPrompts` class and `ink/leesprompte` block
 	// no longer exist at all, not just unembedded here).
 	foreach ( array( 'reading-storie.php', 'reading-artikel.php', 'reading-gedig.php' ) as $pattern ) {

@@ -24,9 +24,9 @@ Block styles (registered in `functions.php`; their CSS is the shared `assets/css
 
 ## Page archetypes A–D (Story 1.9)
 
-When a page has **no dedicated Lovable mock**, build it from one of the four approved layout archetypes. Each archetype ships as an **insertable, page-scoped block pattern**: it declares `Block Types: core/post-content`, so it appears in the **page-creation pattern modal** — a content manager picks the archetype when creating a new Page, then fills in the content. Each is filed under the `ink-foundation` inserter category plus the WP-core `page` category.
+When a page has **no dedicated design mock**, build it from one of the four approved layout archetypes. Each archetype ships as an **insertable, page-scoped block pattern**: it declares `Block Types: core/post-content`, so it appears in the **page-creation pattern modal** — a content manager picks the archetype when creating a new Page, then fills in the content. Each is filed under the `ink-foundation` inserter category plus the WP-core `page` category.
 
-The A–D taxonomy (purpose, structure, when-to-use) is taken verbatim from `docs/lovable-block-theme-playbook.md §4` and `docs/specs/ink-consolidated-spec.md §9.3`. Each archetype's structure is **composed from the Story 1.4 shells + Story 1.5 patterns + core blocks** — no new design is invented, and the structural wrappers are locked (move/remove) per the Story 1.6 strategy while content stays editable.
+The A–D taxonomy (purpose, structure, when-to-use) is taken verbatim from the block-theme playbook (`docs/`) §4 and `docs/specs/ink-consolidated-spec.md §9.3`. Each archetype's structure is **composed from the Story 1.4 shells + Story 1.5 patterns + core blocks** — no new design is invented, and the structural wrappers are locked (move/remove) per the Story 1.6 strategy while content stays editable.
 
 ### Archetype A — Editorial landing
 
@@ -71,6 +71,6 @@ The A–D taxonomy (purpose, structure, when-to-use) is taken verbatim from `doc
 - **Gate A — tokens only.** No hardcoded colour/spacing/type/font-family. Use `var:preset|*` / `var:custom|*` and the block-style classes.
 - **Gate B — layout consistency.** Match the approved mock where one exists; otherwise use the archetype above.
 - **Gate C — platform fit.** Stable in the Site Editor; insertable as a page pattern.
-- **Gate D — language.** Afrikaans, sentence case; no English UI leakage; no AI-generated Afrikaans; never lift the Lovable mockup's English copy. Real page copy comes from `docs/ui-copy-translations.md` and the migrated DB.
+- **Gate D — language.** Afrikaans, sentence case; no English UI leakage; no AI-generated Afrikaans; never lift the design mockup's English copy. Real page copy comes from `docs/ui-copy-translations.md` and the migrated DB.
 - **Locking (Story 1.6).** Lock structural wrappers against move/remove so the scaffold skeleton survives; never `templateLock:"all"`, never `"lock":{"edit":true}` — content stays editable for non-technical staff (NFR-6).
 - **Compose, don't re-pattern.** Reference the 1.5 patterns via `wp:pattern`; only hand-author bands that have no 1.5 pattern (B's filter strip + listing, C's reading body + related, D's action group), built from core blocks + the existing block styles.

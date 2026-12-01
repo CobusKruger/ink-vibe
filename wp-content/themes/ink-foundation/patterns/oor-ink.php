@@ -18,9 +18,9 @@
  * Section wrapper classes (`ink-oor-ink-hero`/`-org`/`-kontak`/`-meer`) are the
  * layout scoping hooks; the bands, eyebrow, headings, button and links are the
  * shared `assets/css/primitives.css` classes (Fidelity remediation Stage 3). This page has no
- * live Lovable route (assembly-only, `page-map.csv`), so its fidelity target is
+ * live design route (assembly-only, `page-map.csv`), so its fidelity target is
  * internal design-system consistency with the already-verified pages, not a
- * page-to-page diff — the eyebrow recipe below matches the Lovable-verified
+ * page-to-page diff — the eyebrow recipe below matches the design-verified
  * gemeenskap plain-uppercase-eyebrow recipe (xs/primary/medium/0.2em), the closest
  * established analog, replacing the previous ungrounded muted-grey/sm/0.08em value.
  *

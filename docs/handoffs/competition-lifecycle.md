@@ -2,7 +2,7 @@
 
 **Written:** 2026-11-10. **For:** an agent or developer with no knowledge of earlier sessions.
 
-**The job (if you inherit it):** build stories K1 to K6 from `docs/lovable-delta-2026-10/specs/05-kompetisies.md` **§14**, so the site can run a competition from announcement to results without any CSV or hand-edited file. The spec is written and the owner's rulings are in it. **No code has been written for §14.**
+**The job (if you inherit it):** build stories K1 to K6 from `docs/page-specs/05-kompetisies.md` **§14**, so the site can run a competition from announcement to results without any CSV or hand-edited file. The spec is written and the owner's rulings are in it. **No code has been written for §14.**
 
 **Status (updated 2026-11-11):** K1 to K5 are built and **unit-tested only** (no integration, e2e or fidelity run yet; the results page layout is provisional). **K6 is done** (migration on the role model: results Pages reused as-is as the year's published results, Fotos Pages as gala photos, announcements/closure/reminders only marked; tags and SQL in `old-competitions-tagging.md`). **K7 is built** (2026-11-11; unit-tested only, not run against a real site): redirects for the retired Fotos and results Pages read the option `ink_kompetisie_old_pages` that K6 stores (`{id, path, jaar, soort: fotos|uitslae}`, `StaticRedirects::OPTION_OLD_PAGES`). Nothing is deployed; the tag SQL has not been run on production. The rest of this document is the original 2026-11-10 handoff, kept for context; its "No code has been written" and "Nothing built" lines are out of date.
 
@@ -97,14 +97,14 @@ Also: mark **Epic 12B / story 12B.1** ("annual-cadence competition reusing the m
 - **Redirect priority:** `RedirectGenerator::maybeRedirect` runs on `template_redirect` at priority 5. If an old results URL lands on a poem, check that and the map (runbook "Redirects").
 - **`migrate-kompetisies` must run before `clean-shortcodes`** and cannot be re-run after it (restore the pre-migrate snapshot and run `migrate-all` again). The new role must keep that ordering.
 - **Compare typed titles and names only through `Ink\Migration\TextKey`.**
-- **Afrikaans copy:** new strings need keys in `I18n/Terms.php` (glossary first) or a copy-debt marker. Never AI-translate Lovable's English.
+- **Afrikaans copy:** new strings need keys in `I18n/Terms.php` (glossary first) or a copy-debt marker. Never AI-translate the English placeholder copy.
 - **Migration inputs:** exactly three files in `../migration-data/`; no new CSV may be introduced for this work. Production tags are meta set by SQL on the old site, not an input file.
-- **Design fidelity:** the results page, any new section on `/kompetisies/`, and the hero state are visual work. `CLAUDE.md` says new pages follow the *inverted* method: a ratified build spec plus audit-ids **before** code; the capture/diff harness (`tools/fidelity/accept/gate-all.sh`) is the acceptance gate. **The Lovable design (`../verse-haven`) has no results route for competitions or winner list**; check whether it does before inventing a layout, and escalate if it doesn't. §14 sets behaviour only, **not** a layout or audit-ids.
+- **Design:** the results page, any new section on `/kompetisies/`, and the hero state are visual work. The design reference is the Claude Design canvas "INK Site Design"; check whether it has a results route for competitions or a winner list before inventing a layout, and escalate if it doesn't. §14 sets behaviour only, **not** a layout.
 - **Temp files** go in `./tmp/`, not `/tmp` or scratchpad directories. Do not add `Co-Authored-By` trailers (`CLAUDE.md`).
 
 ## 6. Not verified, and open
 
-1. **Not ratified:** §14 has not been through the delta process (recipe-gap ratification, audit-ids). The layout of the results page is undesigned.
+1. **Not ratified:** §14 has not been ratified by the owner as a design. The layout of the results page is undesigned.
 2. **Page ids: supplied** (table under §4). Still open: the meta names for the kept announcements (proposed under K6), and what the existing `migrate-kompetisies` should do now that its "gala" Pages are results Pages.
 3. **Skryf form:** I read `ChallengeLinking` only for its public methods and the term creation. I did not read how the Skryf form renders the choices, so K2's UI work is unscoped.
 4. **Tests:** existing tests are in `tests/Unit/Competitions/` (`MigrationTest.php` was seen; others were not listed). K1 to K6 need unit tests, and K2/K5 need integration or e2e coverage (`phpunit.integration.xml`, `playwright.config.js`).
@@ -126,6 +126,6 @@ The owner wants to set up the 2026 competition (closed), the 2026 gala (imminent
 
 ## 8. Deliverables so far
 
-- `docs/lovable-delta-2026-10/specs/05-kompetisies.md`: **§14** appended; header scope line updated (2026-11-09).
+- `docs/page-specs/05-kompetisies.md`: **§14** appended; header scope line updated (2026-11-09).
 - This handoff.
 - Nothing else changed. In particular `tag-old-competitions.sql`, `epics.md`, the migration code and the story files are untouched.

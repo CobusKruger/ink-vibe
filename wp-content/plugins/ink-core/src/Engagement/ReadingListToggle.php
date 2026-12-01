@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * member) so there is no client-side flash; the enqueued client flips it through
  * the `ink/v1/leeslys` endpoint and shows the authored toast.
  *
- * Post-Epic-19 fidelity follow-up (product-owner decision): Lovable's floating
+ * Post-Epic-19 fidelity follow-up (product-owner decision): the design's floating
  * bar shows the bookmark icon unconditionally, logged in or not — guests see it
  * outline/unsaved and clicking sends them to sign in, rather than the icon being
  * absent entirely. The button therefore ALWAYS renders now; only the write
@@ -93,13 +93,13 @@ final class ReadingListToggle {
 	/**
 	 * Build the toggle button HTML. Pure — Terms + escaping only.
 	 *
-	 * Icon-only (post-Epic-19 fidelity pass): Lovable's floating-bar equivalent is
+	 * Icon-only (post-Epic-19 fidelity pass): the design's floating-bar equivalent is
 	 * a plain `<Bookmark/>` — no visible text, no count, filled (`fill-sage`) when
 	 * saved, outline otherwise — not this theme's generic outlined text button
 	 * (the "big outlined text button" flagged in product-owner review). The label
 	 * survives as the accessible name (`aria-label`, plus a visually-hidden span
 	 * for assistive tech that ignores `aria-label` on unusual node structures) —
-	 * it is only the VISIBLE text that is cut, matching Lovable exactly. Reuses
+	 * it is only the VISIBLE text that is cut, matching the design exactly. Reuses
 	 * the same lucide `Bookmark` path already hand-authored inline elsewhere in
 	 * this theme (`patterns/gemeenskap.php`'s "Bou jou leeslys" list item).
 	 *

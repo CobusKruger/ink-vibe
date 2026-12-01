@@ -1,5 +1,5 @@
 /**
- * The results page's category tabs (Lovable ChallengeResults.tsx). All three panels are in the
+ * The results page's category tabs (the design). All three panels are in the
  * HTML; this swaps which one shows. Without JavaScript the first panel stays visible.
  */
 ( function () {

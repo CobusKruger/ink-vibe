@@ -249,7 +249,7 @@ final class BydraesSurface {
 		}
 
 		// "Jou bydraes" H2 + a second "Nuwe bydrae" button matching the identity
-		// strip's — Lovable shows one per H2-row context; same ratified copy/link
+		// strip's — the design shows one per H2-row context; same ratified copy/link
 		// (`ui-copy-translations.md` "Bydraes-blad" / "Identiteitsstrook"), no new
 		// REST/JS mechanism (§5.4).
 		$html = '<section class="ink-bydraes">'

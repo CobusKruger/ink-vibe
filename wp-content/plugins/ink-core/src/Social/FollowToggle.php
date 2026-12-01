@@ -98,7 +98,7 @@ final class FollowToggle {
 	 * Build the toggle button HTML. Pure — Terms + escaping only.
 	 *
 	 * Shared button primitive (primitives.css): Volg = `ink-btn--primary`, Volg tans =
-	 * `ink-btn--subtle` (Lovable Writer.tsx `literary` / `subtle`); `volg.js` swaps the
+	 * `ink-btn--subtle` (`literary` / `subtle` in the design); `volg.js` swaps the
 	 * two variant classes alongside `is-following`. `$size` is the context's button
 	 * size (`sm` | `lg` | '' = default 40px), never a page-scoped size rule.
 	 *

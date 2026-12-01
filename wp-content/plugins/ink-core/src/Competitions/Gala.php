@@ -12,7 +12,7 @@ namespace Ink\Competitions;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * `ink/kompetisies-gala`, from `Competitions.tsx:167`. Details on the left, "Evenings past" on
+ * `ink/kompetisies-gala`, from the design. Details on the left, "Evenings past" on
  * the right half (owner, 2026-11-08). The band shows whenever there is a gala to talk about:
  *
  *  - **A gala is planned** (the current edition has a gala name and no photos yet): its details,
@@ -25,11 +25,11 @@ defined( 'ABSPATH' ) || exit;
  * `vennoot` competition, which has no gala (K3).
  *
  * DIVERGENCE (accepted, owner 2026-11-01, `owner-rulings.md`): all gala years show, in a chip
- * row that slides sideways and never wraps; Lovable has three years. Real gala photos only
+ * row that slides sideways and never wraps; the design has three years. Real gala photos only
  * (permitted #4). Reserve has no target and ticket prices are fictional (D3, D4).
  *
  * DIVERGENCE (owner, 2026-11-08): the grid is one wide photo and four small ones (five, picked
- * and captioned by an editor); Lovable's three small ones leave a gap.
+ * and captioned by an editor); the design's three small ones leave a gap.
  *
  * @package Ink\Core
  */

@@ -29,9 +29,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * lees-gedig fidelity pass (docs/theme-fidelity-audit-handoff.md §6, findings
  * #12/13/14/16): the response-type chips + badges each carry a per-category icon
- * (mirroring Lovable's Sparkles/Lightbulb/ThumbsUp -> Lof/Insig/Voorstel mapping);
+ * (mirroring the design's Sparkles/Lightbulb/ThumbsUp -> Lof/Insig/Voorstel mapping);
  * the textarea placeholder + submit `disabled` state are wired for real (an empty
- * textarea now genuinely can't submit, matching Lovable — this was a real
+ * textarea now genuinely can't submit, matching the design — this was a real
  * functional gap, not just a styling one; the client
  * (assets/js/gemeenskapsreaksie.js) keeps the disabled state in sync as the
  * visitor types). Each response card shows the author's avatar and a relative
@@ -40,25 +40,25 @@ defined( 'ABSPATH' ) || exit;
  * {@see ResponseUpvotes} stores it on the response comment, {@see ResponseUpvoteController}
  * toggles it, and gemeenskapsreaksie.js updates the count without a reload.
  *
- * Fourth pass (docs/theme-fidelity-audit-handoff.md, 2026-09-05): `ReadStory.tsx`
+ * Fourth pass (docs/theme-fidelity-audit-handoff.md, 2026-09-05): the design
  * read directly confirmed the compose card renders BEFORE the existing-response
  * list (this class had it backwards — `<ul>` then `formHtml()` — matching the PO's
  * "existing comments show above the compose box instead of below it" finding
  * verbatim); swapped in `toHtml()` below. The heading dropped its `"{count}
- * {label}"` composition — Lovable's own heading is a plain static string, never
+ * {label}"` composition — the design's own heading is a plain static string, never
  * count-prefixed. The compose form now carries the SAME card recipe as a response
  * item (`bg-card`/`rounded-xl`/`border`/`p-6`, i.e. `.ink-reaksies__form` picked up
  * the exact `.ink-reaksies__item` box treatment in the theme CSS) instead of
  * rendering as a bare, unframed stack of controls. The submit button's shape
- * changed from a pill (`border-radius:full`) to Lovable's actual `variant=
+ * changed from a pill (`border-radius:full`) to the design's actual `variant=
  * "literary"` `Button` shape (`rounded-md`, i.e. the theme's `radius--md` token —
- * confirmed via `ink-lovable/src/components/ui/button.tsx`), plus its own send
- * icon (Lovable's `<Send>` glyph) to match. The `Reply` action (previously wired
+ * confirmed against the design), plus its own send
+ * icon (the design's `<Send>` glyph) to match. The `Reply` action (previously wired
  * to focus the compose textarea, then briefly made a decorative no-op button to
- * match Lovable's own dead `<button>Reply</button>` exactly) has been REMOVED
+ * match the design's own dead `<button>Reply</button>` exactly) has been REMOVED
  * outright, not just de-wired — a control with no effect at all when activated
- * is a real UX defect regardless of what Lovable's own reference happens to do;
- * matching Lovable's fidelity does not extend to reproducing its dead controls.
+ * is a real UX defect regardless of what the design happens to do;
+ * matching the design's fidelity does not extend to reproducing its dead controls.
  * Real threaded replies remain a product-owner decision to build later, not
  * silently added here.
  *
@@ -129,7 +129,7 @@ final class ResponsesList {
 	 * (`render()` still passes `ResponseStore::countForPost()`) even though the
 	 * heading no longer uses it — the fourth pass (docs/theme-fidelity-audit-
 	 * handoff.md, 2026-09-05) dropped the count-prefixed heading entirely
-	 * (Lovable's own heading is a plain static string, never "{N} …"). Left
+	 * (the design's own heading is a plain static string, never "{N} …"). Left
 	 * available for a future consumer (e.g. an aria-live count announcement)
 	 * rather than churning the public signature for a pure copy change.
 	 *
@@ -141,14 +141,14 @@ final class ResponsesList {
 	 * @return string
 	 */
 	public static function toHtml( int $post_id, array $responses, int $count, array $upvotes = array(), int $viewer = 0 ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- kept for signature stability, see docblock.
-		// Lovable ReadStory.tsx:290-376 node for node: a column <div>, the compose card, then a
+		// Node for node from the design: a column <div>, the compose card, then a
 		// <div> list of cards, each card > row > avatar + body; the meta row reads author,
 		// badge, date. The column keeps the #kommentaar anchor the bar's count links to.
 		$html  = '<div id="kommentaar" class="ink-reaksies" data-audit-id="reading-responses-inner" role="region" aria-label="' . esc_attr( Terms::label( 'gemeenskapsreaksie_plural' ) ) . '">';
 		$html .= '<h2 class="ink-reaksies__heading ink-heading-h2-block" data-audit-id="reading-responses-h2">' . esc_html( Terms::label( 'gemeenskapsreaksie_plural' ) ) . '</h2>';
 
-		// Compose FIRST, existing responses SECOND — `ReadStory.tsx`'s literal
-		// JSX order (the compose card, then `critiques.map(...)`); this class used
+		// Compose FIRST, existing responses SECOND — the design's literal
+		// markup order (the compose card, then `critiques.map(...)`); this class used
 		// to render the inverse.
 		$html .= self::formHtml( $post_id );
 
@@ -196,7 +196,7 @@ final class ResponsesList {
 	}
 
 	/**
-	 * The upvote control: Lovable's `<button>` chevron + count (`ReadStory.tsx:363-366`).
+	 * The upvote control: the design's `<button>` chevron + count.
 	 *
 	 * A signed-in member who did not write the response gets a working toggle
 	 * (`ink/v1/gemeenskapsreaksie/<id>/opstem`, wired in gemeenskapsreaksie.js) with
@@ -317,7 +317,7 @@ final class ResponsesList {
 	 * The submit button is server-rendered `disabled` (the textarea starts empty)
 	 * so there's no flash of an enabled button before the client attaches; the
 	 * client keeps it in sync as the visitor types (a real bug fix — the button
-	 * used to stay clickable regardless of content, matching Lovable's own
+	 * used to stay clickable regardless of content, matching the design's own
 	 * `disabled={!critiqueText.trim()}` behaviour).
 	 *
 	 * @param int $post_id The work.
@@ -353,7 +353,7 @@ final class ResponsesList {
 	}
 
 	/**
-	 * The decorative send-glyph on the submit button (Lovable's `<Send>` icon on
+	 * The decorative send-glyph on the submit button (the design's `<Send>` icon on
 	 * its `variant="literary"` "Share Response" button). Purely presentational
 	 * (aria-hidden) — the button's own label text carries the meaning.
 	 *

@@ -1,6 +1,6 @@
 # Worklist: test data for the competition lifecycle
 
-**Written:** 2026-11-10. **For:** the owner, to set up test content on dev (nuwe-ink) once stories K1 to K6 are built. Design: `docs/lovable-delta-2026-10/specs/05-kompetisies.md` §14. Handoff: `docs/handoffs/competition-lifecycle.md`.
+**Written:** 2026-11-10. **For:** the owner, to set up test content on dev (nuwe-ink) once stories K1 to K6 are built. Design: `docs/page-specs/05-kompetisies.md` §14. Handoff: `docs/handoffs/competition-lifecycle.md`.
 
 **Scenario:** the 2026 competition is closed, the 2026 gala is imminent, and the 2025 gala's winners are loaded.
 

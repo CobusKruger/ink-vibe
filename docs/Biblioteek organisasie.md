@@ -4,9 +4,9 @@
 
 <!-- Document what currently exists in the biblioteek here -->
 
-## Struktuur in die Lovable-mockup
+## Struktuur in die ontwerp
 
-<!-- Notes on Library.tsx layout: featured strip, category filter, search, card grid -->
+<!-- Notes on the Library layout in the design canvas: featured strip, category filter, search, card grid -->
 
 ## Wat ontbreek / moet verbeter word
 

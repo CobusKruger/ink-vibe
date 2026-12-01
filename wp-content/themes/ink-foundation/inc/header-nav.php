@@ -4,7 +4,7 @@
  * and the audit-id filter (build spec 06-chrome §2, §4), so they cannot drift.
  *
  * Presentation only. Order is the spec's; InkPols stays out (D1). Opleiding has no
- * Lovable counterpart on the desktop row (D1). My profiel is off the desktop row,
+ * design counterpart on the desktop row (D1). My profiel is off the desktop row,
  * because the avatar menu has it (owner, 2026-11-02). It stays in the mobile panel:
  * the avatar menu sits in `.ink-header-actions`, hidden with the row below 1024, so
  * the panel is the only way to it at those widths.
@@ -111,9 +111,9 @@ function ink_foundation_header_nav_blocks(): string {
 }
 
 /**
- * The inline mobile panel (RG-CH-01; Header.tsx:127-154). It ships `hidden`;
+ * The inline mobile panel (RG-CH-01; the design). It ships `hidden`;
  * `assets/js/header-menu.js` toggles it. The action row sits inside the nav, as in
- * Lovable. Lovable's logged-in buttons carry no audit id, so neither do these.
+ * the design. The design's logged-in buttons carry no audit id, so neither do these.
  *
  * @param bool   $logged_in     Which action row this is.
  * @param string $ghost_label   Escaped here. Meld aan / Teken uit.

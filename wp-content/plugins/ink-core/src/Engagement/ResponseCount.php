@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  * Renders the `ink/kommentaar-telling` block: a verb-less comment-count anchor
  * for the reading page's floating engagement bar (`.ink-reaksie-bar`).
  *
- * Lovable's `ReadStory.tsx` floating bar shows `<MessageCircle/> {work.comments}`
+ * The design's floating bar shows `<MessageCircle/> {work.comments}`
  * as a link to the responses section, alongside the like count and the bookmark
  * toggle. This reuses {@see ResponseStore::countForPost()} — the SAME filtered
  * `ink_reaksie` count already rendered as the "N Gemeenskapsreaksies" heading by
@@ -81,7 +81,7 @@ final class ResponseCount {
 	 * Build the comment-count anchor HTML. Pure — escaping only.
 	 *
 	 * Links to `#kommentaar` (the Gemeenskapsreaksies section's anchor id, matching
-	 * Lovable's `href="#critiques"`), letting a click jump straight to the existing
+	 * the design's `href="#critiques"`), letting a click jump straight to the existing
 	 * responses.
 	 *
 	 * @param int $count The filtered response count.

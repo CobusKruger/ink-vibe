@@ -2,7 +2,7 @@
  * INK Foundation — Kontak (contact-form) stylesheet.
  *
  * Page-specific LAYOUT only. The form's controls use the shared /auth recipe
- * (stage-2-rulings.md "Forms without a Lovable equivalent"): `ink-label`,
+ * (stage-2-rulings.md "Forms without a design equivalent"): `ink-label`,
  * `ink-form-field`, `ink-field` (+ `ink-field--textarea`), `ink-hint`, `ink-notice`, and the
  * form-submit button `ink-btn ink-btn--primary ink-btn--block` — all defined in
  * `primitives.css` (Fidelity remediation Stage 3, R8). Enqueued on the Kontak

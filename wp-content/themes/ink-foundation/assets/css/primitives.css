@@ -15,8 +15,8 @@
  * recipe viewports 390 / 768 / 1440 map to base / md / lg.
  *
  * Tokens: every value that equals a theme.json token uses it. TOK-1 moved the
- * palette to Lovable's values, so `--wp--preset--color--*` now resolve to the
- * Lovable colours (ink-text = foreground, surface = background, surface-alt =
+ * palette to the design's values, so `--wp--preset--color--*` now resolve to the
+ * The design colours (ink-text = foreground, surface = background, surface-alt =
  * card, muted-text = muted-foreground, border = border/input, secondary,
  * primary-foreground). Tints use `color-mix(... N%, transparent)` = Tailwind
  * `/N` opacity. Fixed Tailwind line-heights (16/20/24/28/...) are raw rem: the
@@ -37,7 +37,7 @@
 	color: inherit;
 }
 
-/* heading base: Lovable font-semibold; theme.json elements.heading sets no weight. */
+/* heading base: the design font-semibold; theme.json elements.heading sets no weight. */
 :where(h1, h2, h3, h4, h5, h6) {
 	font-weight: 600;
 }
@@ -170,7 +170,7 @@
 	line-height: 1.75rem;
 }
 
-/* weight-400 modifier for any heading role (Lovable: writer name, /profile name and card titles) */
+/* weight-400 modifier for any heading role (the design: writer name, /profile name and card titles) */
 .ink-heading-h4-regular,
 [class*="ink-heading-"].ink-heading--regular {
 	font-weight: 400;
@@ -247,7 +247,7 @@
 }
 
 /* SB-1: reading pages are deliberately tighter (48); lg = 80; flush = 0 when the
-   inner container carries the py (Lovable puts py on .container for cream bands). */
+   inner container carries the py (the design puts py on .container for cream bands). */
 .ink-band--sm {
 	padding-top: var(--wp--preset--spacing--s-48);
 	padding-bottom: var(--wp--preset--spacing--s-48);
@@ -269,20 +269,20 @@
 	padding-bottom: 0;
 }
 
-/* hero: py-12 md:py-20 (48 → 80) — home hero (HeroSpotlight.tsx:46), uitdaging
-   hero (Challenge.tsx:136). */
+/* hero: py-12 md:py-20 (48 → 80) — home hero, uitdaging
+   hero. */
 .ink-band--hero {
 	padding-top: var(--wp--preset--spacing--s-48);
 	padding-bottom: var(--wp--preset--spacing--s-48);
 }
 
-/* poem: py-16 md:py-20 (64 → 80) — the gedig reading body (ReadStory.tsx:193). */
+/* poem: py-16 md:py-20 (64 → 80) — the gedig reading body. */
 .ink-band--poem {
 	padding-top: var(--wp--preset--spacing--s-64);
 	padding-bottom: var(--wp--preset--spacing--s-64);
 }
 
-/* landing: py-20 md:py-28 (80 → 112) — the community hero (Community.tsx:89). */
+/* landing: py-20 md:py-28 (80 → 112) — the community hero. */
 .ink-band--landing {
 	padding-top: var(--wp--preset--spacing--s-80);
 	padding-bottom: var(--wp--preset--spacing--s-80);
@@ -300,7 +300,7 @@
 	background-color: color-mix(in srgb, var(--wp--preset--color--secondary) 20%, transparent);
 }
 
-/* cream/50: the poem reading header (ReadStory.tsx:142 `bg-cream/50`; cream = surface). */
+/* cream/50: the poem reading header (the design `bg-cream/50`; cream = surface). */
 .ink-band--cream-soft {
 	background-color: color-mix(in srgb, var(--wp--preset--color--surface) 50%, transparent);
 }
@@ -337,7 +337,7 @@
 	border-bottom: 1px solid var(--wp--preset--color--border);
 }
 
-/* container: Lovable `.container mx-auto px-4` (centered, 1400px at 2xl). */
+/* container: the design `.container mx-auto px-4` (centered, 1400px at 2xl). */
 .ink-container {
 	box-sizing: border-box;
 	width: 100%;
@@ -400,7 +400,7 @@
 }
 
 /* kicker-serif: italic Lora, sentence case; the row is a flex 16/24 gap-8 holding a 16px
-   icon, the text span is 14/20 tracking-wide (Lovable puts the type on the span) */
+   icon, the text span is 14/20 tracking-wide (the design puts the type on the span) */
 .ink-eyebrow--kicker {
 	display: flex;
 	align-items: center;
@@ -555,7 +555,7 @@
 }
 
 /* panel-lg: the panel recipe at radius 16 (`rounded-2xl`, the skryf success card,
-   Write.tsx:157); p-8 → md:p-10 like panel. */
+   the design); p-8 → md:p-10 like panel. */
 .ink-card--panel-lg {
 	box-sizing: border-box;
 	background-color: var(--wp--preset--color--surface-alt);
@@ -584,7 +584,7 @@
 	padding: var(--wp--preset--spacing--s-24);
 }
 
-/* hover: primary/40 border (Profile.tsx:645 `hover:border-terracotta/40`); the
+/* hover: primary/40 border (the design `hover:border-terracotta/40`); the
    selected state below follows it, so a selected tile keeps its full border. */
 .ink-card--selectable:hover {
 	border-color: color-mix(in srgb, var(--wp--preset--color--primary) 40%, transparent);
@@ -613,7 +613,7 @@
 	text-align: center;
 }
 
-/* empty state, large: py-20 (Lovable /library) */
+/* empty state, large: py-20 (the design /library) */
 .ink-card--empty.ink-card--empty-lg {
 	padding: var(--wp--preset--spacing--s-80) 0;
 }
@@ -633,7 +633,7 @@
 	padding: var(--wp--preset--spacing--s-32);
 }
 
-/* winner, Silwer (Lovable ChallengeSection `treatmentClasses.silver`): secondary/30 fill, border token */
+/* winner, Silwer (the design ChallengeSection `treatmentClasses.silver`): secondary/30 fill, border token */
 .ink-card--winner-silwer {
 	background-image: none;
 	background-color: color-mix(in srgb, var(--wp--preset--color--secondary) 30%, transparent);
@@ -661,7 +661,7 @@
 	box-shadow: var(--wp--preset--shadow--lg);
 }
 
-/* Tier harmonisation (Lovable ChallengeSection / ChallengeResults): per Gradering the watermark,
+/* Tier harmonisation (the design ChallengeSection / ChallengeResults): per Gradering the watermark,
    button, avatar ring, poem rule and citation rule follow the metal. Goud = gold, Silwer = pewter
    (foreground), Brons = copper (#A6754C, the brons colour). */
 .ink-card--winner-silwer .ink-wenners__watermerk {
@@ -967,7 +967,7 @@ a.ink-work-card__outeur:focus-visible {
 	height: 12px;
 }
 
-/* tint-bordered: the sage chip (Challenge.tsx:214): sage/10 fill, sage/20 border, 14/20 */
+/* tint-bordered: the sage chip: sage/10 fill, sage/20 border, 14/20 */
 .ink-pill--tint-bordered {
 	--ink-tone: var(--wp--preset--color--accent);
 	padding: var(--wp--preset--spacing--s-4) var(--wp--preset--spacing--s-12);
@@ -1137,7 +1137,7 @@ a.ink-work-card__outeur:focus-visible {
 	background-color: transparent;
 }
 
-/* An <img> avatar keeps the browser's own overflow: clip; Lovable sets none on the image.
+/* An <img> avatar keeps the browser's own overflow: clip; the design sets none on the image.
    `hidden` above is for the wrapper form, which clips its child image. */
 img.ink-avatar {
 	overflow: clip;
@@ -1160,7 +1160,7 @@ img.ink-avatar {
 .ink-avatar--64 { width: 64px; height: 64px; }
 .ink-avatar--96 { width: 96px; height: 96px; }
 
-/* bordered: a 1px border-colour outline (Browse.tsx:721 `border border-border`) */
+/* bordered: a 1px border-colour outline (the design `border border-border`) */
 .ink-avatar--bordered {
 	border: 1px solid var(--wp--preset--color--border);
 }
@@ -1329,7 +1329,7 @@ img.ink-avatar {
 	border-radius: var(--wp--custom--radius--full);
 }
 
-/* circle-xl: 64px circle, 32px glyph (the skryf success icon, Write.tsx:158).
+/* circle-xl: 64px circle, 32px glyph (the skryf success icon).
    Combine with `ink-icon-tile--circle-lg` (shape/tone) or use alone. */
 .ink-icon-tile--circle-xl {
 	--ink-tone: var(--wp--preset--color--primary);
@@ -1355,7 +1355,7 @@ img.ink-avatar {
 .ink-icon-tile--gold {
 	--ink-tone: var(--wp--preset--color--gold);
 	background-color: color-mix(in srgb, var(--wp--preset--color--gold) 20%, transparent);
-	/* Lovable ResultsBanner.tsx:12-13: the tile keeps the text colour; the glyph is gold. */
+	/* The design: the tile keeps the text colour; the glyph is gold. */
 	color: inherit;
 }
 
@@ -1389,7 +1389,7 @@ img.ink-avatar {
    ========================================================================== */
 
 /* The chip is a plain block in the body type (recipe tier-chip base: Inter 400 16/24);
-   the name inside it carries the serif (`__naam`, SponsorsSection.tsx:46). */
+   the name inside it carries the serif (`__naam`). */
 .ink-tier-chip {
 	box-sizing: border-box;
 	display: block;
@@ -1601,7 +1601,7 @@ img.ink-avatar {
 	pointer-events: none;
 }
 
-/* An icon's margin on top of the 8px gap: Lovable's `mr-2`, `mr-1.5` and `ml-2` (measured
+/* An icon's margin on top of the 8px gap: the design's `mr-2`, `mr-1.5` and `ml-2` (measured
    magazine-btn-read-icon, magazine-past-0-btn-read-icon, competitions-hero-btn-primary-icon). */
 .ink-btn svg.ink-btn__icon--start {
 	margin-right: var(--wp--preset--spacing--s-8);
@@ -1640,7 +1640,7 @@ img.ink-avatar {
 .wp-block-button:is(.ink-btn-xl, .ink-btn-cta) > .wp-block-button__link {
 	height: 48px;
 	padding: 0 var(--wp--preset--spacing--s-40);
-	/* Lovable size xl is `rounded-lg` (recipe button-size xl: 8px). */
+	/* The design size xl is `rounded-lg` (recipe button-size xl: 8px). */
 	border-radius: var(--wp--custom--radius--lg);
 	font-family: var(--wp--preset--font-family--display);
 	font-size: var(--wp--preset--font-size--lg);
@@ -1654,7 +1654,7 @@ img.ink-avatar {
 	width: 100%;
 }
 
-/* primary (Lovable `literary`) */
+/* primary (the design `literary`) */
 .ink-btn--primary,
 .wp-block-button.is-style-ink-primary > .wp-block-button__link {
 	background-color: var(--wp--preset--color--primary);
@@ -1684,7 +1684,7 @@ img.ink-avatar {
 	color: var(--wp--preset--color--primary);
 }
 
-/* outline (Lovable `literary-outline`): 2px primary */
+/* outline (the design `literary-outline`): 2px primary */
 .ink-btn--outline,
 .wp-block-button.is-style-ink-outline > .wp-block-button__link {
 	background-color: transparent;
@@ -1743,7 +1743,7 @@ img.ink-avatar {
 	color: var(--wp--preset--color--primary);
 }
 
-/* inside the ink band (Lovable Community.tsx:351): 1px surface/30 border, surface text;
+/* inside the ink band (the design): 1px surface/30 border, surface text;
    hover fills surface with ink text */
 .ink-band--dark .ink-btn--outline-on-dark,
 .ink-band--dark .wp-block-button.is-style-ink-outline-on-dark > .wp-block-button__link {
@@ -1763,7 +1763,7 @@ img.ink-avatar {
 	outline-color: var(--wp--preset--color--primary-foreground);
 }
 
-/* ghost: transparent, foreground; hover sage fill. Lovable ghost is always sm. */
+/* ghost: transparent, foreground; hover sage fill. The design ghost is always sm. */
 .ink-btn--ghost,
 .wp-block-button.is-style-ink-ghost > .wp-block-button__link {
 	background-color: transparent;
@@ -1793,7 +1793,7 @@ img.ink-avatar {
 	color: var(--wp--preset--color--ink-text);
 }
 
-/* sage (Lovable `sage`): sage fill, accent-foreground, shadow-sm; hover sage-light */
+/* sage (the design `sage`): sage fill, accent-foreground, shadow-sm; hover sage-light */
 .ink-btn--sage,
 .wp-block-button.is-style-ink-sage > .wp-block-button__link {
 	background-color: var(--wp--preset--color--accent);
@@ -1879,7 +1879,7 @@ img.ink-avatar {
 	color: var(--wp--preset--color--accent);
 }
 
-/* menu toggle: p-2, 40px box, foreground (Header.tsx:113). The icon follows
+/* menu toggle: p-2, 40px box, foreground. The icon follows
    aria-expanded; display by breakpoint is the ink-header block style's. */
 .ink-icon-btn--menu {
 	box-sizing: border-box;
@@ -2282,7 +2282,7 @@ img.ink-avatar {
 }
 
 /* pager (prev / next archive links — Kernel\ArchiveRender::pagination(), the
-   Ontdek skrywers tab): INK-only, no Lovable reference; the most-used variant
+   Ontdek skrywers tab): INK-only, no design reference; the most-used variant
    (biblioteek / opleiding / uitdagings) — a bordered pill link. The row is
    `ink-pager`; its top margin stays with the page. */
 .ink-pager {
@@ -2332,7 +2332,7 @@ img.ink-avatar {
 /* ==========================================================================
    18. Forms: field, textarea, label, hint, search field, checkbox, choice row
    FORMS ruling: the /auth recipe is the default for every field without a
-   Lovable sibling — applied at zero specificity to bare text-like controls, so
+   the design sibling — applied at zero specificity to bare text-like controls, so
    any explicit class still wins.
    ========================================================================== */
 
@@ -2524,7 +2524,7 @@ textarea.ink-field,
 	background-color: color-mix(in srgb, var(--wp--preset--color--secondary) 50%, transparent);
 }
 
-/* checked: primary border + primary/5 fill (Write.tsx:353) */
+/* checked: primary border + primary/5 fill */
 .ink-choice.is-selected,
 .ink-choice:has(input:checked) {
 	border-color: var(--wp--preset--color--primary);
@@ -2553,7 +2553,7 @@ textarea.ink-field,
 
 /* ==========================================================================
    Signed-in user menu (header): avatar trigger + dropdown panel
-   (Header.tsx DropdownMenu — w-56 panel, end-aligned, 36px initials avatar)
+   (the design DropdownMenu — w-56 panel, end-aligned, 36px initials avatar)
    ========================================================================== */
 
 .ink-user-menu {
@@ -2629,10 +2629,10 @@ textarea.ink-field,
 }
 
 /* ==========================================================================
-   19. Delta recipes (Lovable 3e75fb8; rows in specs/recipe-gaps.csv, ratified
+   19. Delta recipes (the design 3e75fb8; rows in specs/recipe-gaps.csv, ratified
    2026-11-01). Measured from rendered captures; evidence in maps/_recipes.csv.
    Kept together and last so each option overrides the primitive it composes with.
-   Disclosed differences from Lovable are marked DIVERGENCE.
+   Disclosed differences from the design are marked DIVERGENCE.
    ========================================================================== */
 
 /* --- headings --- */
@@ -2687,7 +2687,7 @@ textarea.ink-field,
    measured home layer (black, .03), `--on-ink` the measured competitions layer (white, .04).
    `ink-hero-texture` is the Tuis hero's existing class: same layer as a ::before, until
    the hero carries the element.
-   DIVERGENCE: pointer-events none (Lovable: auto, unreachable there); it never takes a click. */
+   DIVERGENCE: pointer-events none (the design: auto, unreachable there); it never takes a click. */
 .ink-texture,
 .ink-hero-texture::before {
 	position: absolute;
@@ -2828,7 +2828,7 @@ textarea.ink-field,
 }
 
 /* The title turns primary with the card (`group-hover:text-terracotta transition-colors`,
-   Competitions.tsx:377). The resting shadow stays: competitions-external and
+   the design). The resting shadow stays: competitions-external and
    competitions-category both measure the base card's shadow at rest. */
 .ink-card--lift .ink-heading-h3-card {
 	transition: color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -2838,7 +2838,7 @@ textarea.ink-field,
 	color: var(--wp--preset--color--primary);
 }
 
-/* flush + body: Lovable's Card has no padding, its CardContent does (p-6, p-8 on the large
+/* flush + body: the design's Card has no padding, its CardContent does (p-6, p-8 on the large
    card). Keeps the padding where the design has it. Competitions cards. */
 .ink-card.ink-card--flush {
 	padding: 0;
@@ -2924,8 +2924,8 @@ textarea.ink-field,
 }
 
 /* gold (RG-KO-05, was `gold-caps`): on `ink-pill--tint-lg` (6/16, 14/20). Gold/15, gold text, icon row.
-   Weight 600 is Lovable's; reported as nonstandard.
-   DIVERGENCE (owner, 2026-11-08): Lovable sets this badge in tracked capitals (uppercase,
+   Weight 600 is the design's; reported as nonstandard.
+   DIVERGENCE (owner, 2026-11-08): the design sets this badge in tracked capitals (uppercase,
    0.025em). INK writes sentence case everywhere, so neither is applied. */
 .ink-pill--gold {
 	display: inline-flex;
@@ -2941,7 +2941,7 @@ textarea.ink-field,
 	height: 16px;
 }
 
-/* Lovable's icons in these two recipes may shrink when the text wraps (measured 14.9 and
+/* The design's icons in these two recipes may shrink when the text wraps (measured 14.9 and
    14.5px at 390, competitions-hero-badge-icon / -meta-entry-icon); the pill base pins 0. */
 .ink-pill--gold svg,
 .ink-pill--on-ink svg {
@@ -3028,7 +3028,7 @@ textarea.ink-field,
 }
 
 /* --- framed media: one base for covers, photos and the flipbook frame ---
-   radius 4, 1px border ring. Lovable also asks for a card shadow on these; its ring
+   radius 4, 1px border ring. The design also asks for a card shadow on these; its ring
    utility displaces it, so none renders and none is set here. */
 .ink-cover,
 .ink-photo,
@@ -3048,7 +3048,7 @@ textarea.ink-field,
 
 /* cover (RG-IP-06): 176px, lifts on hover.
    DIVERGENCE (accepted, inkpols.md §2, handoff permitted #6): covers keep the A4 ratio of
-   the real issues; Lovable measures 3 / 4. */
+   the real issues; the design measures 3 / 4. */
 .ink-cover {
 	width: 176px;
 	aspect-ratio: 210 / 297;
@@ -3119,7 +3119,7 @@ textarea.ink-field,
 
 /* --- button: ghost on ink (RG-KO-07), on `ink-btn ink-btn--lg` ---
    The hover of `ink-btn--outline-on-dark` inside the ink band, with a surface/30 border.
-   DIVERGENCE: serif per BTN-FONT (Lovable's ghost renders Inter here). */
+   DIVERGENCE: serif per BTN-FONT (the design's ghost renders Inter here). */
 .ink-btn--ghost-on-ink {
 	background-color: transparent;
 	color: var(--wp--preset--color--surface);
@@ -3162,7 +3162,7 @@ textarea.ink-field,
 	margin-left: var(--wp--preset--spacing--s-4);
 }
 
-/* An icon with its own margin (Lovable `ml-1`, MagazineSection.tsx:61) takes no gap on
+/* An icon with its own margin (the design `ml-1`) takes no gap on
    top of it: 4px between label and icon, not 8. */
 .ink-link--ink:has(> svg.ink-link__icon--end) {
 	gap: normal;

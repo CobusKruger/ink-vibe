@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit;
  * is the load-bearing FR-40 guarantee.
  *
  * Every added string below is copied VERBATIM from the already-ratified
- * `docs/ui-copy-translations.md` "Skrywerprofiel-bladsy (`Writer.tsx`)" sheet
+ * `docs/ui-copy-translations.md` "Skrywerprofiel-bladsy" sheet
  * (human-authored, approved) — none of it is newly translated here.
  *
  * The Gradering badge reads `Tiers\Api::gradingView()` for DISPLAY only (never a
@@ -117,7 +117,7 @@ final class SkrywerProfiel {
 		$profile = array(
 			'name'            => (string) get_the_author_meta( 'display_name', $author_id ),
 			// The short tagline the writer edits on My Profiel (Tagline, `ink_skrywer_leuse`);
-			// Writer.tsx:219 shows it under the name (fidelity row 06, F2).
+			// the design shows it under the name (fidelity row 06, F2).
 			'tagline'         => Tagline::get( $author_id ),
 			'bio'             => ProfileBio::for( $author_id ),
 			'avatar'          => function_exists( 'get_avatar' ) ? (string) get_avatar( $author_id, 160, '', '', array( 'class' => 'ink-avatar ink-avatar--hero' ) ) : '',
@@ -355,7 +355,7 @@ final class SkrywerProfiel {
 				'permalink'   => (string) get_permalink( $post_id ),
 				'type'        => (string) get_post_type( $post_id ),
 				'excerpt'     => (string) get_the_excerpt( $post_id ),
-				// Read time (Writer.tsx:430, F15) — the shared word-count rule.
+				// Read time (the design, F15) — the shared word-count rule.
 				'readMinutes' => ReadingTime::minutesFromText( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) ),
 			);
 		}
@@ -459,13 +459,13 @@ final class SkrywerProfiel {
 
 		$has_cover = '' !== $cover;
 
-		// Page architecture (fidelity row 06, F1): Writer.tsx's <main> holds sibling
+		// Page architecture (fidelity row 06, F1): the design's <main> holds sibling
 		// <section>s, each either a full-bleed band with a `.container` inside, or a
 		// `.container` itself (max 1400px, px-4 — the `ink-container` primitive).
 		// author.html's <main> is unconstrained, so these sections span the viewport.
 		$html = '<div class="ink-skrywerprofiel' . ( $has_cover ? ' has-omslag' : '' ) . '" data-audit-id="skrywer-profiel">';
 
-		// 1 · Cover + identity (Writer.tsx:183-252).
+		// 1 · Cover + identity.
 		$html .= '<section class="ink-skrywerprofiel__kop-seksie" data-audit-id="skrywer-kop">';
 
 		// Cover band — a full-width image with a gradient fade into the page
@@ -480,7 +480,7 @@ final class SkrywerProfiel {
 
 		$html .= '<div class="ink-container" data-audit-id="skrywer-kop-container">';
 
-		// Identity row: avatar | text column | actions column (Writer.tsx:193, F4).
+		// Identity row: avatar | text column | actions column (the design, F4).
 		$html .= '<header class="ink-skrywerprofiel__kop" data-audit-id="skrywer-identity">';
 
 		if ( '' !== $avatar ) {
@@ -542,7 +542,7 @@ final class SkrywerProfiel {
 		$html .= '</div>'; // .ink-container
 		$html .= '</section>';
 
-		// 2 · Stats strip — Werke / Hartjies (Writer.tsx:255; the reader rating is not used).
+		// 2 · Stats strip — Werke / Hartjies (the reader rating is not used).
 		if ( array() !== $works['items'] || $hartjies > 0 ) {
 			// A full-bleed cream band (primitives `ink-band--cream` + border-y; SB-3);
 			// the container carries the py-6 grid.
@@ -575,7 +575,7 @@ final class SkrywerProfiel {
 		}
 
 		// 3 · About + Accomplishments — `section.container grid lg:grid-cols-3`
-		// (Writer.tsx:291): bio spans 2 columns, the accomplishments aside 1.
+		//: bio spans 2 columns, the accomplishments aside 1.
 		$html .= '<section class="ink-container ink-skrywerprofiel__oor-prestasies" data-audit-id="skrywer-oor-prestasies-grid">';
 
 		// About — the bio, under an "Oor [naam]" heading (ratified copy sheet).
@@ -588,7 +588,7 @@ final class SkrywerProfiel {
 		}
 
 		// Accomplishments — real Gradering-history rows (Tiers audit log). The
-		// heading is Lovable's `h3` eyebrow (Writer.tsx:305, F10).
+		// heading is an `h3` eyebrow (F10).
 		if ( array() !== $accomplishments ) {
 			$html .= '<aside class="ink-skrywerprofiel__prestasies" data-audit-id="skrywer-prestasies" data-ink-slot="prestasies">'
 				. '<h3 class="ink-eyebrow ink-eyebrow--muted ink-skrywerprofiel__prestasies-titel" data-audit-id="skrywer-prestasies-title">' . esc_html__( 'Prestasies', 'ink-core' ) . '</h3>'
@@ -619,7 +619,7 @@ final class SkrywerProfiel {
 		// 4 · Pinned / selected works — reading-list cards (Story 9.5, ratified
 		// "Uitgesoekte werk" copy). Nothing when there are no pins.
 		if ( array() !== $pinned ) {
-			// A full-bleed cream band + border-t (Writer.tsx:317; SB-3); the
+			// A full-bleed cream band + border-t (SB-3); the
 			// container carries the py-12 md:py-16.
 			$html .= '<section class="ink-band ink-band--flush ink-band--cream ink-band--border-t ink-skrywerprofiel__vasgespel" data-audit-id="skrywer-werk" data-ink-slot="vasgespelde-werke">'
 				. '<div class="ink-container ink-skrywerprofiel__vasgespel-houer" data-audit-id="skrywer-werk-container">'
@@ -632,7 +632,7 @@ final class SkrywerProfiel {
 				// Reads the shared label through the Terms registry rather than repeating
 				// the literal (house single-source convention); the bare duplicate here had
 				// to be corrected by hand when the product owner replaced "werke" with
-				// "skrywes" sitewide on 2026-09-05. Hidden below 768px, as in Writer.tsx:331.
+				// "skrywes" sitewide on 2026-09-05. Hidden below 768px, as in the design.
 				. '<a class="ink-link ink-skrywerprofiel__sien-alle" data-audit-id="skrywer-werk-all-link" href="' . esc_url( home_url( '/ontdek/' ) ) . '">' . esc_html( Terms::label( 'sien_alle_werke' ) ) . self::icon( self::ICON_ARROW ) . '</a>'
 				. '</div>'
 				. '<ul class="ink-skrywerprofiel__vasgespel-lys" data-audit-id="skrywer-werk-grid">';
@@ -658,7 +658,7 @@ final class SkrywerProfiel {
 		}
 
 		// 5 · Closing follow CTA (ratified "Don't miss …" copy) — `section.container`
-		// > `max-w-3xl` centred inner (Writer.tsx:347).
+		// > `max-w-3xl` centred inner.
 		$html .= '<section class="ink-container ink-skrywerprofiel__cta" data-audit-id="skrywer-cta">'
 			. '<div class="ink-skrywerprofiel__cta-binne" data-audit-id="skrywer-cta-inner">'
 			/* translators: %s: the writer's first name. */
@@ -669,7 +669,7 @@ final class SkrywerProfiel {
 		if ( '' !== $volg ) {
 			// The same FollowToggle markup as the header action; re-keyed here so the
 			// CTA instance carries its own fidelity join key (maps/skrywer.csv).
-			// The CTA instance is Lovable's `size="lg"` follow button (Writer.tsx:357).
+			// The CTA instance is the `size="lg"` follow button.
 			$html .= str_replace(
 				array( 'data-audit-id="skrywer-follow-btn"', 'class="ink-btn ink-btn--' ),
 				array( 'data-audit-id="skrywer-cta-follow-btn"', 'class="ink-btn ink-btn--lg ink-btn--' ),
@@ -686,7 +686,7 @@ final class SkrywerProfiel {
 	}
 
 	/**
-	 * Lucide icon path data (Writer.tsx imports), rendered by {@see icon()}.
+	 * Lucide icon path data (the design's icon imports), rendered by {@see icon()}.
 	 */
 	private const ICON_CALENDAR_DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>';
 	private const ICON_SHARE         = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>';

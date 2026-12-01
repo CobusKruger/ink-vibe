@@ -1,5 +1,5 @@
 /**
- * The reading page's share button (Lovable ReadStory.tsx `reading-share-btn`): opens the
+ * The reading page's share button (the design `reading-share-btn`): opens the
  * device share sheet where there is one, else copies the page link. No copy of its own:
  * the button's label is "Deel" (docs/ui-copy-translations.md, Share).
  */

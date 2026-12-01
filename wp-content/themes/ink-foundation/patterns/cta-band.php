@@ -6,14 +6,14 @@
  * Description: Die tuisblad se HRA-baan (Epic 19, Storie 19.5, §8) — 'n terracotta-gradiëntbaan (135°, primary → primary-light), rondte-hoeke (24px), gesentreer, met twee dowwe dekoratiewe sirkels en twee xl-knoppies. Voorbladvormgewing leef in home.css.
  *
  * Presentation only (three-layer separation): no business logic. The markup follows
- * Lovable's CallToAction.tsx node for node (section > container > band > circles +
+ * The design, node for node (section > container > band > circles +
  * content), emitted as raw HTML so WordPress's group layout adds no wrappers, block-gap
  * margins or positioning (acceptance 2026-11-02, as the header). Copy is authored
  * Afrikaans through the `ink-foundation` text domain (Gate D). The gradient panel and
  * circles are painted in assets/css/home.css; the buttons are the `button-primary
  * on-dark` and `button-outline on-dark` primitives at size xl.
  *
- * MECHANISM (accepted, maps/tuis.csv): Lovable's two buttons are `<button>`s with no
+ * MECHANISM (accepted, maps/tuis.csv): the design's two buttons are `<button>`s with no
  * destination; here they are links to /skryf/ and /ontdek/, styled by the same recipes.
  *
  * @package Ink\Foundation
@@ -23,7 +23,7 @@ $ink_cta_write = function_exists( 'ink_foundation_is_member_logged_in' ) && ink_
 	? home_url( '/skryf/' )
 	: add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/teken-in/' ) );
 ?>
-<!-- Bottom padding is deliberately s-64, NOT the s-80 that mirrors the top: the theme footer contributes its own 80px margin-top on every page, so an s-80 bottom padding put 160px between the band and the footer against the 144px above it (64px of borg-strook bottom padding + this section's 80px top padding). Lovable has the identical 160px-below/144px-above asymmetry (measured live), but the product owner overrode it directly on 2026-09-05 ("huge spacing below … matches Lovable, but isn't right; it should match the spacing above"), so 64 + the footer's 80 = the 144px above. A deliberate, disclosed divergence from the reference. -->
+<!-- Bottom padding is deliberately s-64, NOT the s-80 that mirrors the top: the theme footer contributes its own 80px margin-top on every page, so an s-80 bottom padding put 160px between the band and the footer against the 144px above it (64px of borg-strook bottom padding + this section's 80px top padding). The design has the identical 160px-below/144px-above asymmetry (measured live), but the product owner overrode it directly on 2026-09-05 ("huge spacing below … matches the design, but isn't right; it should match the spacing above"), so 64 + the footer's 80 = the 144px above. A deliberate, disclosed divergence from the reference. -->
 <!-- wp:html -->
 <section data-audit-id="cta" class="alignfull ink-band ink-band--lg ink-cta">
 	<div class="ink-container">

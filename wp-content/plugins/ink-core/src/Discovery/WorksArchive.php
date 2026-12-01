@@ -112,8 +112,8 @@ final class WorksArchive {
 
 	/**
 	 * View: only the algehele wenners (placement rank 1), newest first, as the Tuis winner cards.
-	 * DIVERGENCE (accepted, owner, 2026-11-06): Lovable's Browse page has no such control
-	 * (`docs/lovable-delta-2026-10/specs/owner-rulings.md`, "Tuis").
+	 * DIVERGENCE (accepted, owner, 2026-11-06): the design's Browse page has no such control
+	 * (`owner-rulings.md`, "Tuis").
 	 *
 	 * @var string
 	 */
@@ -414,8 +414,8 @@ final class WorksArchive {
 	 * @return string
 	 */
 	public static function toHtml( array $cards, array $nav ): string {
-		// Fidelity Stage 4 (row 03, spine S10): Lovable's content panel has no visible
-		// heading (Browse.tsx:440-443), so the panel name is kept for assistive tech
+		// Fidelity Stage 4 (row 03, spine S10): the design's content panel has no visible
+		// heading, so the panel name is kept for assistive tech
 		// only — and as an h2, so /ontdek no longer carries two h1s.
 		$heading   = '<h2 class="ink-ontdek-werke__heading ink-heading-h2-block screen-reader-text" data-audit-id="stories-heading">' . esc_html( Terms::label( 'bydrae_plural' ) ) . '</h2>';
 		$controls  = self::controlsHtml(
@@ -580,7 +580,7 @@ final class WorksArchive {
 	}
 
 	/**
-	 * Prefix a type-filter pill's label with its type icon — Lovable `Browse.tsx:457-459`
+	 * Prefix a type-filter pill's label with its type icon
 	 * (Feather / BookOpen / ScrollText, h-3.5; the `ink-chip` primitive sizes the svg).
 	 * Fidelity Stage 4 (row 03, spine S12). Pure. A type without an icon is unchanged.
 	 *

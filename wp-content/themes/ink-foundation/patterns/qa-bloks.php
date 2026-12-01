@@ -11,7 +11,7 @@
  * `ink/uitgesoekte-bydraes`, `ink/borg-strook`, and likely more as later pages'
  * fidelity gets checked) query real WordPress content and render NOTHING when
  * that content doesn't exist. Almost none of it exists on this dev site — so
- * their visual fidelity against the Lovable reference could never be checked.
+ * their visual fidelity against the design could never be checked.
  * This page is a persistent, repo-tracked fixture harness: it embeds each such
  * block and feeds it realistic data, at a stable URL
  * (`/` . INK_FOUNDATION_QA_GALLERY_SLUG, defined in `functions.php`), so any
@@ -33,7 +33,7 @@
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph -->
-	<p>Internal QA tooling — not part of the public site. Renders INK's data-dependent dynamic blocks with fixture data for visual-fidelity review against the Lovable reference. See <code>functions.php</code> ("QA/component gallery — fixture-data pattern") and <code>patterns/qa-bloks.php</code> for how to extend this page.</p>
+	<p>Internal QA tooling — not part of the public site. Renders INK's data-dependent dynamic blocks with fixture data for visual-fidelity review against the design. See <code>functions.php</code> ("QA/component gallery — fixture-data pattern") and <code>patterns/qa-bloks.php</code> for how to extend this page.</p>
 	<!-- /wp:paragraph -->
 </section>
 <!-- /wp:group -->

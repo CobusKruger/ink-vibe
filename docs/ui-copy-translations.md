@@ -1,6 +1,6 @@
 # INK UI-teks: Konsepvertalings
 
-Hierdie dokument bevat konsepvertalings van alle UI-koppe, -aksies en -beskrywende teks in die Lovable-mockup — alles behalwe gegenereerde verhaal- en gediginhoud, outeursbios en kritiekteks, wat met werklike INK-inhoud vervang sal word.
+Hierdie dokument bevat konsepvertalings van alle UI-koppe, -aksies en -beskrywende teks in die vroeëre mockup — alles behalwe gegenereerde verhaal- en gediginhoud, outeursbios en kritiekteks, wat met werklike INK-inhoud vervang sal word.
 
 **Hoe om hierdie dokument te gebruik:**
 - Die kolom "Afrikaans" is 'n werkskonsep — merk enige teks wat jy wil aanpas.
@@ -8,7 +8,7 @@ Hierdie dokument bevat konsepvertalings van alle UI-koppe, -aksies en -beskrywen
 - Verwys na die toepaslike bladsy/komponent bo elke afdeling.
 - Wanneer jy tevrede is, kan die goedgekeurde tekste na `afrikaans-terms.md` verplaas word.
 
-> **Belangrik — die Engels is generiese plekhouerteks.** Die Engelse kolom kom uit die Lovable-mockup en is bloot generiese voorbeeldteks. Die Afrikaans mag (en behoort dikwels) in betekenis af te wyk — dit is 100% gepas en doelbewus vir die INK-konteks. Spesifieke Afrikaanse vertalings moet **nooit** deur 'n letterlike/masjien- (KI-) vertaling van die Engels vervang word nie. Behandel die Afrikaans as die bron van waarheid, nie die Engels nie.
+> **Belangrik — die Engels is generiese plekhouerteks.** Die Engelse kolom kom uit die vroeëre mockup en is bloot generiese voorbeeldteks. Die Afrikaans mag (en behoort dikwels) in betekenis af te wyk — dit is 100% gepas en doelbewus vir die INK-konteks. Spesifieke Afrikaanse vertalings moet **nooit** deur 'n letterlike/masjien- (KI-) vertaling van die Engels vervang word nie. Behandel die Afrikaans as die bron van waarheid, nie die Engels nie.
 
 ---
 
@@ -591,7 +591,7 @@ Hierdie dokument bevat konsepvertalings van alle UI-koppe, -aksies en -beskrywen
 
 *(Die drie vaste-termyn lidmaatskap-planne: 1 maand / 6 maande / 12 maande. Die termyn-etikette ("1 maand" / "6 maande" / "12 maande") is reeds in die terminologieregister geprojekteer (`term_1_month` / `term_6_months` / `term_12_months`, glossaar reël 45) en word vandaar verbruik — nie inlyn nie. Die **prys** (R60 / R300 / R600 by lansering) word deur die WooCommerce-produk besit en deur 'n redakteur in WooCommerce-admin verstel — geen vaste pryswaarde in kode nie. Die lid-gerigte plan-PROSA hieronder is **menslik geskryf en goedgekeur** (moenie KI-vertaal nie).)*
 
-> ✅ **OPGERUIM in Storie 4.4 (2026-06-23).** Die "Save 12%"/"Spaar 25%"-besparingsrye in die "Lidmaatskap-blad"-afdeling hierbo is geneutraliseer met 'n `[REMOVED — no vanity savings framing at launch per FR-4 / Storie 4.1-AC3]`-nota (hulle was 'n Lovable-mock Engelse plekhouer; 4.1 het die opruim na 4.4 uitgestel). **Staande reël:** GEEN vanity-afslag/besparingsraam ("X% af", "spaar R…", "beste waarde", per-maand-vergelyking) by lansering nie — op die Lidmaatskap-blad (4.4) óf die hernuwings-UI (4.5). 'n Egte herhalende afslag is na-lansering (Storie 4.11). Storie 4.1 se register dra geen afslag-/besparingsveld nie, en die 4.4-patroon vertoon geen besparingsraam nie.
+> ✅ **OPGERUIM in Storie 4.4 (2026-06-23).** Die "Save 12%"/"Spaar 25%"-besparingsrye in die "Lidmaatskap-blad"-afdeling hierbo is geneutraliseer met 'n `[REMOVED — no vanity savings framing at launch per FR-4 / Storie 4.1-AC3]`-nota (hulle was 'n mock-Engelse plekhouer; 4.1 het die opruim na 4.4 uitgestel). **Staande reël:** GEEN vanity-afslag/besparingsraam ("X% af", "spaar R…", "beste waarde", per-maand-vergelyking) by lansering nie — op die Lidmaatskap-blad (4.4) óf die hernuwings-UI (4.5). 'n Egte herhalende afslag is na-lansering (Storie 4.11). Storie 4.1 se register dra geen afslag-/besparingsveld nie, en die 4.4-patroon vertoon geen besparingsraam nie.
 
 | Engels | Afrikaans | Notas |
 |---|---|---|
@@ -790,7 +790,7 @@ per-field validation notices. Wired into the live code; leak-scan baseline lower
 
 ## Sync 2026-07-19 — Outentisering-skerm (Auth / ForgotPassword / ResetPassword)
 
-*(Die Lovable-mockup het die volledige aanmeld-/registrasie-skerm ontwerp — `Auth.tsx`, `ForgotPassword.tsx`, `ResetPassword.tsx` — met sosiale aanmelding (Google/Apple), wat die reeds-besluite R6 sosiale aanmelding bevestig (§14 #22 / kenmerk 3.5). Terminologie volg `afrikaans-terms.md`: rekening skep → **Registreer**, aanmeld → ~~Meld aan~~ **Teken in**, afmeld → **Meld af**. Die Engels is Lovable-plekhouer; die Afrikaans is 'n werkskonsep wat doelbewus in betekenis mag afwyk. **Let op:** die mockup gebruik die handelsnaam "Inkwell" as plekhouer — die werklike naam is **INK**, so "Back to Inkwell" / "Join Inkwell" word met INK-bewoording vervang. Die Supabase-aanmelding in die mockup is prototipe-loodgieterwerk; die bou gebruik WordPress-eie outentisering.
+*(Die vroeëre mockup het die volledige aanmeld-/registrasie-skerm ontwerp — `Auth.tsx`, `ForgotPassword.tsx`, `ResetPassword.tsx` — met sosiale aanmelding (Google/Apple), wat die reeds-besluite R6 sosiale aanmelding bevestig (§14 #22 / kenmerk 3.5). Terminologie volg `afrikaans-terms.md`: rekening skep → **Registreer**, aanmeld → ~~Meld aan~~ **Teken in**, afmeld → **Meld af**. Die Engels is plekhouer; die Afrikaans is 'n werkskonsep wat doelbewus in betekenis mag afwyk. **Let op:** die mockup gebruik die handelsnaam "Inkwell" as plekhouer — die werklike naam is **INK**, so "Back to Inkwell" / "Join Inkwell" word met INK-bewoording vervang. Die Supabase-aanmelding in die mockup is prototipe-loodgieterwerk; die bou gebruik WordPress-eie outentisering.
 
 **Hersien 2026-09-05 (Epic 19 fourth-pass fidelity fix, direkte produk-eienaar-instruksie):** "aanmeld" se bewoording is van **Meld aan** na **Teken in** verander — "'meld aan' ... should always be 'teken in'". Elke tabel hieronder wat voorheen "Meld aan" as die aanmeld-CTA gewys het, is bygewerk; sien die {@see \Ink\I18n\Terms} registry-sleutel `teken_in` (enkelbron, om verdere wegdrywing te voorkom). Die `/meld-aan`-URL self is ONVERANDERD — hierdie is 'n vertoon-etiket-regstelling, nie 'n roete-hernoeming nie.)*
 
@@ -855,7 +855,7 @@ per-field validation notices. Wired into the live code; leak-scan baseline lower
 
 ---
 
-## Ontwerp-delta (verse-haven `71c0847..cbd9d3a`, 2026-11)
+## Ontwerp-delta (vroeëre ontwerp `71c0847..cbd9d3a`, 2026-11)
 
 Nuwe bladsye: Uitslae (`ChallengeResults.tsx`), InkPols-argief en -uitgawe (`Magazine.tsx`, `MagazineIssue.tsx`), Kompetisies (`Competitions.tsx`) en Uitdagings (`Challenges.tsx`). Hulle Engelse teks is plekhouer en word **nie** hier vertaal nie. Elke nuwe reël is in die kode gemerk `[NEEDS HUMAN AFRIKAANS] <SLEUTEL>` en in `afrikaans-translation-sheet.md` (kruisverwysing: `afrikaans-copy-worklist.md`) vir 'n mens om in te vul; sleutels: `UITSLAE-*`, `KOMP-*`, `INKPOLS-*`, `UITDAGINGS-*`.
 

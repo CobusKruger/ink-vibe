@@ -104,7 +104,7 @@ final class ReactionTotals {
 	 * @param string             $variant `'volledig'` (default, all 3 reactions —
 	 *                                    storie/artikel) or `'enkel'` (single
 	 *                                    hartjie count only — lees-gedig, matching
-	 *                                    Lovable's single heart+count floating-bar
+	 *                                    the design's single heart+count floating-bar
 	 *                                    button; theme-fidelity re-audit, page 3,
 	 *                                    product-owner decision).
 	 * @param bool               $liked   Whether the current member has hearted the work.
@@ -139,13 +139,13 @@ final class ReactionTotals {
 
 	/**
 	 * The `'enkel'` variant: a single hartjie glyph + bare count — the reading
-	 * page's floating action bar "like" affordance (Lovable's `ReadStory.tsx`
+	 * page's floating action bar "like" affordance (the design's
 	 * floating bar renders `<Heart/><span>{likeCount}</span>` with no words,
 	 * unconditionally for both poetry and prose — it is shared code, not
 	 * gedig-specific).
 	 *
 	 * A real toggle, not a passive readout (fixed 2026-09-06 — product-owner
-	 * report: "the footer's heart icon just doesn't work at all"; Lovable's own
+	 * report: "the footer's heart icon just doesn't work at all"; the design's own
 	 * `handleLike()` is clickable). There is no separate "whole work" reaction
 	 * concept in {@see ReactionStore} — only per-line/per-paragraph rows — so
 	 * this reuses that SAME infrastructure rather than adding a new one: a click
@@ -237,7 +237,7 @@ final class ReactionTotals {
 			return 'gedig-reaksie-tellers';
 		}
 
-		// Artikel is Lovable's prose branch (ReadStory.tsx's ternary has no third id).
+		// Artikel is the design's prose branch (its ternary has no third id).
 		if ( is_singular( array( 'storie', 'artikel' ) ) ) {
 			return 'storie-reaksie-tellers';
 		}

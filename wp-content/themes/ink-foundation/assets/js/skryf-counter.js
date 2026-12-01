@@ -7,8 +7,8 @@
  * live feedback as the skrywer types. With JS off, the form still works — the body
  * keeps its server-rendered placeholder and submits normally.
  *
- * Also toggles the Plaas button's `disabled` state (mirrors Lovable's
- * `disabled={!title.trim() || !content.trim()}`, Write.tsx) — a real, previously
+ * Also toggles the Plaas button's `disabled` state (mirrors the design's
+ * `disabled={!title.trim() || !content.trim()}`) — a real, previously
  * unfixed gap: the button rendered fully enabled regardless of empty fields
  * (Epic-19 third-pass re-audit finding, the same "button never disabled" bug
  * class first flagged on lees-gedig's publish control). With JS off the button
