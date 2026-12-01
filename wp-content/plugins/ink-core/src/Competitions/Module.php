@@ -51,6 +51,7 @@ final class Module implements ModuleContract {
 		( new UitslaePage() )->register();
 		( new AankondigingPage() )->register();
 		( new EntryLinking() )->register();
+		( new PageTitles() )->register();
 
 		if ( function_exists( 'register_block_type' ) ) {
 			register_block_type( Hero::BLOCK, array( 'render_callback' => array( Hero::class, 'render' ) ) );

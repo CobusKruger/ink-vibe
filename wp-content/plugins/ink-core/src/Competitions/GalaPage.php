@@ -329,7 +329,7 @@ final class GalaPage {
 			. '<p class="ink-komp-gala-fotos__jaar ink-eyebrow ink-eyebrow--card">' . esc_html( (string) $year ) . '</p>'
 			. '<h1 class="ink-komp-gala-fotos__titel ink-heading-h1-index">' . esc_html( sprintf(
 				/* translators: %d: the gala year. */
-				__( 'Ink se Presige Gala-aand %d', 'ink-core' ),
+				__( 'Ink se Prestige Gala-aand %d', 'ink-core' ),
 				$year
 			) ) . '</h1>'
 			. ( '' === $results ? '' : '<p class="ink-komp-gala-fotos__uitslae"><a class="ink-link--ink" href="' . esc_url( $results ) . '">'

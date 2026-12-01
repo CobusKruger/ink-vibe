@@ -68,9 +68,9 @@ test( 'the footer renders theme-native core social links (replacing the legacy p
 test( 'the footer org copy uses Afrikaans placeholders — never US 501(c)(3) wording', function () use ( $ink_read ): void {
 	$markup = $ink_read( 'patterns/footer-main.php' );
 
-	// Non-vacuous: the Afrikaans org copy + the stigtingsjaar placeholder are present.
+	// Non-vacuous: the Afrikaans org copy is present, and no unfilled placeholder is left.
 	expect( $markup )->toContain( 'Niewinsgerigte gemeenskapsorganisasie' );
-	expect( $markup )->toContain( '[stigtingsjaar]' );
+	expect( $markup )->not->toContain( '[stigtingsjaar]' );
 
 	// Guard: no US non-profit wording reaches the front end.
 	expect( $markup )->not->toContain( '501(c)(3)' );

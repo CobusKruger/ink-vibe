@@ -266,6 +266,26 @@ final class SinglePage {
 	}
 
 	/**
+	 * How many different writers entered the round: the distinct authors of its published,
+	 * non-fixture entries (a writer with two entries counts once). Impure (bounded WP_Query via
+	 * {@see self::runQuery()}, as {@see self::entryCount()}).
+	 *
+	 * @param int $uitdaging_id The producing uitdaging post id.
+	 * @return int
+	 */
+	public static function writerCount( int $uitdaging_id ): int {
+		$authors = array();
+
+		foreach ( self::runQuery( self::entriesQueryArgs( $uitdaging_id ) )->posts as $post ) {
+			if ( $post instanceof \WP_Post ) {
+				$authors[ (int) $post->post_author ] = true;
+			}
+		}
+
+		return count( $authors );
+	}
+
+	/**
 	 * The round's published, non-fixture entries per post type. Impure (bounded WP_Query via
 	 * {@see self::runQuery()}, as {@see self::entryCount()}).
 	 *
@@ -318,10 +338,13 @@ final class SinglePage {
 	 *                                   {@see self::ctaSubtitleHtml()}).
 	 * @return string
 	 */
-	public static function statusHtml( string $formatted_deadline, bool $is_open, int $entry_count = 0 ): string {
+	public static function statusHtml( string $formatted_deadline, bool $is_open, int $entry_count = 0, ?int $writer_count = null ): string {
 		if ( '' === $formatted_deadline ) {
 			return '';
 		}
+
+		// "N skrywers" counts writers, not entries; callers with no writer count keep the entry count.
+		$entry_count = $writer_count ?? $entry_count;
 
 		$state_key   = $is_open ? 'uitdaging_oop' : 'uitdaging_gesluit';
 		$state_class = $is_open ? 'is-oop' : 'is-gesluit';
@@ -352,7 +375,7 @@ final class SinglePage {
 			. self::icon( self::ICON_USERS )
 			. '<span>' . esc_html( $participants_label ) . '</span>'
 			. '</span>'
-			. '<span data-audit-id="uitdaging-meta-status" class="ink-uitdaging__toestand-pil ink-pill ink-pill--tint-xs ' . esc_attr( $state_tone . ' ' . $state_class ) . '">' . esc_html( Terms::label( $state_key ) ) . '</span>'
+			. '<span data-audit-id="uitdaging-meta-status" class="ink-uitdaging__toestand-pil ink-pill ' . esc_attr( $state_tone . ' ' . $state_class ) . '">' . esc_html( Terms::label( $state_key ) ) . '</span>'
 			. '</div>';
 	}
 
@@ -384,48 +407,21 @@ final class SinglePage {
 
 		$html = '<div data-audit-id="uitdaging-entries-block" class="ink-uitdaging__inskrywings-blok">' . $heading . '<ul data-audit-id="uitdaging-entries-grid" class="ink-uitdaging__inskrywings">';
 
-		// Fidelity-audit join keys (maps/uitdaging-enkel.csv) go on the FIRST card
-		// only — the repeater convention; '' renders no attribute at all.
+		// The entry cards are the shared work card (WorkCard component, rebuilt from the old
+		// `ink-card--feature` link card). Fidelity-audit join keys (maps/uitdaging-enkel.csv) go on
+		// the FIRST card only — the repeater convention; '' renders no attribute at all.
 		foreach ( $entries as $index => $entry ) {
-			$is_first = 0 === $index;
-			$aid      = static fn ( string $id ): string => $is_first ? ' data-audit-id="' . $id . '"' : '';
-
-			$type_label = (string) ( $entry['type_label'] ?? '' );
-			$excerpt    = (string) ( $entry['excerpt'] ?? '' );
-			$author     = (string) ( $entry['author'] ?? '' );
-			$avatar_url = (string) ( $entry['avatar_url'] ?? '' );
-
-			$html .= '<li' . $aid( 'uitdaging-entry-item' ) . ' class="ink-uitdaging__inskrywing">'
-				. '<a' . $aid( 'uitdaging-entry-card' ) . ' class="ink-uitdaging__inskrywing-skakel ink-card--feature" href="' . esc_url( $entry['permalink'] ) . '">';
-
-			if ( '' !== $type_label ) {
-				$html .= '<span' . $aid( 'uitdaging-entry-type' ) . ' class="ink-uitdaging__inskrywing-tipe ink-pill ink-pill--soft">' . esc_html( $type_label ) . '</span>';
-			}
-
-			$html .= '<span' . $aid( 'uitdaging-entry-title' ) . ' class="ink-uitdaging__inskrywing-titel ink-heading-h3">' . esc_html( $entry['title'] ) . '</span>';
-
-			if ( '' !== $excerpt ) {
-				$html .= '<p' . $aid( 'uitdaging-entry-excerpt' ) . ' class="ink-uitdaging__inskrywing-uittreksel">' . esc_html( $excerpt ) . '</p>';
-			}
-
-			if ( '' !== $author || '' !== $avatar_url ) {
-				$html .= '<span' . $aid( 'uitdaging-entry-footer' ) . ' class="ink-uitdaging__inskrywing-outeur">';
-
-				if ( '' !== $avatar_url ) {
-					// Avatar alt falls back to the author name so it is never empty
-					// (a11y) — mirrors {@see \Ink\Discovery\FeaturedStream::footerHtml()}.
-					$html .= '<img' . $aid( 'uitdaging-entry-avatar' ) . ' class="ink-uitdaging__inskrywing-foto ink-avatar ink-avatar--28" src="' . esc_url( $avatar_url ) . '" '
-						. 'alt="' . esc_attr( $author ) . '" width="28" height="28" loading="lazy" decoding="async" />';
-				}
-
-				if ( '' !== $author ) {
-					$html .= '<span' . $aid( 'uitdaging-entry-author-name' ) . ' class="ink-uitdaging__inskrywing-outeur-naam">' . esc_html( $author ) . '</span>';
-				}
-
-				$html .= '</span>';
-			}
-
-			$html .= '</a></li>';
+			$html .= \Ink\Content\WorkCard::html(
+				array(
+					'title'       => (string) ( $entry['title'] ?? '' ),
+					'permalink'   => (string) ( $entry['permalink'] ?? '' ),
+					'genre'       => (string) ( $entry['type_label'] ?? '' ),
+					'type'        => (string) ( $entry['type'] ?? '' ),
+					'excerpt'     => (string) ( $entry['excerpt'] ?? '' ),
+					'author'      => (string) ( $entry['author'] ?? '' ),
+					'audit'       => 0 === $index ? 'uitdaging-entry' : '',
+				)
+			);
 		}
 
 		return $html . '</ul></div>';
@@ -539,6 +535,7 @@ final class SinglePage {
 					'title'      => get_the_title( $post ),
 					'permalink'  => (string) get_permalink( $post ),
 					'type_label' => Terms::label( $post->post_type ),
+					'type'       => $post->post_type,
 					'excerpt'    => self::excerptFor( $post ),
 					'author'     => get_the_author_meta( 'display_name', $author_id ),
 					'avatar_url' => (string) get_avatar_url( $author_id, array( 'size' => 64 ) ),
@@ -617,7 +614,7 @@ final class SinglePage {
 
 		foreach ( $cards as $card ) {
 			$pill = '' !== $card['category']
-				? '<div class="ink-opleiding__item-meta"><span class="ink-opleiding__item-pil ink-pill ink-pill--outline">' . esc_html( $card['category'] ) . '</span></div>'
+				? '<div class="ink-opleiding__item-meta"><span class="ink-opleiding__item-pil ink-pill ink-tone-accent">' . esc_html( $card['category'] ) . '</span></div>'
 				: '';
 
 			$excerpt = '' !== $card['excerpt']
@@ -682,7 +679,7 @@ final class SinglePage {
 		$status_html = '';
 
 		if ( $deadline instanceof \DateTimeImmutable ) {
-			$status_html = self::statusHtml( Deadline::format( $deadline ), self::isOpen( $deadline ), self::entryCount( $uitdaging_id ) );
+			$status_html = self::statusHtml( Deadline::format( $deadline ), self::isOpen( $deadline ), self::entryCount( $uitdaging_id ), self::writerCount( $uitdaging_id ) );
 		}
 
 		if ( self::VARIANT_KOP === $variant ) {

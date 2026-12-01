@@ -175,7 +175,7 @@ test( 'gala: a past gala with nothing but photos still gets a titled details col
 	$html = Gala::toHtml( null, array( new GalaYear( 2024, '', array() ) ), array() );
 
 	expect( $html )->toContain( 'competitions-gala-h2' );
-	expect( $html )->toContain( 'Ink se Presige Gala-aand 2024' );
+	expect( $html )->toContain( 'Ink se Prestige Gala-aand 2024' );
 	expect( $html )->not->toContain( 'competitions-gala-info' );
 	expect( $html )->not->toContain( 'competitions-gala-text' );
 } );

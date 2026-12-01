@@ -124,7 +124,7 @@ final class Gala {
 		$name  = $edition->field( 'gala_naam' );
 		$name  = '' !== $name ? $name : ( '' !== $edition->title ? $edition->title : sprintf(
 			/* translators: %d: the gala year. */
-			__( 'Ink se Presige Gala-aand %d', 'ink-core' ),
+			__( 'Ink se Prestige Gala-aand %d', 'ink-core' ),
 			$pastYear
 		) );
 		$info  = self::infoRow( 'date', Markup::CALENDAR, Markup::date( $edition->field( 'gala_datum' ) ), $edition->field( 'gala_deure' ) );

@@ -44,6 +44,15 @@ $ink_skryf_tones      = array(
 	'artikel' => 'ink-tone-ink',
 );
 $ink_skryf_first_slug = isset( $ink_skryf_types[0]['slug'] ) ? (string) $ink_skryf_types[0]['slug'] : 'gedig';
+// ?tipe=storie|artikel|gedig pre-selects that type (display-only; allowlisted against the submittable types).
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only pre-selection; the value is matched against the allowlist and drives no write.
+$ink_skryf_want = isset( $_GET['tipe'] ) && is_scalar( $_GET['tipe'] ) ? sanitize_key( wp_unslash( $_GET['tipe'] ) ) : '';
+foreach ( $ink_skryf_types as $ink_skryf_t ) {
+	if ( '' !== $ink_skryf_want && isset( $ink_skryf_t['slug'] ) && $ink_skryf_want === (string) $ink_skryf_t['slug'] ) {
+		$ink_skryf_first_slug = $ink_skryf_want;
+		break;
+	}
+}
 
 // Post-plaas success state (display-only; the marker comes from our own redirect).
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only state from our own wp_safe_redirect; values are allowlisted/absint'd and drive no write.
@@ -78,12 +87,12 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 
 		<!-- wp:buttons {"className":"ink-skryf-success__cta","layout":{"type":"flex","justifyContent":"center"}} -->
 		<div class="wp-block-buttons ink-skryf-success__cta" data-audit-id="skryf-success-cta">
-			<!-- wp:button {"className":"is-style-ink-primary ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-primary ink-btn-lg"><a class="wp-block-button__link wp-element-button" href="/skryf" data-audit-id="skryf-success-write-another"><?php echo esc_html__( 'Skryf nog \'n stuk', 'ink-foundation' ); ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-primary ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a class="wp-block-button__link wp-element-button" href="/skryf" data-audit-id="skryf-success-write-another"><?php echo esc_html__( 'Skryf nog \'n stuk', 'ink-foundation' ); ?></a></div>
 			<!-- /wp:button -->
 
-			<!-- wp:button {"className":"is-style-ink-neutral ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-neutral ink-btn-lg"><a class="wp-block-button__link wp-element-button" href="/" data-audit-id="skryf-success-back-home"><?php echo esc_html__( 'Terug na tuis', 'ink-foundation' ); ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-neutral ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-neutral ink-btn--lg"><a class="wp-block-button__link wp-element-button" href="/" data-audit-id="skryf-success-back-home"><?php echo esc_html__( 'Terug na tuis', 'ink-foundation' ); ?></a></div>
 			<!-- /wp:button -->
 		</div>
 		<!-- /wp:buttons -->
@@ -153,7 +162,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 				}
 				?>
 				<label class="ink-card ink-card--selectable-lg ink-skryf-type ink-skryf-type--<?php echo esc_attr( $ink_slug ); ?>"<?php echo $ink_first ? ' data-audit-id="skryf-type-card"' : ''; ?>>
-					<input type="radio" name="<?php echo esc_attr( $ink_skryf['field_type'] ); ?>" value="<?php echo esc_attr( $ink_slug ); ?>"<?php echo $ink_first ? ' checked data-audit-id="skryf-type-card-radio"' : ''; ?> data-counter-mode="<?php echo esc_attr( isset( $ink_type['counter_mode'] ) ? (string) $ink_type['counter_mode'] : 'words' ); ?>" data-placeholder="<?php echo esc_attr( $ink_skryf_ph[ $ink_slug ] ?? '' ); ?>" />
+					<input type="radio" name="<?php echo esc_attr( $ink_skryf['field_type'] ); ?>" value="<?php echo esc_attr( $ink_slug ); ?>"<?php echo $ink_slug === $ink_skryf_first_slug ? ' checked' : ''; ?><?php echo $ink_first ? ' data-audit-id="skryf-type-card-radio"' : ''; ?> data-counter-mode="<?php echo esc_attr( isset( $ink_type['counter_mode'] ) ? (string) $ink_type['counter_mode'] : 'words' ); ?>" data-placeholder="<?php echo esc_attr( $ink_skryf_ph[ $ink_slug ] ?? '' ); ?>" />
 					<?php if ( isset( $ink_skryf_icons[ $ink_slug ] ) ) : ?>
 						<span class="ink-icon-tile ink-icon-tile--circle-lg <?php echo esc_attr( $ink_skryf_tones[ $ink_slug ] ?? 'ink-tone-primary' ); ?> ink-skryf-type__icon" aria-hidden="true"<?php echo $ink_first ? ' data-audit-id="skryf-type-card-icon"' : ''; ?>><?php echo ink_foundation_icon( $ink_skryf_icons[ $ink_slug ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG (§0.9). ?></span>
 					<?php endif; ?>
@@ -270,7 +279,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		?>
 
 		<p class="ink-skryf-actions" data-audit-id="skryf-actions">
-			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_draft'] ?? 'konsep' ); ?>" class="ink-btn ink-btn--lg ink-btn--neutral ink-skryf-draft" data-audit-id="skryf-draft-btn"><?php echo esc_html__( 'Stoor konsep', 'ink-foundation' ); ?></button>
+			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_draft'] ?? 'konsep' ); ?>" class="ink-btn ink-btn--lg ink-btn--outline ink-skryf-draft" data-audit-id="skryf-draft-btn"><?php echo esc_html__( 'Stoor konsep', 'ink-foundation' ); ?></button>
 			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_publish'] ?? 'plaas' ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-submit" data-audit-id="skryf-publish-btn"><?php echo esc_html__( 'Plaas', 'ink-foundation' ); ?></button>
 		</p>
 	</form>

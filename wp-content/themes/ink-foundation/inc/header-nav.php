@@ -71,19 +71,14 @@ function ink_foundation_header_links( bool $logged_in ): array {
 }
 
 /**
- * The panel's order: the design's own (Header.tsx:129-136), where Biblioteek follows
- * Kompetisies. Opleiding, which the design doesn't have, stays next to Biblioteek. Same links.
+ * The panel's links: the desktop row's order (worklist s9, "Mobile menu order"), so the two
+ * cannot differ. Kept as its own function so the panel has one place to diverge if ever needed.
  *
  * @param bool $logged_in Whether to include the logged-in-only links.
  * @return list<array{id: string, label: string, url: string}>
  */
 function ink_foundation_header_mobile_links( bool $logged_in ): array {
-	$order = array_flip( array( 'home', 'browse', 'challenges', 'competitions', 'library', 'training', 'community', 'profile' ) );
-	$links = ink_foundation_header_links( $logged_in );
-
-	usort( $links, static fn ( array $a, array $b ): int => $order[ $a['id'] ] <=> $order[ $b['id'] ] );
-
-	return $links;
+	return ink_foundation_header_links( $logged_in );
 }
 
 /**

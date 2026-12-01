@@ -91,6 +91,7 @@ $ink_icon  = static function ( string $paths ): string {
 	return '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink-icon" aria-hidden="true" focusable="false">' . $paths . '</svg>';
 };
 $ink_icons = array(
+	'overview'  => '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
 	'pencil'    => '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
 	'pen-line'  => '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
 	'arrow'     => '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -223,14 +224,13 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 	<div class="wp-block-group ink-profiel-oortjies__binne" data-audit-id="profiel-tabs-wide">
 
 		<?php // Tab shell (My Profiel rebuild §5.2): 7 ratified tabs, mirroring ontdek-tabs.js's progressive-enhancement mechanics (data-ink-profiel-tab/-panel, [hidden], #hash). ?>
-		<!-- wp:group {"tagName":"nav","className":"ink-segmented ink-profiel-tabs","lock":{"move":true,"remove":true},"layout":{"type":"flex","flexWrap":"wrap"}} -->
-		<nav class="wp-block-group ink-segmented ink-profiel-tabs" data-audit-id="profiel-tablist" aria-label="<?php esc_attr_e( 'My profiel-oortjies', 'ink-foundation' ); ?>">
+		<!-- wp:group {"tagName":"nav","className":"ink-ontdek-tabs ink-profiel-tabs","lock":{"move":true,"remove":true},"layout":{"type":"flex","flexWrap":"wrap"}} -->
+		<nav class="wp-block-group ink-ontdek-tabs ink-profiel-tabs" data-audit-id="profiel-tablist" aria-label="<?php esc_attr_e( 'My profiel-oortjies', 'ink-foundation' ); ?>">
 <?php
-			// Writer order = Oorsig first (Lovable). Reader order (owner, 2026-11-09):
-			// Leeslys first, Oorsig + Bydraes just left of Lidmaatskap. Same tabs, same
-			// panels — only the order differs, so the data decides, not a role check.
+			// One order for every profile, as on the profile boards: Oorsig first, Lidmaatskap last.
+			// Same tabs, same panels, underline tabs (Tabs component).
 			$ink_tab_defs  = array(
-				'oorsig'        => array( __( 'Oorsig', 'ink-foundation' ), 'profiel-tab-overview', '' ),
+				'oorsig'        => array( __( 'Oorsig', 'ink-foundation' ), 'profiel-tab-overview', 'overview' ),
 				'bydraes'       => array( __( 'Bydraes', 'ink-foundation' ), 'profiel-tab-posts', 'book-open' ),
 				'leeslys'       => array( __( 'Leeslys', 'ink-foundation' ), 'profiel-tab-reading', 'bookmark' ),
 				'wie-ek-volg'   => array( __( 'Wie ek volg', 'ink-foundation' ), 'profiel-tab-following', 'users' ),
@@ -238,13 +238,11 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 				'kennisgewings' => array( __( 'Kennisgewings', 'ink-foundation' ), 'profiel-tab-notifications', 'bell' ),
 				'lidmaatskap'   => array( __( 'Lidmaatskap', 'ink-foundation' ), 'profiel-tab-membership', 'crown' ),
 			);
-			$ink_tab_order = $ink_has_bydrae
-				? array( 'oorsig', 'bydraes', 'leeslys', 'wie-ek-volg', 'aktiwiteit', 'kennisgewings', 'lidmaatskap' )
-				: array( 'leeslys', 'wie-ek-volg', 'aktiwiteit', 'kennisgewings', 'oorsig', 'bydraes', 'lidmaatskap' );
+			$ink_tab_order = array( 'oorsig', 'bydraes', 'leeslys', 'wie-ek-volg', 'aktiwiteit', 'kennisgewings', 'lidmaatskap' );
 			foreach ( $ink_tab_order as $ink_tab_i => $ink_tab_key ) :
 				$ink_tab = $ink_tab_defs[ $ink_tab_key ];
 				?>
-			<button type="button" class="ink-segmented__tab ink-profiel-tabs__knoppie<?php echo 0 === $ink_tab_i ? ' is-active' : ''; ?>" data-ink-profiel-tab="<?php echo esc_attr( $ink_tab_key ); ?>" data-audit-id="<?php echo esc_attr( $ink_tab[1] ); ?>" aria-selected="<?php echo 0 === $ink_tab_i ? 'true' : 'false'; ?>"><?php echo '' !== $ink_tab[2] ? $ink_icon( $ink_icons[ $ink_tab[2] ] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted inline svg. ?><?php echo esc_html( $ink_tab[0] ); ?></button>
+			<button type="button" class="ink-tab ink-profiel-tabs__knoppie<?php echo 0 === $ink_tab_i ? ' is-active' : ''; ?>" data-ink-profiel-tab="<?php echo esc_attr( $ink_tab_key ); ?>" data-audit-id="<?php echo esc_attr( $ink_tab[1] ); ?>" aria-selected="<?php echo 0 === $ink_tab_i ? 'true' : 'false'; ?>"><?php echo '' !== $ink_tab[2] ? $ink_icon( $ink_icons[ $ink_tab[2] ] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted inline svg. ?><?php echo esc_html( $ink_tab[0] ); ?></button>
 <?php endforeach; ?>
 		</nav>
 		<!-- /wp:group -->
@@ -276,11 +274,10 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 						<?php
 						echo '' !== $ink_bio
 							? esc_html( $ink_bio )
-							// No ratified Afrikaans exists yet for a "no bio" fallback — flagged
-							// per the standard [[afrikaans-copy-debt-process]] rather than
-							// invented (see docs/afrikaans-translation-sheet.md OORSIG-BIO-LEEG /
-							// docs/afrikaans-copy-worklist.md).
-							: esc_html__( 'Oor my', 'ink-foundation' );
+							// No bio: nothing shows (worklist s9). The old fallback repeated the
+							// "Oor my" heading as body text; a real empty-state line needs ratified
+							// Afrikaans (OORSIG-BIO-LEEG) and is not invented here.
+							: '';
 						?>
 						</p>
 						<!-- /wp:paragraph -->

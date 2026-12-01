@@ -58,9 +58,25 @@ final class Directory {
 	}
 
 	/**
-	 * A genre's copy-debt label. Pure.
+	 * The tone class for a listing genre. Pure.
 	 *
 	 * @param string $genre The stored genre.
+	 * @return string
+	 */
+	private static function genreTone( string $genre ): string {
+		$tones = array(
+			'gedigte'   => 'ink-tone-gedigte',
+			'fiksie'    => 'ink-tone-stories',
+			'niefiksie' => 'ink-tone-artikels',
+		);
+
+		return $tones[ $genre ] ?? 'ink-tone-muted';
+	}
+
+	/**
+	 * The label for a listing genre. Pure.
+	 *
+	 * @param string $genre The genre key.
 	 * @return string
 	 */
 	private static function genreLabel( string $genre ): string {
@@ -179,7 +195,7 @@ final class Directory {
 			. ( $i < self::STAMPED_LISTINGS ? Markup::aid( 0 === $i ? 'competitions-external' : $id ) : '' ) . '>'
 			. '<div class="ink-card__body ink-komp-kaart__lyf"' . $aid( '-body' ) . '>'
 			. '<div class="ink-komp-gids__kaart-kop"' . $aid( '-head' ) . '>'
-			. '<div class="ink-pill ink-pill--outline"' . $aid( '-genre' ) . '>' . esc_html( self::genreLabel( $listing->genre() ) ) . '</div>'
+			. '<div class="ink-pill ' . esc_attr( self::genreTone( $listing->genre() ) ) . '"' . $aid( '-genre' ) . '>' . esc_html( self::genreLabel( $listing->genre() ) ) . '</div>'
 			. '</div>'
 			. '<h3 class="ink-komp-gids__kaart-titel ink-heading-h3-card"' . $aid( '-title' ) . '>' . esc_html( $listing->title ) . '</h3>'
 			. '<p class="ink-komp-gids__org"' . $aid( '-org' ) . '>' . esc_html( $org ) . '</p>'

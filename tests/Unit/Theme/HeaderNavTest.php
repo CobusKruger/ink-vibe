@@ -130,9 +130,9 @@ test( 'the pattern uses our toggle and keeps the logged-in avatar menu', functio
 	expect( $pattern )->toContain( 'data-audit-id="header-actions" class="ink-header-actions"' );
 } );
 
-test( 'the panel keeps the design order, with the same links as the desktop row', function (): void {
+test( 'the panel lists the same links in the same order as the desktop row', function (): void {
 	expect( array_column( ink_foundation_header_mobile_links( true ), 'id' ) )->toBe(
-		array( 'home', 'browse', 'challenges', 'competitions', 'library', 'training', 'community', 'profile' )
+		array( 'home', 'browse', 'library', 'training', 'challenges', 'competitions', 'community', 'profile' )
 	);
 	expect( ink_foundation_header_mobile_links( false ) )->toHaveCount( count( ink_foundation_header_links( false ) ) );
 } );

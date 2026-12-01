@@ -2001,7 +2001,7 @@ if ( ! function_exists( 'ink_foundation_uitdaging_cta_subtitel' ) ) {
 		}
 
 		return \Ink\Challenges\SinglePage::ctaSubtitleHtml(
-			\Ink\Challenges\SinglePage::entryCount( $uitdaging_id )
+			\Ink\Challenges\SinglePage::writerCount( $uitdaging_id )
 		);
 	}
 }

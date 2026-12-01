@@ -13,7 +13,7 @@
  * in home.css, which is front-page-only. Copy is authored Afrikaans through the
  * `ink-foundation` text domain (Gate D); the wordmark is the two-line "Skryf in / Afrikaans"
  * lockup (Lovable Wordmark.tsx), linked home. The ink-splat + heart are decorative inline SVGs (aria-hidden).
- * Org copy uses Afrikaans placeholders ([stigtingsjaar]) — never US non-profit boilerplate.
+ * Org copy is Afrikaans (stigtingsjaar 2018, as on Oor ink; the copyright shows the current year) — never US non-profit boilerplate.
  *
  * @package Ink\Foundation
  */
@@ -38,7 +38,7 @@
 			<!-- /wp:group -->
 
 			<!-- wp:paragraph {"className":"ink-footer-blurb","fontSize":"sm","textColor":"muted-text"} -->
-			<p data-audit-id="footer-blurb" class="ink-footer-blurb has-muted-text-color has-text-color has-sm-font-size"><?php esc_html_e( "'n Tuiste vir skrywers en lesers, wat sinvolle literêre bande smee sedert [stigtingsjaar].", 'ink-foundation' ); ?></p>
+			<p data-audit-id="footer-blurb" class="ink-footer-blurb has-muted-text-color has-text-color has-sm-font-size"><?php esc_html_e( "'n Tuiste vir skrywers en lesers, wat sinvolle literêre bande smee sedert 2018.", 'ink-foundation' ); // 2018 = the stigtingsjaar already on Oor ink (ui-copy-translations.md, Storie 17.1); still to be confirmed with the founder. ?></p>
 			<!-- /wp:paragraph -->
 
 			<!-- Theme-native social links (WordPress core social-links block) — the sanctioned replacement for the retired social-icon plugin. URLs are org-detail placeholders the owner sets pre-launch. -->
@@ -114,7 +114,7 @@
 	<!-- wp:group {"align":"wide","className":"ink-footer-onderbalk","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap"}} -->
 	<div data-audit-id="footer-bottom" class="wp-block-group alignwide ink-footer-onderbalk">
 		<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="footer-copyright" class="has-muted-text-color has-text-color has-sm-font-size"><?php esc_html_e( "© [stigtingsjaar] INK. 'n Niewinsgerigte gemeenskapsorganisasie.", 'ink-foundation' ); ?></p>
+		<p data-audit-id="footer-copyright" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html( sprintf( "© %s INK. 'n Niewinsgerigte gemeenskapsorganisasie.", wp_date( 'Y' ) ) ); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:html -->
