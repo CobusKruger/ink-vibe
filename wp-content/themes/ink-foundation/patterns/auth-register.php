@@ -61,12 +61,12 @@
 				<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html__( 'Registrasie het misluk. Gaan jou besonderhede na en probeer weer.', 'ink-foundation' ); ?></p>
 			<?php endif; ?>
 			<form data-audit-id="auth-form" name="registerform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=register', 'login_post' ) ); ?>" method="post" novalidate="novalidate">
-				<p data-audit-id="auth-username-field" class="ink-auth-field">
+				<p data-audit-id="auth-username-field" class="ink-form-field">
 					<label data-audit-id="auth-username-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-username-input" type="text" class="ink-field" name="user_login" id="user_login" autocapitalize="off" autocorrect="off" autocomplete="username" aria-describedby="user_login-wenk" required="required" />
 					<span data-audit-id="auth-field-hint" class="ink-hint" id="user_login-wenk"><?php echo esc_html__( 'Elke gebruikersnaam kan net een keer gebruik word, en ander lede sal dit sien.', 'ink-foundation' ); ?></span>
 				</p>
-				<p data-audit-id="auth-email-field" class="ink-auth-field">
+				<p data-audit-id="auth-email-field" class="ink-form-field">
 					<label data-audit-id="auth-email-label" class="ink-label" for="user_email"><?php echo esc_html__( 'E-pos', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="email" class="ink-field" name="user_email" id="user_email" autocomplete="email" aria-describedby="user_email-wenk" required="required" />
 					<span class="ink-hint" id="user_email-wenk"><?php echo esc_html__( 'Ons gebruik hierdie adres om jou profiel te bevestig. ’n E-pos kan net aan een profiel gekoppel word.', 'ink-foundation' ); ?></span>

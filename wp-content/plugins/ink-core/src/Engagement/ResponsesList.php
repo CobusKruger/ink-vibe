@@ -177,7 +177,7 @@ final class ResponsesList {
 			$html .= '<div class="ink-reaksies__body"' . $aid( 'body' ) . '>'
 				. '<div class="ink-reaksies__meta"' . $aid( 'meta' ) . '>'
 				. '<span class="ink-reaksies__author"' . $aid( 'author' ) . '>' . esc_html( $response['author'] ) . '</span>'
-				. '<span class="ink-reaksies__badge ink-pill ink-pill--tint-xs ' . esc_attr( self::typeTone( $type ) ) . '"' . $aid( 'badge' ) . '>' . self::badgeIcon( $type ) . esc_html( Terms::label( $type->value ) ) . '</span>'
+				. '<span class="ink-reaksies__badge ink-pill ' . esc_attr( self::typeTone( $type ) ) . '"' . $aid( 'badge' ) . '>' . self::badgeIcon( $type ) . esc_html( Terms::label( $type->value ) ) . '</span>'
 				. '<span class="ink-reaksies__datum"' . $aid( 'date' ) . '>' . esc_html( self::relativeDateLabel( $response['date'] ) ) . '</span>'
 				. '</div>'
 				. '<p class="ink-reaksies__text"' . $aid( 'text' ) . '>' . esc_html( $response['content'] ) . '</p>'

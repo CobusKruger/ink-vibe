@@ -65,12 +65,12 @@
 
 		<!-- wp:buttons {"lock":{"move":true,"remove":true},"layout":{"type":"flex","justifyContent":"flex-start"},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}}} -->
 		<div class="wp-block-buttons" data-audit-id="gemeenskap-hero-actions">
-			<!-- wp:button {"className":"is-style-ink-primary ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-primary ink-btn-lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-hero-btn-primary" href="/registreer"><?php echo ink_foundation_icon( '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' ) . esc_html__( 'Sluit aan as skrywer', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-primary ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-hero-btn-primary" href="/registreer"><?php echo ink_foundation_icon( '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' ) . esc_html__( 'Sluit aan as skrywer', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
 			<!-- /wp:button -->
 
-			<!-- wp:button {"className":"is-style-ink-neutral ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-neutral ink-btn-lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-hero-btn-secondary" href="/registreer"><?php echo ink_foundation_icon( '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>' ) . esc_html__( 'Sluit aan as leser', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-neutral ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-neutral ink-btn--lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-hero-btn-secondary" href="/registreer"><?php echo ink_foundation_icon( '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>' ) . esc_html__( 'Sluit aan as leser', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
 			<!-- /wp:button -->
 		</div>
 		<!-- /wp:buttons -->
@@ -299,12 +299,12 @@
 		<!-- The CTA pair on the dark band: core/button blocks with the primitives `button-primary` (`is-style-ink-primary`) and `button-outline on-dark` (`is-style-ink-outline-on-dark`) block styles, lg size wrapper. -->
 		<!-- wp:buttons {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}},"layout":{"type":"flex","justifyContent":"center","flexWrap":"wrap"}} -->
 		<div class="wp-block-buttons" data-audit-id="gemeenskap-cta-actions">
-			<!-- wp:button {"className":"is-style-ink-primary ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-primary ink-btn-lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-cta-btn-primary" href="/registreer"><?php echo esc_html__( 'Skep jou rekening', 'ink-foundation' ) . ink_foundation_icon( '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is esc_html__(); ink_foundation_icon() returns trusted, self-escaped inline SVG. ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-primary ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-cta-btn-primary" href="/registreer"><?php echo esc_html__( 'Skep jou rekening', 'ink-foundation' ) . ink_foundation_icon( '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is esc_html__(); ink_foundation_icon() returns trusted, self-escaped inline SVG. ?></a></div>
 			<!-- /wp:button -->
 
-			<!-- wp:button {"className":"is-style-ink-outline-on-dark ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-outline-on-dark ink-btn-lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-cta-btn-secondary" href="/ontdek/"><?php esc_html_e( 'Kyk eers rond', 'ink-foundation' ); ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-outline-on-dark ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-outline-on-dark ink-btn--lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-cta-btn-secondary" href="/ontdek/"><?php esc_html_e( 'Kyk eers rond', 'ink-foundation' ); ?></a></div>
 			<!-- /wp:button -->
 		</div>
 		<!-- /wp:buttons -->

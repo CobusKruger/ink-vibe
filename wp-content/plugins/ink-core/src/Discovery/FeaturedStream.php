@@ -376,16 +376,12 @@ final class FeaturedStream {
 	/**
 	 * The card's top meta row: category pill + read-time (Clock icon + "N min"). Pure.
 	 *
-	 * The pill carries a per-bydrae-type MODIFIER class (`__pil--gedig` /
-	 * `--storie` / `--artikel`) so the theme can colour it the same way the reading
-	 * pages colour their `.ink-lees-tipe` badge (sage / brand orange / grey — a
-	 * product-owner call, disclosed in the theme's home.css). The modifier is keyed
-	 * on the POST TYPE, not on the pill's visible text: {@see categoryLabel()}
-	 * prefers the first `genre` TERM name, which is editorial free text and cannot
-	 * be matched reliably. Only the three known reader-facing bydrae types get a
-	 * modifier; anything else (including a filter-seam row that supplies no type)
-	 * falls through to the neutral base pill. The block emits the class only — no
-	 * colour — so the three-layer separation holds.
+	 * The pill is the single filled `ink-pill` plus the genre tone class (`ink-tone-gedigte` /
+	 * `-stories` / `-artikels`), keyed on the POST TYPE, not on the pill's visible text:
+	 * {@see categoryLabel()} prefers the first `genre` TERM name, which is editorial free text
+	 * and cannot be matched reliably. Only the three known reader-facing bydrae types get a
+	 * tone; anything else (including a filter-seam row that supplies no type) falls through to
+	 * the base pill.
 	 *
 	 * @param string $base     The BEM base class.
 	 * @param string $category The category (genre) label.
@@ -399,10 +395,10 @@ final class FeaturedStream {
 		$out = '<div class="' . esc_attr( $base . '__meta-top' ) . '"' . self::auditId( $aid, 'meta' ) . '>';
 
 		if ( '' !== $category ) {
-			$pil_classes = $base . '__pil ink-pill ink-pill--soft';
+			$pil_classes = $base . '__pil ink-pill';
 
 			if ( in_array( $type, PostTypes::readableTypes(), true ) ) {
-				$pil_classes .= ' ' . $base . '__pil--' . $type . ' ' . self::pillTone( $type );
+				$pil_classes .= ' ' . self::pillTone( $type );
 			}
 
 			$out .= '<span class="' . esc_attr( $pil_classes ) . '"' . self::auditId( $aid, 'pill' ) . '>' . esc_html( $category ) . '</span>';
@@ -421,7 +417,7 @@ final class FeaturedStream {
 	}
 
 	/**
-	 * The primitives tone class for a bydrae type's pill (sage / brand / grey), matching
+	 * The genre tone class for a bydrae type's pill (sage / slate blue / dusty plum), matching
 	 * the reading pages' type badge. Pure.
 	 *
 	 * @param string $type The bydrae post type.
@@ -429,9 +425,9 @@ final class FeaturedStream {
 	 */
 	private static function pillTone( string $type ): string {
 		$tones = array(
-			'gedig'   => 'ink-tone-accent',
-			'storie'  => 'ink-tone-primary',
-			'artikel' => 'ink-tone-muted',
+			'gedig'   => 'ink-tone-gedigte',
+			'storie'  => 'ink-tone-stories',
+			'artikel' => 'ink-tone-artikels',
 		);
 
 		return $tones[ $type ] ?? '';

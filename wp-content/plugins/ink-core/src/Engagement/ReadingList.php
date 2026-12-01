@@ -131,7 +131,7 @@ final class ReadingList {
 			$audit = static fn( string $suffix ): string => 0 === $i ? ' data-audit-id="profiel-reading-' . $suffix . '"' : '';
 
 			$html .= '<li class="ink-leeslys__item ink-card"' . $audit( 'card' ) . '>'
-				. '<span class="ink-leeslys__type ink-pill ink-pill--soft"' . $audit( 'type' ) . '>' . esc_html( Terms::label( $card['type'] ) ) . '</span>'
+				. '<span class="ink-leeslys__type ink-pill ' . esc_attr( \Ink\Content\GenreTone::forType( (string) $card['type'] ) ) . '"' . $audit( 'type' ) . '>' . esc_html( Terms::label( $card['type'] ) ) . '</span>'
 				. '<a class="ink-leeslys__title ink-heading-h4"' . $audit( 'card-title' ) . ' href="' . esc_url( $card['permalink'] ) . '">' . esc_html( $card['title'] ) . '</a>'
 				. '</li>';
 		}

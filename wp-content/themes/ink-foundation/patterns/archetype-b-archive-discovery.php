@@ -45,8 +45,8 @@
 		<div class="wp-block-column">
 			<!-- wp:group {"className":"is-style-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}},"layout":{"type":"constrained"}} -->
 			<div class="wp-block-group is-style-card">
-				<!-- wp:paragraph {"className":"ink-pill ink-pill\u002d\u002dtint-sm"} -->
-				<p class="ink-pill ink-pill--tint-sm">Tipe</p>
+				<!-- wp:paragraph {"className":"ink-pill ink-tone-gedigte"} -->
+				<p class="ink-pill ink-tone-gedigte">Tipe</p>
 				<!-- /wp:paragraph -->
 
 				<!-- wp:heading {"level":3,"className":"ink-heading-h3-card"} -->
@@ -69,8 +69,8 @@
 		<div class="wp-block-column">
 			<!-- wp:group {"className":"is-style-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}},"layout":{"type":"constrained"}} -->
 			<div class="wp-block-group is-style-card">
-				<!-- wp:paragraph {"className":"ink-pill ink-pill\u002d\u002dtint-sm"} -->
-				<p class="ink-pill ink-pill--tint-sm">Tipe</p>
+				<!-- wp:paragraph {"className":"ink-pill ink-tone-gedigte"} -->
+				<p class="ink-pill ink-tone-gedigte">Tipe</p>
 				<!-- /wp:paragraph -->
 
 				<!-- wp:heading {"level":3,"className":"ink-heading-h3-card"} -->
@@ -93,8 +93,8 @@
 		<div class="wp-block-column">
 			<!-- wp:group {"className":"is-style-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}},"layout":{"type":"constrained"}} -->
 			<div class="wp-block-group is-style-card">
-				<!-- wp:paragraph {"className":"ink-pill ink-pill\u002d\u002dtint-sm"} -->
-				<p class="ink-pill ink-pill--tint-sm">Tipe</p>
+				<!-- wp:paragraph {"className":"ink-pill ink-tone-gedigte"} -->
+				<p class="ink-pill ink-tone-gedigte">Tipe</p>
 				<!-- /wp:paragraph -->
 
 				<!-- wp:heading {"level":3,"className":"ink-heading-h3-card"} -->

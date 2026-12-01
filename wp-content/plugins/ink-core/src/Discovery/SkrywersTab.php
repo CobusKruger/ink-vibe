@@ -436,7 +436,9 @@ final class SkrywersTab {
 			foreach ( $genres as $genre_key => $genre_label ) {
 				// The Gedigte pill carries the writer's Gradering (winner-card colours);
 				// a writer who writes no poetry has no Gedigte pill, so no Gradering shows.
-				$pill_class = 'ink-ontdek-skrywers__genre-pil ink-pill ' . ( 'digkuns' === $genre_key ? self::gradingPillClasses( (string) ( $card['tier'] ?? '' ) ) : 'ink-pill--outline' );
+				// Every other pill is the filled pill in its genre tone.
+				$tier_class = 'digkuns' === $genre_key ? self::gradingPillClasses( (string) ( $card['tier'] ?? '' ) ) : '';
+				$pill_class = 'ink-ontdek-skrywers__genre-pil ink-pill ' . ( '' !== $tier_class ? $tier_class : \Ink\Content\GenreTone::forGenreKey( (string) $genre_key ) );
 				$html      .= '<span class="' . esc_attr( $pill_class ) . '"' . $aid( 'writers-card-genre', $first_genre ) . '>' . esc_html( $genre_label ) . '</span>';
 				$first_genre = false;
 			}
@@ -458,8 +460,8 @@ final class SkrywersTab {
 
 	/**
 	 * The pill classes for a Gradering: the winner-card colours (gold/silwer/brons;
-	 * Meester counts as Goud) on the sentence-case outline pill, so it matches the
-	 * Prosa/Artikels pills beside it. Pure. An unknown or empty tier gets the plain outline pill.
+	 * Meester counts as Goud) on the filled pill, so it matches the Prosa/Artikels pills beside
+	 * it. Pure. An unknown or empty tier returns '' (the caller uses the genre tone).
 	 *
 	 * @param string $tier The Gradering value.
 	 * @return string
@@ -472,7 +474,7 @@ final class SkrywersTab {
 			'brons'  => 'brons',
 		);
 
-		return 'ink-pill--outline' . ( isset( $map[ $tier ] ) ? ' ink-pill--tier-' . $map[ $tier ] : '' );
+		return isset( $map[ $tier ] ) ? 'ink-pill--tier-' . $map[ $tier ] : '';
 	}
 
 	/**

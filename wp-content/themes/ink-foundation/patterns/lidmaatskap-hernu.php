@@ -131,12 +131,12 @@ if ( empty( $ink_renewal_plans ) ) {
 					<!-- wp:buttons {"lock":{"move":true,"remove":true},"layout":{"type":"flex","justifyContent":"center"}} -->
 					<div class="wp-block-buttons">
 		<?php if ( $ink_is_available && null !== $ink_purchase_url && '' !== (string) $ink_purchase_url ) : ?>
-						<!-- wp:button {"width":100,"className":"is-style-ink-primary ink-btn-lg"} -->
-						<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-ink-primary ink-btn-lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_plan_audit( 'renew-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute. ?> href="<?php echo esc_url( (string) $ink_purchase_url ); ?>"><?php echo esc_html( $ink_renew_label ); ?></a></div>
+						<!-- wp:button {"width":100,"className":"is-style-ink-primary ink-btn--lg"} -->
+						<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-ink-primary ink-btn--lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_plan_audit( 'renew-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute. ?> href="<?php echo esc_url( (string) $ink_purchase_url ); ?>"><?php echo esc_html( $ink_renew_label ); ?></a></div>
 						<!-- /wp:button -->
 		<?php else : ?>
-						<!-- wp:button {"width":100,"className":"is-style-subtle ink-btn-lg"} -->
-						<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-subtle ink-btn-lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_plan_audit( 'renew-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute. ?> aria-disabled="true"><?php echo esc_html__( 'Binnekort beskikbaar', 'ink-foundation' ); ?></a></div>
+						<!-- wp:button {"width":100,"className":"is-style-subtle ink-btn--lg"} -->
+						<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-subtle ink-btn--lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_plan_audit( 'renew-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute. ?> aria-disabled="true"><?php echo esc_html__( 'Binnekort beskikbaar', 'ink-foundation' ); ?></a></div>
 						<!-- /wp:button -->
 		<?php endif; ?>
 					</div>

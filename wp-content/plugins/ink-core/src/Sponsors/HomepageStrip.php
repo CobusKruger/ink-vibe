@@ -223,7 +223,7 @@ final class HomepageStrip {
 			. '<h2 class="ink-borg-strook__titel ink-heading-h2-sub" data-audit-id="sponsors-h2">' . esc_html( $heading ) . '</h2>'
 			. '<p class="ink-borg-strook__beskrywing" data-audit-id="sponsors-intro">' . esc_html( $description ) . '</p>'
 			. '<div class="ink-borg-strook__rooster" data-audit-id="sponsors-grid">' . $chips . '</div>'
-			. '<a class="ink-borg-strook__cta ink-btn ink-btn--lg ink-btn--sage-outline" data-audit-id="sponsors-btn" href="' . esc_url( self::contactUrl() ) . '">'
+			. '<a class="ink-borg-strook__cta ink-btn ink-btn--lg ink-btn--outline" data-audit-id="sponsors-btn" href="' . esc_url( self::contactUrl() ) . '">'
 			. $heart . esc_html( $cta_label ) . '</a>'
 			. '</div></section>';
 	}

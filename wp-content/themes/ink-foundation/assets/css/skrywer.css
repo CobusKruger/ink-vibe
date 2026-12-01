@@ -3,7 +3,7 @@
  * page-specific LAYOUT. Loaded on `is_author()` only.
  *
  * Every primitive on this page lives in `primitives.css` (R8): `ink-container`,
- * `ink-band--*`, `ink-heading-*`, `ink-pill--outline`, `ink-meta`, `ink-eyebrow`,
+ * `ink-band--*`, `ink-heading-*`, `ink-pill`, `ink-meta`, `ink-eyebrow`,
  * `ink-stat-label`, `ink-card`, `ink-icon-tile--sm`, `ink-btn`, `ink-link`,
  * `ink-avatar--hero`. Lovable reference: `ink-lovable/src/pages/Writer.tsx`.
  * Markup: `ink-core/src/Social/SkrywerProfiel.php`.

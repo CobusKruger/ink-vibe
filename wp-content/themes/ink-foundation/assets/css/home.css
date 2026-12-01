@@ -368,7 +368,7 @@
 
 /* ── §7 Borg (sponsor) strip (ink/borg-strook) ───────────────────────────────────
    Band = primitives `section-band tint-stone-soft`; eyebrow `accent`, `h2-sub`,
-   `tier-chip` per tier and the `sage-outline` lg button are primitives. Here: the
+   `tier-chip` per tier and the `outline` lg button are primitives. Here: the
    centred column released to the full wide width, and Lovable's per-element
    margins (mt-2 / mb-4 heading, mb-10 intro and chip row, gap-8 → md:gap-12). */
 .ink-borg-strook {

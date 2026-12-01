@@ -4,8 +4,8 @@
  * Progressive enhancement over server-rendered markup: the inline panel ships
  * `hidden` and the toggle opens and closes it. The icon swap follows
  * `aria-expanded` in CSS. Esc closes it and returns focus to the toggle when focus
- * was in the menu. As in the design, it stays open on an outside click: it pushes
- * the page down and covers nothing. No business logic.
+ * was in the menu. The panel hangs over the page from the header's bottom edge, so a click
+ * outside it (and outside the toggle) closes it. No business logic.
  */
 ( function () {
 	'use strict';
@@ -24,6 +24,14 @@
 
 	toggle.addEventListener( 'click', function () {
 		setOpen( panel.hidden );
+	} );
+
+	document.addEventListener( 'click', function ( event ) {
+		if ( panel.hidden || panel.contains( event.target ) || toggle.contains( event.target ) ) {
+			return;
+		}
+
+		setOpen( false );
 	} );
 
 	document.addEventListener( 'keydown', function ( event ) {

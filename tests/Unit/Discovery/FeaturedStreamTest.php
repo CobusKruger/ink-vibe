@@ -173,24 +173,30 @@ test( 'toHtml renders the card: pill, read-time, h3 title link, excerpt, avatar 
 	expect( $html )->toContain( 'Elena Vasquez' );
 } );
 
-test( 'the category pill carries a per-bydrae-type modifier keyed on the POST TYPE, not the visible label', function (): void {
+test( 'the category pill carries the genre tone keyed on the POST TYPE, not the visible label', function (): void {
 	// The visible pill text is a free-text genre term ("Kortverhaal"), so the
-	// modifier must come from `category_slug` (the post type) — the theme colours
-	// gedig/storie/artikel differently (sage / brand orange / grey).
-	foreach ( array( 'gedig', 'storie', 'artikel' ) as $type ) {
+	// tone must come from `category_slug` (the post type): sage / slate blue / dusty plum.
+	$tones = array(
+		'gedig'   => 'ink-tone-gedigte',
+		'storie'  => 'ink-tone-stories',
+		'artikel' => 'ink-tone-artikels',
+	);
+
+	foreach ( $tones as $type => $tone ) {
 		$html = FeaturedStream::toHtml( array( ink_featured_item( array( 'category_slug' => $type ) ) ) );
 
-		expect( $html )->toContain( 'ink-uitgesoekte-bydraes__pil ink-pill ink-pill--soft ink-uitgesoekte-bydraes__pil--' . $type );
+		expect( $html )->toContain( 'ink-uitgesoekte-bydraes__pil ink-pill ' . $tone );
+		expect( $html )->not->toContain( '__pil--' );
 	}
 
 	// An unknown / absent type degrades to the neutral base pill — never an
 	// unstyled `--skryfwerk` class and never a class built from unvalidated input.
 	$unknown = FeaturedStream::toHtml( array( ink_featured_item( array( 'category_slug' => 'skryfwerk' ) ) ) );
-	expect( $unknown )->toContain( 'class="ink-uitgesoekte-bydraes__pil ink-pill ink-pill--soft"' );
+	expect( $unknown )->toContain( 'class="ink-uitgesoekte-bydraes__pil ink-pill"' );
 	expect( $unknown )->not->toContain( '__pil--' );
 
 	$absent = FeaturedStream::toHtml( array( ink_featured_item() ) );
-	expect( $absent )->toContain( 'class="ink-uitgesoekte-bydraes__pil ink-pill ink-pill--soft"' );
+	expect( $absent )->toContain( 'class="ink-uitgesoekte-bydraes__pil ink-pill"' );
 	expect( $absent )->not->toContain( '__pil--' );
 } );
 

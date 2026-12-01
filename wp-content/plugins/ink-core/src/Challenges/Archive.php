@@ -401,17 +401,17 @@ final class Archive {
 		$left = '';
 
 		if ( '' !== $month ) {
-			$left .= '<span class="ink-uitdagings__maand ink-pill ink-pill--outline"' . $aid( 'challenge-card-month' ) . '>' . esc_html( $month ) . '</span>';
+			$left .= '<span class="ink-uitdagings__maand ink-pill ink-tone-primary"' . $aid( 'challenge-card-month' ) . '>' . esc_html( $month ) . '</span>';
 		}
 
 		if ( '' !== $tema ) {
-			$left .= '<span class="ink-uitdagings__tema-pil ink-pill ink-pill--soft"' . $aid( 'challenge-card-theme-pill' ) . '>' . esc_html( $tema ) . '</span>';
+			$left .= '<span class="ink-uitdagings__tema-pil ink-pill ink-tone-muted"' . $aid( 'challenge-card-theme-pill' ) . '>' . esc_html( $tema ) . '</span>';
 		}
 
 		$right = '';
 
 		if ( '' !== $countdown ) {
-			$right = '<span class="ink-uitdaging__toestand-pil ink-pill ink-pill--tint-xs ' . esc_attr( $tone . ' ' . $state ) . '"' . $aid( 'challenge-card-status-pill' ) . '>' . esc_html( $countdown ) . '</span>';
+			$right = '<span class="ink-uitdaging__toestand-pil ink-pill ' . esc_attr( $tone . ' ' . $state ) . '"' . $aid( 'challenge-card-status-pill' ) . '>' . esc_html( $countdown ) . '</span>';
 		} elseif ( $entries > 0 ) {
 			/* translators: %s: the number of entries in a challenge round. */
 			$right = '<span class="ink-uitdagings__inskrywings ink-meta"' . $aid( 'challenge-card-entries' ) . '>' . esc_html( sprintf( _n( '%s inskrywing', '%s inskrywings', $entries, 'ink-core' ), number_format_i18n( $entries ) ) ) . '</span>';

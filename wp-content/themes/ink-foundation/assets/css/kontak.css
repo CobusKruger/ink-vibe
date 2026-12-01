@@ -3,7 +3,7 @@
  *
  * Page-specific LAYOUT only. The form's controls use the shared /auth recipe
  * (stage-2-rulings.md "Forms without a Lovable equivalent"): `ink-label`,
- * `ink-field` (+ `ink-field--textarea`), `ink-hint`, `ink-notice`, and the
+ * `ink-form-field`, `ink-field` (+ `ink-field--textarea`), `ink-hint`, `ink-notice`, and the
  * form-submit button `ink-btn ink-btn--primary ink-btn--block` — all defined in
  * `primitives.css` (Fidelity remediation Stage 3, R8). Enqueued on the Kontak
  * page only.
@@ -15,14 +15,8 @@
 	max-width: 48rem;
 }
 
-/* Field rhythm — the /auth form's `space-y-4` / `space-y-2`. */
-.ink-kontak-vorm__veld {
-	margin: 0 0 var(--wp--preset--spacing--s-16);
-}
-
-.ink-kontak-vorm__veld > .ink-label,
-.ink-kontak-vorm__wenk {
-	margin-bottom: var(--wp--preset--spacing--s-8);
+.ink-kontak-vorm .ink-form-field {
+	margin-bottom: var(--wp--preset--spacing--s-16);
 }
 
 .ink-kontak-vorm__privaatheid {

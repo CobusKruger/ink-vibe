@@ -88,8 +88,8 @@ if ( class_exists( '\Ink\Challenges\CurrentChallenge' ) && class_exists( '\Ink\C
 		<p data-audit-id="uitdaging-back" class="ink-uitdaging__terug has-sm-font-size"><a class="ink-nav-link--footer" href="/"><?php esc_html_e( '← Terug na tuis', 'ink-foundation' ); ?></a></p>
 		<!-- /wp:paragraph -->
 
-		<!-- wp:paragraph {"className":"ink-uitdaging__badge ink-pill ink-pill--caps","lock":{"move":true,"remove":true}} -->
-		<p data-audit-id="uitdaging-badge" class="ink-uitdaging__badge ink-pill ink-pill--caps"><?php echo ink_foundation_icon( '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.937A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>' ) . esc_html( $ink_type_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html(). ?></p>
+		<!-- wp:paragraph {"className":"ink-uitdaging__badge ink-pill ink-tone-primary","lock":{"move":true,"remove":true}} -->
+		<p data-audit-id="uitdaging-badge" class="ink-uitdaging__badge ink-pill ink-tone-primary"><?php echo ink_foundation_icon( '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.937A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>' ) . esc_html( $ink_type_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html(). ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:post-title {"level":1,"className":"ink-heading-h1-entity"} /-->
@@ -105,13 +105,13 @@ if ( class_exists( '\Ink\Challenges\CurrentChallenge' ) && class_exists( '\Ink\C
 		<!-- wp:buttons {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}}} -->
 		<div data-audit-id="uitdaging-actions" class="wp-block-buttons">
 			<?php if ( $ink_uitdaging_is_open ) : ?>
-			<!-- wp:button {"className":"is-style-ink-primary ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-primary ink-btn-lg"><a data-audit-id="uitdaging-btn-primary" class="wp-block-button__link wp-element-button" href="/skryf"><?php echo ink_foundation_icon( '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' ) . esc_html__( 'Skryf in', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-primary ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a data-audit-id="uitdaging-btn-primary" class="wp-block-button__link wp-element-button" href="/skryf"><?php echo ink_foundation_icon( '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' ) . esc_html__( 'Skryf in', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
 			<!-- /wp:button -->
 			<?php endif; ?>
 
-			<!-- wp:button {"className":"is-style-ink-outline ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-outline ink-btn-lg"><a data-audit-id="uitdaging-btn-outline" class="wp-block-button__link wp-element-button" href="#inskrywings"><?php echo esc_html__( 'Lees inskrywings', 'ink-foundation' ) . ink_foundation_icon( '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is esc_html__(); ink_foundation_icon() returns trusted, self-escaped inline SVG. ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-outline ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-outline ink-btn--lg"><a data-audit-id="uitdaging-btn-outline" class="wp-block-button__link wp-element-button" href="#inskrywings"><?php echo esc_html__( 'Lees inskrywings', 'ink-foundation' ) . ink_foundation_icon( '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is esc_html__(); ink_foundation_icon() returns trusted, self-escaped inline SVG. ?></a></div>
 			<!-- /wp:button -->
 		</div>
 		<!-- /wp:buttons -->
@@ -164,12 +164,12 @@ if ( class_exists( '\Ink\Challenges\CurrentChallenge' ) && class_exists( '\Ink\C
 
 		<!-- wp:buttons {"lock":{"move":true,"remove":true},"layout":{"type":"flex","justifyContent":"center"},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}}} -->
 		<div data-audit-id="uitdaging-cta-actions" class="wp-block-buttons">
-			<!-- wp:button {"className":"is-style-ink-primary ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-primary ink-btn-lg"><a data-audit-id="uitdaging-cta-btn-primary" class="wp-block-button__link wp-element-button" href="/skryf"><?php echo ink_foundation_icon( '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' ) . esc_html__( 'Begin skryf', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-primary ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a data-audit-id="uitdaging-cta-btn-primary" class="wp-block-button__link wp-element-button" href="/skryf"><?php echo ink_foundation_icon( '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' ) . esc_html__( 'Begin skryf', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>
 			<!-- /wp:button -->
 
-			<!-- wp:button {"className":"is-style-ink-outline ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-outline ink-btn-lg"><a data-audit-id="uitdaging-cta-btn-secondary" class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $ink_uitdaging_archive ? $ink_uitdaging_archive : '/uitdaging/' ); ?>"><?php esc_html_e( 'Ontdek ander uitdagings', 'ink-foundation' ); ?></a></div>
+			<!-- wp:button {"className":"is-style-ink-outline ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-outline ink-btn--lg"><a data-audit-id="uitdaging-cta-btn-secondary" class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $ink_uitdaging_archive ? $ink_uitdaging_archive : '/uitdaging/' ); ?>"><?php esc_html_e( 'Ontdek ander uitdagings', 'ink-foundation' ); ?></a></div>
 			<!-- /wp:button -->
 		</div>
 		<!-- /wp:buttons -->

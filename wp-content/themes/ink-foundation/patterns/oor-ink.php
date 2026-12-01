@@ -81,8 +81,8 @@
 
 		<!-- wp:buttons {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}}} -->
 		<div data-audit-id="oor-ink-kontak-actions" class="wp-block-buttons">
-			<!-- wp:button {"className":"is-style-ink-primary ink-btn-lg"} -->
-			<div class="wp-block-button is-style-ink-primary ink-btn-lg"><a data-audit-id="oor-ink-kontak-btn" class="wp-block-button__link wp-element-button" href="/kontak">Kontak ons</a></div>
+			<!-- wp:button {"className":"is-style-ink-primary ink-btn--lg"} -->
+			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a data-audit-id="oor-ink-kontak-btn" class="wp-block-button__link wp-element-button" href="/kontak">Kontak ons</a></div>
 			<!-- /wp:button -->
 		</div>
 		<!-- /wp:buttons -->

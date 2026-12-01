@@ -48,8 +48,8 @@
 	text-align: center;
 }
 
-/* ── Form rhythm — Lovable `space-y-4` between fields, `space-y-2` inside. ── */
-.ink-auth-field,
+/* ── Form rhythm — Lovable `space-y-4` between fields (the Field itself, `ink-form-field`, is
+ * in primitives.css). ── */
 .ink-auth-remember,
 .ink-auth-submit {
 	margin: 0;
@@ -59,27 +59,6 @@
  * the last row adds no trailing space to the card. */
 .ink-auth-form > * + * {
 	margin-top: var(--wp--preset--spacing--s-16);
-}
-
-.ink-auth-field > .ink-label {
-	margin-bottom: var(--wp--preset--spacing--s-8);
-}
-
-.ink-auth-field > .ink-hint {
-	margin-top: var(--wp--preset--spacing--s-8);
-}
-
-/* Password label + "Wagwoord vergeet?" share one row (`flex justify-between`). */
-.ink-auth-field__row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin-bottom: var(--wp--preset--spacing--s-8);
-}
-
-/* "Wagwoord vergeet?" — `text-xs` (12/16) on the shared `ink-link`. */
-.ink-auth-field__row .ink-link {
-	line-height: 1rem;
 }
 
 /* "Onthou my" — no Lovable equivalent; checkbox + label on one row. */

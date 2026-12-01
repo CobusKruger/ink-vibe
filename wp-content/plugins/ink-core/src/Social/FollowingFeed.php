@@ -307,7 +307,7 @@ final class FollowingFeed {
 			. '<span class="ink-meta ink-volg-voer__telling" aria-label="' . esc_attr( $h_label ) . '"><span aria-hidden="true">&#9825;</span> ' . esc_html( number_format_i18n( $hartjies ) ) . '</span>'
 			. '<span class="ink-meta ink-volg-voer__telling"><span aria-hidden="true">&#128172;</span> ' . esc_html( number_format_i18n( $gemeenskap ) ) . '</span>'
 			. '</span>'
-			. '<a class="ink-btn ink-btn--sm ink-btn--ghost-muted ink-volg-voer__lees"' . $audit( 'read-btn' ) . ' href="' . esc_url( $card['permalink'] ) . '" tabindex="-1" aria-hidden="true">'
+			. '<a class="ink-btn ink-btn--sm ink-btn--ghost ink-volg-voer__lees"' . $audit( 'read-btn' ) . ' href="' . esc_url( $card['permalink'] ) . '" tabindex="-1" aria-hidden="true">'
 			. esc_html__( 'Lees', 'ink-core' ) . self::icon( self::ICON_ARROW )
 			. '</a>'
 			. '</div>';

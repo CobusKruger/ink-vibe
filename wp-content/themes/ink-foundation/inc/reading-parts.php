@@ -69,9 +69,8 @@ if ( ! function_exists( 'ink_foundation_reading_share_button' ) ) {
 
 if ( ! function_exists( 'ink_foundation_reading_badge' ) ) {
 	/**
-	 * The type badge (`storie-badge` / `gedig-badge`). Gedig carries the feather; the badge
-	 * tone per type (gedig sage, storie terracotta, artikel grey) is a product-owner call,
-	 * disclosed with the home pills (FeaturedStream::metaTopHtml(), home.css). Pure.
+	 * The type badge (`storie-badge` / `gedig-badge`). Gedig carries the feather; the badge is the
+	 * single filled pill in the genre tone (Gedig sage, Storie slate blue, Artikel dusty plum). Pure.
 	 *
 	 * @param string $type The post type: `gedig`, `storie` or `artikel`.
 	 * @return string
@@ -79,40 +78,48 @@ if ( ! function_exists( 'ink_foundation_reading_badge' ) ) {
 	function ink_foundation_reading_badge( string $type ): string {
 		$label  = function_exists( 'ink_foundation_term' ) ? ink_foundation_term( $type, ucfirst( $type ) ) : ucfirst( $type );
 		$tone   = array(
-			'gedig'   => 'ink-tone-accent',
-			'storie'  => 'ink-tone-primary',
-			'artikel' => 'ink-tone-muted',
-		)[ $type ] ?? 'ink-tone-primary';
+			'gedig'   => 'ink-tone-gedigte',
+			'storie'  => 'ink-tone-stories',
+			'artikel' => 'ink-tone-artikels',
+		)[ $type ] ?? 'ink-tone-stories';
 		$prefix = 'gedig' === $type ? 'gedig' : 'storie';
 		$icon   = 'gedig' === $type
 			? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" x2="2" y1="8" y2="22"/><line x1="17.5" x2="9" y1="15" y2="15"/></svg>'
 			: '';
 
-		return '<span data-audit-id="' . esc_attr( $prefix ) . '-badge" class="ink-lees-tipe ink-pill ink-pill--tint ' . ( 'gedig' === $type ? 'ink-pill--tint-15 ' : '' ) . esc_attr( $tone ) . '">' . $icon . esc_html( $label ) . '</span>';
+		return '<span data-audit-id="' . esc_attr( $prefix ) . '-badge" class="ink-lees-tipe ink-pill ' . esc_attr( $tone ) . '">' . $icon . esc_html( $label ) . '</span>';
 	}
 }
 
 if ( ! function_exists( 'ink_foundation_reading_hint' ) ) {
 	/**
-	 * The interaction hint pill. Lovable shows it to everyone; INK to signed-in readers only,
-	 * because the highlighter and line reactions load only for them (functions.php).
-	 * Owner ruling (2026-11-02): the hint stays members-only. Recorded as `divergence` in
-	 * maps/lees-{storie,gedig,artikel}.csv (`storie-hint`, `gedig-hint`, `reading-hint-icon`);
-	 * a logged-out MISSING on those ids is this ruling, not a defect. Pure.
+	 * The reading hint: one quiet line under the byline, muted text with a small icon in the genre
+	 * colour, no pill and no background (ReadingHint component, owner ruling 2026-11-17). A poem
+	 * gets a heart, a story or article a highlighter. Lovable shows it to everyone; INK to
+	 * signed-in readers only, because the highlighter and line reactions load only for them
+	 * (functions.php). Owner ruling (2026-11-02): the hint stays members-only. Recorded as
+	 * `divergence` in maps/lees-{storie,gedig,artikel}.csv (`storie-hint`, `gedig-hint`,
+	 * `reading-hint-icon`); a logged-out MISSING on those ids is this ruling, not a defect. Pure.
 	 *
 	 * @param string $type The post type: `gedig`, `storie` or `artikel`.
 	 * @return string
 	 */
 	function ink_foundation_reading_hint( string $type ): string {
+		$tone = array(
+			'gedig'   => 'ink-tone-gedigte',
+			'storie'  => 'ink-tone-stories',
+			'artikel' => 'ink-tone-artikels',
+		)[ $type ] ?? 'ink-tone-stories';
+
 		if ( 'gedig' === $type ) {
-			return '<div data-audit-id="gedig-hint" class="ink-gedig-hint ink-pill ink-pill--hint ink-tone-accent ink-pill--tint-15">'
+			return '<p data-audit-id="gedig-hint" class="ink-leeshint ink-gedig-hint ' . esc_attr( $tone ) . '">'
 				. '<svg data-audit-id="reading-hint-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>'
-				. '<span>' . esc_html__( 'Merk hierdie reël', 'ink-foundation' ) . '</span></div>';
+				. '<span>' . esc_html__( "Merk jou gunsteling reëls met 'n hartjie", 'ink-foundation' ) . '</span></p>';
 		}
 
-		return '<div data-audit-id="storie-hint" class="ink-storie-hint ink-pill ink-pill--hint">'
+		return '<p data-audit-id="storie-hint" class="ink-leeshint ink-storie-hint ' . esc_attr( $tone ) . '">'
 			. '<svg data-audit-id="reading-hint-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>'
-			. '<span>' . esc_html__( 'Kies enige teks om jou gunsteling passasies uit te lig', 'ink-foundation' ) . '</span></div>';
+			. '<span>' . esc_html__( 'Merk jou gunsteling dele', 'ink-foundation' ) . '</span></p>';
 	}
 }
 

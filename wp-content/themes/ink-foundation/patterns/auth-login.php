@@ -68,12 +68,12 @@
 			<p data-audit-id="auth-notice" class="ink-notice <?php echo $ink_meld_aan_ok ? 'ink-notice--ok' : 'ink-notice--fout'; ?>" role="<?php echo $ink_meld_aan_ok ? 'status' : 'alert'; ?>"><?php echo esc_html( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ); ?></p>
 		<?php endif; ?>
 		<form data-audit-id="auth-form" name="loginform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
-			<p data-audit-id="auth-email-field" class="ink-auth-field">
+			<p data-audit-id="auth-email-field" class="ink-form-field">
 				<label data-audit-id="auth-email-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam of e-pos adres', 'ink-foundation' ); ?></label>
 				<input data-audit-id="auth-email-input" type="text" class="ink-field" name="log" id="user_login" value="<?php echo esc_attr( $ink_meld_aan_gebruikersnaam ); ?>" autocapitalize="off" autocorrect="off" autocomplete="username" required="required" />
 			</p>
-			<p data-audit-id="auth-password-field" class="ink-auth-field">
-				<span data-audit-id="auth-password-row" class="ink-auth-field__row">
+			<p data-audit-id="auth-password-field" class="ink-form-field">
+				<span data-audit-id="auth-password-row" class="ink-form-field__row">
 					<label data-audit-id="auth-password-label" class="ink-label" for="user_pass"><?php echo esc_html__( 'Wagwoord', 'ink-foundation' ); ?></label>
 					<a data-audit-id="auth-forgot-link" class="ink-link has-xs-font-size" href="<?php echo esc_url( home_url( '/herstel-wagwoord/' ) ); ?>"><?php echo esc_html__( 'Wagwoord vergeet?', 'ink-foundation' ); ?></a>
 				</span>

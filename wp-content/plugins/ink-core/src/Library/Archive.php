@@ -751,7 +751,7 @@ final class Archive {
 			$meta = '<div class="ink-biblioteek__item-meta"' . self::auditAttr( $audit, '-meta' ) . '>';
 
 			if ( '' !== $genre ) {
-				$meta .= '<span class="ink-biblioteek__genre ink-pill ink-pill--outline"' . self::auditAttr( $audit, '-badge' ) . '>' . esc_html( $genre ) . '</span>';
+				$meta .= '<span class="ink-biblioteek__genre ink-pill ink-tone-accent"' . self::auditAttr( $audit, '-badge' ) . '>' . esc_html( $genre ) . '</span>';
 			}
 
 			if ( '' !== $read_time ) {

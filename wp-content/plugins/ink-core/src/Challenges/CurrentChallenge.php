@@ -447,7 +447,7 @@ final class CurrentChallenge {
 		}
 
 		$out = '<div class="' . esc_attr( $base . '__kop' ) . '"' . self::auditId( $aid . '-head' ) . '>'
-			. '<span class="' . esc_attr( $base . '__kenteken ink-pill ink-pill--caps' ) . '"' . self::auditId( $aid . '-badge' ) . '>'
+			. '<span class="' . esc_attr( $base . '__kenteken ink-pill ink-tone-primary' ) . '"' . self::auditId( $aid . '-badge' ) . '>'
 			. self::icon( self::ICON_SPARKLES )
 			. '<span class="' . esc_attr( $base . '__kenteken-teks' ) . '">' . esc_html( '' !== $eyebrow ? $eyebrow : Terms::label( 'uitdaging' ) ) . '</span>'
 			. '</span>';

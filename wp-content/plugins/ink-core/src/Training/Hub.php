@@ -740,7 +740,7 @@ final class Hub {
 			$meta = '<div class="ink-opleiding__item-meta"' . self::auditAttr( $audit, '-meta' ) . '>';
 
 			if ( '' !== $category ) {
-				$meta .= '<span class="ink-opleiding__item-pil ink-pill ink-pill--outline"' . self::auditAttr( $audit, '-badge' ) . '>' . esc_html( $category ) . '</span>';
+				$meta .= '<span class="ink-opleiding__item-pil ink-pill ink-tone-accent"' . self::auditAttr( $audit, '-badge' ) . '>' . esc_html( $category ) . '</span>';
 			}
 
 			if ( '' !== $read_time ) {

@@ -461,6 +461,18 @@
 .ink-tone-success { --ink-tone: var(--wp--preset--color--success); }
 .ink-tone-danger { --ink-tone: var(--wp--preset--color--danger); }
 
+/* Genre tones (owner ruling 2026-11-16): Gedig = sage, Storie = slate blue, Artikel = dusty plum.
+   Used on every work card and wherever a genre is shown, except winner cards. */
+:root {
+	--ink-genre-gedigte: var(--wp--preset--color--accent);
+	--ink-genre-stories: #4A6A8A;
+	--ink-genre-artikels: #7B5575;
+}
+
+.ink-tone-gedigte { --ink-tone: var(--ink-genre-gedigte); }
+.ink-tone-stories { --ink-tone: var(--ink-genre-stories); }
+.ink-tone-artikels { --ink-tone: var(--ink-genre-artikels); }
+
 /* ==========================================================================
    5. Card (component_kind card)
    ========================================================================== */
@@ -630,11 +642,11 @@
 	border-color: var(--wp--preset--color--border);
 }
 
-/* winner, Brons (`treatmentClasses.bronze`): terracotta/5 fill, terracotta/25 border */
+/* winner, Brons (`treatmentClasses.bronze`): brons/5 fill, brons/25 border (#A6754C, owner 2026-11-16) */
 .ink-card--winner-brons {
 	background-image: none;
-	background-color: color-mix(in srgb, var(--wp--preset--color--primary) 5%, transparent);
-	border-color: color-mix(in srgb, var(--wp--preset--color--primary) 25%, transparent);
+	background-color: color-mix(in srgb, var(--wp--preset--color--brons) 5%, transparent);
+	border-color: color-mix(in srgb, var(--wp--preset--color--brons) 25%, transparent);
 }
 
 /* winner, compact (the lower-tier cards): p-6 */
@@ -642,6 +654,10 @@
 	padding: var(--wp--preset--spacing--s-24);
 }
 
+/* WinnerCard variants used on Uitslae, for the WinnerCard README (the design system lists none of
+   them yet): `ink-card--winner-podium` is the results-page card (column layout, tone from the
+   Gradering, not the quote); `ink-card--winner-elevated` is the lead (Goud) podium card and carries
+   the lg shadow. Both sit on the same `ink-card--winner` base as the Tuis card. */
 /* winner, podium (results page): the Goud card carries the elevated shadow */
 .ink-card--winner-elevated {
 	box-shadow: var(--wp--preset--shadow--lg);
@@ -649,13 +665,13 @@
 
 /* Tier harmonisation (Lovable ChallengeSection / ChallengeResults): per Gradering the watermark,
    button, avatar ring, poem rule and citation rule follow the metal. Goud = gold, Silwer = pewter
-   (foreground), Brons = copper (terracotta = primary). */
+   (foreground), Brons = copper (#A6754C, the brons colour). */
 .ink-card--winner-silwer .ink-wenners__watermerk {
 	color: color-mix(in srgb, var(--wp--preset--color--ink-text) 8%, transparent);
 }
 
 .ink-card--winner-brons .ink-wenners__watermerk {
-	color: color-mix(in srgb, var(--wp--preset--color--primary) 15%, transparent);
+	color: color-mix(in srgb, var(--wp--preset--color--brons) 15%, transparent);
 }
 
 /* gold hover is gold/15 with a solid gold border (was a solid gold fill) */
@@ -674,12 +690,12 @@
 }
 
 .ink-card--winner-brons .ink-btn--gold {
-	border-color: color-mix(in srgb, var(--wp--preset--color--primary) 30%, transparent);
+	border-color: color-mix(in srgb, var(--wp--preset--color--brons) 30%, transparent);
 }
 
 .ink-card--winner-brons .ink-btn--gold:hover {
-	background-color: color-mix(in srgb, var(--wp--preset--color--primary) 10%, transparent);
-	border-color: var(--wp--preset--color--primary);
+	background-color: color-mix(in srgb, var(--wp--preset--color--brons) 10%, transparent);
+	border-color: var(--wp--preset--color--brons);
 	color: var(--wp--preset--color--ink-text);
 }
 
@@ -692,7 +708,7 @@
 }
 
 .ink-card--winner-brons .ink-avatar--gold-ring {
-	border-color: color-mix(in srgb, var(--wp--preset--color--primary) 30%, transparent);
+	border-color: color-mix(in srgb, var(--wp--preset--color--brons) 30%, transparent);
 }
 
 .ink-card--winner-silwer .ink-accent-block--poem,
@@ -702,7 +718,7 @@
 
 .ink-card--winner-brons .ink-accent-block--poem,
 .ink-card--winner-brons .ink-accent-block--citation {
-	border-left-color: color-mix(in srgb, var(--wp--preset--color--primary) 30%, transparent);
+	border-left-color: color-mix(in srgb, var(--wp--preset--color--brons) 30%, transparent);
 }
 
 /* podium cards: column layout; tone from the tier, not the quote */
@@ -753,10 +769,148 @@
 	}
 }
 
+/* Work card (WorkCard component, owner ruling 2026-11-16): the one card for a piece of writing,
+   built on the archive card (Biblioteek, Opleiding, Uitdagings, writer page). Body padding sits on
+   the inner div, not the card. Rendered by `Ink\Content\WorkCard`. The older per-page copies
+   (`ink-biblioteek__item`, `ink-opleiding__item`, ...) migrate onto this. */
+.ink-work-card {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
+	list-style: none;
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ink-work-card:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--wp--preset--shadow--md);
+}
+
+.ink-work-card__inhoud {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	padding: var(--wp--preset--spacing--s-24);
+}
+
+.ink-work-card__meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--wp--preset--spacing--s-16);
+}
+
+.ink-work-card__titel {
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+
+.ink-work-card:hover .ink-work-card__titel,
+.ink-work-card__titel:hover,
+.ink-work-card__titel:focus-visible {
+	color: var(--wp--preset--color--primary);
+}
+
+.ink-work-card__uittreksel {
+	display: -webkit-box;
+	flex: 1;
+	margin: var(--wp--preset--spacing--s-12) 0 0;
+	overflow: hidden;
+	color: var(--wp--preset--color--muted-text);
+	font-size: var(--wp--preset--font-size--sm);
+	line-height: 1.625;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
+.ink-work-card__voet {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 20px;
+	padding-top: var(--wp--preset--spacing--s-16);
+	border-top: 1px solid var(--wp--preset--color--border);
+}
+
+.ink-work-card__skrywer {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+}
+
+.ink-work-card__outeur {
+	color: var(--wp--preset--color--muted-text);
+	font-size: var(--wp--preset--font-size--xs);
+	font-style: italic;
+	line-height: 1rem;
+}
+
+.ink-work-card__lees {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-4);
+	color: var(--wp--preset--color--primary);
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: var(--wp--custom--font-weight--medium);
+	line-height: 1.25rem;
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+
+.ink-work-card:hover .ink-work-card__lees,
+.ink-work-card:focus-within .ink-work-card__lees {
+	opacity: 1;
+}
+
+.ink-work-card__lees svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* Archive header (`Ink\Content\ArchiveHeader`): eyebrow, h1 and subtitle in the intro band.
+   Section header (`Ink\Content\SectionHeader`, SectionHeader component): eyebrow, heading-section
+   title 8px under it, 40px below the header; left with a link on the right, or centred. */
+.ink-archive-header__ondertitel {
+	max-width: 48rem;
+	margin: var(--wp--preset--spacing--s-12) 0 0;
+	color: var(--wp--preset--color--muted-text);
+	font-size: var(--wp--preset--font-size--lg);
+	line-height: 1.75rem;
+}
+
+.ink-section-header {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--s-16);
+	margin-bottom: var(--wp--preset--spacing--s-40);
+}
+
+.ink-section-header--middel {
+	justify-content: center;
+	text-align: center;
+}
+
+.ink-section-header__teks > .ink-eyebrow {
+	margin: 0;
+}
+
+.ink-section-header__titel {
+	margin: var(--wp--preset--spacing--s-8) 0 0;
+}
+
 /* ==========================================================================
    6. Pill / badge / count-chip — one component (`.ink-pill`)
    ========================================================================== */
 
+/* The one pill (owner ruling 2026-11-16, Pill README): filled with a 12% tint of its tone, text
+   in the tone, 24px high (4px + 16px line + 4px), 10px side padding, 12px text, 12px icons.
+   The tone class (`ink-tone-gedigte|stories|artikels|muted|...`) is the only thing that changes.
+   Older variants below (hint, tint-lg, caps, count, place, ...) set their own size on top. */
 .ink-pill {
 	--ink-tone: var(--wp--preset--color--primary);
 	box-sizing: border-box;
@@ -765,11 +919,14 @@
 	width: -moz-fit-content;
 	width: fit-content;
 	margin: 0;
+	padding: var(--wp--preset--spacing--s-4) 10px;
 	border: 0;
 	border-radius: var(--wp--custom--radius--full);
+	background-color: color-mix(in srgb, var(--ink-tone) 12%, transparent);
+	color: var(--ink-tone);
 	font-family: var(--wp--preset--font-family--body);
 	font-size: var(--wp--preset--font-size--xs);
-	font-weight: 500;
+	font-weight: 600;
 	line-height: 1rem;
 }
 
@@ -783,55 +940,6 @@
 	flex-shrink: 0;
 	width: 12px;
 	height: 12px;
-}
-
-/* outline (pill outline, count-chip outline): tone/40 border, tone text, 2px 10px, 600 */
-.ink-pill--outline {
-	padding: 2px 10px;
-	border: 1px solid color-mix(in srgb, var(--ink-tone) 40%, transparent);
-	background-color: transparent;
-	color: var(--ink-tone);
-	font-weight: 600;
-}
-
-/* soft: secondary fill, foreground text, 4px 10px; soft-xs 2px 8px. A plain text span,
-   not a flex row (measured tuis:featured-card-pill). */
-.ink-pill--soft {
-	display: inline-block;
-	align-items: normal;
-	padding: var(--wp--preset--spacing--s-4) 10px;
-	background-color: var(--wp--preset--color--secondary);
-	color: var(--wp--preset--color--ink-text);
-}
-
-.ink-pill--soft-xs {
-	padding: 2px var(--wp--preset--spacing--s-8);
-	background-color: var(--wp--preset--color--secondary);
-	color: var(--wp--preset--color--ink-text);
-}
-
-/* tint: tone/10, 14/20, 4px 12px, gap 6 (storie/gedig badge). NR-3: sage tints are 10%. */
-.ink-pill--tint {
-	gap: var(--wp--preset--spacing--s-6);
-	padding: var(--wp--preset--spacing--s-4) var(--wp--preset--spacing--s-12);
-	background-color: color-mix(in srgb, var(--ink-tone) 10%, transparent);
-	color: var(--ink-tone);
-	font-size: var(--wp--preset--font-size--sm);
-	line-height: 1.25rem;
-}
-
-.ink-pill--tint svg {
-	width: 14px;
-	height: 14px;
-}
-
-/* tint-sm: sage/10, sage text, 12/16 600, 2px 10px (pinned) */
-.ink-pill--tint-sm {
-	--ink-tone: var(--wp--preset--color--accent);
-	padding: 2px 10px;
-	background-color: color-mix(in srgb, var(--ink-tone) 10%, transparent);
-	color: var(--ink-tone);
-	font-weight: 600;
 }
 
 /* tint-bordered: the sage chip (Challenge.tsx:214): sage/10 fill, sage/20 border, 14/20 */
@@ -866,8 +974,7 @@
 	height: 16px;
 }
 
-/* tint-15: the poem badge and hint are `bg-sage/15` (ReadStory.tsx:145,187), not /10. */
-.ink-pill--tint.ink-pill--tint-15,
+/* tint-15: the poem hint is `bg-sage/15` (ReadStory.tsx:187), not /10. */
 .ink-pill--hint.ink-tone-accent.ink-pill--tint-15 {
 	background-color: color-mix(in srgb, var(--ink-tone, var(--wp--preset--color--accent)) 15%, transparent);
 }
@@ -899,15 +1006,6 @@
 	height: 14px;
 }
 
-/* badge tint-xs (response badge): tone/10 (accent default; gold / primary per type), 2px 8px, 400 */
-.ink-pill--tint-xs {
-	--ink-tone: var(--wp--preset--color--accent);
-	padding: 2px var(--wp--preset--spacing--s-8);
-	background-color: color-mix(in srgb, var(--ink-tone) 10%, transparent);
-	color: var(--ink-tone);
-	font-weight: 400;
-}
-
 /* count-chip solid (unread): primary fill, white, 2px 10px, 600 */
 .ink-pill--count {
 	padding: 2px 10px;
@@ -930,11 +1028,28 @@
 .ink-pill.ink-tone-muted { --ink-tone: var(--wp--preset--color--muted-text); }
 .ink-pill.ink-tone-success { --ink-tone: var(--wp--preset--color--success); }
 .ink-pill.ink-tone-danger { --ink-tone: var(--wp--preset--color--danger); }
+.ink-pill.ink-tone-gedigte { --ink-tone: var(--ink-genre-gedigte); }
+.ink-pill.ink-tone-stories { --ink-tone: var(--ink-genre-stories); }
+.ink-pill.ink-tone-artikels { --ink-tone: var(--ink-genre-artikels); }
 
-/* soft + tone: the per-bydrae-type category pill (home featured; a disclosed
-   product-owner colouring over Lovable's neutral pill) — tone/10 fill, tone text. */
-.ink-pill--soft:is(.ink-tone-primary, .ink-tone-accent, .ink-tone-muted, .ink-tone-gold, .ink-tone-success, .ink-tone-danger) {
-	background-color: color-mix(in srgb, var(--ink-tone) 10%, transparent);
+
+/* ReadingHint (owner ruling 2026-11-17): one muted line under the byline with a 16px icon in the
+   genre colour (`ink-tone-gedigte|stories|artikels`); no pill, no background. */
+.ink-leeshint {
+	--ink-tone: var(--wp--preset--color--accent);
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+	margin: 0;
+	color: var(--wp--preset--color--muted-text);
+	font-size: var(--wp--preset--font-size--sm);
+	line-height: 1.25rem;
+}
+
+.ink-leeshint svg {
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
 	color: var(--ink-tone);
 }
 
@@ -1526,7 +1641,10 @@ img.ink-avatar {
 	line-height: 1.25rem;
 }
 
-.ink-btn--lg,
+/* The block-button wrapper carries the same `ink-btn--lg` modifier as the anchor; only its
+   link takes the size (the wrapper is excluded). `ink-btn-lg` stays for saved block content. */
+.ink-btn--lg:where(:not(.wp-block-button)),
+.wp-block-button.ink-btn--lg > .wp-block-button__link,
 .wp-block-button.ink-btn-lg > .wp-block-button__link {
 	height: 44px;
 	padding: 0 var(--wp--preset--spacing--s-32);
@@ -1664,7 +1782,6 @@ img.ink-avatar {
 
 /* ghost: transparent, foreground; hover sage fill. Lovable ghost is always sm. */
 .ink-btn--ghost,
-.ink-btn--ghost-muted,
 .wp-block-button.is-style-ink-ghost > .wp-block-button__link {
 	background-color: transparent;
 	color: var(--wp--preset--color--ink-text);
@@ -1672,12 +1789,7 @@ img.ink-avatar {
 	box-shadow: none;
 }
 
-.ink-btn--ghost-muted {
-	color: var(--wp--preset--color--muted-text);
-}
-
 .ink-btn--ghost:hover,
-.ink-btn--ghost-muted:hover,
 .wp-block-button.is-style-ink-ghost > .wp-block-button__link:hover {
 	background-color: var(--wp--preset--color--accent);
 	color: var(--wp--preset--color--surface-alt);
@@ -1714,7 +1826,6 @@ img.ink-avatar {
 }
 
 /* sage-outline: 2px sage; hover sage fill */
-.ink-btn--sage-outline,
 .wp-block-button.is-style-ink-sage-outline > .wp-block-button__link {
 	background-color: transparent;
 	color: var(--wp--preset--color--accent);
@@ -1722,7 +1833,6 @@ img.ink-avatar {
 	box-shadow: none;
 }
 
-.ink-btn--sage-outline:hover,
 .wp-block-button.is-style-ink-sage-outline > .wp-block-button__link:hover {
 	background-color: var(--wp--preset--color--accent);
 	color: var(--wp--preset--color--surface-alt);
@@ -2031,7 +2141,7 @@ img.ink-avatar {
 }
 
 /* ==========================================================================
-   16. Tabs: underline tab (TabButton) and segmented (shadcn Tabs) — keep Inter
+   16. Tabs: the underline tab (`ink-tab`) is the only tab style (owner ruling 2026-11-16); keep Inter
    ========================================================================== */
 
 .ink-tab {
@@ -2072,49 +2182,7 @@ img.ink-avatar {
 	color: var(--wp--preset--color--ink-text);
 }
 
-.ink-segmented {
-	box-sizing: border-box;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	height: 40px;
-	padding: var(--wp--preset--spacing--s-4);
-	border-radius: var(--wp--custom--radius--md);
-	background-color: var(--wp--preset--color--muted);
-	color: var(--wp--preset--color--muted-text);
-}
-
-.ink-segmented__tab {
-	box-sizing: border-box;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	margin: 0;
-	padding: var(--wp--preset--spacing--s-6) var(--wp--preset--spacing--s-12);
-	border: 0;
-	border-radius: var(--wp--custom--radius--sm);
-	background-color: transparent;
-	color: var(--wp--preset--color--muted-text);
-	font-family: var(--wp--preset--font-family--body);
-	font-size: var(--wp--preset--font-size--sm);
-	font-weight: 500;
-	line-height: 1.25rem;
-	text-decoration: none;
-	white-space: nowrap;
-	cursor: pointer;
-	transition: all 0.15s ease;
-}
-
-.ink-segmented__tab.is-active,
-.ink-segmented__tab[aria-selected="true"],
-.ink-segmented__tab[aria-current="page"] {
-	background-color: var(--wp--preset--color--surface);
-	color: var(--wp--preset--color--ink-text);
-	box-shadow: var(--wp--preset--shadow--xs);
-}
-
-.ink-tab:focus-visible,
-.ink-segmented__tab:focus-visible {
+.ink-tab:focus-visible {
 	outline: 2px solid var(--wp--preset--color--primary);
 	outline-offset: 2px;
 }
@@ -2385,6 +2453,34 @@ textarea.ink-field,
 	font-weight: 400;
 	line-height: 1rem;
 	color: var(--wp--preset--color--muted-text);
+}
+
+
+/* Field (owner worklist section 7): one label, control and hint for every form, the auth pages and
+   Kontak alike. Label, then the control, then the hint below it; 8px between each part. The form sets the
+   16px between fields (`space-y-4`). The notice sits above the form. */
+.ink-form-field {
+	margin: 0;
+}
+
+.ink-form-field > .ink-label {
+	margin-bottom: var(--wp--preset--spacing--s-8);
+}
+
+.ink-form-field > .ink-hint {
+	margin-top: var(--wp--preset--spacing--s-8);
+}
+
+/* A label with a link on the same row ("Wagwoord vergeet?"), `flex justify-between`. */
+.ink-form-field__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: var(--wp--preset--spacing--s-8);
+}
+
+.ink-form-field__row .ink-link {
+	line-height: 1rem;
 }
 
 /* checkbox: 16px, 1px primary border, radius 4; checked = primary fill + white check */
@@ -2826,45 +2922,30 @@ textarea.ink-field,
 	border-color: color-mix(in srgb, var(--wp--preset--color--primary) 30%, transparent);
 }
 
-/* caps-gold (GAP-03-08): on `ink-pill--caps`: gold/20 fill, ink text. Sentence case (owner, 2026-11-07): the winner-card pill names the category, not caps. */
-.ink-pill--caps-gold {
-	background-color: color-mix(in srgb, var(--wp--preset--color--gold) 20%, transparent);
-	color: var(--wp--preset--color--ink-text);
-	text-transform: none;
-}
-
-/* caps-silwer / caps-brons (Lovable `badgeClasses`): on `ink-pill--caps`; muted fill / primary/10 fill, ink text. Sentence case, as caps-gold. */
-.ink-pill--caps-silwer {
-	background-color: color-mix(in srgb, var(--wp--preset--color--ink-text) 10%, transparent);
-	border: 1px solid color-mix(in srgb, var(--wp--preset--color--border) 80%, transparent);
-	color: var(--wp--preset--color--ink-text);
-	text-transform: none;
-}
-
-.ink-pill--caps-brons {
-	background-color: color-mix(in srgb, var(--wp--preset--color--primary) 10%, transparent);
-	color: var(--wp--preset--color--ink-text);
-	text-transform: none;
-}
-
-/* tier-* (Ontdek writer-card Digkuns pill): the winner-card Gradering colours on the plain
-   `ink-pill--outline` pill (sentence case, 2px 10px), for pills that sit beside non-uppercase pills. */
+/* Gradering / tier colours (owner rulings 2026-11-16/17; Pill README): each tier pairs its own
+   fill with its own text colour (goud-text #7A6838, silwer-text #606B76, brons-text #88603E).
+   Brons marks use #A6754C. `caps-*` is the winner-card pill (on `ink-pill--caps`, sentence case,
+   the label names the genre); `tier-*` is the same colours on the plain filled pill, for the
+   Gradering pill and the Ledegids Gedigte pill. */
+.ink-pill--caps-gold,
 .ink-pill--tier-gold {
 	background-color: color-mix(in srgb, var(--wp--preset--color--gold) 20%, transparent);
-	border-color: color-mix(in srgb, var(--wp--preset--color--gold) 50%, transparent);
-	color: var(--wp--preset--color--ink-text);
+	color: var(--wp--preset--color--goud-text);
+	text-transform: none;
 }
 
+.ink-pill--caps-silwer,
 .ink-pill--tier-silwer {
-	background-color: color-mix(in srgb, var(--wp--preset--color--ink-text) 10%, transparent);
-	border-color: color-mix(in srgb, var(--wp--preset--color--border) 80%, transparent);
-	color: var(--wp--preset--color--ink-text);
+	background-color: color-mix(in srgb, var(--wp--preset--color--silwer) 20%, transparent);
+	color: var(--wp--preset--color--silwer-text);
+	text-transform: none;
 }
 
+.ink-pill--caps-brons,
 .ink-pill--tier-brons {
-	background-color: color-mix(in srgb, var(--wp--preset--color--primary) 10%, transparent);
-	border-color: color-mix(in srgb, var(--wp--preset--color--primary) 30%, transparent);
-	color: var(--wp--preset--color--ink-text);
+	background-color: color-mix(in srgb, var(--wp--preset--color--brons) 15%, transparent);
+	color: var(--wp--preset--color--brons-text);
+	text-transform: none;
 }
 
 /* gold (RG-KO-05, was `gold-caps`): on `ink-pill--tint-lg` (6/16, 14/20). Gold/15, gold text, icon row.
@@ -3022,38 +3103,6 @@ textarea.ink-field,
 	background-color: var(--wp--preset--color--surface-alt);
 }
 
-/* --- segmented tabs, rounded (GAP-01-03): on `ink-segmented` > `__tab` --- */
-
-.ink-segmented--pill {
-	align-items: normal;
-	justify-content: normal;
-	height: auto;
-	border-radius: var(--wp--custom--radius--full);
-	background-color: color-mix(in srgb, var(--wp--preset--color--secondary) 50%, transparent);
-	/* Lovable's tablist sets no colour of its own: it inherits the foreground. */
-	color: var(--wp--preset--color--ink-text);
-}
-
-.ink-segmented--pill .ink-segmented__tab {
-	display: inline-block;
-	align-items: normal;
-	justify-content: normal;
-	padding: var(--wp--preset--spacing--s-8) 20px;
-	white-space: normal;
-	border-radius: var(--wp--custom--radius--full);
-}
-
-.ink-segmented--pill .ink-segmented__tab:hover {
-	color: var(--wp--preset--color--ink-text);
-}
-
-.ink-segmented--pill .ink-segmented__tab.is-active,
-.ink-segmented--pill .ink-segmented__tab[aria-selected="true"],
-.ink-segmented--pill .ink-segmented__tab[aria-current="page"] {
-	background-color: var(--wp--preset--color--surface-alt);
-	color: var(--wp--preset--color--ink-text);
-}
-
 /* --- meta item: options on `ink-meta ink-meta--sm` (14/20) --- */
 
 /* ink (RG-KO-11): foreground, gap 8, primary 16px icon. --gap-12: the gala info rows. */
@@ -3158,8 +3207,10 @@ a.ink-link--ink:hover {
 	background-color: var(--wp--preset--color--surface-alt);
 }
 
-/* --- mobile menu (RG-CH-01): inline panel below 1024 (accepted divergence: the design's
-   is 768, 06-chrome §3); markup in patterns/header-main.php --- */
+/* --- mobile menu (RG-CH-01): panel below 1024 (accepted divergence: the design's is 768,
+   06-chrome §3); markup in patterns/header-main.php. A proper panel (worklist section 7): it hangs
+   from the bottom edge of the sticky header over the page instead of pushing it down, scrolls
+   inside itself when the list is taller than the screen, and closes on an outside click. --- */
 
 @keyframes ink-fade-in {
 	from { opacity: 0; }
@@ -3167,8 +3218,18 @@ a.ink-link--ink:hover {
 }
 
 .ink-mobile-menu {
-	padding: var(--wp--preset--spacing--s-16) 0;
-	border-top: 1px solid var(--wp--preset--color--border);
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 60;
+	box-sizing: border-box;
+	max-height: calc(100vh - 4rem);
+	overflow-y: auto;
+	padding: var(--wp--preset--spacing--s-16);
+	border-bottom: 1px solid var(--wp--preset--color--border);
+	background-color: var(--wp--preset--color--surface);
+	box-shadow: var(--wp--preset--shadow--md);
 	animation: ink-fade-in 0.5s ease-out;
 }
 

@@ -64,11 +64,11 @@
 				<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html( $ink_wagwoord_fouten[ $ink_wagwoord_fout ] ); ?></p>
 			<?php endif; ?>
 			<form data-audit-id="auth-form" name="resetpassform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=resetpass', 'login_post' ) ); ?>" method="post">
-				<p data-audit-id="auth-email-field" class="ink-auth-field">
+				<p data-audit-id="auth-email-field" class="ink-form-field">
 					<label data-audit-id="auth-email-label" class="ink-label" for="pass1"><?php echo esc_html__( 'Nuwe wagwoord', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="password" class="ink-field" name="pass1" id="pass1" autocomplete="new-password" required="required" />
 				</p>
-				<p data-audit-id="auth-password-field" class="ink-auth-field">
+				<p data-audit-id="auth-password-field" class="ink-form-field">
 					<label data-audit-id="auth-password-label" class="ink-label" for="pass2"><?php echo esc_html__( 'Bevestig nuwe wagwoord', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-password-input" type="password" class="ink-field" name="pass2" id="pass2" autocomplete="new-password" required="required" />
 				</p>
@@ -84,7 +84,7 @@
 				<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html__( 'Hierdie herstelskakel is ongeldig of het verval. Vra gerus ’n nuwe een.', 'ink-foundation' ); ?></p>
 			<?php endif; ?>
 			<form data-audit-id="auth-form" name="lostpasswordform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=lostpassword', 'login_post' ) ); ?>" method="post">
-				<p data-audit-id="auth-email-field" class="ink-auth-field">
+				<p data-audit-id="auth-email-field" class="ink-form-field">
 					<label data-audit-id="auth-email-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam of e-pos adres', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="text" class="ink-field" name="user_login" id="user_login" autocapitalize="off" autocorrect="off" autocomplete="username" aria-describedby="user_login-wenk" required="required" />
 					<span data-audit-id="auth-field-hint" class="ink-hint" id="user_login-wenk"><?php echo esc_html__( 'Vul die e-pos of gebruikersnaam in wat aan jou profiel gekoppel is.', 'ink-foundation' ); ?></span>

@@ -269,10 +269,10 @@ final class BydraesSurface {
 
 			$html .= '<li class="ink-card ink-bydraes__item"' . $audit( 'card' ) . '>'
 				. '<div class="ink-bydraes__meta"' . $audit( 'card-meta' ) . '>'
-				. '<span class="ink-pill ink-pill--outline ink-bydraes__tipe"' . $audit( 'type' ) . '>' . esc_html( (string) $row['type_label'] ) . '</span>'
+				. '<span class="ink-pill ' . esc_attr( \Ink\Content\GenreTone::forType( (string) $row['type'] ) ) . ' ink-bydraes__tipe"' . $audit( 'type' ) . '>' . esc_html( (string) $row['type_label'] ) . '</span>'
 				// Always "Gepubliseer" — never "Konsep" (§7 decision 3, no draft
 				// concept exists in the submission flow to render one).
-				. '<span class="ink-pill ink-pill--outline ink-tone-accent ink-bydraes__status"' . $audit( 'status' ) . '>' . esc_html__( 'Gepubliseer', 'ink-core' ) . '</span>';
+				. '<span class="ink-pill ink-tone-accent ink-bydraes__status"' . $audit( 'status' ) . '>' . esc_html__( 'Gepubliseer', 'ink-core' ) . '</span>';
 
 			if ( '' !== (string) $row['date'] ) {
 				$html .= '<span class="ink-meta ink-bydraes__datum"' . $audit( 'date' ) . '>' . esc_html( (string) $row['date'] ) . '</span>';

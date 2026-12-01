@@ -503,7 +503,7 @@ final class SkrywerProfiel {
 			$html .= '<div class="ink-skrywerprofiel__genres" data-audit-id="skrywer-genres">';
 			foreach ( array_values( $genres ) as $genre_index => $genre ) {
 				// Audit-id on the FIRST pill only (repeater convention, maps/skrywer.csv).
-				$html .= '<span class="ink-pill ink-pill--outline ink-skrywerprofiel__genre"' . ( 0 === $genre_index ? ' data-audit-id="skrywer-genre-pill"' : '' ) . '>' . esc_html( (string) $genre ) . '</span>';
+				$html .= '<span class="ink-pill ink-tone-accent ink-skrywerprofiel__genre"' . ( 0 === $genre_index ? ' data-audit-id="skrywer-genre-pill"' : '' ) . '>' . esc_html( (string) $genre ) . '</span>';
 			}
 			$html .= '</div>';
 		}
@@ -660,7 +660,7 @@ final class SkrywerProfiel {
 					. '<a class="ink-skrywerprofiel__vasgespel-skakel"' . $aid( '-link' ) . ' href="' . esc_url( (string) $card['permalink'] ) . '">'
 					. '<div class="ink-skrywerprofiel__vasgespel-inhoud"' . $aid( '-body' ) . '>'
 					. '<div class="ink-skrywerprofiel__vasgespel-meta"' . $aid( '-meta' ) . '>'
-					. '<span class="ink-pill ink-pill--outline ink-skrywerprofiel__vasgespel-tipe"' . $aid( '-type' ) . '>' . self::typeIcon( $type ) . esc_html( Terms::label( $type ) ) . '</span>';
+					. '<span class="ink-pill ' . esc_attr( \Ink\Content\GenreTone::forType( $type ) ) . ' ink-skrywerprofiel__vasgespel-tipe"' . $aid( '-type' ) . '>' . self::typeIcon( $type ) . esc_html( Terms::label( $type ) ) . '</span>';
 
 				if ( '' !== $read_time ) {
 					$html .= '<span class="ink-meta ink-skrywerprofiel__vasgespel-leestyd"' . $aid( '-time' ) . '>' . self::icon( self::ICON_CLOCK ) . esc_html( $read_time ) . '</span>';

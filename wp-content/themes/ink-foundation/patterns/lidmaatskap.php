@@ -133,12 +133,12 @@ foreach ( $ink_plans as $ink_plan ) :
 				<!-- wp:buttons {"lock":{"move":true,"remove":true},"layout":{"type":"flex","justifyContent":"center"}} -->
 				<div class="wp-block-buttons"<?php echo $ink_aid( 'lidmaatskap-plan-actions' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped attribute. ?>>
 	<?php if ( $ink_is_available && null !== $ink_purchase_url && '' !== (string) $ink_purchase_url ) : ?>
-					<!-- wp:button {"width":100,"className":"is-style-ink-primary ink-btn-lg"} -->
-					<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-ink-primary ink-btn-lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_aid( 'lidmaatskap-plan-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped attribute. ?> href="<?php echo esc_url( (string) $ink_purchase_url ); ?>"><?php echo esc_html__( 'Sluit aan', 'ink-foundation' ); ?></a></div>
+					<!-- wp:button {"width":100,"className":"is-style-ink-primary ink-btn--lg"} -->
+					<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-ink-primary ink-btn--lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_aid( 'lidmaatskap-plan-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped attribute. ?> href="<?php echo esc_url( (string) $ink_purchase_url ); ?>"><?php echo esc_html__( 'Sluit aan', 'ink-foundation' ); ?></a></div>
 					<!-- /wp:button -->
 	<?php else : ?>
-					<!-- wp:button {"width":100,"className":"is-style-subtle ink-btn-lg"} -->
-					<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-subtle ink-btn-lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_aid( 'lidmaatskap-plan-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped attribute. ?> aria-disabled="true" tabindex="-1"><?php echo esc_html__( 'Binnekort beskikbaar', 'ink-foundation' ); ?></a></div>
+					<!-- wp:button {"width":100,"className":"is-style-subtle ink-btn--lg"} -->
+					<div class="wp-block-button has-custom-width wp-block-button__width-100 is-style-subtle ink-btn--lg"><a class="wp-block-button__link wp-element-button"<?php echo $ink_aid( 'lidmaatskap-plan-btn' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped attribute. ?> aria-disabled="true" tabindex="-1"><?php echo esc_html__( 'Binnekort beskikbaar', 'ink-foundation' ); ?></a></div>
 					<!-- /wp:button -->
 	<?php endif; ?>
 				</div>

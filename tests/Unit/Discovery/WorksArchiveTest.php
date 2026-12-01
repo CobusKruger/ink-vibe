@@ -186,12 +186,11 @@ test( 'toHtml colours each card type pill via the shared ink-pill primitive at t
 
 	$html = WorksArchive::toHtml( $cards, array( 'paged' => 1, 'max_pages' => 1, 'type' => null, 'sort' => WorksArchive::SORT_NUUT ) );
 
-	// Sage (accent) for Gedig, brand orange (primary) for Storie, grey (muted)
-	// for Artikel (Theme-Fidelity fourth-pass re-audit, Ontdek page, item #7) —
-	// now the shared primitives.css pill with a tone modifier (Fidelity Stage 3).
-	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-pill--tint-sm ink-tone-accent' );
-	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-pill--tint-sm ink-tone-primary' );
-	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-pill--tint-sm ink-tone-muted' );
+	// The one filled pill with the genre tone: sage for Gedig, slate blue for Storie,
+	// dusty plum for Artikel (owner ruling 2026-11-16).
+	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-tone-gedigte' );
+	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-tone-stories' );
+	expect( $html )->toContain( 'ink-ontdek-werke__type ink-pill ink-tone-artikels' );
 	expect( $html )->not->toContain( 'ink-lees-tipe' );
 } );
 

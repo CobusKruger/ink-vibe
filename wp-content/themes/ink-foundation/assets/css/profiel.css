@@ -6,7 +6,7 @@
  * eyebrows `ink-eyebrow(--muted)`, headings `ink-heading-*`, cards `ink-card` /
  * `ink-card--empty` / `ink-card--selectable` / `is-style-card`, buttons `ink-btn
  * ink-btn--*` (+ the `is-style-ink-primary` / `is-style-subtle` block bindings),
- * tabs `ink-segmented`, pills `ink-pill--outline`, meta `ink-meta`, stat label
+ * tabs `ink-tab`, pills `ink-pill`, meta `ink-meta`, stat label
  * `ink-stat-label`, icon tile `ink-icon-tile--sm`, status dot `ink-status-dot`,
  * fields `ink-label--caps` / `ink-field`. Markup: `patterns/my-profiel.php`,
  * `patterns/lidmaatskap-hernu.php` and the ink-core Social / Notifications
@@ -125,16 +125,14 @@
  * Tab shell
  * ───────────────────────────────────────────────────────────────────────── */
 
-/* `ink-segmented` with Lovable's per-instance overrides (Profile.tsx:220,
-   `bg-cream/60 mb-8 flex flex-wrap h-auto`; cream = background = surface). */
-.ink-profiel-tabs.ink-segmented {
-	display: flex;
+/* Underline tabs (Tabs component: `ink-ontdek-tabs` > `ink-tab`, the Ontdek look) in one
+   scrollable-free wrapping row on a 1px rule; the owner moved the profile off the segmented
+   control (worklist section 7). `ink-tab` has the -1px bottom margin that sits on the rule. */
+.ink-profiel-tabs.ink-ontdek-tabs {
 	flex-wrap: wrap;
-	justify-content: center;
-	gap: 0;
-	height: auto;
+	gap: var(--wp--preset--spacing--s-4);
 	margin-bottom: var(--wp--preset--spacing--s-32);
-	background-color: color-mix( in srgb, var(--wp--preset--color--surface) 60%, transparent );
+	border-bottom: 1px solid var(--wp--preset--color--border);
 }
 
 /* `section.container py-10`, flush under the identity band (no flow block-gap). */
@@ -145,14 +143,6 @@ main > .ink-profiel-oortjies {
 .ink-profiel-oortjies {
 	padding-top: var(--wp--preset--spacing--s-40);
 	padding-bottom: var(--wp--preset--spacing--s-40);
-}
-
-/* Tab icons `h-4 w-4 mr-1.5` (F8). */
-.ink-profiel-tabs__knoppie svg {
-	flex-shrink: 0;
-	width: 16px;
-	height: 16px;
-	margin-right: var(--wp--preset--spacing--s-6);
 }
 
 /* Panels are shown/hidden via the native [hidden] attribute (profiel-tabs.js).
@@ -381,7 +371,7 @@ main > .ink-profiel-oortjies {
 
 /* ─────────────────────────────────────────────────────────────────────────
  * Leeslys (`ink-core` Engagement/ReadingList.php — `ink-card` items,
- * `ink-card--empty` leeg, `ink-heading-*` titles, `ink-pill--soft` type).
+ * `ink-card--empty` leeg, `ink-heading-*` titles, `ink-pill` genre tone type).
  * ───────────────────────────────────────────────────────────────────────── */
 
 .ink-leeslys__list {

@@ -604,21 +604,19 @@ final class WorksArchive {
 	 * @return string
 	 */
 	private static function typePillHtml( string $base, string $type, bool $audit = false ): string {
-		// Fidelity Stage 3: the shared `ink-pill ink-pill--tint-sm` (primitives.css)
-		// at the per-type tone — the tint itself is the R6-accepted divergence; the
-		// 2px 10px / 12/16 / 600 box matches Lovable's card pill. NR-3: every tint
-		// is 10% (the old Gedig 15% inline bump is gone).
-		$classes = $base . '__type ink-pill ink-pill--tint-sm';
+		// The one filled pill (primitives.css) in the genre tone (Gedig sage, Storie slate blue,
+		// Artikel dusty plum; owner ruling 2026-11-16).
+		$classes = $base . '__type ink-pill';
 
 		switch ( $type ) {
 			case PostTypes::GEDIG:
-				$classes .= ' ink-tone-accent';
+				$classes .= ' ink-tone-gedigte';
 				break;
 			case PostTypes::STORIE:
-				$classes .= ' ink-tone-primary';
+				$classes .= ' ink-tone-stories';
 				break;
 			case PostTypes::ARTIKEL:
-				$classes .= ' ink-tone-muted';
+				$classes .= ' ink-tone-artikels';
 				break;
 		}
 

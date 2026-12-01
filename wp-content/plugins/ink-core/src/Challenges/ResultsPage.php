@@ -238,7 +238,7 @@ final class ResultsPage {
 
 			$list = array_values( array_filter( $rows, static fn ( array $row ): bool => (string) ( $row['category'] ?? '' ) === (string) $category ) );
 
-			$tabs .= '<button type="button" class="ink-segmented__tab" role="tab" id="ink-uitslae-tab-' . esc_attr( $suffix ) . '"'
+			$tabs .= '<button type="button" class="ink-tab" role="tab" id="ink-uitslae-tab-' . esc_attr( $suffix ) . '"'
 				. ' aria-controls="ink-uitslae-paneel-' . esc_attr( $suffix ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '"'
 				. ' data-audit-id="results-tab-' . esc_attr( $suffix ) . '">' . esc_html( Terms::label( $term ) ) . '</button>';
 
@@ -253,7 +253,7 @@ final class ResultsPage {
 			. '<div class="ink-container ink-uitslae__kolom--5xl" data-audit-id="results-podium-inner">'
 			. '<div class="ink-uitslae__podium-kop" data-audit-id="results-podium-head">'
 			. '<h2 class="ink-heading-h2-section" data-audit-id="results-podium-h2">' . esc_html__( 'Die podium', 'ink-core' ) . '</h2>'
-			. '<div class="ink-segmented ink-segmented--pill" role="tablist" data-audit-id="results-tabs">' . $tabs . '</div>'
+			. '<div class="ink-ontdek-tabs" role="tablist" data-audit-id="results-tabs">' . $tabs . '</div>'
 			. '</div>'
 			. $panels
 			. '</div></section>';

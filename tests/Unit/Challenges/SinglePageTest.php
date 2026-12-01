@@ -151,12 +151,15 @@ test( 'entriesHtml renders the type-label pill, excerpt and author on a card whe
 		)
 	);
 
-	expect( $html )->toContain( 'ink-uitdaging__inskrywing-tipe' );
+	// The entry cards are the shared work card.
+	expect( $html )->toContain( 'ink-card ink-work-card' );
+	expect( $html )->toContain( 'ink-work-card__genre ink-pill' );
 	expect( $html )->toContain( 'Gedig' );
-	expect( $html )->toContain( 'ink-uitdaging__inskrywing-uittreksel' );
+	expect( $html )->toContain( 'ink-work-card__uittreksel' );
 	expect( $html )->toContain( 'n Kort greep uit die gedig.' );
-	expect( $html )->toContain( 'ink-uitdaging__inskrywing-outeur' );
+	expect( $html )->toContain( 'ink-work-card__outeur' );
 	expect( $html )->toContain( 'Anna Botha' );
+	expect( $html )->not->toContain( 'ink-card--feature' );
 } );
 
 test( 'entriesHtml omits the pill/excerpt/author elements when a card has no such data', function (): void {
@@ -169,42 +172,31 @@ test( 'entriesHtml omits the pill/excerpt/author elements when a card has no suc
 		)
 	);
 
-	expect( $html )->not->toContain( 'ink-uitdaging__inskrywing-tipe' );
-	expect( $html )->not->toContain( 'ink-uitdaging__inskrywing-uittreksel' );
-	expect( $html )->not->toContain( 'ink-uitdaging__inskrywing-outeur' );
+	expect( $html )->not->toContain( 'ink-work-card__genre' );
+	expect( $html )->not->toContain( 'ink-work-card__uittreksel' );
+	expect( $html )->not->toContain( 'ink-work-card__outeur' );
 } );
 
-test( 'entriesHtml renders the author avatar (Post-Epic-19 third pass, workstream 6b) when supplied', function (): void {
+test( 'entriesHtml gives each card the genre tone of its post type', function (): void {
 	$html = SinglePage::entriesHtml(
 		array(
 			array(
 				'title'      => 'My gedig',
 				'permalink'  => 'https://ink.test/gedig/my-gedig',
-				'author'     => 'Anna Botha',
-				'avatar_url' => 'https://ink.test/avatar/anna.jpg',
+				'type_label' => 'Gedig',
+				'type'       => 'gedig',
 			),
-		)
-	);
-
-	expect( $html )->toContain( 'ink-uitdaging__inskrywing-foto' );
-	expect( $html )->toContain( 'https://ink.test/avatar/anna.jpg' );
-	expect( $html )->toContain( 'ink-uitdaging__inskrywing-outeur-naam' );
-	expect( $html )->toContain( 'Anna Botha' );
-} );
-
-test( 'entriesHtml omits the avatar image when no avatar_url is supplied', function (): void {
-	$html = SinglePage::entriesHtml(
-		array(
 			array(
-				'title'     => 'My gedig',
-				'permalink' => 'https://ink.test/gedig/my-gedig',
-				'author'    => 'Anna Botha',
+				'title'      => 'Sy storie',
+				'permalink'  => 'https://ink.test/storie/sy-storie',
+				'type_label' => 'Storie',
+				'type'       => 'storie',
 			),
 		)
 	);
 
-	expect( $html )->not->toContain( 'ink-uitdaging__inskrywing-foto' );
-	expect( $html )->toContain( 'ink-uitdaging__inskrywing-outeur-naam' );
+	expect( $html )->toContain( 'ink-pill ink-tone-gedigte' );
+	expect( $html )->toContain( 'ink-pill ink-tone-stories' );
 } );
 
 test( 'toHtml composes the status line and entries list inside the section shell', function (): void {

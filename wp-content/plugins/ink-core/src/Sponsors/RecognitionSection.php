@@ -179,7 +179,7 @@ final class RecognitionSection {
 			$html .= '</ul>';
 		}
 
-		$html .= '<a class="ink-borg-erkenning__cta ink-btn ink-btn--lg ink-btn--sage-outline" data-audit-id="sponsors-btn" href="' . esc_url( self::contactUrl() ) . '">'
+		$html .= '<a class="ink-borg-erkenning__cta ink-btn ink-btn--lg ink-btn--outline" data-audit-id="sponsors-btn" href="' . esc_url( self::contactUrl() ) . '">'
 			. self::heartIcon() . esc_html( $cta_label ) . '</a>';
 
 		return $html . '</section>';
