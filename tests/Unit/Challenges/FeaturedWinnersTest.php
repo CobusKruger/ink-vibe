@@ -106,7 +106,7 @@ test( 'primitive classes: card, caps-gold pill, gold button, gold-ring avatar', 
 	$html = FeaturedWinners::toHtml( array( 'slots' => array( 'storie' => ink_winner_view( 'P' ) ) ) );
 
 	expect( $html )->toContain( 'ink-card--winner' )
-		->toContain( 'ink-pill ink-pill--caps ink-pill--caps-gold' )
+		->toContain( 'ink-pill ink-pill--tier-gold' )
 		->toContain( 'ink-btn ink-btn--gold' )
 		->toContain( 'ink-avatar ink-avatar--gold-ring' )
 		->toContain( 'Lees storie' );

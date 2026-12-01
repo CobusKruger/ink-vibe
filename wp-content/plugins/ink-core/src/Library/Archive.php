@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Library;
 
+use Ink\Content\ArchiveHeader;
 use Ink\Content\PostTypes;
 use Ink\Content\WorkCard;
 use Ink\Content\Taxonomies;
@@ -525,12 +526,13 @@ final class Archive {
 		// and the browse area as `container py-12 md:py-16` sections. The archive root
 		// is therefore `alignfull` and emits those bands itself; the pattern shell adds
 		// no padding or width of its own.
-		$intro = '<section class="ink-biblioteek__intro ink-band ink-band--intro ink-band--flush" data-audit-id="library-intro">'
-			. '<div class="ink-biblioteek__intro-houer ink-container" data-audit-id="library-intro-container">'
-			. '<div class="ink-biblioteek__intro-binne" data-audit-id="library-intro-inner">'
-			. '<h1 class="ink-biblioteek__heading ink-heading-h1-index" data-audit-id="library-h1">' . esc_html( Terms::label( 'biblioteek' ) ) . '</h1>'
-			. self::searchHtml( $search_term, $active_genre )
-			. '</div></div></section>';
+		$intro = ArchiveHeader::html(
+			array(
+				'title' => Terms::label( 'biblioteek' ),
+				'after' => self::searchHtml( $search_term, $active_genre ),
+				'audit' => 'library',
+			)
+		);
 
 		$controls = self::featuredHtml( $featured )
 			. '<section class="ink-biblioteek__verken ink-container ink-band ink-band--step" data-audit-id="library-browse">'

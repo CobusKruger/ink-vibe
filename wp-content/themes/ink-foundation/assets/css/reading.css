@@ -245,13 +245,6 @@
 
 /* ── Parity resets for the markup port (acceptance 2026-11-02) ── */
 
-/* The hint pill is Lovable's `inline-flex` inside the centred column. */
-.ink-lees-intro > .ink-pill--hint {
-	display: inline-flex;
-	margin-left: 0;
-	margin-right: 0;
-}
-
 /* The bookmark is Lovable's bare icon button, a block in the pill. */
 .ink-reaksie-bar__pil .ink-leeslys-knoppie {
 	display: block;

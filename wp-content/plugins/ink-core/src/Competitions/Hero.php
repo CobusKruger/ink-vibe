@@ -68,14 +68,14 @@ final class Hero {
 		$pills = '';
 
 		if ( '' !== $close ) {
-			$pills .= '<span class="ink-pill ink-pill--hint ink-pill--on-ink"' . Markup::aid( 'competitions-hero-meta-close' ) . '>'
+			$pills .= '<span class="ink-pill ink-pill--on-ink"' . Markup::aid( 'competitions-hero-meta-close' ) . '>'
 				. Markup::icon( Markup::CALENDAR, 'competitions-hero-meta-close-icon' )
 				. esc_html( __( 'Sluit', 'ink-core' ) . ' ' . Markup::date( $close ) )
 				. '</span>';
 		}
 
 		if ( '' !== $note ) {
-			$pills .= '<span class="ink-pill ink-pill--hint ink-pill--on-ink"' . Markup::aid( 'competitions-hero-meta-entry' ) . '>'
+			$pills .= '<span class="ink-pill ink-pill--on-ink"' . Markup::aid( 'competitions-hero-meta-entry' ) . '>'
 				. Markup::icon( Markup::FEATHER, 'competitions-hero-meta-entry-icon' )
 				. esc_html( $note )
 				. '</span>';

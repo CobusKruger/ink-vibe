@@ -24,7 +24,9 @@ final class ArchiveHeader {
 	 * The header.
 	 *
 	 * Keys: `title` (required); `eyebrow`, `subtitle`, `after` (trusted HTML under the subtitle,
-	 * e.g. a search form), `audit` (fidelity-audit prefix).
+	 * e.g. a search form), `eyebrow_class` (extra eyebrow modifier, e.g. `ink-eyebrow--kicker`),
+	 * `eyebrow_html` (trusted HTML inside the eyebrow, e.g. an icon and a span; replaces `eyebrow`),
+	 * `audit` (fidelity-audit prefix).
 	 *
 	 * @param array<string, string> $args The header parts.
 	 * @return string
@@ -35,12 +37,14 @@ final class ArchiveHeader {
 		$subtitle = (string) ( $args['subtitle'] ?? '' );
 		$after    = (string) ( $args['after'] ?? '' );
 		$audit    = (string) ( $args['audit'] ?? '' );
+		$eb_class = (string) ( $args['eyebrow_class'] ?? '' );
+		$eb_html  = (string) ( $args['eyebrow_html'] ?? '' );
 
 		$aid = static fn ( string $suffix ): string => '' !== $audit ? ' data-audit-id="' . esc_attr( $audit . $suffix ) . '"' : '';
 
 		return '<header class="ink-archive-header ink-band ink-band--intro ink-band--flush"' . $aid( '' ) . '>'
 			. '<div class="ink-container"' . $aid( '-container' ) . '>'
-			. ( '' !== $eyebrow ? '<p class="ink-eyebrow"' . $aid( '-eyebrow' ) . '>' . esc_html( $eyebrow ) . '</p>' : '' )
+			. ( '' !== $eyebrow || '' !== $eb_html ? '<p class="ink-eyebrow' . ( '' !== $eb_class ? ' ' . esc_attr( $eb_class ) : '' ) . '"' . $aid( '-eyebrow' ) . '>' . ( '' !== $eb_html ? $eb_html : esc_html( $eyebrow ) ) . '</p>' : '' )
 			. '<h1 class="ink-heading-h1-index"' . $aid( '-h1' ) . '>' . esc_html( $title ) . '</h1>'
 			. ( '' !== $subtitle ? '<p class="ink-archive-header__ondertitel"' . $aid( '-subtitle' ) . '>' . esc_html( $subtitle ) . '</p>' : '' )
 			. $after

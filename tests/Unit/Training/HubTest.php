@@ -143,9 +143,9 @@ test( 'toHtml renders the intro eyebrow badge, H1 and subheading (Library-layout
 
 	$html = Hub::toHtml( $cards, array(), array(), array( 'paged' => 1, 'max_pages' => 1, 'vaardigheid' => null, 'search' => '' ) );
 
-	expect( $html )->toContain( 'ink-opleiding__eyebrow' );
+	expect( $html )->toContain( 'ink-eyebrow--kicker' );
 	expect( $html )->toContain( 'Artikels en gidse oor die skryfkuns.' );
-	expect( $html )->toContain( 'ink-opleiding__intro-teks' );
+	expect( $html )->toContain( 'ink-archive-header__ondertitel' );
 	expect( $html )->toContain( 'Groeiende rak vol kort, sorgvuldige stukke' );
 } );
 

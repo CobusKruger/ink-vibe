@@ -37,16 +37,6 @@
 	margin-block: 0;
 }
 
-/* --- archive hero --- */
-.ink-inkpols .ink-inkpols__argief-titel {
-	margin: var(--wp--preset--spacing--s-8) 0 var(--wp--preset--spacing--s-12);
-}
-
-.ink-inkpols .ink-inkpols__argief-teks {
-	max-width: 36rem;
-	color: var(--wp--preset--color--muted-text);
-}
-
 .ink-inkpols .ink-inkpols__leeg {
 	margin-top: var(--wp--preset--spacing--s-48);
 }

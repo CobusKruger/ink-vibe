@@ -299,7 +299,7 @@ final class FeaturedWinners {
 		$tier    = (string) ( $slot['tier'] ?? 'goud' );
 		$variant = in_array( $tier, array( 'silwer', 'brons' ), true ) ? $tier : '';
 		$card_cl = 'ink-card--winner' . ( '' === $variant ? '' : ' ink-card--winner-' . $variant ) . ( empty( $slot['small'] ) ? '' : ' ink-card--winner-compact' );
-		$pill_cl = 'ink-pill ink-pill--caps ' . ( '' === $variant ? 'ink-pill--caps-gold' : 'ink-pill--caps-' . $variant );
+		$pill_cl = 'ink-pill ' . ( '' === $variant ? 'ink-pill--tier-gold' : 'ink-pill--tier-' . $variant );
 		$aid    = static fn ( string $suffix ): string => self::aid( '' === $prefix ? '' : $prefix . $suffix );
 		$icon   = static fn ( string $suffix ): string => '' === $prefix ? '' : $prefix . $suffix;
 

@@ -146,7 +146,7 @@ final class Gala {
 		// A gala that already happened sells nothing.
 		foreach ( $pastYear > 0 ? array() : $edition->tickets() as $n => $ticket ) {
 			$id       = "competitions-gala-ticket-{$n}";
-			$tickets .= '<span class="ink-pill ink-pill--hint ink-pill--ticket"' . Markup::aid( $id ) . '>'
+			$tickets .= '<span class="ink-pill ink-pill--ticket"' . Markup::aid( $id ) . '>'
 				. Markup::icon( Markup::TICKET, "{$id}-icon" )
 				. esc_html( $ticket['label'] ) . ':&nbsp;'
 				. '<span class="ink-komp-gala__prys"' . Markup::aid( "{$id}-price" ) . '>' . esc_html( $ticket['price'] ) . '</span>'

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\InkPols;
 
+use Ink\Content\ArchiveHeader;
 use Ink\I18n\Terms;
 
 defined( 'ABSPATH' ) || exit;
@@ -108,11 +109,16 @@ final class Archive {
 		}
 
 		return '<div class="ink-inkpols alignfull">'
-			. '<section class="ink-band ink-band--border-b ink-band--step" data-audit-id="magazine-archive-hero">'
-			. '<div class="ink-container" data-audit-id="magazine-archive-container">'
-			. '<p class="ink-eyebrow ink-eyebrow--card" data-audit-id="magazine-archive-eyebrow">' . esc_html( Terms::label( 'inkpols' ) ) . '</p>'
-			. '<h1 class="ink-inkpols__argief-titel ink-heading-h1-index" data-audit-id="magazine-archive-h1">' . esc_html( Terms::label( 'inkpols_argief' ) ) . '</h1>'
-			. '<p class="ink-inkpols__argief-teks" data-audit-id="magazine-archive-text">' . esc_html( Terms::label( 'inkpols_argief_teks' ) ) . '</p>'
+			. ArchiveHeader::html(
+				array(
+					'eyebrow'  => Terms::label( 'inkpols' ),
+					'title'    => Terms::label( 'inkpols_argief' ),
+					'subtitle' => Terms::label( 'inkpols_argief_teks' ),
+					'audit'    => 'magazine-archive-hero',
+				)
+			)
+			. '<section class="ink-band ink-band--border-b ink-band--step" data-audit-id="magazine-archive-current">'
+			. '<div class="ink-container">'
 			. $body
 			. '</div></section>'
 			. self::pastHtml( $past )

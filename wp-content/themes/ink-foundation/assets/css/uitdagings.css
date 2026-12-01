@@ -20,26 +20,10 @@
 	margin: 0;
 }
 
-/* --- Lovable's max-w-4xl on the hero and current bands. The past band keeps the standard
+/* --- Lovable's max-w-4xl on the current band (the hero is the shared ArchiveHeader). The past band keeps the standard
    wide container (DIVERGENCE: maps/uitdagings.csv): its cards are INK's standard cards. --- */
 .ink-uitdagings__houer.ink-container {
 	max-width: 56rem;
-}
-
-/* --- Hero --- */
-.ink-uitdagings .ink-uitdagings__boskrif {
-	margin-bottom: var(--wp--preset--spacing--s-12);
-}
-
-.ink-uitdagings .ink-uitdagings__heading {
-	margin-bottom: var(--wp--preset--spacing--s-16);
-}
-
-.ink-uitdagings .ink-uitdagings__inleiding {
-	max-width: 42rem;
-	color: var(--wp--preset--color--muted-text);
-	font-size: var(--wp--preset--font-size--lg);
-	line-height: 1.75rem;
 }
 
 /* --- Current round --- */

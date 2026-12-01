@@ -411,7 +411,6 @@
 	font-weight: 400;
 	line-height: 1.5rem;
 	letter-spacing: 0;
-	text-transform: none;
 }
 
 .ink-eyebrow--kicker > span {
@@ -429,7 +428,6 @@
 /* card eyebrow: sentence case, colour per use (primary default, gold for the winner card) */
 .ink-eyebrow--card {
 	letter-spacing: normal;
-	text-transform: none;
 }
 
 .ink-eyebrow--gold {
@@ -893,6 +891,14 @@ a.ink-work-card__outeur:focus-visible {
 /* Archive header (`Ink\Content\ArchiveHeader`): eyebrow, h1 and subtitle in the intro band.
    Section header (`Ink\Content\SectionHeader`, SectionHeader component): eyebrow, heading-section
    title 8px under it, 40px below the header; left with a link on the right, or centred. */
+.ink-archive-header .ink-eyebrow {
+	margin: 0 0 var(--wp--preset--spacing--s-12);
+}
+
+.ink-archive-header h1 {
+	margin: 0;
+}
+
 .ink-archive-header__ondertitel {
 	max-width: 48rem;
 	margin: var(--wp--preset--spacing--s-12) 0 0;
@@ -972,32 +978,6 @@ a.ink-work-card__outeur:focus-visible {
 	line-height: 1.25rem;
 }
 
-/* hint: highlight/20 (storie) | accent/10 (gedig: add .ink-tone-accent), 8px 16px, 14/20 400 */
-.ink-pill--hint {
-	gap: var(--wp--preset--spacing--s-8);
-	padding: var(--wp--preset--spacing--s-8) var(--wp--preset--spacing--s-16);
-	background-color: color-mix(in srgb, var(--wp--preset--color--highlight) 20%, transparent);
-	color: var(--wp--preset--color--ink-text);
-	font-size: var(--wp--preset--font-size--sm);
-	font-weight: 400;
-	line-height: 1.25rem;
-}
-
-.ink-pill--hint.ink-tone-accent {
-	background-color: color-mix(in srgb, var(--wp--preset--color--accent) 10%, transparent);
-	color: var(--wp--preset--color--accent);
-}
-
-.ink-pill--hint svg {
-	width: 16px;
-	height: 16px;
-}
-
-/* tint-15: the poem hint is `bg-sage/15` (ReadStory.tsx:187), not /10. */
-.ink-pill--hint.ink-tone-accent.ink-pill--tint-15 {
-	background-color: color-mix(in srgb, var(--ink-tone, var(--wp--preset--color--accent)) 15%, transparent);
-}
-
 /* badge tint-lg (hero badge): inline-block, primary/10, 6px 16px, 14/20 */
 .ink-pill--tint-lg {
 	display: inline-block;
@@ -1007,22 +987,6 @@ a.ink-work-card__outeur:focus-visible {
 	color: var(--ink-tone);
 	font-size: var(--wp--preset--font-size--sm);
 	line-height: 1.25rem;
-}
-
-/* badge tint-caps: primary/10, 12/16 600 uppercase tracking-wide, gap 6, icon 14 */
-.ink-pill--caps {
-	gap: var(--wp--preset--spacing--s-6);
-	padding: var(--wp--preset--spacing--s-4) var(--wp--preset--spacing--s-12);
-	background-color: color-mix(in srgb, var(--ink-tone) 10%, transparent);
-	color: var(--ink-tone);
-	font-weight: 600;
-	letter-spacing: 0.3px;
-	text-transform: uppercase;
-}
-
-.ink-pill--caps svg {
-	width: 14px;
-	height: 14px;
 }
 
 /* count-chip solid (unread): primary fill, white, 2px 10px, 600 */
@@ -2781,7 +2745,6 @@ textarea.ink-field,
 	font-size: var(--wp--preset--font-size--xs);
 	line-height: 1rem;
 	letter-spacing: normal;
-	text-transform: none;
 }
 
 /* --- card --- */
@@ -2943,28 +2906,21 @@ textarea.ink-field,
 
 /* Gradering / tier colours (owner rulings 2026-11-16/17; Pill README): each tier pairs its own
    fill with its own text colour (goud-text #7A6838, silwer-text #606B76, brons-text #88603E).
-   Brons marks use #A6754C. `caps-*` is the winner-card pill (on `ink-pill--caps`, sentence case,
-   the label names the genre); `tier-*` is the same colours on the plain filled pill, for the
-   Gradering pill and the Ledegids Gedigte pill. */
-.ink-pill--caps-gold,
+   Brons marks use #A6754C. `tier-*` is the Gradering colours on the plain filled pill: the
+   Gradering pill, the winner-card pill (the label names the genre) and the Ledegids Gedigte pill. */
 .ink-pill--tier-gold {
 	background-color: color-mix(in srgb, var(--wp--preset--color--gold) 20%, transparent);
 	color: var(--wp--preset--color--goud-text);
-	text-transform: none;
 }
 
-.ink-pill--caps-silwer,
 .ink-pill--tier-silwer {
 	background-color: color-mix(in srgb, var(--wp--preset--color--silwer) 20%, transparent);
 	color: var(--wp--preset--color--silwer-text);
-	text-transform: none;
 }
 
-.ink-pill--caps-brons,
 .ink-pill--tier-brons {
 	background-color: color-mix(in srgb, var(--wp--preset--color--brons) 15%, transparent);
 	color: var(--wp--preset--color--brons-text);
-	text-transform: none;
 }
 
 /* gold (RG-KO-05, was `gold-caps`): on `ink-pill--tint-lg` (6/16, 14/20). Gold/15, gold text, icon row.
@@ -2992,18 +2948,30 @@ textarea.ink-field,
 	flex-shrink: 1;
 }
 
-/* on-ink (RG-KO-06): on `ink-pill--hint` (8/16, 14/20 400, gap 8, icon 16). Gold icon. */
+/* on-ink (RG-KO-06): 8/16, 14/20 400, gap 8, icon 16. Gold icon. */
 .ink-pill--on-ink {
+	gap: var(--wp--preset--spacing--s-8);
+	padding: var(--wp--preset--spacing--s-8) var(--wp--preset--spacing--s-16);
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 400;
+	line-height: 1.25rem;
 	background-color: color-mix(in srgb, var(--wp--preset--color--surface) 10%, transparent);
 	color: var(--wp--preset--color--surface);
 }
 
 .ink-pill--on-ink svg {
+	width: 16px;
+	height: 16px;
 	color: var(--wp--preset--color--gold);
 }
 
-/* ticket (RG-KO-12): on `ink-pill--hint`. Background fill, border, primary 14px icon. */
+/* ticket (RG-KO-12): 8/16, 14/20 400, gap 8. Background fill, border, primary 14px icon. */
 .ink-pill--ticket {
+	gap: var(--wp--preset--spacing--s-8);
+	padding: var(--wp--preset--spacing--s-8) var(--wp--preset--spacing--s-16);
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 400;
+	line-height: 1.25rem;
 	border: 1px solid var(--wp--preset--color--border);
 	background-color: var(--wp--preset--color--surface);
 	color: var(--wp--preset--color--ink-text);

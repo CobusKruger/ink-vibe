@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Training;
 
+use Ink\Content\ArchiveHeader;
 use Ink\Content\PostTypes;
 use Ink\Content\WorkCard;
 use Ink\Content\Taxonomies;
@@ -458,15 +459,17 @@ final class Hub {
 		// and the browse area as `container py-12 md:py-16` sections. The hub root is
 		// therefore `alignfull` and emits those bands itself; the pattern shell adds
 		// no padding or width of its own.
-		$intro = '<section class="ink-opleiding__intro ink-band ink-band--intro ink-band--flush" data-audit-id="library-intro">'
-			. '<div class="ink-opleiding__intro-houer ink-container" data-audit-id="library-intro-container">'
-			. '<div class="ink-opleiding__intro-binne" data-audit-id="library-intro-inner">'
-			. '<p class="ink-opleiding__eyebrow ink-eyebrow ink-eyebrow--kicker" data-audit-id="library-eyebrow">' . self::withAuditId( self::icon( self::ICON_LIBRARY ), 'library-eyebrow-icon' )
-			. '<span data-audit-id="library-eyebrow-text">' . esc_html( Terms::label( 'opleiding' ) ) . '</span></p>'
-			. '<h1 class="ink-opleiding__heading ink-heading-h1-index" data-audit-id="library-h1">' . esc_html( Terms::label( 'opleiding_h1' ) ) . '</h1>'
-			. '<p class="ink-opleiding__intro-teks" data-audit-id="library-lede">' . esc_html( Terms::label( 'opleiding_intro' ) ) . '</p>'
-			. self::searchHtml( $search_term, $active_facet )
-			. '</div></div></section>';
+		$intro = ArchiveHeader::html(
+			array(
+				'title'         => Terms::label( 'opleiding_h1' ),
+				'eyebrow_class' => 'ink-eyebrow--kicker',
+				'eyebrow_html'  => self::withAuditId( self::icon( self::ICON_LIBRARY ), 'library-eyebrow-icon' )
+					. '<span data-audit-id="library-eyebrow-text">' . esc_html( Terms::label( 'opleiding' ) ) . '</span>',
+				'subtitle'      => Terms::label( 'opleiding_intro' ),
+				'after'         => self::searchHtml( $search_term, $active_facet ),
+				'audit'         => 'library',
+			)
+		);
 
 		$shelf  = self::featuredHtml( $featured );
 		$browse = '<section class="ink-opleiding__verken ink-container ink-band ink-band--step" data-audit-id="library-browse">'
