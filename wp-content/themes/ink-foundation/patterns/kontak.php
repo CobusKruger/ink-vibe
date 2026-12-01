@@ -24,9 +24,9 @@
  * @package Ink\Foundation
  */
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"ink-kontak-hero","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-64","bottom":"var:preset|spacing|s-64","left":"var:preset|spacing|s-24","right":"var:preset|spacing|s-24"}}},"layout":{"type":"constrained","contentSize":"640px"}} -->
+<!-- wp:group {"tagName":"section","align":"full","className":"ink-kontak-hero","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-64","bottom":"var:preset|spacing|s-64","left":"var:preset|spacing|s-24","right":"var:preset|spacing|s-24"}}},"layout":{"type":"constrained","contentSize":"1368px"}} -->
 <section class="wp-block-group alignfull ink-kontak-hero" data-audit-id="kontak-hero" style="padding-top:var(--wp--preset--spacing--s-64);padding-right:var(--wp--preset--spacing--s-24);padding-bottom:var(--wp--preset--spacing--s-64);padding-left:var(--wp--preset--spacing--s-24)">
-	<!-- wp:group {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained"}} -->
+	<!-- wp:group {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"default"}} -->
 	<div class="wp-block-group" data-audit-id="kontak-hero-inner">
 		<!-- wp:paragraph {"className":"ink-eyebrow"} -->
 		<p class="ink-eyebrow" data-audit-id="kontak-eyebrow">Kontak</p>
@@ -36,11 +36,15 @@
 		<h1 class="wp-block-heading ink-heading-h1-index" data-audit-id="kontak-h1">Kom in kontak met INK</h1>
 		<!-- /wp:heading -->
 
-		<!-- wp:paragraph {"fontSize":"lg","textColor":"muted-text"} -->
-		<p class="has-muted-text-color has-text-color has-lg-font-size" data-audit-id="kontak-lede">Het jy &#8217;n vraag, &#8217;n voorstel, of wil jy as borg betrokke raak? Stuur ons &#8217;n boodskap.</p>
+		<!-- wp:paragraph {"className":"ink-kontak-lede","fontSize":"lg","textColor":"muted-text"} -->
+		<p class="has-muted-text-color has-text-color has-lg-font-size ink-kontak-lede" data-audit-id="kontak-lede">Het jy &#8217;n vraag, &#8217;n voorstel, of wil jy as borg betrokke raak? Stuur ons &#8217;n boodskap.</p>
 		<!-- /wp:paragraph -->
 
-		<!-- wp:ink/kontak-vorm /-->
+		<!-- wp:group {"className":"ink-kontak-vorm-kolom","layout":{"type":"constrained"}} -->
+		<div class="wp-block-group ink-kontak-vorm-kolom">
+			<!-- wp:ink/kontak-vorm /-->
+		</div>
+		<!-- /wp:group -->
 	</div>
 	<!-- /wp:group -->
 </section>

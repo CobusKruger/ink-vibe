@@ -49,21 +49,21 @@
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"ink-gemeenskap-hero ink-band ink-band--intro ink-band--landing","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
 <section class="wp-block-group alignfull ink-gemeenskap-hero ink-band ink-band--intro ink-band--landing" data-audit-id="gemeenskap-hero" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
-	<!-- wp:group {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained","contentSize":"48rem"}} -->
+	<!-- wp:group {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained","contentSize":"1368px"}} -->
 	<div class="wp-block-group" data-audit-id="gemeenskap-hero-inner">
-		<!-- wp:paragraph {"align":"center","className":"ink-eyebrow ink-eyebrow--tracked","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-24"}}}} -->
-		<p class="has-text-align-center ink-eyebrow ink-eyebrow--tracked" data-audit-id="gemeenskap-hero-eyebrow" style="margin-bottom:var(--wp--preset--spacing--s-24)">Die INK-gemeenskap</p>
+		<!-- wp:paragraph {"className":"ink-eyebrow ink-eyebrow--tracked","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-24"}}}} -->
+		<p class="ink-eyebrow ink-eyebrow--tracked" data-audit-id="gemeenskap-hero-eyebrow" style="margin-bottom:var(--wp--preset--spacing--s-24)">Die INK-gemeenskap</p>
 		<!-- /wp:paragraph -->
 
-		<!-- wp:heading {"level":1,"textAlign":"center","className":"ink-heading-h1-hero-landing","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-24"}}}} -->
-		<h1 class="wp-block-heading has-text-align-center ink-heading-h1-hero-landing" data-audit-id="gemeenskap-hero-h1" style="margin-bottom:var(--wp--preset--spacing--s-24)">&#8217;n Gemeenskap vir skrywers wat gelees wil word, en lesers wat ontroer wil word.</h1>
+		<!-- wp:heading {"level":1,"className":"ink-heading-h1-hero-landing","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-24"}}}} -->
+		<h1 class="wp-block-heading ink-heading-h1-hero-landing" data-audit-id="gemeenskap-hero-h1" style="margin-bottom:var(--wp--preset--spacing--s-24)">&#8217;n Gemeenskap vir skrywers wat gelees wil word, en lesers wat ontroer wil word.</h1>
 		<!-- /wp:heading -->
 
-		<!-- wp:paragraph {"align":"center","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-40"}}},"fontSize":"lg","textColor":"muted-text"} -->
-		<p class="has-text-align-center has-muted-text-color has-text-color has-lg-font-size" data-audit-id="gemeenskap-hero-intro" style="margin-bottom:var(--wp--preset--spacing--s-40)">INK is &#8217;n niewinsgerigte literêre tuiste gebou rondom &#8217;n eenvoudige idee: dat deurdagte skryfwerk lesers verdien, en dat albei &#8217;n beter plek verdien om mekaar te vind.</p>
+		<!-- wp:paragraph {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-40"}}},"fontSize":"lg","textColor":"muted-text"} -->
+		<p class="has-muted-text-color has-text-color has-lg-font-size" data-audit-id="gemeenskap-hero-intro" style="margin-bottom:var(--wp--preset--spacing--s-40)">INK is &#8217;n niewinsgerigte literêre tuiste gebou rondom &#8217;n eenvoudige idee: dat deurdagte skryfwerk lesers verdien, en dat albei &#8217;n beter plek verdien om mekaar te vind.</p>
 		<!-- /wp:paragraph -->
 
-		<!-- wp:buttons {"lock":{"move":true,"remove":true},"layout":{"type":"flex","justifyContent":"center"},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}}} -->
+		<!-- wp:buttons {"lock":{"move":true,"remove":true},"layout":{"type":"flex","justifyContent":"flex-start"},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}}} -->
 		<div class="wp-block-buttons" data-audit-id="gemeenskap-hero-actions">
 			<!-- wp:button {"className":"is-style-ink-primary ink-btn-lg"} -->
 			<div class="wp-block-button is-style-ink-primary ink-btn-lg"><a class="wp-block-button__link wp-element-button" data-audit-id="gemeenskap-hero-btn-primary" href="/registreer"><?php echo ink_foundation_icon( '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>' ) . esc_html__( 'Sluit aan as skrywer', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__(). ?></a></div>

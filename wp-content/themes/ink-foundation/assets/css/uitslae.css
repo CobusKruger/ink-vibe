@@ -18,10 +18,15 @@
 }
 
 .ink-uitslae__kolom--5xl {
-	max-width: 64rem;
+	max-width: 48rem;
 }
 
-/* Hero */
+/* Hero: the 1400px container, left-aligned; the h1 spans it, every other child is capped at
+   48rem for line length (worklist s1). */
+.ink-uitslae__held > :not(h1) {
+	max-width: 48rem;
+}
+
 .ink-uitslae__boskrif {
 	display: inline-flex;
 	align-items: center;

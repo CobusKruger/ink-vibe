@@ -9,6 +9,12 @@
  * page only.
  */
 
+/* Hero: wide and left-aligned (worklist s1); the lede is capped at 48rem for line length.
+   The form sits in a constrained column, so it stays 768px and centred. */
+.ink-kontak-lede {
+	max-width: 48rem;
+}
+
 /* Field rhythm — the /auth form's `space-y-4` / `space-y-2`. */
 .ink-kontak-vorm__veld {
 	margin: 0 0 var(--wp--preset--spacing--s-16);

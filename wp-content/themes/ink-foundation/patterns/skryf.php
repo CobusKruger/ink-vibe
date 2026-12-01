@@ -54,7 +54,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 	? ink_foundation_skryf_success( $ink_skryf_done_id )
 	: array();
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"ink-skryf-shell","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained","contentSize":"864px"}} -->
+<!-- wp:group {"tagName":"section","align":"full","className":"ink-skryf-shell","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained","contentSize":"768px"}} -->
 <section class="wp-block-group alignfull ink-skryf-shell" data-audit-id="skryf-container" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
 <?php if ( ! empty( $ink_skryf_success ) ) : ?>
 	<?php
@@ -117,13 +117,17 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 	 */
 	?>
 <?php else : ?>
-	<!-- wp:heading {"level":1,"textAlign":"center","className":"ink-heading-h2-section ink-skryf-title"} -->
-	<h1 class="wp-block-heading has-text-align-center ink-heading-h2-section ink-skryf-title" data-audit-id="skryf-intro-h1"><?php esc_html_e( 'Deel jou woorde', 'ink-foundation' ); ?></h1>
-	<!-- /wp:heading -->
+	<!-- wp:group {"align":"wide","className":"ink-skryf-hero","layout":{"type":"default"}} -->
+	<div class="wp-block-group alignwide ink-skryf-hero">
+		<!-- wp:heading {"level":1,"className":"ink-heading-h2-section ink-skryf-title"} -->
+		<h1 class="wp-block-heading ink-heading-h2-section ink-skryf-title" data-audit-id="skryf-intro-h1"><?php esc_html_e( 'Deel jou woorde', 'ink-foundation' ); ?></h1>
+		<!-- /wp:heading -->
 
-	<!-- wp:paragraph {"align":"center","className":"ink-skryf-lede","fontSize":"md","textColor":"muted-text"} -->
-	<p class="has-text-align-center has-muted-text-color has-text-color has-md-font-size ink-skryf-lede" data-audit-id="skryf-intro-lede"><?php esc_html_e( 'Elke storie begin met \'n enkele woord. Begin joune hier.', 'ink-foundation' ); ?></p>
-	<!-- /wp:paragraph -->
+		<!-- wp:paragraph {"className":"ink-skryf-lede","fontSize":"md","textColor":"muted-text"} -->
+		<p class="has-muted-text-color has-text-color has-md-font-size ink-skryf-lede" data-audit-id="skryf-intro-lede"><?php esc_html_e( 'Elke storie begin met 'n enkele woord. Begin joune hier.', 'ink-foundation' ); ?></p>
+		<!-- /wp:paragraph -->
+	</div>
+	<!-- /wp:group -->
 
 	<?php if ( ! $ink_skryf_in ) : ?>
 	<!-- wp:paragraph {"fontSize":"md"} -->
@@ -243,8 +247,15 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		</p>
 
 		<p class="ink-skryf-field" data-audit-id="skryf-image-field">
-			<label class="ink-label" for="ink-skryf-image"><?php echo esc_html__( 'Voorbeeld-prent (opsioneel)', 'ink-foundation' ); ?></label>
-			<input type="file" class="ink-field" id="ink-skryf-image" data-audit-id="skryf-image-input" name="<?php echo esc_attr( $ink_skryf['field_image'] ?? 'ink_submission_featured_image' ); ?>" accept="image/*" />
+			<label class="ink-label" for="ink-skryf-image"><?php echo esc_html__( 'Hoofprent (opsioneel)', 'ink-foundation' ); ?></label>
+			<input type="file" class="ink-field" id="ink-skryf-image" data-audit-id="skryf-image-input" name="<?php echo esc_attr( $ink_skryf['field_image'] ?? 'ink_submission_featured_image' ); ?>" accept="image/*" aria-describedby="ink-skryf-image-hint" />
+			<span class="ink-hint" id="ink-skryf-image-hint" data-audit-id="skryf-image-hint"><?php echo esc_html__( 'Minstens 1200 × 800 px. Ons sny dit na 3:2 en wys dit onder jou titel.', 'ink-foundation' ); ?></span>
+		</p>
+
+		<p class="ink-skryf-field" data-audit-id="skryf-image-alt-field">
+			<label class="ink-label" for="ink-skryf-image-alt"><?php echo esc_html__( 'Beskrywing van die prent', 'ink-foundation' ); ?></label>
+			<input type="text" class="ink-field" id="ink-skryf-image-alt" data-audit-id="skryf-image-alt-input" name="<?php echo esc_attr( $ink_skryf['field_image_alt'] ?? 'ink_submission_featured_image_alt' ); ?>" maxlength="200" aria-describedby="ink-skryf-image-alt-hint" />
+			<span class="ink-hint" id="ink-skryf-image-alt-hint" data-audit-id="skryf-image-alt-hint"><?php echo esc_html__( 'Kort beskrywing vir lesers wat nie die prent kan sien nie.', 'ink-foundation' ); ?></span>
 		</p>
 
 		<p class="ink-skryf-field" data-audit-id="skryf-media-field">

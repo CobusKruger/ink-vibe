@@ -184,7 +184,7 @@ final class ResultsPage {
 		$meta[] = __( 'Gedigte, stories en artikels', 'ink-core' );
 
 		return '<section class="ink-band ink-band--step ink-band--intro alignfull" data-audit-id="results-hero">'
-			. '<div class="ink-container ink-uitslae__kolom ink-uitslae__kolom--3xl" data-audit-id="results-hero-inner">'
+			. '<div class="ink-container ink-uitslae__held" data-audit-id="results-hero-inner">'
 			. '<div class="ink-eyebrow ink-eyebrow--card ink-eyebrow--gold ink-uitslae__boskrif" data-audit-id="results-hero-eyebrow">'
 			. self::icon( self::ICON_CROWN, 'results-hero-eyebrow-icon' )
 			. esc_html( $eyebrow )

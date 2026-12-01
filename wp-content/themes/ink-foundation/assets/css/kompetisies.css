@@ -36,8 +36,9 @@
 }
 
 /* --- hero --- */
+/* Heroes are wide and left-aligned; only body text is capped (48rem), worklist s1. */
 .ink-komp-held {
-	max-width: 48rem;
+	max-width: none;
 }
 
 .ink-komp-held__kenteken {
@@ -49,7 +50,7 @@
 }
 
 .ink-kompetisies .ink-komp-held__teks {
-	max-width: 42rem;
+	max-width: 48rem;
 	margin-bottom: var(--wp--preset--spacing--s-24);
 	font-size: var(--wp--preset--font-size--lg);
 	line-height: 1.625;
@@ -328,6 +329,13 @@
 /* --- /kompetisies/gala/<jaar>/: every photo of one year (approved addition, owner
    2026-11-02; Ink\Competitions\GalaPage). Layout only: ink-photo keeps each image in a fixed
    3 / 2 box, so a lazy image or a loaded batch moves nothing above it. --- */
+/* Old-results text card: the narrow 768px column, centred in the wide page (worklist s1). */
+.ink-komp-uitslae__oud {
+	max-width: 48rem;
+	margin-left: auto;
+	margin-right: auto;
+}
+
 .ink-komp-gala-fotos__terug {
 	display: inline-flex;
 	align-items: center;
