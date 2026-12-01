@@ -26,20 +26,25 @@
  * `wp-login.php?checkemail=registered`.
  *
  * Both "sign in" links read `teken_in` from the {@see \Ink\I18n\Terms} registry
- * (Epic 19 fourth-pass fidelity fix, 2026-09-05) — "Meld aan" retired sitewide
- * per direct product-owner instruction.
+ * (single-sourced; the visible label is "Meld aan" since design worklist
+ * section 2, 2026-12).
+ *
+ * Layout: two blocks side by side — the form card and the "Jou gratis profiel"
+ * aside, each 28rem (see auth.css `.ink-reg`). Stacks below ~900px.
  */
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"ink-auth","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-48","bottom":"var:preset|spacing|s-48","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained","contentSize":"448px"}} -->
 <section data-audit-id="auth" class="wp-block-group alignfull ink-auth" style="padding-top:var(--wp--preset--spacing--s-48);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-48);padding-left:var(--wp--preset--spacing--s-16)">
+	<!-- wp:group {"className":"ink-reg","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
+	<div class="wp-block-group ink-reg">
 	<!-- wp:group {"className":"ink-card ink-card--lg ink-auth-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained"}} -->
 	<div data-audit-id="auth-card" class="wp-block-group ink-card ink-card--lg ink-auth-card">
 		<!-- wp:heading {"level":1,"className":"ink-heading-h2-block"} -->
-		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block">Skep jou rekening</h1>
+		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block">Skep jou profiel</h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size">Registreer met jou e-pos om as gratis lid te lees, te reageer en skrywers te volg.</p>
+		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size">Registreer om gratis te lees, te reageer en skrywers te volg.</p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:html -->
@@ -49,7 +54,7 @@
 		if ( 'voltooi' === $ink_registreer_status ) :
 			?>
 			<p data-audit-id="auth-notice" class="ink-notice ink-notice--ok" role="status"><?php echo esc_html__( 'Registrasie voltooi. Ons het jou intekenbesonderhede per e-pos gestuur.', 'ink-foundation' ); ?></p>
-			<a data-audit-id="auth-secondary-btn" class="ink-btn ink-btn--neutral ink-btn--block" href="<?php echo esc_url( home_url( '/teken-in' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Teken in' ) ); ?></a>
+			<a data-audit-id="auth-secondary-btn" class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/teken-in' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 		<?php else : ?>
 			<?php // Renders WordPress's OWN registration handler in-theme (Afrikaans, single-column) — auth is used, not rebuilt. ?>
 			<?php if ( 'fout' === $ink_registreer_status ) : ?>
@@ -59,12 +64,12 @@
 				<p data-audit-id="auth-username-field" class="ink-auth-field">
 					<label data-audit-id="auth-username-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-username-input" type="text" class="ink-field" name="user_login" id="user_login" autocapitalize="off" autocorrect="off" autocomplete="username" aria-describedby="user_login-wenk" required="required" />
-					<span data-audit-id="auth-field-hint" class="ink-hint" id="user_login-wenk"><?php echo esc_html__( "Kies 'n gebruikersnaam — ander lede sal dit sien.", 'ink-foundation' ); ?></span>
+					<span data-audit-id="auth-field-hint" class="ink-hint" id="user_login-wenk"><?php echo esc_html__( 'Elke gebruikersnaam kan net een keer gebruik word, en ander lede sal dit sien.', 'ink-foundation' ); ?></span>
 				</p>
 				<p data-audit-id="auth-email-field" class="ink-auth-field">
 					<label data-audit-id="auth-email-label" class="ink-label" for="user_email"><?php echo esc_html__( 'E-pos', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="email" class="ink-field" name="user_email" id="user_email" autocomplete="email" aria-describedby="user_email-wenk" required="required" />
-					<span class="ink-hint" id="user_email-wenk"><?php echo esc_html__( 'Ons stuur jou intekenbesonderhede na hierdie adres.', 'ink-foundation' ); ?></span>
+					<span class="ink-hint" id="user_email-wenk"><?php echo esc_html__( 'Ons gebruik hierdie adres om jou profiel te bevestig. ’n E-pos kan net aan een profiel gekoppel word.', 'ink-foundation' ); ?></span>
 				</p>
 				<?php do_action( 'register_form' ); ?>
 				<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">
@@ -108,9 +113,26 @@
 
 <?php if ( 'voltooi' !== $ink_registreer_status ) : ?>
 		<!-- wp:paragraph {"className":"ink-auth-switch","fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Reeds &#8217;n rekening? <a data-audit-id="auth-switch-link" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Teken in' ) ); ?></a></p>
+		<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Reeds &#8217;n profiel?<a data-audit-id="auth-switch-link" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
 		<!-- /wp:paragraph -->
 <?php endif; ?>
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:html -->
+<?php if ( 'voltooi' !== $ink_registreer_status ) : ?>
+	<aside data-audit-id="reg-voordele" class="ink-card ink-reg__voordele">
+		<h2 class="ink-heading-h3">Jou gratis profiel</h2>
+		<p class="has-muted-text-color has-sm-font-size">Dit kos niks om aan te sluit. Jy kry:</p>
+		<ul class="ink-lys-vink">
+			<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>&#8217;n Persoonlike leeslys</span></li>
+			<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Toegang tot al die skryfwerk, die biblioteek en die opleidingsmateriaal</span></li>
+			<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Ondersteuning van Afrikaanse letterkunde</span></li>
+		</ul>
+		<p class="has-muted-text-color has-sm-font-size">Wil jy ook jou eie werk plaas? Jy kan enige tyd later lid word.</p>
+	</aside>
+<?php endif; ?>
+	<!-- /wp:html -->
 	</div>
 	<!-- /wp:group -->
 </section>

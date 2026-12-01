@@ -66,7 +66,7 @@
 			<!-- /wp:html -->
 
 			<!-- wp:paragraph {"className":"ink-auth-switch","fontSize":"sm","textColor":"muted-text"} -->
-			<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Onthou jy jou wagwoord? <a data-audit-id="auth-switch-link" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Teken in' ) ); ?></a></p>
+			<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Onthou jy jou wagwoord? <a data-audit-id="auth-switch-link" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
 			<!-- /wp:paragraph -->
 		<?php endif; ?>
 	</div>

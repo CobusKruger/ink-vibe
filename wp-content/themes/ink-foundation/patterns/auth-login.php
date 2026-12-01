@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: Teken in
+ * Title: Meld aan
  * Slug: ink-foundation/auth-login
  * Categories: ink-foundation
  * Description: Enkelkolom-aanmeldskerm wat WordPress se eie aanmeldmeganisme gebruik (geen herbou van outentisering nie). Sluit 'n grasieus-degraderende sosiale-aanmeldnaat (R6, Storie 3.5) in wat slegs verskyn as 'n gekeurde sosiale-aanmeld-inprop aktief is.
@@ -23,14 +23,14 @@
  * (Lovable's `Auth.tsx` layout) instead of the block's own fixed-below-form
  * position.
  *
- * "Meld aan" -> "Teken in" (Epic 19 fourth-pass fidelity fix, 2026-09-05, direct
- * product-owner instruction: "'meld aan' ... should always be 'teken in'").
+ * "Teken in" -> "Meld aan" (INK design worklist section 2, 2026-12: the visible
+ * label is "Meld aan" everywhere; "Teken in" is retired from visitor-facing text).
  * Sourced from the {@see \Ink\I18n\Terms} registry (`teken_in`) via
  * `ink_foundation_term()` rather than inlined, since the same label now also
  * appears in the header, auth-register.php, auth-forgot-password.php, skryf.php
  * and lidmaatskap-hernu.php — single-source, so it cannot drift apart again. The
  * login lives at `/teken-in`; the `meld_aan` notice query-arg ({@see
- * \Ink\Accounts\AuthRedirects}) keeps its name.
+ * \Ink\Accounts\AuthRedirects}) keeps its name. The address stays `/teken-in`.
  */
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"ink-auth","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-48","bottom":"var:preset|spacing|s-48","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained","contentSize":"448px"}} -->
@@ -38,11 +38,11 @@
 	<!-- wp:group {"className":"ink-card ink-card--lg ink-auth-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained"}} -->
 	<div data-audit-id="auth-card" class="wp-block-group ink-card ink-card--lg ink-auth-card">
 		<!-- wp:heading {"level":1,"className":"ink-heading-h2-block"} -->
-		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Teken in' ) ); ?></h1>
+		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Teken in by jou rekening met jou e-pos en wagwoord.', 'ink-foundation' ); ?></p>
+		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Meld aan by jou profiel met jou e-pos en wagwoord.', 'ink-foundation' ); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:html -->
@@ -57,8 +57,8 @@
 		$ink_meld_aan = isset( $_GET['meld_aan'] ) && is_scalar( $_GET['meld_aan'] ) ? (string) $_GET['meld_aan'] : '';
 		$ink_meld_aan_boodskappe = array(
 			'fout'     => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
-			'wag'      => __( 'Jou rekening wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
-			'afgekeur' => __( 'Jou rekening is ongelukkig afgekeur.', 'ink-foundation' ),
+			'wag'      => __( 'Jou profiel wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
+			'afgekeur' => __( 'Jou profiel is ongelukkig afgekeur.', 'ink-foundation' ),
 		);
 		if ( isset( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ) ) :
 			?>
@@ -84,7 +84,7 @@
 			</p>
 			<input type="hidden" name="redirect_to" value="<?php echo esc_url( ! empty( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ) : home_url( '/' ) ); ?>" />
 			<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">
-				<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Teken in' ) ); ?></button>
+				<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></button>
 			</p>
 		</form>
 		<!-- /wp:html -->
@@ -122,7 +122,7 @@
 <?php endif; ?>
 
 		<!-- wp:paragraph {"className":"ink-auth-switch","fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Nog nie &#8217;n lid nie? <a data-audit-id="auth-switch-link" href="/registreer">Registreer</a></p>
+		<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Nog nie &#8217;n profiel nie? <a data-audit-id="auth-switch-link" href="/registreer">Registreer</a></p>
 		<!-- /wp:paragraph -->
 	</div>
 	<!-- /wp:group -->

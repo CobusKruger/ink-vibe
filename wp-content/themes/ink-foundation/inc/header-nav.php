@@ -121,7 +121,7 @@ function ink_foundation_header_nav_blocks(): string {
  * Lovable. Lovable's logged-in buttons carry no audit id, so neither do these.
  *
  * @param bool   $logged_in     Which action row this is.
- * @param string $ghost_label   Escaped here. Teken in / Teken uit.
+ * @param string $ghost_label   Escaped here. Meld aan / Teken uit.
  * @param string $ghost_url     Escaped here.
  * @param string $primary_label Escaped here. Sluit aan / Begin skryf.
  * @param string $primary_url   Escaped here.

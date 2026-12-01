@@ -49,7 +49,7 @@ final class SystemPages {
 	 * @var array<string, string>
 	 */
 	public const PAGES = array(
-		'teken-in'         => 'Teken in',
+		'teken-in'         => 'Meld aan',
 		'wagwoord-herstel' => 'Wagwoord herstel',
 		'skryf'            => 'Skryf',
 		'ontdek'           => 'Ontdek',

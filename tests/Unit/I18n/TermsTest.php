@@ -204,7 +204,7 @@ test( 'all returns the full registry as the inspectable surface', function (): v
  * literal scattered across the auth pages/write gate/renewal fallback.
  */
 test( 'label returns the auth CTA labels', function (): void {
-	expect( Terms::label( 'teken_in' ) )->toBe( 'Teken in' );
+	expect( Terms::label( 'teken_in' ) )->toBe( 'Meld aan' );
 	expect( Terms::label( 'sluit_aan' ) )->toBe( 'Sluit aan' );
 } );
 

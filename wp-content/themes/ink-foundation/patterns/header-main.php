@@ -117,7 +117,7 @@ $ink_header_logged_in = is_user_logged_in();
 <?php else : ?>
 		<!-- wp:html -->
 		<div data-audit-id="header-actions" class="ink-header-actions">
-			<a data-audit-id="header-btn-signin" class="ink-btn ink-btn--sm ink-btn--ghost" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Teken in' ) ); ?></a>
+			<a data-audit-id="header-btn-signin" class="ink-btn ink-btn--sm ink-btn--ghost" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 			<a data-audit-id="header-btn-join" class="ink-btn ink-btn--sm ink-btn--primary" href="/registreer"><?php echo esc_html( ink_foundation_term( 'sluit_aan', 'Sluit aan' ) ); ?></a>
 		</div>
 		<!-- /wp:html -->
@@ -134,7 +134,7 @@ $ink_header_logged_in = is_user_logged_in();
 	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes each value.
 	echo $ink_header_logged_in
 		? ink_foundation_header_mobile_menu( true, __( 'Teken uit', 'ink-foundation' ), wp_logout_url( home_url( '/' ) ), __( 'Begin skryf', 'ink-foundation' ), '/skryf' )
-		: ink_foundation_header_mobile_menu( false, ink_foundation_term( 'teken_in', 'Teken in' ), '/teken-in', ink_foundation_term( 'sluit_aan', 'Sluit aan' ), '/registreer' );
+		: ink_foundation_header_mobile_menu( false, ink_foundation_term( 'teken_in', 'Meld aan' ), '/teken-in', ink_foundation_term( 'sluit_aan', 'Sluit aan' ), '/registreer' );
 	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	?>
 	<!-- /wp:html -->

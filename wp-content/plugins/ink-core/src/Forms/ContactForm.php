@@ -148,8 +148,9 @@ final class ContactForm {
 	 * @return string
 	 */
 	public static function toHtml( string $nonce_field, string $action_url, string $notice = '' ): string {
-		$html  = '<form class="ink-kontak-vorm" data-audit-id="kontak-form" method="post" action="' . esc_url( $action_url ) . '">';
-		$html .= self::noticeHtml( $notice );
+		// The notice renders ONCE, above the form (not inside it), like the auth pages.
+		$html  = self::noticeHtml( $notice );
+		$html .= '<form class="ink-kontak-vorm" data-audit-id="kontak-form" method="post" action="' . esc_url( $action_url ) . '">';
 
 		$html .= $nonce_field
 			. '<input type="hidden" name="action" value="' . esc_attr( self::POST_ACTION ) . '" />'

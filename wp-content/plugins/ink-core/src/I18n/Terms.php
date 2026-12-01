@@ -80,7 +80,9 @@ final class Terms {
 			// same fix shape as the "werke" -> "skrywes" correction earlier this pass).
 			// The route is /teken-in (renamed from /meld-aan in the first rehearsal
 			// fixes); this registry governs DISPLAY LABELS only (AC-4).
-			'teken_in'                      => __( 'Teken in', 'ink-core' ),
+			// 2026-12 (design worklist section 2): the DISPLAY label is now "Meld aan".
+			// The key keeps its name (call sites + route /teken-in unchanged).
+			'teken_in'                      => __( 'Meld aan', 'ink-core' ),
 			'sluit_aan'                     => __( 'Sluit aan', 'ink-core' ),
 
 			// Lidmaatskap plans (Story 4.1 — the three fixed-term aansluitingsopsies).

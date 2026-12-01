@@ -92,14 +92,14 @@ test( 'the header collapses below 1024, not 768, in the style, the primitives an
 } );
 
 test( 'logged out, the panel ships hidden with the map ids and no profile link', function (): void {
-	$html = ink_foundation_header_mobile_menu( false, 'Teken in', '/teken-in', 'Sluit aan', '/registreer' );
+	$html = ink_foundation_header_mobile_menu( false, 'Meld aan', '/teken-in', 'Sluit aan', '/registreer' );
 
 	expect( $html )->toContain( '<div id="ink-mobile-menu" data-audit-id="header-mobile-panel" class="ink-mobile-menu alignwide" hidden ' );
 	foreach ( array( 'home', 'browse', 'library', 'training', 'challenges', 'competitions', 'community' ) as $id ) {
 		expect( $html )->toContain( 'data-audit-id="header-mobile-nav-' . $id . '"' );
 	}
 	expect( $html )->not->toContain( 'header-mobile-nav-profile' );
-	expect( $html )->toContain( '<a data-audit-id="header-mobile-btn-signin" class="ink-btn ink-btn--ghost" href="/teken-in">Teken in</a>' );
+	expect( $html )->toContain( '<a data-audit-id="header-mobile-btn-signin" class="ink-btn ink-btn--ghost" href="/teken-in">Meld aan</a>' );
 	expect( $html )->toContain( '<a data-audit-id="header-mobile-btn-join" class="ink-btn ink-btn--primary" href="/registreer">Sluit aan</a>' );
 } );
 
