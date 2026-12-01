@@ -1,0 +1,74 @@
+/**
+ * INK Foundation: the notice page (single `kennisgewing`).
+ *
+ * Page layout only; eyebrow, heading, bands and container are the shared primitives.
+ * Hero: wide, left-aligned, lede capped at 48rem. Below it a grid: the body (48rem) and
+ * "Vorige kennisgewings" with a left border, gap 4rem. Under 900px the list moves under the text.
+ */
+
+.ink-kennisgewing__hero > * {
+	margin-top: 0;
+}
+
+.ink-kennisgewing__lede {
+	max-width: 48rem;
+	margin: var(--wp--preset--spacing--s-24) 0 0;
+	font-size: var(--wp--preset--font-size--lg);
+	line-height: 1.625;
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-kennisgewing__rooster {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--s-48);
+}
+
+@media (min-width: 900px) {
+	.ink-kennisgewing__rooster {
+		grid-template-columns: minmax(0, 48rem) minmax(0, 1fr);
+		gap: 4rem;
+	}
+}
+
+.ink-kennisgewing__body > * {
+	max-width: 48rem;
+}
+
+.ink-kennisgewing__vorige {
+	border-left: 1px solid var(--wp--preset--color--border);
+	padding-left: var(--wp--preset--spacing--s-24);
+}
+
+.ink-kennisgewing__vorige-titel {
+	margin: 0 0 var(--wp--preset--spacing--s-16);
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--lg);
+	font-weight: var(--wp--custom--font-weight--semibold, 600);
+}
+
+.ink-kennisgewing__lys {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+.ink-kennisgewing__skakel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-4);
+	color: inherit;
+	text-decoration: none;
+}
+
+.ink-kennisgewing__skakel:hover .ink-kennisgewing__skakel-titel {
+	color: var(--wp--preset--color--primary);
+}
+
+.ink-kennisgewing__skakel-datum {
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}

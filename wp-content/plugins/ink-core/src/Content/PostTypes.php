@@ -63,6 +63,7 @@ final class PostTypes {
 	public const UITDAGING         = 'uitdaging';
 	public const INKPOLS_UITGAWE   = 'inkpols_uitgawe';
 	public const BORG              = 'borg';
+	public const KENNISGEWING      = 'kennisgewing';
 
 	// Competitions are not challenges (owner): no URL of their own, shown on /kompetisies/.
 	public const KOMPETISIE          = 'kompetisie';
@@ -85,6 +86,7 @@ final class PostTypes {
 			self::BORG,
 			self::KOMPETISIE,
 			self::EKSTERNE_KOMPETISIE,
+			self::KENNISGEWING,
 		);
 	}
 
@@ -250,6 +252,17 @@ final class PostTypes {
 				'archive'  => false,
 				'icon'     => 'dashicons-external',
 				'rewrite'  => false,
+			),
+			// Worklist 2026-12 section 4: a general notice. Title, body (editor), the native publish date,
+			// and two fields ({@see FieldSets}): the banner summary and an optional destination link.
+			self::KENNISGEWING        => array(
+				'singular' => 'kennisgewing',
+				'plural'   => 'kennisgewing_plural',
+				'supports' => array( 'title', 'editor' ),
+				'public'   => true,
+				'archive'  => false, // No archive page: earlier notices are listed on the notice page itself.
+				'icon'     => 'dashicons-megaphone',
+				'rewrite'  => self::KENNISGEWING,
 			),
 		);
 	}

@@ -76,7 +76,7 @@ test( 'field meta registers against only the editorial and competition CPTs', fu
 	$cpts = array_values( array_unique( array_map( fn ( $e ) => $e['cpt'], $registered ) ) );
 	sort( $cpts );
 
-	expect( $cpts )->toBe( array( 'borg', 'eksterne_kompetisie', 'gedig', 'inkpols_uitgawe', 'kompetisie', 'uitdaging' ) );
+	expect( $cpts )->toBe( array( 'borg', 'eksterne_kompetisie', 'gedig', 'inkpols_uitgawe', 'kennisgewing', 'kompetisie', 'uitdaging' ) );
 	expect( $cpts )->not->toContain( 'storie' );
 	expect( $cpts )->not->toContain( 'artikel' );
 } );
@@ -216,7 +216,7 @@ test( 'the uitdaging deadline field renders a date input (no time-of-day)', func
  */
 test( 'Api facade exposes the field meta-key surface', function (): void {
 	expect( Api::fieldMetaKeys() )->toBe( FieldSets::metaKeys() );
-	expect( FieldSets::metaKeys() )->toHaveCount( 94 );
+	expect( FieldSets::metaKeys() )->toHaveCount( 96 );
 } );
 
 /**

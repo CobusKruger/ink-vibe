@@ -59,6 +59,10 @@ deptrac:
           collectors:
             - type: classNameRegex
               value: '#^Ink\\Challenges\\.*#'
+        - name: Notices
+          collectors:
+            - type: classNameRegex
+              value: '#^Ink\\Notices\\.*#'
         - name: Sponsors
           collectors:
             - type: classNameRegex
@@ -263,6 +267,13 @@ deptrac:
             # (CLAUDE.md). Pure comparison key only; Migration's own edge back to Challenges
             # (the winner importer) is the reason this is a cycle, accepted for one pure helper.
             - Migration
+        Notices:
+            - Kernel
+            # Worklist 2026-12 s4: the notice post type slug and its two meta keys.
+            - Content
+            # A results announcement posts a notice whose destination is the results page
+            # (`ResultsRoute::urlFor`). One way only: Challenges just fires a hook.
+            - Challenges
         Sponsors:
             - Kernel
             # Story 14.1: the Sponsors read-model (Sponsor) + facade (Api) read the

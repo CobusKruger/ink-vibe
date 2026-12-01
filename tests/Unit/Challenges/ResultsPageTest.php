@@ -225,7 +225,7 @@ test( 'the page and pattern are code: template, pattern and the four parts', fun
 test( 'Tuis order follows the owner\'s ruling, and the old band and demo filter are gone', function (): void {
 	$theme = dirname( __DIR__, 3 ) . '/wp-content/themes/ink-foundation/';
 	$front = (string) file_get_contents( $theme . 'templates/front-page.html' );
-	$order = array( 'ink-foundation/hero', 'ink/uitslae-banier', 'ink/inkpols-tuis', 'ink/wenner-kollig', 'ink-foundation/featured-grid', 'ink-foundation/borg-strook', 'ink-foundation/cta-band' );
+	$order = array( 'ink-foundation/hero', 'ink/kennisgewing-banier', 'ink/inkpols-tuis', 'ink/wenner-kollig', 'ink-foundation/featured-grid', 'ink-foundation/borg-strook', 'ink-foundation/cta-band' );
 	$last  = -1;
 
 	foreach ( $order as $block ) {

@@ -143,6 +143,10 @@ final class FieldSets {
 	public const BORG_END_DATE   = 'ink_borg_end_date';
 	public const BORG_PLACEMENT  = 'ink_borg_placement';
 
+	// Notice (`kennisgewing`) meta keys: the banner summary and the optional destination link.
+	public const KENNISGEWING_OPSOMMING = 'ink_kennisgewing_opsomming';
+	public const KENNISGEWING_SKAKEL    = 'ink_kennisgewing_skakel';
+
 	/**
 	 * Every field meta key across all CPTs (the facade surface).
 	 *
@@ -926,6 +930,26 @@ final class FieldSets {
 						'type'     => 'string',
 						'input'    => 'text',
 						'sanitize' => 'sanitize_text_field',
+					),
+				),
+			),
+			PostTypes::KENNISGEWING        => array(
+				'cap'    => 'edit_' . PostTypes::CAPABILITY_TYPE_PLURAL,
+				'term'   => 'kennisgewing',
+				'fields' => array(
+					array(
+						'key'      => self::KENNISGEWING_OPSOMMING,
+						'label'    => __( 'Kort opsomming (vir die banier en die kop van die bladsy)', 'ink-core' ),
+						'type'     => 'string',
+						'input'    => 'textarea',
+						'sanitize' => 'sanitize_textarea_field',
+					),
+					array(
+						'key'      => self::KENNISGEWING_SKAKEL,
+						'label'    => __( 'Bestemming (opsioneel; as dit ingevul is, skakel die kennisgewing reguit soontoe)', 'ink-core' ),
+						'type'     => 'string',
+						'input'    => 'url',
+						'sanitize' => 'esc_url_raw',
 					),
 				),
 			),

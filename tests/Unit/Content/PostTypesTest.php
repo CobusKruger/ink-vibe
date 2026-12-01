@@ -80,6 +80,7 @@ test( 'all() exposes exactly the ten INK CPT slugs with exact code IDs', functio
 		'borg',
 		'kompetisie',
 		'eksterne_kompetisie',
+		'kennisgewing',
 	) );
 } );
 
@@ -106,7 +107,7 @@ test( 'register() registers exactly the ten expected post types', function (): v
 	$registered = ink_capture_registered_post_types();
 
 	expect( array_keys( $registered ) )->toBe( PostTypes::all() );
-	expect( $registered )->toHaveCount( 10 );
+	expect( $registered )->toHaveCount( 11 );
 	expect( $registered )->not->toHaveKey( 'skryfwerk' );
 } );
 

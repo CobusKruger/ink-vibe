@@ -247,6 +247,9 @@ class WinnersPost {
 
 		if ( $post_id > 0 ) {
 			update_post_meta( $post_id, self::UITDAGING_META, $uitdaging_id );
+
+			// A results announcement counts as a notice (worklist 2026-12 s4): `Ink\Notices` posts it.
+			do_action( 'ink_results_announced', $post_id, $uitdaging_id, $title );
 		}
 
 		return $post_id;
