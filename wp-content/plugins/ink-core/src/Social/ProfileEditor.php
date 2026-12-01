@@ -104,6 +104,7 @@ final class ProfileEditor {
 			// Same bio source SkrywerProfiel/FollowingList already read.
 			'bio'     => ProfileBio::for( $user_id ),
 			'tagline' => class_exists( Tagline::class ) ? Tagline::get( $user_id ) : '',
+			'cover'   => class_exists( CoverImage::class ) ? CoverImage::urlFor( $user_id, 'medium_large' ) : '',
 			'avatar'  => function_exists( 'get_avatar' ) ? (string) get_avatar( $user_id, 64, '', '', array( 'class' => 'ink-avatar ink-avatar--64' ) ) : '',
 		);
 
@@ -115,7 +116,7 @@ final class ProfileEditor {
 	 * (`is-hidden` + `aria-hidden="true"`); `profiel-edit.js` toggles both when
 	 * a `[data-ink-profiel-redigeer-trigger]` is clicked anywhere on the page.
 	 *
-	 * @param array{name:string, bio:string, tagline:string, avatar:string} $profile The current user's editable fields.
+	 * @param array{name:string, bio:string, tagline:string, avatar:string, cover?:string} $profile The current user's editable fields.
 	 * @return string
 	 */
 	public static function toHtml( array $profile ): string {
@@ -123,6 +124,7 @@ final class ProfileEditor {
 		$bio     = isset( $profile['bio'] ) ? (string) $profile['bio'] : '';
 		$tagline = isset( $profile['tagline'] ) ? (string) $profile['tagline'] : '';
 		$avatar  = isset( $profile['avatar'] ) ? (string) $profile['avatar'] : '';
+		$cover   = isset( $profile['cover'] ) ? (string) $profile['cover'] : '';
 
 		$html = '<div class="ink-profiel-redigeer is-hidden" id="ink-profiel-redigeer" data-ink-profiel-redigeer-modal data-audit-id="profiel-edit-overlay" aria-hidden="true">'
 			. '<div class="ink-profiel-redigeer__agtergrond" data-ink-profiel-redigeer-sluit data-audit-id="profiel-edit-backdrop"></div>'
@@ -132,13 +134,13 @@ final class ProfileEditor {
 			// reused verbatim as the modal's own heading — not new copy.
 			. '<h2 id="ink-profiel-redigeer-titel" class="ink-heading-h3 ink-profiel-redigeer__titel" data-audit-id="profiel-edit-title">' . esc_html__( 'Wysig profiel', 'ink-core' ) . '</h2>';
 
-		if ( '' !== $avatar ) {
-			// Read-only — see the class docblock "AVATAR SCOPE" note. No upload
-			// control; shown only so the modal isn't missing the Lovable element
-			// entirely.
-			$html .= '<div class="ink-profiel-redigeer__avatar" data-audit-id="profiel-edit-avatar-row">'
-				. (string) preg_replace( '/<img\b/', '<img data-audit-id="profiel-edit-avatar"', $avatar, 1 ) . '</div>';
-		}
+		// Foto en omslag (board "My profiel · Foto en omslag"): two `ink-foto-veld` rows
+		// that open the ONE shared crop dialog (`image-crop.js`, wired by `profiel-foto.js`).
+		// The "ink-profiel-redigeer__avatar" class marks the row that shows the current picture.
+		$html .= '<div class="ink-profiel-redigeer__fotos" data-audit-id="profiel-edit-avatar-row">'
+			. self::fotoVeld( 'foto', 'rond', __( 'Profielfoto', 'ink-core' ), __( 'JPG, PNG of WebP. Jy kan dit sny.', 'ink-core' ), $avatar, '' )
+			. self::fotoVeld( 'omslag', 'breed', __( 'Omslagfoto', 'ink-core' ), __( 'Wys bo-aan jou openbare bladsy. Verhouding 3:1.', 'ink-core' ), '', $cover )
+			. '</div>';
 
 		$html .= '<form class="ink-profiel-redigeer__vorm" data-ink-profiel-redigeer-vorm data-audit-id="profiel-edit-form">'
 			. '<p class="ink-profiel-redigeer__veld" data-audit-id="profiel-edit-field">'
@@ -168,5 +170,28 @@ final class ProfileEditor {
 		$html .= '</div></div>';
 
 		return $html;
+	}
+
+	/**
+	 * One `ink-foto-veld` row: preview, label + hint, "Verander" button (opens the shared ImageCrop dialog).
+	 *
+	 * @param string $slot   'foto' or 'omslag' (read by profiel-foto.js).
+	 * @param string $kind   'rond' or 'breed' (the crop frame).
+	 * @param string $label  Row label.
+	 * @param string $hint   Row hint.
+	 * @param string $avatar Avatar <img> html for the round row ('' = none).
+	 * @param string $cover  Cover url for the wide row ('' = none).
+	 */
+	private static function fotoVeld( string $slot, string $kind, string $label, string $hint, string $avatar, string $cover ): string {
+		$class = 'ink-foto-veld' . ( 'foto' === $slot && '' !== $avatar ? ' ink-profiel-redigeer__avatar' : '' );
+		$style = '' !== $cover ? ' style="background-image:url(' . esc_url( $cover ) . ')"' : '';
+		$inner = '' !== $avatar ? (string) preg_replace( '/<img/', '<img data-audit-id="profiel-edit-avatar"', $avatar, 1 ) : '';
+
+		return '<div class="' . $class . '" data-ink-foto-veld="' . esc_attr( $slot ) . '">'
+			. '<div class="ink-foto-veld__voorskou ink-foto-veld__voorskou--' . esc_attr( $kind ) . '" data-ink-foto-voorskou' . $style . '>' . $inner . '</div>'
+			. '<div class="ink-foto-veld__tekst"><p class="ink-foto-veld__etiket">' . esc_html( $label ) . '</p><p class="ink-foto-veld__wenk">' . esc_html( $hint ) . '</p></div>'
+			. '<div class="ink-foto-veld__aksies"><button type="button" class="ink-btn ink-btn--sm ink-btn--outline" data-ink-foto-verander>' . esc_html__( 'Verander', 'ink-core' ) . '</button>'
+			. '<input type="file" class="screen-reader-text" accept="image/jpeg,image/png,image/gif,image/webp" data-ink-foto-invoer tabindex="-1" aria-hidden="true" /></div>'
+			. '</div>';
 	}
 }

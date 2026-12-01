@@ -37,7 +37,6 @@ final class ProfilePhoto {
 
 	private const NAMESPACE = 'ink/v1';
 	private const ROUTE     = '/profiel/foto';
-	private const MAX_BYTES = 5242880; // 5 MB.
 
 	/**
 	 * Register the meta, the avatar override and the REST route.
@@ -70,6 +69,11 @@ final class ProfilePhoto {
 				array(
 					'methods'             => 'POST',
 					'callback'            => array( $this, 'handleUpload' ),
+					'permission_callback' => static fn (): bool => is_user_logged_in(),
+				),
+				array(
+					'methods'             => 'DELETE',
+					'callback'            => array( $this, 'handleRemove' ),
 					'permission_callback' => static fn (): bool => is_user_logged_in(),
 				),
 			)
@@ -154,70 +158,31 @@ final class ProfilePhoto {
 	}
 
 	/**
-	 * POST: store the uploaded `foto` file as the current member's picture.
+	 * POST: store the cropped `foto` file (from the shared ImageCrop dialog) as the member's picture.
 	 *
 	 * @param WP_REST_Request $request The REST request (multipart, field `foto`).
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function handleUpload( WP_REST_Request $request ) {
 		$user_id = get_current_user_id();
-		$files   = $request->get_file_params();
-		$file    = $files['foto'] ?? null;
+		$result  = UserImageUpload::store( $user_id, $request, self::META, ImageCrop::KIND_ROND, 'Profielfoto' );
 
-		if ( ! is_array( $file ) || empty( $file['tmp_name'] ) || ! empty( $file['error'] ) ) {
-			return new WP_Error( 'ink_foto_leeg', 'Kies asseblief ’n prent.', array( 'status' => 400 ) );
-		}
-
-		if ( (int) $file['size'] > self::MAX_BYTES ) {
-			return new WP_Error( 'ink_foto_groot', 'Die prent is te groot (maks. 5 MB).', array( 'status' => 413 ) );
-		}
-
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-
-		$allowed = array(
-			'jpg|jpeg|jpe' => 'image/jpeg',
-			'png'          => 'image/png',
-			'gif'          => 'image/gif',
-			'webp'         => 'image/webp',
-		);
-
-		$moved = wp_handle_upload(
-			$file,
-			array(
-				'test_form' => false,
-				'mimes'     => $allowed,
-			)
-		);
-
-		if ( ! is_array( $moved ) || isset( $moved['error'] ) ) {
-			return new WP_Error( 'ink_foto_tipe', 'Slegs JPG-, PNG-, GIF- of WebP-prente word aanvaar.', array( 'status' => 415 ) );
-		}
-
-		$attachment_id = wp_insert_attachment(
-			array(
-				'post_mime_type' => (string) $moved['type'],
-				'post_title'     => 'Profielfoto ' . $user_id,
-				'post_status'    => 'inherit',
-				'post_author'    => $user_id,
-			),
-			(string) $moved['file']
-		);
-
-		if ( is_wp_error( $attachment_id ) || $attachment_id <= 0 ) {
-			return new WP_Error( 'ink_foto_stoor', 'Dit het nie gewerk nie. Probeer weer.', array( 'status' => 500 ) );
-		}
-
-		wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, (string) $moved['file'] ) );
-
-		$previous = (int) get_user_meta( $user_id, self::META, true );
-		update_user_meta( $user_id, self::META, $attachment_id );
-
-		// Drop the member's replaced picture (ours only, never an arbitrary id).
-		if ( $previous > 0 && $previous !== $attachment_id && (int) get_post_field( 'post_author', $previous ) === $user_id ) {
-			wp_delete_attachment( $previous, true );
+		if ( is_wp_error( $result ) ) {
+			return $result;
 		}
 
 		return new WP_REST_Response( array( 'url' => self::urlFor( $user_id, 112 ) ) );
+	}
+
+	/**
+	 * DELETE: remove the member's uploaded picture (avatar falls back to Gravatar/default).
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function handleRemove() {
+		$user_id = get_current_user_id();
+		UserImageUpload::remove( $user_id, self::META );
+
+		return new WP_REST_Response( array( 'url' => (string) get_avatar_url( $user_id, array( 'size' => 112 ) ) ) );
 	}
 }

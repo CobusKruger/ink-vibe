@@ -62,10 +62,63 @@ final class CoverImage {
 			)
 		);
 
+		add_action( 'rest_api_init', array( $this, 'registerRoutes' ) );
 		add_action( 'show_user_profile', array( self::class, 'renderField' ) );
 		add_action( 'edit_user_profile', array( self::class, 'renderField' ) );
 		add_action( 'personal_options_update', array( self::class, 'save' ) );
 		add_action( 'edit_user_profile_update', array( self::class, 'save' ) );
+	}
+
+	/**
+	 * Register POST / DELETE on `ink/v1/profiel/omslag` (the shared ImageCrop dialog's cover endpoint).
+	 *
+	 * Always acts on the current user (no target-user parameter), like {@see ProfilePhoto}.
+	 */
+	public function registerRoutes(): void {
+		register_rest_route(
+			'ink/v1',
+			'/profiel/omslag',
+			array(
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'handleUpload' ),
+					'permission_callback' => static fn (): bool => is_user_logged_in(),
+				),
+				array(
+					'methods'             => 'DELETE',
+					'callback'            => array( $this, 'handleRemove' ),
+					'permission_callback' => static fn (): bool => is_user_logged_in(),
+				),
+			)
+		);
+	}
+
+	/**
+	 * POST: store the cropped 3:1 `foto` file as the member's cover image.
+	 *
+	 * @param WP_REST_Request $request Multipart request, field `foto`.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function handleUpload( WP_REST_Request $request ) {
+		$user_id = get_current_user_id();
+		$result  = UserImageUpload::store( $user_id, $request, self::META, ImageCrop::KIND_BREED, 'Omslagfoto' );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return new WP_REST_Response( array( 'url' => self::urlFor( $user_id, 'medium_large' ) ) );
+	}
+
+	/**
+	 * DELETE: remove the member's cover image (the public band is then not rendered).
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function handleRemove() {
+		UserImageUpload::remove( get_current_user_id(), self::META );
+
+		return new WP_REST_Response( array( 'url' => '' ) );
 	}
 
 	/**

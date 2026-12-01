@@ -126,7 +126,7 @@ test( 'toHtml omits the read-only avatar entirely when none is available', funct
 	expect( $html )->not->toContain( 'ink-profiel-redigeer__avatar' );
 } );
 
-test( 'toHtml renders the read-only avatar image when available (no edit control)', function (): void {
+test( 'toHtml renders the avatar in the shared foto-veld row, plus the cover row', function (): void {
 	$html = ProfileEditor::toHtml(
 		array(
 			'name'    => 'Susan',
@@ -138,7 +138,10 @@ test( 'toHtml renders the read-only avatar image when available (no edit control
 
 	expect( $html )->toContain( 'ink-profiel-redigeer__avatar' );
 	expect( $html )->toContain( 'https://example.test/avatar.jpg' );
-	expect( $html )->not->toContain( 'type="file"' );
+	// Board "Foto en omslag": two rows open the ONE shared crop dialog.
+	expect( $html )->toContain( 'data-ink-foto-veld="foto"' );
+	expect( $html )->toContain( 'data-ink-foto-veld="omslag"' );
+	expect( $html )->toContain( 'ink-foto-veld__voorskou--breed' );
 } );
 
 test( 'toHtml escapes attribute-breaking values in the field values', function (): void {
