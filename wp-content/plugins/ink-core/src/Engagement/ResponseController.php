@@ -121,11 +121,11 @@ final class ResponseController {
 		}
 
 		if ( null === ResponseType::tryFrom( $typeRaw ) ) {
-			return new WP_Error( 'ink_gemeenskapsreaksie_invalid_type', 'Kies \'n geldige tipe: lof, insig of voorstel.' );
+			return new WP_Error( 'ink_gemeenskapsreaksie_invalid_type', 'Kies ’n geldige tipe: lof, insig of voorstel.' );
 		}
 
 		if ( '' === trim( $content ) ) {
-			return new WP_Error( 'ink_gemeenskapsreaksie_empty', 'Skryf asseblief \'n reaksie.' );
+			return new WP_Error( 'ink_gemeenskapsreaksie_empty', 'Skryf asseblief ’n reaksie.' );
 		}
 
 		return null;

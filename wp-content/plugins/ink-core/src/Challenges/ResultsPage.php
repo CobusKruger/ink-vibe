@@ -216,7 +216,7 @@ final class ResultsPage {
 		return '<section class="ink-band ink-band--step alignfull" data-audit-id="results-letter">'
 			. '<div class="ink-container ink-uitslae__kolom--2xl" data-audit-id="results-letter-inner">'
 			. self::icon( self::ICON_QUOTE, 'results-letter-icon', 'ink-uitslae__brief-ikoon' )
-			. '<h2 class="ink-heading-h2-section ink-uitslae__brief-titel" data-audit-id="results-letter-h2">' . esc_html__( '\'n Nota van die moderator', 'ink-core' ) . '</h2>'
+			. '<h2 class="ink-heading-h2-section ink-uitslae__brief-titel" data-audit-id="results-letter-h2">' . esc_html__( '’n Nota van die moderator', 'ink-core' ) . '</h2>'
 			. $html
 			. '<p class="ink-uitslae__brief-nota" data-audit-id="results-letter-note">' . esc_html__( 'Alle inskrywings word anoniem beoordeel. Die moderator sien nie skrywers se name nie.', 'ink-core' ) . '</p>'
 			. '</div></section>';

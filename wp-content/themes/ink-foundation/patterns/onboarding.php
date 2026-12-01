@@ -30,7 +30,7 @@ $ink_post_to = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : 
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"fontSize":"md","textColor":"muted-text"} -->
-		<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Jy is nou \'n gratis lid. Welkom! Vertel ons asseblief meer van jou op die "My Profiel" bladsy.', 'ink-foundation' ); ?></p>
+		<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Jy is nou ’n gratis lid. Welkom! Vertel ons asseblief meer van jou op die "My Profiel" bladsy.', 'ink-foundation' ); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:group {"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}},"layout":{"type":"constrained"}} -->
@@ -40,7 +40,7 @@ $ink_post_to = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : 
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-			<p class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Gee jou naam en \'n kort beskrywing, sodat ander jou kan leer ken.', 'ink-foundation' ); ?></p>
+			<p class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Gee jou naam en ’n kort beskrywing, sodat ander jou kan leer ken.', 'ink-foundation' ); ?></p>
 			<!-- /wp:paragraph -->
 
 			<!-- wp:buttons {"layout":{"type":"constrained"}} -->
@@ -60,7 +60,7 @@ $ink_post_to = function_exists( 'admin_url' ) ? admin_url( 'admin-post.php' ) : 
 		<!-- wp:group {"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}},"layout":{"type":"constrained"}} -->
 		<div class="wp-block-group">
 			<!-- wp:heading {"level":2,"className":"ink-heading-h4"} -->
-			<h2 class="wp-block-heading ink-heading-h4"><?php echo esc_html__( 'Neem \'n eerste stap', 'ink-foundation' ); ?></h2>
+			<h2 class="wp-block-heading ink-heading-h4"><?php echo esc_html__( 'Neem ’n eerste stap', 'ink-foundation' ); ?></h2>
 			<!-- /wp:heading -->
 
 			<!--

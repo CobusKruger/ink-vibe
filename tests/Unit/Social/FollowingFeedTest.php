@@ -100,7 +100,7 @@ test( 'toHtml renders the days-ago timing and the (flagged) action phrase around
 
 	expect( $html )->toContain( 'ink-volg-voer__aksie' );
 	expect( $html )->toContain( '3 dae gelede' );
-	expect( $html )->toContain( "het 'n <span class=\"ink-volg-voer__tipe\">" );
+	expect( $html )->toContain( "het ’n <span class=\"ink-volg-voer__tipe\">" );
 } );
 
 test( 'toHtml renders the italic excerpt only when present', function (): void {
@@ -158,7 +158,7 @@ test( 'toHtml renders the follows-nobody empty state (no list)', function (): vo
 	$html = FollowingFeed::toHtml( array(), FollowingFeed::STATE_NO_FOLLOWS );
 
 	expect( $html )->toContain( 'ink-volg-voer__leeg' );
-	expect( $html )->toContain( "Volg 'n skrywer" );
+	expect( $html )->toContain( "Volg ’n skrywer" );
 	expect( $html )->not->toContain( '<ul' );
 } );
 
@@ -188,7 +188,7 @@ test( 'render shows the follows-nobody empty state when the member follows nobod
 
 	$html = FollowingFeed::render();
 
-	expect( $html )->toContain( "Volg 'n skrywer" );
+	expect( $html )->toContain( "Volg ’n skrywer" );
 	expect( $html )->not->toContain( '<ul' );
 
 	unset( $GLOBALS['wpdb'] );

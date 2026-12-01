@@ -220,7 +220,7 @@ final class FollowingFeed {
 		$heading = '<h2 class="ink-heading-h2-block ink-volg-voer__heading" data-audit-id="profiel-activity-title">' . esc_html__( 'Aktiwiteit van wie jy volg', 'ink-core' ) . '</h2>';
 
 		if ( self::STATE_NO_FOLLOWS === $state ) {
-			$msg = __( "Volg 'n skrywer om hul nuwe stukke in jou aktiwiteitsvoer te sien.", 'ink-core' );
+			$msg = __( "Volg ’n skrywer om hul nuwe stukke in jou aktiwiteitsvoer te sien.", 'ink-core' );
 
 			return '<section class="ink-volg-voer">' . $heading
 				. '<p class="ink-card ink-card--empty ink-volg-voer__leeg" data-audit-id="profiel-activity-empty">' . esc_html( $msg ) . '</p></section>';
@@ -285,7 +285,7 @@ final class FollowingFeed {
 		$html .= '<span class="ink-volg-voer__aksie"' . $audit( 'action' ) . '>'
 			. sprintf(
 				/* translators: %s: the type of work, e.g. "gedig" (in its own span). */
-				esc_html__( 'het \'n %s geplaas', 'ink-core' ),
+				esc_html__( 'het ’n %s geplaas', 'ink-core' ),
 				'<span class="ink-volg-voer__tipe">' . esc_html( Terms::label( $card['type'] ) ) . '</span>'
 			);
 

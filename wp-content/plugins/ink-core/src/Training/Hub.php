@@ -703,7 +703,7 @@ final class Hub {
 		$clear_url = (string) remove_query_arg( array( self::VAARDIGHEID_VAR, self::SEARCH_VAR, self::PAGED_VAR ) );
 
 		return '<div class="ink-opleiding__leeg ink-card--empty" data-audit-id="library-empty">'
-			. '<p class="ink-opleiding__leeg-teks" data-audit-id="library-empty-text">' . esc_html__( 'Probeer \'n ander soekterm of blaai deur alle artikels.', 'ink-core' ) . '</p>'
+			. '<p class="ink-opleiding__leeg-teks" data-audit-id="library-empty-text">' . esc_html__( 'Probeer ’n ander soekterm of blaai deur alle artikels.', 'ink-core' ) . '</p>'
 			. '<a class="ink-opleiding__leeg-skoon ink-btn ink-btn--outline" data-audit-id="library-empty-btn" href="' . esc_url( $clear_url ) . '">' . esc_html__( 'Vee filters uit', 'ink-core' ) . '</a>'
 			. '</div>';
 	}

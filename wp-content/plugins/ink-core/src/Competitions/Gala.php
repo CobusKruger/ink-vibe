@@ -262,7 +262,7 @@ final class Gala {
 		return '<div' . Markup::aid( 'competitions-gala-past' ) . '>'
 			. '<div class="ink-card--feature-hero ink-card--static" data-ink-gala' . Markup::aid( 'competitions-gala-past-card' ) . '>'
 			. '<h3 class="ink-komp-gala__verlede-titel ink-heading-h2-block"' . Markup::aid( 'competitions-gala-past-h3' ) . '>' . esc_html__( 'Vorige Gala-aande', 'ink-core' ) . '</h3>'
-			. '<p class="ink-komp-gala__verlede-teks"' . Markup::aid( 'competitions-gala-past-text' ) . '>' . esc_html__( '\'n Blik terug na vorige gala-aande', 'ink-core' ) . '</p>'
+			. '<p class="ink-komp-gala__verlede-teks"' . Markup::aid( 'competitions-gala-past-text' ) . '>' . esc_html__( '’n Blik terug na vorige gala-aande', 'ink-core' ) . '</p>'
 			. '<div class="ink-komp-gala__jare"' . Markup::aid( 'competitions-gala-past-years' ) . '>' . $chips . '</div>'
 			. $panels
 			. '</div></div>';

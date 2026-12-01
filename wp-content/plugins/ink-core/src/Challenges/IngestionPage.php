@@ -994,7 +994,7 @@ class IngestionPage {
 		if ( 'reeds_gepleeg' === $reason ) {
 			$message = __( 'Hierdie uitdaging se uitslae is reeds gepubliseer (niks is weer geskryf nie).', 'ink-core' );
 		} elseif ( 'geen_wenners' === $reason ) {
-			$message = __( 'Geen geldige wenners is opgespoor nie — niks is gepubliseer nie. Die uitdaging bly oop vir \'n regstelling.', 'ink-core' );
+			$message = __( 'Geen geldige wenners is opgespoor nie — niks is gepubliseer nie. Die uitdaging bly oop vir ’n regstelling.', 'ink-core' );
 		} else {
 			$message = __( 'Die uitslae kon nie gepubliseer word nie.', 'ink-core' );
 		}

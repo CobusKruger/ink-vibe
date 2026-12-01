@@ -191,9 +191,9 @@ foreach ( $ink_plans as $ink_plan ) :
 		<!-- /wp:heading -->
 
 		<!-- wp:details {"lock":{"move":true,"remove":true},"className":"is-style-card","style":{"spacing":{"padding":{"top":"var:preset|spacing|s-16","bottom":"var:preset|spacing|s-16","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}}} -->
-		<details class="wp-block-details is-style-card" data-audit-id="lidmaatskap-faq-item" style="padding-top:var(--wp--preset--spacing--s-16);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)"><summary data-audit-id="lidmaatskap-faq-summary"><span class="ink-lidmaatskap-faq__label" data-audit-id="lidmaatskap-faq-label"><?php echo esc_html__( 'Hoe lank duur \'n lidmaatskap?', 'ink-foundation' ); ?></span><?php echo str_replace( '<svg ', '<svg data-audit-id="lidmaatskap-faq-icon" ', ink_foundation_icon( '<path d="m6 9 6 6 6-6"/>' ) ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG. */ ?></summary>
+		<details class="wp-block-details is-style-card" data-audit-id="lidmaatskap-faq-item" style="padding-top:var(--wp--preset--spacing--s-16);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)"><summary data-audit-id="lidmaatskap-faq-summary"><span class="ink-lidmaatskap-faq__label" data-audit-id="lidmaatskap-faq-label"><?php echo esc_html__( 'Hoe lank duur ’n lidmaatskap?', 'ink-foundation' ); ?></span><?php echo str_replace( '<svg ', '<svg data-audit-id="lidmaatskap-faq-icon" ', ink_foundation_icon( '<path d="m6 9 6 6 6-6"/>' ) ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG. */ ?></summary>
 			<!-- wp:paragraph {"fontSize":"md","textColor":"muted-text"} -->
-			<p class="has-muted-text-color has-text-color has-md-font-size" data-audit-id="lidmaatskap-faq-answer"><?php echo esc_html__( 'Jou lidmaatskap duur vir die termyn wat jy gekies het — \'n maand, ses maande, of \'n jaar.', 'ink-foundation' ); ?></p>
+			<p class="has-muted-text-color has-text-color has-md-font-size" data-audit-id="lidmaatskap-faq-answer"><?php echo esc_html__( 'Jou lidmaatskap duur vir die termyn wat jy gekies het — ’n maand, ses maande, of ’n jaar.', 'ink-foundation' ); ?></p>
 			<!-- /wp:paragraph -->
 		</details>
 		<!-- /wp:details -->
@@ -201,7 +201,7 @@ foreach ( $ink_plans as $ink_plan ) :
 		<!-- wp:details {"lock":{"move":true,"remove":true},"className":"is-style-card","style":{"spacing":{"padding":{"top":"var:preset|spacing|s-16","bottom":"var:preset|spacing|s-16","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}}} -->
 		<details class="wp-block-details is-style-card" style="padding-top:var(--wp--preset--spacing--s-16);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)"><summary><span class="ink-lidmaatskap-faq__label"><?php echo esc_html__( 'Hernieu my lidmaatskap outomaties?', 'ink-foundation' ); ?></span><?php echo ink_foundation_icon( '<path d="m6 9 6 6 6-6"/>' ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG. */ ?></summary>
 			<!-- wp:paragraph {"fontSize":"md","textColor":"muted-text"} -->
-			<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Nee. Lidmaatskap hernieu nie outomaties nie. Ons sal jou laat weet \'n week voordat dit verval.', 'ink-foundation' ); ?></p>
+			<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Nee. Lidmaatskap hernieu nie outomaties nie. Ons sal jou laat weet ’n week voordat dit verval.', 'ink-foundation' ); ?></p>
 			<!-- /wp:paragraph -->
 		</details>
 		<!-- /wp:details -->
@@ -227,7 +227,7 @@ foreach ( $ink_plans as $ink_plan ) :
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"align":"center","fontSize":"lg","textColor":"muted-text"} -->
-		<p class="has-text-align-center has-muted-text-color has-text-color has-lg-font-size" data-audit-id="lidmaatskap-cta-text"><?php echo esc_html__( 'Kies \'n opsie hierbo om \'n lid te word.', 'ink-foundation' ); ?></p>
+		<p class="has-text-align-center has-muted-text-color has-text-color has-lg-font-size" data-audit-id="lidmaatskap-cta-text"><?php echo esc_html__( 'Kies ’n opsie hierbo om ’n lid te word.', 'ink-foundation' ); ?></p>
 		<!-- /wp:paragraph -->
 	</div>
 	<!-- /wp:group -->

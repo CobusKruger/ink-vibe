@@ -634,7 +634,7 @@ final class SkrywerProfiel {
 				. '<div class="ink-skrywerprofiel__vasgespel-kop-teks" data-audit-id="skrywer-werk-head-text">'
 				. '<p class="ink-eyebrow ink-eyebrow--kicker ink-skrywerprofiel__vasgespel-kicker" data-audit-id="skrywer-werk-kicker">' . self::icon( self::ICON_BOOK_OPEN, 'skrywer-werk-kicker-icon' ) . '<span class="ink-skrywerprofiel__vasgespel-kicker-teks" data-audit-id="skrywer-werk-kicker-text">' . esc_html__( 'Uitgesoekte werk', 'ink-core' ) . '</span></p>'
 				/* translators: %s: the writer's first name. */
-				. '<h2 class="ink-heading-h2-section ink-skrywerprofiel__vasgespel-titel" data-audit-id="skrywer-werk-title">' . esc_html( sprintf( __( "'n Saamgestelde leeslys, in %s se eie volgorde.", 'ink-core' ), $first_name ) ) . '</h2>'
+				. '<h2 class="ink-heading-h2-section ink-skrywerprofiel__vasgespel-titel" data-audit-id="skrywer-werk-title">' . esc_html( sprintf( __( "’n Saamgestelde leeslys, in %s se eie volgorde.", 'ink-core' ), $first_name ) ) . '</h2>'
 				. '</div>'
 				// Reads the shared label through the Terms registry rather than repeating
 				// the literal (house single-source convention); the bare duplicate here had
@@ -696,7 +696,7 @@ final class SkrywerProfiel {
 			. '<div class="ink-skrywerprofiel__cta-binne" data-audit-id="skrywer-cta-inner">'
 			/* translators: %s: the writer's first name. */
 			. '<h2 class="ink-heading-h2-section ink-skrywerprofiel__cta-titel" data-audit-id="skrywer-cta-title">' . esc_html( sprintf( __( 'Moenie %s se volgende stuk misloop nie.', 'ink-core' ), $first_name ) ) . '</h2>'
-			. '<p class="ink-skrywerprofiel__cta-teks" data-audit-id="skrywer-cta-text">' . esc_html__( 'Volg om nuwe stories in jou leesvloei te ontvang, en wees die eerste om \'n deurdagte nota te los wanneer hulle publiseer.', 'ink-core' ) . '</p>'
+			. '<p class="ink-skrywerprofiel__cta-teks" data-audit-id="skrywer-cta-text">' . esc_html__( 'Volg om nuwe stories in jou leesvloei te ontvang, en wees die eerste om ’n deurdagte nota te los wanneer hulle publiseer.', 'ink-core' ) . '</p>'
 			. '<div class="ink-skrywerprofiel__cta-aksies" data-audit-id="skrywer-cta-actions">';
 
 		if ( '' !== $volg ) {

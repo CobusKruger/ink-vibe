@@ -236,7 +236,7 @@ final class Edition {
 			array(
 				'standaard'  => self::DEFAULT_YES,
 				'uitgawe'    => __( 'Binnekort', 'ink-core' ),
-				'beskrywing' => __( 'Elke jaar hou INK \'n groot skryfkompetisie. Hou hierdie bladsy dop: sodra die volgende kompetisie bekend gemaak word, verskyn die reëls, kategorieë en sluitingsdatum hier.', 'ink-core' ),
+				'beskrywing' => __( 'Elke jaar hou INK ’n groot skryfkompetisie. Hou hierdie bladsy dop: sodra die volgende kompetisie bekend gemaak word, verskyn die reëls, kategorieë en sluitingsdatum hier.', 'ink-core' ),
 			)
 		);
 	}

@@ -130,8 +130,8 @@ test( 'toHtml renders the authored field hints and the privacy note', function (
 
 test( 'toHtml surfaces the specific per-field validation message for each field notice', function (): void {
 	expect( ContactForm::toHtml( '', '', ContactForm::NOTICE_INVALID_NAME ) )->toContain( 'Vul asseblief jou naam in.' );
-	expect( ContactForm::toHtml( '', '', ContactForm::NOTICE_INVALID_EMAIL ) )->toContain( "Vul asseblief 'n geldige e-posadres in." );
-	expect( ContactForm::toHtml( '', '', ContactForm::NOTICE_INVALID_MESSAGE ) )->toContain( "Vul asseblief 'n boodskap in." );
+	expect( ContactForm::toHtml( '', '', ContactForm::NOTICE_INVALID_EMAIL ) )->toContain( "Vul asseblief ’n geldige e-posadres in." );
+	expect( ContactForm::toHtml( '', '', ContactForm::NOTICE_INVALID_MESSAGE ) )->toContain( "Vul asseblief ’n boodskap in." );
 
 	// Each is an alert-role error notice, never the success styling.
 	expect( ContactForm::toHtml( '', '', ContactForm::NOTICE_INVALID_NAME ) )->toContain( 'ink-notice--fout' );

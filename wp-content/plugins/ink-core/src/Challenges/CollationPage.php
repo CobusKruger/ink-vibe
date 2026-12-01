@@ -258,7 +258,7 @@ class CollationPage {
 		$body       = $this->postedTextarea( 'preview' );
 
 		if ( array() === $recipients || '' === trim( $body ) ) {
-			echo '<div class="notice notice-error"><p>' . esc_html__( 'Verskaf ten minste een geldige e-posadres en \'n e-posinhoud.', 'ink-core' ) . '</p></div>';
+			echo '<div class="notice notice-error"><p>' . esc_html__( 'Verskaf ten minste een geldige e-posadres en ’n e-posinhoud.', 'ink-core' ) . '</p></div>';
 			return;
 		}
 

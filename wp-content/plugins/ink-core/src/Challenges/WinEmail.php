@@ -49,7 +49,7 @@ final class WinEmail {
 				__( '<p>Hallo {skrywer},</p><p>Baie geluk! Jou werk "{werk}" is as {plek} in die uitdaging "{uitdaging}" aangewys.</p><p><a href="{skakel}">Sien die uitslae</a></p>', 'ink-core' ),
 				false,
 				group: __( 'Uitdagings', 'ink-core' ),
-				label: __( 'Wen in \'n uitdaging (top 3)', 'ink-core' ),
+				label: __( 'Wen in ’n uitdaging (top 3)', 'ink-core' ),
 				tokens: array( 'skrywer', 'werk', 'plek', 'uitdaging', 'skakel' )
 			)
 		);

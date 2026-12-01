@@ -89,7 +89,7 @@ test( 'toHtml renders the authored instruction line before the type radios', fun
 	$html = ResponsesList::toHtml( 42, array(), 0 );
 
 	expect( $html )->toContain( 'ink-reaksies__intro' );
-	expect( $html )->toContain( "Deel 'n deurdagte reaksie" );
+	expect( $html )->toContain( "Deel ’n deurdagte reaksie" );
 	expect( strpos( $html, 'ink-reaksies__intro' ) )->toBeLessThan( strpos( $html, 'ink-reaksies__types' ) );
 } );
 

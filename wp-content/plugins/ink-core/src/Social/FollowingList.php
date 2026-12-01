@@ -113,7 +113,7 @@ final class FollowingList {
 
 		if ( array() === $writers ) {
 			$empty_title = __( 'Jy volg nog niemand nie', 'ink-core' );
-			$empty_body  = __( "Volg 'n skrywer om hul nuwe stukke in jou aktiwiteitsvoer te sien.", 'ink-core' );
+			$empty_body  = __( "Volg ’n skrywer om hul nuwe stukke in jou aktiwiteitsvoer te sien.", 'ink-core' );
 			$cta         = __( 'Ontdek skrywers', 'ink-core' );
 
 			return '<section class="ink-volg-lys"><div class="ink-volg-lys__kop-teks" data-audit-id="profiel-following-head-text">' . $heading . $intro . '</div>'

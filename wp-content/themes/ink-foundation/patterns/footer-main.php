@@ -38,7 +38,7 @@
 			<!-- /wp:group -->
 
 			<!-- wp:paragraph {"className":"ink-footer-blurb","fontSize":"sm","textColor":"muted-text"} -->
-			<p data-audit-id="footer-blurb" class="ink-footer-blurb has-muted-text-color has-text-color has-sm-font-size"><?php esc_html_e( "'n Tuiste vir skrywers en lesers, wat sinvolle literêre bande smee sedert 2016.", 'ink-foundation' ); // 2016 = the stigtingsjaar, confirmed by the owner (2026-12-01); same year as on Oor ink. ?></p>
+			<p data-audit-id="footer-blurb" class="ink-footer-blurb has-muted-text-color has-text-color has-sm-font-size"><?php esc_html_e( "’n Tuiste vir skrywers en lesers, wat sinvolle literêre bande smee sedert 2016.", 'ink-foundation' ); // 2016 = the stigtingsjaar, confirmed by the owner (2026-12-01); same year as on Oor ink. ?></p>
 			<!-- /wp:paragraph -->
 
 			<!-- Theme-native social links (WordPress core social-links block) — the sanctioned replacement for the retired social-icon plugin. URLs are org-detail placeholders the owner sets pre-launch. -->
@@ -99,9 +99,9 @@
 
 			<!-- wp:list {"className":"ink-footer-lys"} -->
 			<ul class="wp-block-list ink-footer-lys">
-				<li><a href="/borge"><?php esc_html_e( "Word 'n borg", 'ink-foundation' ); ?></a></li>
+				<li><a href="/borge"><?php esc_html_e( "Word ’n borg", 'ink-foundation' ); ?></a></li>
 				<li><a href="/skenk"><?php esc_html_e( 'Skenk', 'ink-foundation' ); ?></a></li>
-				<li><a href="/vrywillig"><?php esc_html_e( "Word 'n vrywilliger", 'ink-foundation' ); ?></a></li>
+				<li><a href="/vrywillig"><?php esc_html_e( "Word ’n vrywilliger", 'ink-foundation' ); ?></a></li>
 				<li><a href="/oor-ink"><?php esc_html_e( 'Meer oor INK', 'ink-foundation' ); ?></a></li>
 			</ul>
 			<!-- /wp:list -->
@@ -114,7 +114,7 @@
 	<!-- wp:group {"align":"wide","className":"ink-footer-onderbalk","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap"}} -->
 	<div data-audit-id="footer-bottom" class="wp-block-group alignwide ink-footer-onderbalk">
 		<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="footer-copyright" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html( sprintf( "© %s INK. 'n Niewinsgerigte gemeenskapsorganisasie.", wp_date( 'Y' ) ) ); ?></p>
+		<p data-audit-id="footer-copyright" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html( sprintf( "© %s INK. ’n Niewinsgerigte gemeenskapsorganisasie.", wp_date( 'Y' ) ) ); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:html -->

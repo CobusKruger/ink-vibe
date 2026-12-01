@@ -315,8 +315,8 @@ final class FieldSets {
 					'text'   => array(
 						'landscape'     => __( 'Landskap', 'ink-core' ),
 						'portrait'      => __( 'Portret', 'ink-core' ),
-						'pickLandscape' => __( 'Kies \'n landskapfoto uit die gala se foto\'s', 'ink-core' ),
-						'pickPortrait'  => __( 'Kies \'n portretfoto uit die gala se foto\'s', 'ink-core' ),
+						'pickLandscape' => __( 'Kies ’n landskapfoto uit die gala se foto\'s', 'ink-core' ),
+						'pickPortrait'  => __( 'Kies ’n portretfoto uit die gala se foto\'s', 'ink-core' ),
 						'showAll'       => __( 'Wys ook die ander rigting', 'ink-core' ),
 						'library'       => __( 'Kies uit die hele biblioteek', 'ink-core' ),
 						'close'         => __( 'Maak toe', 'ink-core' ),
@@ -514,7 +514,7 @@ final class FieldSets {
 					esc_html(
 						sprintf(
 							/* translators: %d: how many photos were uploaded to this post. */
-							__( '%d foto\'s en video\'s is op hierdie bladsy opgelaai. Sonder \'n lys hierbo word almal gewys, volgens lêernaam.', 'ink-core' ),
+							__( '%d foto\'s en video\'s is op hierdie bladsy opgelaai. Sonder ’n lys hierbo word almal gewys, volgens lêernaam.', 'ink-core' ),
 							is_array( $attached ) ? count( $attached ) : 0
 						)
 					)
@@ -556,7 +556,7 @@ final class FieldSets {
 		echo '</div><template class="ink-repeater__sjabloon">';
 		$this->renderRepeaterRow( $key, $columns, '__i__', array(), $choices );
 		echo '</template>';
-		printf( '<p><button type="button" class="button" data-ink-repeater-by>%s</button></p></div>', esc_html__( 'Voeg \'n ry by', 'ink-core' ) );
+		printf( '<p><button type="button" class="button" data-ink-repeater-by>%s</button></p></div>', esc_html__( 'Voeg ’n ry by', 'ink-core' ) );
 	}
 
 	/**
@@ -662,7 +662,7 @@ final class FieldSets {
 			esc_html(
 				sprintf(
 					/* translators: %d: how many winner records were left out. */
-					_n( '%d wenner is nie gestoor nie: elke wenner het \'n toekenning en \'n gebruiker of \'n naam nodig.', '%d wenners is nie gestoor nie: elke wenner het \'n toekenning en \'n gebruiker of \'n naam nodig.', $left, 'ink-core' ),
+					_n( '%d wenner is nie gestoor nie: elke wenner het ’n toekenning en ’n gebruiker of ’n naam nodig.', '%d wenners is nie gestoor nie: elke wenner het ’n toekenning en ’n gebruiker of ’n naam nodig.', $left, 'ink-core' ),
 					$left
 				)
 			)
@@ -864,7 +864,7 @@ final class FieldSets {
 					),
 					array(
 						'key'      => self::UITDAGING_BRIEF,
-						'label'    => __( 'Skei paragrawe met \'n blanko reël.', 'ink-core' ),
+						'label'    => __( 'Skei paragrawe met ’n blanko reël.', 'ink-core' ),
 						'type'     => 'string',
 						'input'    => 'textarea',
 						'sanitize' => 'sanitize_textarea_field',
@@ -1077,11 +1077,11 @@ final class FieldSets {
 		$fields = array(
 			array(
 				'key'      => self::kompetisieKey( 'standaard' ),
-				'label'    => __( 'Verstek-aankondiging (wys dit tot daar \'n kompetisie oop is; geen inskrywing nie)', 'ink-core' ),
+				'label'    => __( 'Verstek-aankondiging (wys dit tot daar ’n kompetisie oop is; geen inskrywing nie)', 'ink-core' ),
 				'type'     => 'string',
 				'input'    => 'select',
 				'options'  => array(
-					'nee' => __( 'Nee, dis \'n gewone kompetisie', 'ink-core' ),
+					'nee' => __( 'Nee, dis ’n gewone kompetisie', 'ink-core' ),
 					'ja'  => __( 'Ja, dis die verstek-aankondiging', 'ink-core' ),
 				),
 				'sanitize' => array( self::class, 'sanitizeDefaultFlag' ),
@@ -1095,7 +1095,7 @@ final class FieldSets {
 				'input'    => 'select',
 				'options'  => array(
 					CompetitionType::Jaarliks->value => __( 'Jaarliks (met gala)', 'ink-core' ),
-					CompetitionType::Vennoot->value  => __( 'Saam met \'n vennoot (geen gala)', 'ink-core' ),
+					CompetitionType::Vennoot->value  => __( 'Saam met ’n vennoot (geen gala)', 'ink-core' ),
 				),
 				'sanitize' => array( self::class, 'sanitizeCompetitionType' ),
 				'default'  => CompetitionType::default()->value,

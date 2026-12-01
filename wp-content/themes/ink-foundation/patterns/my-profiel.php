@@ -292,7 +292,7 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 					<!-- wp:group {"className":"is-style-card ink-profiel-oogopslag","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-16"}}} -->
 					<div class="wp-block-group is-style-card ink-profiel-oogopslag" data-audit-id="profiel-glance-card">
 						<!-- wp:heading {"className":"ink-heading-h3 ink-heading--regular"} -->
-						<h2 class="wp-block-heading ink-heading-h3 ink-heading--regular" data-audit-id="profiel-glance-title"><?php echo esc_html__( "In 'n oogopslag", 'ink-foundation' ); ?></h2>
+						<h2 class="wp-block-heading ink-heading-h3 ink-heading--regular" data-audit-id="profiel-glance-title"><?php echo esc_html__( "In ’n oogopslag", 'ink-foundation' ); ?></h2>
 						<!-- /wp:heading -->
 
 						<!-- wp:html -->

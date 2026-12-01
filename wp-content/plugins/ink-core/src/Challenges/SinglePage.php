@@ -466,7 +466,7 @@ final class SinglePage {
 
 		$text = sprintf(
 			/* translators: %d: the number of writers who already entered this challenge. */
-			__( "Sluit aan by %d skrywers wat reeds hierdie uitdaging verken. Of dit 'n verfynde konsep is of 'n dapper eerste poging — jou stem hoort hier.", 'ink-core' ),
+			__( "Sluit aan by %d skrywers wat reeds hierdie uitdaging verken. Of dit ’n verfynde konsep is of ’n dapper eerste poging — jou stem hoort hier.", 'ink-core' ),
 			$entry_count
 		);
 

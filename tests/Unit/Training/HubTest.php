@@ -264,7 +264,7 @@ test( 'a filtered view that matches nothing shows the broaden-your-search empty 
 	// Non-vacuous: heading + search still render, plus the filtered empty state.
 	expect( $html )->toContain( 'Opleiding' );
 	expect( $html )->toContain( 'ink-opleiding__soek' );
-	expect( $html )->toContain( 'Probeer \'n ander soekterm' );
+	expect( $html )->toContain( 'Probeer ’n ander soekterm' );
 	expect( $html )->toContain( 'Vee filters uit' );
 	expect( $html )->toContain( 'ink-opleiding__leeg' );
 	expect( $html )->not->toContain( 'ink-opleiding__list' );

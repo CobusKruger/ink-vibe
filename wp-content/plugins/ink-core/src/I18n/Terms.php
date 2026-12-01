@@ -203,8 +203,8 @@ final class Terms {
 			// Story 14.4: the Oor INK recognition-section heading, thank-you body and
 			// CTA (ui-copy SponsorsSection lines 104-106; authored Afrikaans, source of truth).
 			'borge_afdeling_titel'          => __( 'Moontlik gemaak deur', 'ink-core' ),
-			'borge_beskrywing'              => __( "As 'n niewinsgerigte organisasie steun ons op die gulhartigheid van ons borge om hierdie gemeenskap te laat floreer. Dankie dat jy in die krag van woorde glo.", 'ink-core' ),
-			'word_borg'                     => __( "Word 'n borg", 'ink-core' ),
+			'borge_beskrywing'              => __( "As ’n niewinsgerigte organisasie steun ons op die gulhartigheid van ons borge om hierdie gemeenskap te laat floreer. Dankie dat jy in die krag van woorde glo.", 'ink-core' ),
+			'word_borg'                     => __( "Word ’n borg", 'ink-core' ),
 
 			// Engagement — structured community responses (Story 7.4, glossary line 157).
 			'gemeenskapsreaksie'            => __( 'Gemeenskapsreaksie', 'ink-core' ),
@@ -216,7 +216,7 @@ final class Terms {
 			// in docs/ui-copy-translations.md ("Gemeenskapsreaksies" table, "Instruksieteks")
 			// but never wired into the render — single-sourced here so it stops being
 			// Afrikaans-copy debt sitting unused in a doc.
-			'gemeenskapsreaksie_instruksie' => __( "Deel 'n deurdagte reaksie — wat jou geraak het, wat jou verras het, of wat nog sterker kon gewees het.", 'ink-core' ),
+			'gemeenskapsreaksie_instruksie' => __( "Deel ’n deurdagte reaksie — wat jou geraak het, wat jou verras het, of wat nog sterker kon gewees het.", 'ink-core' ),
 			// Epic 19 lees-gedig re-audit: the textarea placeholder, curated in
 			// docs/ui-copy-translations.md ("Gemeenskapsreaksies" table, "Plekhouer")
 			// but never wired into the render — single-sourced here, same pattern as
@@ -256,7 +256,7 @@ final class Terms {
 			// Afrikaans, "Opleiding-bladsy" section). 'opleiding' above is the eyebrow-badge
 			// label (the official section name); the H1 + intro paragraph are distinct copy.
 			'opleiding_h1'                  => __( 'Artikels en gidse oor die skryfkuns.', 'ink-core' ),
-			'opleiding_intro'               => __( "'n Groeiende rak vol kort, sorgvuldige stukke oor digkuns, prosa en die redigering. Lees in enige volgorde — daar is geen sillabus nie, net jy en die bladsy.", 'ink-core' ),
+			'opleiding_intro'               => __( "’n Groeiende rak vol kort, sorgvuldige stukke oor digkuns, prosa en die redigering. Lees in enige volgorde — daar is geen sillabus nie, net jy en die bladsy.", 'ink-core' ),
 
 			// Taxonomies (singular / plural).
 			'genre'                         => __( 'Genre', 'ink-core' ),

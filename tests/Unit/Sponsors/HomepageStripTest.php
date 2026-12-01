@@ -68,7 +68,7 @@ test( 'toHtml renders the eyebrow, heading, intro and CTA (to the contact page) 
 	expect( $html )->toContain( 'Ons borge' );                       // eyebrow.
 	expect( $html )->toContain( 'Moontlik gemaak deur' );            // heading.
 	expect( $html )->toContain( 'gulhartigheid van ons borge' );     // intro (fragment).
-	expect( $html )->toContain( "Word 'n borg" );                    // CTA label.
+	expect( $html )->toContain( "Word ’n borg" );                    // CTA label.
 	expect( $html )->toContain( 'href="https://ink.test/kontak"' );  // CTA → contact page.
 } );
 

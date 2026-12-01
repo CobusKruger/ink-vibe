@@ -249,7 +249,7 @@ test( 'the field labels are the approved strings, and the price label is D4 key'
 	expect( FieldSets::labelFor( 'ink_kompetisie_jaar' ) )->toBe( 'jaar' );
 	expect( FieldSets::labelFor( 'ink_kompetisie_kaartjie2_prys' ) )->toContain( 'Kaartjieprys' );
 	expect( FieldSets::labelFor( 'ink_eksterne_url' ) )->toBe( 'Skakel' );
-	expect( FieldSets::labelFor( 'ink_uitdaging_brief' ) )->toBe( 'Skei paragrawe met \'n blanko reël.' );
+	expect( FieldSets::labelFor( 'ink_uitdaging_brief' ) )->toBe( 'Skei paragrawe met ’n blanko reël.' );
 	expect( FieldSets::labelFor( 'nie-n-veld' ) )->toBe( 'nie-n-veld' );
 } );
 

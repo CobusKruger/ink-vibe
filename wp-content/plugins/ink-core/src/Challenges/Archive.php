@@ -479,8 +479,8 @@ final class Archive {
 		$hero = '<section class="ink-band ink-band--step ink-band--border-b" data-audit-id="uitdagings-hero">'
 			. '<div class="ink-uitdagings__houer ink-container" data-audit-id="uitdagings-hero-container">'
 			. '<p class="ink-uitdagings__boskrif ink-eyebrow" data-audit-id="uitdagings-eyebrow">' . esc_html__( 'Maandelikse uitdagings', 'ink-core' ) . '</p>'
-			. '<h1 class="ink-uitdagings__heading ink-heading-h1-index" data-audit-id="uitdagings-title">' . esc_html__( '\'n Nuwe uitdaging, elke maand', 'ink-core' ) . '</h1>'
-			. '<p class="ink-uitdagings__inleiding" data-audit-id="uitdagings-intro">' . esc_html__( 'Elke maand kies ons \'n opdrag vir gedigte, stories en artikels. Alle inskrywings word anoniem beoordeel en die top drie in elke kategorie word spoedig aangekondig.', 'ink-core' ) . '</p>'
+			. '<h1 class="ink-uitdagings__heading ink-heading-h1-index" data-audit-id="uitdagings-title">' . esc_html__( '’n Nuwe uitdaging, elke maand', 'ink-core' ) . '</h1>'
+			. '<p class="ink-uitdagings__inleiding" data-audit-id="uitdagings-intro">' . esc_html__( 'Elke maand kies ons ’n opdrag vir gedigte, stories en artikels. Alle inskrywings word anoniem beoordeel en die top drie in elke kategorie word spoedig aangekondig.', 'ink-core' ) . '</p>'
 			. '</div></section>';
 
 		return '<div class="ink-uitdagings alignfull">' . $hero . $current . self::pastHtml( $cards, $nav, '' !== $current ) . '</div>';

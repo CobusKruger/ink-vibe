@@ -214,7 +214,7 @@ final class ReactionController {
 		}
 
 		if ( ! self::isValidAnchor( $line, $postContent, $postType ) ) {
-			return new WP_Error( 'ink_reaksie_invalid_line', 'Mens kan net op \'n inhoudsreël reageer, nie op \'n leë reël nie.' );
+			return new WP_Error( 'ink_reaksie_invalid_line', 'Mens kan net op ’n inhoudsreël reageer, nie op ’n leë reël nie.' );
 		}
 
 		return null;

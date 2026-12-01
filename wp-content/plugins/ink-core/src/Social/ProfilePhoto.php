@@ -165,7 +165,7 @@ final class ProfilePhoto {
 		$file    = $files['foto'] ?? null;
 
 		if ( ! is_array( $file ) || empty( $file['tmp_name'] ) || ! empty( $file['error'] ) ) {
-			return new WP_Error( 'ink_foto_leeg', 'Kies asseblief \'n prent.', array( 'status' => 400 ) );
+			return new WP_Error( 'ink_foto_leeg', 'Kies asseblief ’n prent.', array( 'status' => 400 ) );
 		}
 
 		if ( (int) $file['size'] > self::MAX_BYTES ) {

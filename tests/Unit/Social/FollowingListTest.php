@@ -69,7 +69,7 @@ test( 'toHtml renders the ratified empty state when the member follows nobody', 
 	$html = FollowingList::toHtml( array() );
 
 	expect( $html )->toContain( 'Jy volg nog niemand nie' );
-	expect( $html )->toContain( "Volg 'n skrywer om hul nuwe stukke in jou aktiwiteitsvoer te sien." );
+	expect( $html )->toContain( "Volg ’n skrywer om hul nuwe stukke in jou aktiwiteitsvoer te sien." );
 	expect( $html )->toContain( '>Ontdek skrywers<' );
 	expect( $html )->toContain( 'ink-volg-lys__ontdek' );
 	expect( $html )->not->toContain( '<ul' );

@@ -197,9 +197,9 @@ final class ContactForm {
 			case self::NOTICE_INVALID_NAME:
 				return self::notice( 'fout', 'alert', esc_html__( 'Vul asseblief jou naam in.', 'ink-core' ) );
 			case self::NOTICE_INVALID_EMAIL:
-				return self::notice( 'fout', 'alert', esc_html__( 'Vul asseblief \'n geldige e-posadres in.', 'ink-core' ) );
+				return self::notice( 'fout', 'alert', esc_html__( 'Vul asseblief ’n geldige e-posadres in.', 'ink-core' ) );
 			case self::NOTICE_INVALID_MESSAGE:
-				return self::notice( 'fout', 'alert', esc_html__( 'Vul asseblief \'n boodskap in.', 'ink-core' ) );
+				return self::notice( 'fout', 'alert', esc_html__( 'Vul asseblief ’n boodskap in.', 'ink-core' ) );
 			case self::NOTICE_SEND_FAIL:
 				return self::notice( 'fout', 'alert', esc_html__( 'Ons kon nie jou boodskap stuur nie. Probeer asseblief weer.', 'ink-core' ) );
 			default:

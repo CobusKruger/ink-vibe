@@ -73,9 +73,9 @@ test( 'label returns the glossary-authored sponsor section title', function (): 
  */
 test( 'label returns the authored recognition-section copy', function (): void {
 	expect( Terms::label( 'borge_afdeling_titel' ) )->toBe( 'Moontlik gemaak deur' );
-	expect( Terms::label( 'word_borg' ) )->toBe( "Word 'n borg" );
+	expect( Terms::label( 'word_borg' ) )->toBe( "Word ’n borg" );
 	expect( Terms::label( 'borge_beskrywing' ) )
-		->toBe( "As 'n niewinsgerigte organisasie steun ons op die gulhartigheid van ons borge om hierdie gemeenskap te laat floreer. Dankie dat jy in die krag van woorde glo." );
+		->toBe( "As ’n niewinsgerigte organisasie steun ons op die gulhartigheid van ons borge om hierdie gemeenskap te laat floreer. Dankie dat jy in die krag van woorde glo." );
 } );
 
 /**

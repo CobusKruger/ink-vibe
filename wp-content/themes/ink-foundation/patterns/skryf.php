@@ -82,13 +82,13 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"align":"center","fontSize":"md","textColor":"muted-text","className":"ink-skryf-success__lead"} -->
-		<p class="has-text-align-center has-muted-text-color has-text-color has-md-font-size ink-skryf-success__lead" data-audit-id="skryf-success-lead"><?php printf( /* translators: %s: the bydrae title. */ esc_html__( 'Dankie dat jy “%s” gedeel het. Skryf is \'n gesprek — die gemeenskap groei wanneer skrywers mekaar lees en op mekaar reageer.', 'ink-foundation' ), esc_html( $ink_done_title ) ); ?></p>
+		<p class="has-text-align-center has-muted-text-color has-text-color has-md-font-size ink-skryf-success__lead" data-audit-id="skryf-success-lead"><?php printf( /* translators: %s: the bydrae title. */ esc_html__( 'Dankie dat jy “%s” gedeel het. Skryf is ’n gesprek — die gemeenskap groei wanneer skrywers mekaar lees en op mekaar reageer.', 'ink-foundation' ), esc_html( $ink_done_title ) ); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:buttons {"className":"ink-skryf-success__cta","layout":{"type":"flex","justifyContent":"center"}} -->
 		<div class="wp-block-buttons ink-skryf-success__cta" data-audit-id="skryf-success-cta">
 			<!-- wp:button {"className":"is-style-ink-primary ink-btn--lg"} -->
-			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a class="wp-block-button__link wp-element-button" href="/skryf" data-audit-id="skryf-success-write-another"><?php echo esc_html__( 'Skryf nog \'n stuk', 'ink-foundation' ); ?></a></div>
+			<div class="wp-block-button is-style-ink-primary ink-btn--lg"><a class="wp-block-button__link wp-element-button" href="/skryf" data-audit-id="skryf-success-write-another"><?php echo esc_html__( 'Skryf nog ’n stuk', 'ink-foundation' ); ?></a></div>
 			<!-- /wp:button -->
 
 			<!-- wp:button {"className":"is-style-ink-neutral ink-btn--lg"} -->
@@ -104,11 +104,11 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 	<!-- /wp:html -->
 
 	<!-- wp:heading {"level":2,"className":"ink-heading-h2-sub ink-skryf-success__h2"} -->
-	<h2 class="wp-block-heading ink-heading-h2-sub ink-skryf-success__h2" data-audit-id="skryf-success-h2"><?php echo esc_html__( 'Gee \'n skrywer vandag \'n hupstoot', 'ink-foundation' ); ?></h2>
+	<h2 class="wp-block-heading ink-heading-h2-sub ink-skryf-success__h2" data-audit-id="skryf-success-h2"><?php echo esc_html__( 'Gee ’n skrywer vandag ’n hupstoot', 'ink-foundation' ); ?></h2>
 	<!-- /wp:heading -->
 
 	<!-- wp:paragraph {"className":"ink-skryf-success__text","fontSize":"sm","textColor":"muted-text"} -->
-	<p class="has-muted-text-color has-text-color has-sm-font-size ink-skryf-success__text" data-audit-id="skryf-success-text"><?php echo esc_html__( '\'n Deurdagte opmerking kan iemand se week verander. Begin met een van hierdie.', 'ink-foundation' ); ?></p>
+	<p class="has-muted-text-color has-text-color has-sm-font-size ink-skryf-success__text" data-audit-id="skryf-success-text"><?php echo esc_html__( '’n Deurdagte opmerking kan iemand se week verander. Begin met een van hierdie.', 'ink-foundation' ); ?></p>
 	<!-- /wp:paragraph -->
 
 	<?php
@@ -151,7 +151,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 	<!-- wp:html -->
 	<form class="ink-skryf-form" data-audit-id="skryf-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 		<fieldset class="ink-skryf-types" data-audit-id="skryf-types">
-			<legend class="ink-label" data-audit-id="skryf-types-legend"><?php echo esc_html__( 'Kies \'n tipe', 'ink-foundation' ); ?></legend>
+			<legend class="ink-label" data-audit-id="skryf-types-legend"><?php echo esc_html__( 'Kies ’n tipe', 'ink-foundation' ); ?></legend>
 			<?php
 			$ink_first = true;
 			foreach ( $ink_skryf_types as $ink_type ) :
@@ -236,7 +236,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 
 		<p class="ink-skryf-field" data-audit-id="skryf-title-field">
 			<label class="ink-label" for="ink-skryf-title" data-audit-id="skryf-title-label"><?php echo esc_html__( 'Titel', 'ink-foundation' ); ?></label>
-			<input type="text" class="ink-field" id="ink-skryf-title" name="<?php echo esc_attr( $ink_skryf['field_title'] ); ?>" placeholder="<?php echo esc_attr__( 'Gee jou werk \'n titel...', 'ink-foundation' ); ?>" data-audit-id="skryf-title-input" required />
+			<input type="text" class="ink-field" id="ink-skryf-title" name="<?php echo esc_attr( $ink_skryf['field_title'] ); ?>" placeholder="<?php echo esc_attr__( 'Gee jou werk ’n titel...', 'ink-foundation' ); ?>" data-audit-id="skryf-title-input" required />
 		</p>
 
 		<div class="ink-skryf-field ink-skryf-field--body" data-audit-id="skryf-body-field">
