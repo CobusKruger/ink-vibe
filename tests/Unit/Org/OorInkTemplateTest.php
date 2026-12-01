@@ -12,7 +12,7 @@
  * fails loudly rather than passing the embed and content guards on emptiness.
  *
  * Org-detail guard (Story 17.1, AC #2): the org placeholders are RESOLVED — founding
- * year 2018 is applied, the legal status uses the confirmed generic non-profit framing
+ * year 2016 is applied, the legal status uses the confirmed generic non-profit framing
  * with no legal-registration detail, the `[stigtingsjaar]`/`[regstatus]` markers are
  * gone, and no US "501(c)(3)" wording leaks.
  *
@@ -63,8 +63,8 @@ test( 'the Oor INK page has resolved org details and never US legal wording (Sto
 	expect( $markup )->not->toContain( '[stigtingsjaar]' );
 	expect( $markup )->not->toContain( '[regstatus]' );
 
-	// Founding year 2018 is applied, with the generic non-profit framing.
-	expect( $markup )->toContain( '2018' );
+	// Founding year 2016 is applied, with the generic non-profit framing.
+	expect( $markup )->toContain( '2016' );
 	expect( $markup )->toContain( 'niewinsgerigte gemeenskapsorganisasie' );
 
 	// No legal-registration detail leaks; US nonprofit wording must NEVER appear.

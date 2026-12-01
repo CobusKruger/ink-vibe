@@ -10,8 +10,8 @@
  * server-rendered ink/borg-erkenning block — the sanctioned ink-core seam). No new
  * sponsor logic, no post queries here. All prose is human-authored Afrikaans
  * (ui-copy-translations.md) — never AI-translated. Org details resolved (Story 17.1):
- * founding year = 2018 (provisional per ui-copy-translations.md L33, pending final
- * founder confirmation — a one-line later edit, not a blocker); legal status uses the
+ * founding year = 2016 (confirmed by the owner, 2026-12-01; was provisionally 2018);
+ * legal status uses the
  * confirmed generic non-profit framing with no legal-registration detail and never
  * any US nonprofit legal-status wording (project-context "Org placeholders" rule).
  *
@@ -44,7 +44,7 @@
 		<!-- /wp:paragraph -->
 
 		<!-- wp:paragraph {"fontSize":"md","textColor":"muted-text"} -->
-		<p data-audit-id="oor-ink-hero-sub" class="has-muted-text-color has-text-color has-md-font-size">&#8217;n Tuiste vir skrywers en lesers, wat sinvolle literêre bande smee sedert 2018.</p>
+		<p data-audit-id="oor-ink-hero-sub" class="has-muted-text-color has-text-color has-md-font-size">&#8217;n Tuiste vir skrywers en lesers, wat sinvolle literêre bande smee sedert 2016.</p>
 		<!-- /wp:paragraph -->
 	</div>
 	<!-- /wp:group -->
@@ -60,7 +60,7 @@
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"fontSize":"md"} -->
-		<p data-audit-id="oor-ink-org-text" class="has-md-font-size">INK is &#8217;n niewinsgerigte gemeenskapsorganisasie, gestig in 2018.</p>
+		<p data-audit-id="oor-ink-org-text" class="has-md-font-size">INK is &#8217;n niewinsgerigte gemeenskapsorganisasie, gestig in 2016.</p>
 		<!-- /wp:paragraph -->
 	</div>
 	<!-- /wp:group -->
