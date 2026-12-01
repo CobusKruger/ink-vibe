@@ -454,3 +454,26 @@ test( 'Api::can_submit delegates to the gate', function (): void {
 
 	expect( \Ink\Entitlement\Api::can_submit( 7 ) )->toBeTrue();
 } );
+
+// --- isLapsed() (worklist section 6: expose the expired status) ---
+
+test( 'isLapsed is true for an INK member whose end date has passed, false while still entitled', function (): void {
+	$now   = new \DateTimeImmutable( '2026-06-15 12:00:00', ink_sast() );
+	$past  = ( new \DateTimeImmutable( '2026-05-01 10:00:00', ink_sast() ) )->getTimestamp();
+	$later = ( new \DateTimeImmutable( '2026-12-01 10:00:00', ink_sast() ) )->getTimestamp();
+
+	expect( ink_gate( array( ink_membership( $past, 'expired', array( 101 ) ) ), $now )->isLapsed( 7 ) )->toBeTrue()
+		->and( ink_gate( array( ink_membership( $past, 'active', array( 101 ) ) ), $now )->isLapsed( 7 ) )->toBeTrue()
+		->and( ink_gate( array( ink_membership( $later, 'active', array( 101 ) ) ), $now )->isLapsed( 7 ) )->toBeFalse()
+		->and( ink_gate( array( ink_membership( $past, 'expired', array( 101 ) ), ink_membership( $later, 'active', array( 101 ) ) ), $now )->isLapsed( 7 ) )->toBeFalse();
+} );
+
+test( 'isLapsed is false for a non-member, a revoked membership, a non-INK plan and a logged-out user', function (): void {
+	$now  = new \DateTimeImmutable( '2026-06-15 12:00:00', ink_sast() );
+	$past = ( new \DateTimeImmutable( '2026-05-01 10:00:00', ink_sast() ) )->getTimestamp();
+
+	expect( ink_gate( array(), $now )->isLapsed( 7 ) )->toBeFalse()
+		->and( ink_gate( array( ink_membership( $past, 'cancelled', array( 101 ) ) ), $now )->isLapsed( 7 ) )->toBeFalse()
+		->and( ink_gate( array( ink_membership( $past, 'expired', array( 999 ) ) ), $now )->isLapsed( 7 ) )->toBeFalse()
+		->and( ink_gate( array( ink_membership( $past, 'expired', array( 101 ) ) ), $now )->isLapsed( null ) )->toBeFalse();
+} );

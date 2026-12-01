@@ -318,14 +318,14 @@ final class Approval {
 		if ( self::isRejected( $user_id ) ) {
 			return new \WP_Error(
 				self::ERROR_CODE_REJECTED,
-				__( 'Jou rekening is ongelukkig afgekeur.', 'ink-core' )
+				__( 'Jou profiel is ongelukkig afgekeur.', 'ink-core' )
 			);
 		}
 
 		if ( self::isPending( $user_id ) ) {
 			return new \WP_Error(
 				self::ERROR_CODE,
-				__( 'Jou rekening wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-core' )
+				__( 'Jou profiel wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-core' )
 			);
 		}
 
@@ -468,8 +468,8 @@ final class Approval {
 		Notifications::registerTemplate(
 			new Template(
 				self::APPROVED_TEMPLATE_KEY,
-				__( 'Jou INK rekening is goedgekeur', 'ink-core' ),
-				__( 'Hallo {skrywer}. Jou rekening is goedgekeur. Jy kan nou inteken en begin skryf.', 'ink-core' ),
+				__( 'Jou INK-profiel is goedgekeur', 'ink-core' ),
+				__( 'Hallo {skrywer}. Jou profiel is goedgekeur. Jy kan nou inteken en begin skryf.', 'ink-core' ),
 				false,
 				group: __( 'Rekeninge', 'ink-core' ),
 				label: __( 'Rekening goedgekeur', 'ink-core' )
@@ -479,8 +479,8 @@ final class Approval {
 		Notifications::registerTemplate(
 			new Template(
 				self::REJECTED_TEMPLATE_KEY,
-				__( 'Aangaande jou INK rekeningaansoek', 'ink-core' ),
-				__( 'Hallo {skrywer}. Jou rekeningaansoek is ongelukkig afgekeur.', 'ink-core' ),
+				__( 'Aangaande jou INK-profielaansoek', 'ink-core' ),
+				__( 'Hallo {skrywer}. Jou profielaansoek is ongelukkig afgekeur.', 'ink-core' ),
 				false,
 				group: __( 'Rekeninge', 'ink-core' ),
 				label: __( 'Rekening afgekeur', 'ink-core' )
@@ -588,8 +588,8 @@ final class Approval {
 		$notice = sanitize_key( wp_unslash( $_GET['ink_notice'] ) );
 
 		$messages = array(
-			'approved' => __( 'Jou rekening is goedgekeur.', 'ink-core' ),
-			'rejected' => __( 'Jou rekening is afgekeur.', 'ink-core' ),
+			'approved' => __( 'Jou profiel is goedgekeur.', 'ink-core' ),
+			'rejected' => __( 'Jou profiel is afgekeur.', 'ink-core' ),
 			'error'    => __( 'Iets het foutgegaan.', 'ink-core' ),
 		);
 

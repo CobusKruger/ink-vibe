@@ -260,6 +260,11 @@
       "postTypes": [ "page" ]
     },
     {
+      "name": "page-staak-kennisgewings",
+      "title": "Staak kennisgewings",
+      "postTypes": [ "page" ]
+    },
+    {
       "name": "page-onboarding",
       "title": "Onboarding",
       "postTypes": [ "page" ]

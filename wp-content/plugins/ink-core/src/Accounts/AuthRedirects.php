@@ -43,7 +43,9 @@ class AuthRedirects {
 
 	public const LOGIN_URL_PATH    = '/teken-in/';
 	public const REGISTER_URL_PATH = '/registreer/';
-	public const LOST_URL_PATH     = '/wagwoord-herstel/';
+	public const LOST_URL_PATH     = '/herstel-wagwoord/';
+	public const LOST_LEGACY_PATH  = 'wagwoord-herstel';
+	public const PROFILE_SLUG      = 'my-profiel';
 
 	public const LOGIN_NOTICE_ARG    = 'meld_aan';
 	public const REGISTER_NOTICE_ARG = 'registreer';
@@ -53,6 +55,11 @@ class AuthRedirects {
 	public const NOTICE_COMPLETE = 'voltooi';
 	public const NOTICE_PENDING  = 'wag';
 	public const NOTICE_REJECTED = 'afgekeur';
+	public const NOTICE_LOGGED_OUT   = 'uit';
+	public const NOTICE_NEW_PASSWORD = 'nuut';
+	public const NOTICE_INVALID_KEY  = 'ongeldig';
+	public const STEP_ARG            = 'stap';
+	public const STEP_NEW_PASSWORD   = 'nuut';
 
 	/**
 	 * Register the redirect hooks. Invoked from {@see Module::register()}.
@@ -69,6 +76,222 @@ class AuthRedirects {
 		// publishes ("Page not found"). See {@see registrationUrl()}.
 		add_filter( 'register_url', array( $this, 'registrationUrl' ), 20 );
 		add_filter( 'gettext', array( $this, 'signInLabel' ), 10, 3 );
+
+		// Section 6: the core wp-login.php screens are replaced by INK pages. Each GET
+		// is forwarded; POSTs still reach core (auth is used, never reimplemented).
+		add_action( 'login_form_login', array( $this, 'forwardLogin' ), 1 );
+		add_action( 'login_form_lostpassword', array( $this, 'forwardLostPassword' ), 1 );
+		add_action( 'login_form_retrievepassword', array( $this, 'forwardLostPassword' ), 1 );
+		add_action( 'login_form_register', array( $this, 'forwardRegister' ), 0 );
+		add_action( 'login_form_rp', array( $this, 'resetPassword' ), 1 );
+		add_action( 'login_form_resetpass', array( $this, 'resetPassword' ), 1 );
+		add_filter( 'login_display_language_dropdown', '__return_false' );
+
+		// The old /wagwoord-herstel/ address and the signed-out My profiel.
+		add_action( 'template_redirect', array( $this, 'redirectLegacyLost' ), 1 );
+		add_action( 'template_redirect', array( $this, 'guardProfile' ), 1 );
+	}
+
+	/**
+	 * Whether the current request is a GET (or HEAD).
+	 */
+	private function isGet(): bool {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] )
+			? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) )
+			: 'GET';
+
+		return 'GET' === $method || 'HEAD' === $method;
+	}
+
+	/**
+	 * One scalar GET value, sanitised; empty when absent.
+	 *
+	 * @param string $key The query arg.
+	 */
+	private function query( string $key ): string {
+		return isset( $_GET[ $key ] ) && is_scalar( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( (string) $_GET[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing only, nothing is written.
+	}
+
+	/**
+	 * Where a GET on `wp-login.php` (the default login action, incl. the
+	 * `checkemail=`, `loggedout=` and `password=changed` screens) belongs. Pure.
+	 *
+	 * @param array<string, string> $q The relevant query args.
+	 * @return string The INK URL path + query (relative to home).
+	 */
+	public static function loginTarget( array $q ): string {
+		$check = $q['checkemail'] ?? '';
+
+		if ( 'confirm' === $check ) {
+			return self::LOST_URL_PATH . '?' . self::LOST_NOTICE_ARG . '=gestuur';
+		}
+
+		if ( 'registered' === $check ) {
+			return self::REGISTER_URL_PATH . '?' . self::REGISTER_NOTICE_ARG . '=' . self::NOTICE_COMPLETE;
+		}
+
+		if ( ! empty( $q['loggedout'] ) ) {
+			return self::LOGIN_URL_PATH . '?' . self::LOGIN_NOTICE_ARG . '=' . self::NOTICE_LOGGED_OUT;
+		}
+
+		if ( 'changed' === ( $q['password'] ?? '' ) ) {
+			return self::LOGIN_URL_PATH . '?' . self::LOGIN_NOTICE_ARG . '=' . self::NOTICE_NEW_PASSWORD;
+		}
+
+		return self::LOGIN_URL_PATH;
+	}
+
+	/**
+	 * Forward `wp-login.php` (login action, GET) to the INK Meld aan page or one of its states.
+	 */
+	public function forwardLogin(): void {
+		if ( ! $this->isGet() || '' !== $this->query( 'interim-login' ) ) {
+			return;
+		}
+
+		$target = self::loginTarget(
+			array(
+				'checkemail' => $this->query( 'checkemail' ),
+				'loggedout'  => $this->query( 'loggedout' ),
+				'password'   => $this->query( 'password' ),
+			)
+		);
+		$url    = home_url( $target );
+
+		$redirect_to = $this->query( 'redirect_to' );
+		if ( '' !== $redirect_to && self::LOGIN_URL_PATH === $target ) {
+			$url = add_query_arg( 'redirect_to', rawurlencode( $redirect_to ), $url );
+		}
+
+		$this->redirect( $url );
+	}
+
+	/**
+	 * Forward the core lost-password screen (GET) to Herstel wagwoord; an invalid or
+	 * expired reset link (`error=invalidkey|expiredkey`) lands on its own state.
+	 */
+	public function forwardLostPassword(): void {
+		if ( ! $this->isGet() ) {
+			return;
+		}
+
+		$error = $this->query( 'error' );
+		$url   = home_url( self::LOST_URL_PATH );
+
+		if ( 'invalidkey' === $error || 'expiredkey' === $error ) {
+			$url = add_query_arg( self::LOST_NOTICE_ARG, self::NOTICE_INVALID_KEY, $url );
+		}
+
+		$this->redirect( $url );
+	}
+
+	/**
+	 * Forward the core register screen (GET) to Registreer. A POST is handled by
+	 * {@see registerSubmission()}.
+	 */
+	public function forwardRegister(): void {
+		if ( $this->isGet() ) {
+			$this->redirect( home_url( self::REGISTER_URL_PATH ) );
+		}
+	}
+
+	/**
+	 * Set-new-password (`wp-login.php?action=rp`) as a state of Herstel wagwoord.
+	 *
+	 * The mailed link (`key` + `login`) is left to core, which stores the key in its
+	 * cookie and redirects back without it. The key-less GET is then sent to
+	 * `/herstel-wagwoord/?stap=nuut`; a POST is validated here with core's own
+	 * `check_password_reset_key()` / `reset_password()` and lands on Meld aan.
+	 */
+	public function resetPassword(): void {
+		$cookie  = 'wp-resetpass-' . COOKIEHASH;
+		$invalid = add_query_arg( self::LOST_NOTICE_ARG, self::NOTICE_INVALID_KEY, home_url( self::LOST_URL_PATH ) );
+		$back    = add_query_arg( self::STEP_ARG, self::STEP_NEW_PASSWORD, home_url( self::LOST_URL_PATH ) );
+
+		if ( $this->isGet() && '' !== $this->query( 'key' ) && '' !== $this->query( 'login' ) ) {
+			return; // Core stores the key cookie and redirects back here.
+		}
+
+		$user = $this->userFromResetCookie( $cookie );
+
+		if ( ! $user instanceof \WP_User ) {
+			$this->redirect( $invalid );
+			return;
+		}
+
+		if ( $this->isGet() ) {
+			$this->redirect( $back );
+			return;
+		}
+
+		$pass1 = isset( $_POST['pass1'] ) && is_string( $_POST['pass1'] ) ? wp_unslash( $_POST['pass1'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the signed reset-key cookie authorises this; passwords must not be altered.
+		$pass2 = isset( $_POST['pass2'] ) && is_string( $_POST['pass2'] ) ? wp_unslash( $_POST['pass2'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- as above.
+
+		if ( '' === $pass1 || $pass1 !== $pass2 ) {
+			$this->redirect( add_query_arg( 'fout', '' === $pass1 ? 'leeg' : 'verskil', $back ) );
+			return;
+		}
+
+		$errors = new WP_Error();
+		do_action( 'validate_password_reset', $errors, $user );
+
+		if ( $errors->has_errors() ) {
+			$this->redirect( add_query_arg( 'fout', 'swak', $back ) );
+			return;
+		}
+
+		reset_password( $user, $pass1 );
+		setcookie( $cookie, ' ', time() - YEAR_IN_SECONDS, '/', COOKIE_DOMAIN, is_ssl(), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- mirrors core's own cookie removal.
+
+		$this->redirect( add_query_arg( self::LOGIN_NOTICE_ARG, self::NOTICE_NEW_PASSWORD, home_url( self::LOGIN_URL_PATH ) ) );
+	}
+
+	/**
+	 * The user a valid reset-key cookie belongs to, else null.
+	 *
+	 * @param string $cookie The cookie name.
+	 */
+	private function userFromResetCookie( string $cookie ): ?\WP_User {
+		$value = isset( $_COOKIE[ $cookie ] ) && is_string( $_COOKIE[ $cookie ] ) ? wp_unslash( $_COOKIE[ $cookie ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- split and checked by core below.
+
+		if ( '' === $value || false === strpos( $value, ':' ) ) {
+			return null;
+		}
+
+		list( $login, $key ) = explode( ':', $value, 2 );
+		$user                = check_password_reset_key( $key, $login );
+
+		return $user instanceof \WP_User ? $user : null;
+	}
+
+	/**
+	 * `/wagwoord-herstel/` (the old address) redirects permanently to `/herstel-wagwoord/`.
+	 */
+	public function redirectLegacyLost(): void {
+		$path = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
+			? (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH )
+			: '';
+
+		if ( self::LOST_LEGACY_PATH !== trim( $path, '/' ) ) {
+			return;
+		}
+
+		$query = isset( $_SERVER['QUERY_STRING'] ) && is_string( $_SERVER['QUERY_STRING'] ) ? (string) $_SERVER['QUERY_STRING'] : '';
+
+		wp_safe_redirect( home_url( self::LOST_URL_PATH ) . ( '' !== $query ? '?' . $query : '' ), 301 );
+		$this->halt();
+	}
+
+	/**
+	 * A signed-out visitor cannot be on "my" profile: send them to Meld aan, and back
+	 * to My profiel once signed in.
+	 */
+	public function guardProfile(): void {
+		if ( ! function_exists( 'is_page' ) || ! is_page( self::PROFILE_SLUG ) || is_user_logged_in() ) {
+			return;
+		}
+
+		$this->redirect( add_query_arg( 'redirect_to', rawurlencode( home_url( '/' . self::PROFILE_SLUG . '/' ) ), home_url( self::LOGIN_URL_PATH ) ) );
 	}
 
 	/**
@@ -168,8 +391,12 @@ class AuthRedirects {
 			return;
 		}
 
+		// No account-existence leak: an unknown profile gets the very same screen as a
+		// known one ("as daar 'n profiel bestaan ..."). Only a genuinely empty field is an error.
+		$unknown = in_array( $errors->get_error_code(), array( 'invalid_email', 'invalidcombo' ), true );
+
 		$this->redirect(
-			add_query_arg( self::LOST_NOTICE_ARG, self::NOTICE_FAILED, home_url( self::LOST_URL_PATH ) )
+			add_query_arg( self::LOST_NOTICE_ARG, $unknown ? 'gestuur' : self::NOTICE_FAILED, home_url( self::LOST_URL_PATH ) )
 		);
 	}
 

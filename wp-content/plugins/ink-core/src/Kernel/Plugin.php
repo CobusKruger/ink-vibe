@@ -112,6 +112,9 @@ final class Plugin {
 		// theme links to these slugs, so they cannot belong to a feature module.
 		SystemPages::register();
 
+		// Automatic archive URLs are not pages: they redirect (worklist section 8).
+		ArchiveRedirects::register();
+
 		// Reserved seam: dispatch each registered module's bootstrap on `init`.
 		// No modules are registered at 1.7, so this is a no-op until later epics.
 		add_action( 'init', $this->registerModules( ... ) );

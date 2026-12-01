@@ -89,8 +89,8 @@
       "note": "INK splits sign-in and registration; Lovable tabs them in one page."
     },
     {
-      "row": "10", "page": "wagwoord-herstel", "treatment": "A",
-      "ink": "https://nuwe-ink.local/wagwoord-herstel/",
+      "row": "10", "page": "herstel-wagwoord", "treatment": "A",
+      "ink": "https://nuwe-ink.local/herstel-wagwoord/",
       "lovable": "http://localhost:4173/forgot-password"
     },
     {

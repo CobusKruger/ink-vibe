@@ -175,6 +175,48 @@ class SubmissionGate {
 	}
 
 	/**
+	 * Whether the user is a LAPSED member: has an INK lidmaatskap whose end date has passed
+	 * (or that WooCommerce flagged `expired`), and no INK membership that is still entitled.
+	 *
+	 * Lets the Lidmaatskap pages tell a lapsed member from a non-member (LidmaatskapVerval).
+	 * Same end-date authority as {@see canSubmit()}; an administratively revoked membership
+	 * (cancelled, paused ...) is not "lapsed". Fail-safe false.
+	 *
+	 * @param int|\WP_User|null $user The user id, WP_User, or null/logged-out.
+	 * @return bool True for a lapsed member.
+	 */
+	public function isLapsed( int|\WP_User|null $user ): bool {
+		$user_id = $this->resolveUserId( $user );
+
+		if ( $user_id <= 0 || ! $this->isMembershipsAvailable() ) {
+			return false;
+		}
+
+		$ink_product_ids = $this->inkProductIds();
+
+		if ( array() === $ink_product_ids ) {
+			return false;
+		}
+
+		$now    = $this->now();
+		$lapsed = false;
+
+		foreach ( $this->userMemberships( $user_id ) as $membership ) {
+			if ( ! $this->isInkMembership( $membership, $ink_product_ids ) || $this->isAdministrativelyRevoked( $membership ) ) {
+				continue;
+			}
+
+			if ( $this->isWithinWindow( $membership, $now ) ) {
+				return false; // Still entitled: not lapsed.
+			}
+
+			$lapsed = true;
+		}
+
+		return $lapsed;
+	}
+
+	/**
 	 * Whether the membership is in an administrative-revocation status (always deny).
 	 *
 	 * STATUS governs ONLY administrative / lifecycle revocation (AC-3 suspension &

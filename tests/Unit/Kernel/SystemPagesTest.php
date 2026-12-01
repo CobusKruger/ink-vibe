@@ -258,3 +258,10 @@ test( 'keepSlug ignores new posts and unflagged Pages', function (): void {
 	expect( SystemPages::keepSlug( $in, array( 'ID' => 0 ) ) )->toBe( $in )
 		->and( SystemPages::keepSlug( $in, array( 'ID' => 9 ) ) )->toBe( $in );
 } );
+
+test( 'Herstel wagwoord and Staak kennisgewings are system Pages, and the old lost-password slug is a rename', function (): void {
+	expect( SystemPages::PAGES )->toHaveKey( 'herstel-wagwoord' )
+		->and( SystemPages::PAGES )->toHaveKey( 'staak-kennisgewings' )
+		->and( SystemPages::PAGES )->not->toHaveKey( 'wagwoord-herstel' )
+		->and( SystemPages::RENAMED )->toBe( array( 'wagwoord-herstel' => 'herstel-wagwoord' ) );
+} );

@@ -50,7 +50,8 @@ final class SystemPages {
 	 */
 	public const PAGES = array(
 		'teken-in'         => 'Meld aan',
-		'wagwoord-herstel' => 'Wagwoord herstel',
+		'herstel-wagwoord' => 'Herstel wagwoord',
+		'staak-kennisgewings' => 'Staak kennisgewings',
 		'skryf'            => 'Skryf',
 		'ontdek'           => 'Ontdek',
 		'gemeenskap'       => 'Gemeenskap',
@@ -61,6 +62,16 @@ final class SystemPages {
 		'kontak'           => 'Kontak',
 		'ledegids'         => 'Ledegids',
 		'kompetisies'      => 'Kompetisies',
+	);
+
+	/**
+	 * Pages that moved: old slug to new slug. {@see self::ensure()} renames the existing Page
+	 * (keeping its id), so the old address can redirect to the new one.
+	 *
+	 * @var array<string, string>
+	 */
+	public const RENAMED = array(
+		'wagwoord-herstel' => 'herstel-wagwoord',
 	);
 
 	/**
@@ -239,6 +250,24 @@ final class SystemPages {
 			'repaired' => array(),
 			'failed'   => array(),
 		);
+
+		foreach ( self::RENAMED as $old => $new ) {
+			$legacy = get_page_by_path( $old, OBJECT, 'page' );
+
+			if ( null !== $legacy && null === get_page_by_path( $new, OBJECT, 'page' ) ) {
+				// Written directly: the slug guard would undo a wp_update_post() rename.
+				global $wpdb;
+				$wpdb->update(
+					$wpdb->posts,
+					array(
+						'post_name'  => $new,
+						'post_title' => self::PAGES[ $new ] ?? $legacy->post_title,
+					),
+					array( 'ID' => (int) $legacy->ID )
+				);
+				clean_post_cache( (int) $legacy->ID );
+			}
+		}
 
 		foreach ( self::PAGES as $slug => $title ) {
 			$page = get_page_by_path( $slug, OBJECT, 'page' );

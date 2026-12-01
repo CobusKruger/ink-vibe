@@ -195,6 +195,8 @@ final class Terms {
 			'eksterne_kompetisie_plural'    => __( 'Eksterne Kompetisies', 'ink-core' ),
 			'borg'                          => __( 'Borg', 'ink-core' ),
 			'borg_plural'                   => __( 'Borge', 'ink-core' ),
+			'kennisgewing'                  => __( 'Kennisgewing', 'ink-core' ),
+			'kennisgewing_plural'           => __( 'Kennisgewings', 'ink-core' ),
 			// Story 14.3/14.4: the sponsor-strip eyebrow + recognition-section title
 			// (glossary line 171 "Die borgskapsblad → Ons borge"; ui-copy line 103).
 			'borge_blad_titel'              => __( 'Ons borge', 'ink-core' ),

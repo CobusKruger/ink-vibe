@@ -122,17 +122,79 @@ test( 'releaseWpSignup unhooks BuddyPress\'s wp-signup redirect from bp_init', f
 
 // --- lostPasswordFailed() ---
 
-test( 'lostPasswordFailed redirects to wagwoord-herstel with the failed notice when there are real errors', function (): void {
+test( 'lostPasswordFailed shows an unknown profile the SAME screen as a known one (no account-existence leak)', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/wagwoord-herstel/?wagwoord=fout' );
-
-	$errors = new WP_Error( 'invalid_email', 'Unknown email address.' );
+		->with( 'https://ink.test/herstel-wagwoord/?wagwoord=gestuur' );
 
 	$sut = ink_auth_redirects_testable();
-	$sut->lostPasswordFailed( $errors );
+	$sut->lostPasswordFailed( new WP_Error( 'invalid_email', 'Unknown email address.' ) );
 
 	expect( $sut->halted )->toBeTrue();
+} );
+
+test( 'lostPasswordFailed keeps the failed notice for an empty field', function (): void {
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/herstel-wagwoord/?wagwoord=fout' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->lostPasswordFailed( new WP_Error( 'empty_username', 'Enter a username or email address.' ) );
+} );
+
+test( 'loginTarget maps each core wp-login.php screen to an INK page or state', function (): void {
+	expect( AuthRedirects::loginTarget( array() ) )->toBe( '/teken-in/' )
+		->and( AuthRedirects::loginTarget( array( 'checkemail' => 'confirm' ) ) )->toBe( '/herstel-wagwoord/?wagwoord=gestuur' )
+		->and( AuthRedirects::loginTarget( array( 'checkemail' => 'registered' ) ) )->toBe( '/registreer/?registreer=voltooi' )
+		->and( AuthRedirects::loginTarget( array( 'loggedout' => 'true' ) ) )->toBe( '/teken-in/?meld_aan=uit' )
+		->and( AuthRedirects::loginTarget( array( 'password' => 'changed' ) ) )->toBe( '/teken-in/?meld_aan=nuut' );
+} );
+
+test( 'the lost-password address is /herstel-wagwoord/ and the old one is kept as the legacy path', function (): void {
+	expect( AuthRedirects::LOST_URL_PATH )->toBe( '/herstel-wagwoord/' )
+		->and( AuthRedirects::LOST_LEGACY_PATH )->toBe( 'wagwoord-herstel' );
+} );
+
+test( 'forwardLostPassword sends a dead reset link to the ongeldig state', function (): void {
+	$_SERVER['REQUEST_METHOD'] = 'GET';
+	$_GET['error']             = 'expiredkey';
+
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/herstel-wagwoord/?wagwoord=ongeldig' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->forwardLostPassword();
+
+	expect( $sut->halted )->toBeTrue();
+	unset( $_GET['error'] );
+} );
+
+test( 'forwardRegister and forwardLogin leave a POST to core', function (): void {
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+
+	Functions\expect( 'wp_safe_redirect' )->never();
+
+	$sut = ink_auth_redirects_testable();
+	$sut->forwardRegister();
+	$sut->forwardLogin();
+
+	expect( $sut->halted )->toBeFalse();
+} );
+
+test( 'forwardLogin sends a GET on wp-login.php to Meld aan, keeping redirect_to', function (): void {
+	$_SERVER['REQUEST_METHOD'] = 'GET';
+	$_GET['redirect_to']       = 'https://ink.test/my-profiel/';
+
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/teken-in/?redirect_to=' . rawurlencode( 'https://ink.test/my-profiel/' ) );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->forwardLogin();
+
+	expect( $sut->halted )->toBeTrue();
+	unset( $_GET['redirect_to'] );
 } );
 
 test( 'lostPasswordFailed is a no-op (no redirect) when the WP_Error carries no actual errors', function (): void {

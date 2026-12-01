@@ -114,11 +114,11 @@ final class Registration {
 				// Subject — glossary-only, sentence case.
 				__( 'Welkom by INK', 'ink-core' ),
 				// Body — human-authored Afrikaans; send toggle stays OFF until staff enable sending.
-				__( 'Hallo {skrywer}, en welkom by INK! Jou rekening is pas geskep.', 'ink-core' ),
+				__( 'Hallo {skrywer}, en welkom by INK! Jou profiel is pas geskep.', 'ink-core' ),
 				// Send toggle OFF by default — copy is ready; enable deliberately to start sending.
 				false,
 				group: __( 'Rekeninge', 'ink-core' ),
-				label: __( 'Welkom (nuwe rekening)', 'ink-core' )
+				label: __( 'Welkom (nuwe profiel)', 'ink-core' )
 			)
 		);
 	}
@@ -134,7 +134,7 @@ final class Registration {
 	 * @return string The Afrikaans-source subject.
 	 */
 	public function passwordResetTitle( string $title ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- the WP-core English subject is intentionally replaced wholesale.
-		return __( 'Wagwoord-herstel vir jou INK-rekening', 'ink-core' );
+		return __( 'Wagwoord-herstel vir jou INK-profiel', 'ink-core' );
 	}
 
 	/**
@@ -151,7 +151,7 @@ final class Registration {
 	public function passwordResetMessage( string $message ): string {
 		$reset_url = $this->extractResetUrl( $message );
 
-		$body  = __( 'Iemand het gevra om die wagwoord vir jou INK-rekening te herstel.', 'ink-core' ) . "\r\n\r\n";
+		$body  = __( 'Iemand het gevra om die wagwoord vir jou INK-profiel te herstel.', 'ink-core' ) . "\r\n\r\n";
 		$body .= __( 'As dit nie jy was nie, ignoreer hierdie e-pos.', 'ink-core' ) . "\r\n\r\n";
 		$body .= __( 'Om jou wagwoord te herstel, gaan na hierdie skakel:', 'ink-core' ) . "\r\n";
 		$body .= $reset_url;

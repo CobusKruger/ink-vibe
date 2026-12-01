@@ -182,6 +182,19 @@ final class Api {
 	}
 
 	/**
+	 * Whether the user is a lapsed member (had an INK lidmaatskap that has now expired).
+	 *
+	 * The Lidmaatskap pages use it to tell a lapsed member from a non-member. Delegates to
+	 * {@see SubmissionGate::isLapsed()}.
+	 *
+	 * @param int|\WP_User|null $user The user id, WP_User, or null/logged-out.
+	 * @return bool True for a lapsed member; false otherwise (fail-safe).
+	 */
+	public static function is_expired( int|\WP_User|null $user ): bool {
+		return self::gate()->isLapsed( $user );
+	}
+
+	/**
 	 * The presentation-ready rows for the Lidmaatskap page (Story 4.4, FR-7).
 	 *
 	 * The single cross-module surface the theme's `ink_foundation_membership_plans()`

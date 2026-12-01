@@ -59,10 +59,13 @@
 			'fout'     => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
 			'wag'      => __( 'Jou profiel wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
 			'afgekeur' => __( 'Jou profiel is ongelukkig afgekeur.', 'ink-foundation' ),
+			'uit'      => __( 'Jy is uitgeteken.', 'ink-foundation' ),
+			'nuut'     => __( 'Jou wagwoord is verander. Meld nou aan.', 'ink-foundation' ),
 		);
 		if ( isset( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ) ) :
+			$ink_meld_aan_ok = in_array( $ink_meld_aan, array( 'uit', 'nuut' ), true );
 			?>
-			<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ); ?></p>
+			<p data-audit-id="auth-notice" class="ink-notice <?php echo $ink_meld_aan_ok ? 'ink-notice--ok' : 'ink-notice--fout'; ?>" role="<?php echo $ink_meld_aan_ok ? 'status' : 'alert'; ?>"><?php echo esc_html( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ); ?></p>
 		<?php endif; ?>
 		<form data-audit-id="auth-form" name="loginform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
 			<p data-audit-id="auth-email-field" class="ink-auth-field">
@@ -72,7 +75,7 @@
 			<p data-audit-id="auth-password-field" class="ink-auth-field">
 				<span data-audit-id="auth-password-row" class="ink-auth-field__row">
 					<label data-audit-id="auth-password-label" class="ink-label" for="user_pass"><?php echo esc_html__( 'Wagwoord', 'ink-foundation' ); ?></label>
-					<a data-audit-id="auth-forgot-link" class="ink-link has-xs-font-size" href="<?php echo esc_url( home_url( '/wagwoord-herstel' ) ); ?>"><?php echo esc_html__( 'Wagwoord vergeet?', 'ink-foundation' ); ?></a>
+					<a data-audit-id="auth-forgot-link" class="ink-link has-xs-font-size" href="<?php echo esc_url( home_url( '/herstel-wagwoord/' ) ); ?>"><?php echo esc_html__( 'Wagwoord vergeet?', 'ink-foundation' ); ?></a>
 				</span>
 				<input data-audit-id="auth-password-input" type="password" class="ink-field" name="pwd" id="user_pass" autocomplete="current-password" required="required" />
 			</p>
@@ -110,7 +113,7 @@
 			if ( '' === $ink_privacy_url ) {
 				$ink_privacy_url = home_url( '/privaatheidsbeleid' );
 			}
-			echo esc_html__( 'As jy \'n sosiale media-rekening gebruik, sien INK jou basiese besonderhede.', 'ink-foundation' );
+			echo esc_html__( 'As jy ’n sosiale media-profiel gebruik, sien INK jou basiese besonderhede.', 'ink-foundation' );
 			printf(
 				' <a href="%1$s">%2$s</a>',
 				esc_url( $ink_privacy_url ),

@@ -29,6 +29,15 @@ final class Preferences {
 	public const QUERY_UNSUB = 'ink_unsub';
 
 	/**
+	 * The Staak kennisgewings page (system page `staak-kennisgewings`) and its state args.
+	 */
+	public const PAGE_PATH         = '/staak-kennisgewings/';
+	public const PAGE_STATUS_ARG   = 'status';
+	public const PAGE_CATEGORY_ARG = 'kategorie';
+	public const STATUS_DONE       = 'klaar';
+	public const STATUS_INVALID    = 'ongeldig';
+
+	/**
 	 * Wire the profile-form handler and the unsubscribe-link handler.
 	 *
 	 * @param TemplateStore $store Source of the opt-out categories.
@@ -41,6 +50,20 @@ final class Preferences {
 	public function register(): void {
 		add_action( 'admin_post_' . self::ACTION_SAVE, array( $this, 'handleSave' ) );
 		add_action( 'wp_loaded', array( $this, 'handleUnsubscribe' ) );
+		add_filter( 'ink_unsubscribe_category_label', array( $this, 'categoryLabel' ), 10, 2 );
+	}
+
+	/**
+	 * The label of a social category, for the Kennisgewings gestaak page. Empty for an unknown slug.
+	 *
+	 * @param string $label    The label so far.
+	 * @param string $category The category slug.
+	 */
+	public function categoryLabel( $label, $category ): string {
+		unset( $label );
+		$categories = $this->store->socialCategories();
+
+		return is_string( $category ) && isset( $categories[ $category ] ) ? $categories[ $category ] : '';
 	}
 
 	/**
@@ -194,21 +217,37 @@ final class Preferences {
 		$categories = $this->store->socialCategories();
 
 		if ( $user_id <= 0 || ! isset( $categories[ $category ] ) || ! hash_equals( self::token( $user_id, $category ), $token ) ) {
-			wp_die( esc_html__( 'Hierdie skakel is nie geldig nie.', 'ink-core' ), '', array( 'response' => 400 ) );
+			$this->finishUnsubscribe( self::STATUS_INVALID, '' );
+			return;
 		}
 
 		self::save( $user_id, array_merge( self::optOuts( $user_id ), array( $category ) ) );
 
-		wp_die(
-			esc_html(
-				sprintf(
-					/* translators: %s: category label. */
-					__( 'Klaar. Jy sal nie meer e-posse kry oor: %s nie. Jy kan dit enige tyd weer aanskakel op My Profiel.', 'ink-core' ),
-					$categories[ $category ]
-				)
-			),
-			esc_html__( 'Uitgeskryf', 'ink-core' ),
-			array( 'response' => 200 )
-		);
+		$this->finishUnsubscribe( self::STATUS_DONE, $category );
+	}
+
+	/**
+	 * Land on the INK "Kennisgewings gestaak" page (a card with one button) in its
+	 * success or invalid-link state. Seam: tests override {@see halt()}.
+	 *
+	 * @param string $status   {@see STATUS_DONE} or {@see STATUS_INVALID}.
+	 * @param string $category The category slug (success only).
+	 */
+	protected function finishUnsubscribe( string $status, string $category ): void {
+		$args = array( self::PAGE_STATUS_ARG => $status );
+
+		if ( '' !== $category ) {
+			$args[ self::PAGE_CATEGORY_ARG ] = $category;
+		}
+
+		wp_safe_redirect( add_query_arg( $args, home_url( self::PAGE_PATH ) ) );
+		$this->halt();
+	}
+
+	/**
+	 * End the request after a redirect.
+	 */
+	protected function halt(): void {
+		exit;
 	}
 }

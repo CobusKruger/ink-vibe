@@ -240,6 +240,11 @@ final class Search {
 			$value = filter_input( INPUT_GET, self::QUERY_VAR );
 		}
 
+		// WordPress's own `?s=` is read too, so a /?s= link can pass its terms through unchanged.
+		if ( '' === $value || null === $value || false === $value ) {
+			$value = filter_input( INPUT_GET, 's' );
+		}
+
 		return ( is_string( $value ) && '' !== $value ) ? sanitize_text_field( $value ) : '';
 	}
 

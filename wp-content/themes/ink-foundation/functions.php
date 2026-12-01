@@ -281,6 +281,23 @@ function ink_foundation_enqueue_kontak_assets(): void {
 add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_kontak_assets' );
 
 /**
+ * The notice page's layout (single `kennisgewing`): the hero lede, the body and list grid.
+ */
+function ink_foundation_enqueue_kennisgewing_assets(): void {
+	if ( ! function_exists( 'is_singular' ) || ! is_singular( 'kennisgewing' ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'ink-foundation-kennisgewing',
+		get_theme_file_uri( 'assets/css/kennisgewing.css' ),
+		array(),
+		(string) wp_get_theme()->get( 'Version' )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_kennisgewing_assets' );
+
+/**
  * InkPols layout and text: the archive, the single, and the home section, which shares the
  * current-issue renderer (`04-inkpols` §7). The year chips' script: the archive only.
  */
@@ -333,7 +350,7 @@ function ink_foundation_enqueue_uitdagings_assets(): void {
 add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_uitdagings_assets' );
 
 /**
- * Enqueue the Auth (teken-in / registreer / wagwoord-herstel) stylesheet on
+ * Enqueue the Auth (teken-in / registreer / herstel-wagwoord) stylesheet on
  * those three pages only (Theme-Fidelity re-audit, page 16 — the last page).
  *
  * `auth.css` carries the three forms' shared presentation (field/label/hint/
@@ -347,7 +364,7 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_uitdagings_assets' );
  * session).
  */
 function ink_foundation_enqueue_auth_assets(): void {
-	if ( ! function_exists( 'is_page' ) || ! is_page( array( 'teken-in', 'registreer', 'wagwoord-herstel' ) ) ) {
+	if ( ! function_exists( 'is_page' ) || ! is_page( array( 'teken-in', 'registreer', 'herstel-wagwoord', 'staak-kennisgewings' ) ) ) {
 		return;
 	}
 
@@ -2385,3 +2402,36 @@ if ( ! function_exists( 'ink_foundation_icon' ) ) {
 		return $open . $paths . '</svg>';
 	}
 }
+
+/**
+ * Share image (Open Graph + Twitter card) on a reading page: the bydrae's main image, else the
+ * site default (the site icon, the only site-wide raster INK has; none is emitted without one).
+ * Worklist section 5.
+ */
+function ink_foundation_share_image_meta(): void {
+	if ( ! is_singular( array( 'gedig', 'storie', 'artikel' ) ) ) {
+		return;
+	}
+
+	$url = '';
+	$id  = (int) get_post_thumbnail_id( (int) get_queried_object_id() );
+
+	if ( $id > 0 ) {
+		$src = wp_get_attachment_image_src( $id, 'full' );
+		$url = is_array( $src ) ? (string) $src[0] : '';
+	}
+
+	if ( '' === $url && function_exists( 'get_site_icon_url' ) ) {
+		$url = (string) get_site_icon_url( 512 );
+	}
+
+	if ( '' === $url ) {
+		return;
+	}
+
+	printf(
+		'<meta property="og:image" content="%1$s" />' . "\n" . '<meta name="twitter:card" content="summary_large_image" />' . "\n" . '<meta name="twitter:image" content="%1$s" />' . "\n",
+		esc_url( $url )
+	);
+}
+add_action( 'wp_head', 'ink_foundation_share_image_meta', 5 );
