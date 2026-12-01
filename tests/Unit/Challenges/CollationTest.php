@@ -23,6 +23,7 @@ use Brain\Monkey\Functions;
 beforeEach( function (): void {
 	Monkey\setUp();
 	Functions\when( '__' )->returnArg( 1 );
+	Functions\when( 'wp_strip_all_tags' )->alias( static fn ( $s ): string => trim( strip_tags( (string) $s ) ) );
 } );
 
 afterEach( function (): void {

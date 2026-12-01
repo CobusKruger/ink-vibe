@@ -61,7 +61,7 @@ function history_wins( int $user, int $n ): array {
 	$rows = array();
 
 	for ( $i = 0; $i < $n; $i++ ) {
-		$rows[] = history_win( 100 + $i, gmdate( 'Y-m-d H:i:s', strtotime( '2019-01-05 09:00:00 +' . $i . ' months' ) ), $user );
+		$rows[] = history_win( 100 + $i, gmdate( 'Y-m-d H:i:s', strtotime( '2019-01-05 09:00:00 UTC +' . $i . ' months' ) ), $user );
 	}
 
 	return $rows;

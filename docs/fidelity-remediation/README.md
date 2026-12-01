@@ -479,7 +479,7 @@ under existing kinds:
 
 They drop the ink-core block-root `<section>`s (`ink-borg-erkenning`, `ink-uitdagings`).
 
-Added during rows 10/11 (`wagwoord-herstel`, `wagwoord-terugstel`,
+Added during rows 10/11 (`herstel-wagwoord`, `wagwoord-terugstel`,
 `findings/10-wagwoord-herstel-primitives.md`):
 
 ```

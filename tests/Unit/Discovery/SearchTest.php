@@ -34,6 +34,8 @@ function ink_search_render_stubs(): void {
 	Functions\when( 'esc_html' )->returnArg( 1 );
 	Functions\when( 'esc_attr' )->returnArg( 1 );
 	Functions\when( 'esc_url' )->returnArg( 1 );
+	// Pinned so a function defined by an earlier test file cannot leak in (no queried page: form has no action).
+	Functions\when( 'get_queried_object_id' )->justReturn( 0 );
 }
 
 /**

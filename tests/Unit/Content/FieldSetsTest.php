@@ -54,6 +54,9 @@ function ink_capture_registered_fields(): array {
 beforeEach( function (): void {
 	Monkey\setUp();
 	Functions\when( '__' )->returnArg( 1 );
+	// The uitdaging field set renders an Opleiding pick-list (get_posts); an empty list is enough here.
+	Functions\when( 'get_posts' )->justReturn( array() );
+	Functions\when( 'esc_html__' )->returnArg( 1 );
 	Functions\when( 'add_action' )->justReturn( true );
 	Functions\when( 'sanitize_text_field' )->returnArg( 1 );
 	Functions\when( 'sanitize_textarea_field' )->returnArg( 1 );

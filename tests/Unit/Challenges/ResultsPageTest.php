@@ -100,7 +100,8 @@ test( 'the first by position leads and the rest follow, whatever order the rows 
 	expect( $html )->toContain( 'class="ink-card--winner ink-card--winner-podium ink-wenners__kaart ink-card--winner-elevated ink-card--winner-compact" data-audit-id="results-award-gold-2"' );
 	expect( strpos( $html, 'Eerste' ) )->toBeLessThan( strpos( $html, 'results-podium-gold-rest' ) );
 	expect( strpos( $html, 'results-podium-gold-rest' ) )->toBeLessThan( strpos( $html, 'Tweede' ) );
-	expect( $html )->toContain( 'ink-pill--place-3' );
+	// The place pill follows the metal (Goud here), not the position.
+	expect( $html )->toContain( 'ink-pill--place-1' )->not->toContain( 'ink-pill--place-3' );
 } );
 
 test( 'slots: a Meester row shows under Goud; Storie and Artikel use their own slots; ids never repeat', function (): void {

@@ -56,7 +56,7 @@ heading,h2-sub,line-height,390,32px,lovable-measured,same 5 instances,canonical,
 heading,h2-sub,line-height,768,36px,lovable-measured,same 5 instances,canonical,
 heading,h2-sub,line-height,1440,36px,lovable-measured,same 5 instances,canonical,
 heading,h2-sub-regular,font-weight,all,600,owner-ruling,stage-2-rulings.md HR-1,canonical,HR-1: heading weight 600 site-wide; this variant collapses into its parent role; was lovable-measured: skrywer skrywer-oor-title; biblioteek library-shelf-h2
-heading,h2-block,font-size,all,24px,lovable-measured,"tuisblad winner-title, featured-lead-title; gemeenskap card-writers-h2; lees-storie+lees-gedig reading-responses-h2; wagwoord-herstel+terugstel auth-heading",canonical,
+heading,h2-block,font-size,all,24px,lovable-measured,"tuisblad winner-title, featured-lead-title; gemeenskap card-writers-h2; lees-storie+lees-gedig reading-responses-h2; herstel-wagwoord+terugstel auth-heading",canonical,
 heading,h2-block,line-height,all,32px,lovable-measured,same 7 instances,canonical,INK renders xxl fluid 20.27/21.71/24 at 390/768/1440: fluid preset is off-scale
 heading,h2-block-regular,font-weight,all,600,owner-ruling,stage-2-rulings.md HR-1,canonical,"HR-1: heading weight 600 site-wide; this variant collapses into its parent role; was lovable-measured: my-profiel profiel-{activity,following,notif,posts,reading}-title (@1440 only)"
 heading,h2-on-dark,font-size,390,30px,owner-ruling,stage-2-rulings.md HR-4,canonical,HR-4: CTA-band heading 30 / 36 / 48px (re-measured tuisblad cta-h2 stage-2 close capture); was lovable-measured: tuisblad cta-h2 (36@768); gemeenskap gemeenskap-cta-h2 (48@768)

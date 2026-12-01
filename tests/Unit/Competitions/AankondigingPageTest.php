@@ -25,6 +25,8 @@ beforeEach( function (): void {
 	Functions\when( 'esc_html__' )->returnArg( 1 );
 	Functions\when( 'esc_attr' )->returnArg( 1 );
 	Functions\when( 'esc_url' )->returnArg( 1 );
+	// Another file may have defined wp_date process-wide; pin it to the plain-date fallback.
+	Functions\when( 'wp_date' )->justReturn( false );
 } );
 
 afterEach( function (): void {

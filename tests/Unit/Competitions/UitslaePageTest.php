@@ -85,7 +85,7 @@ test( 'a winner name: the account first, the typed name when the account is gone
 	expect( UitslaePage::displayName( '  ', '' ) )->toBe( '' );
 } );
 
-test( 'the page: heading, intro, winners grouped by award, linked name, photo, back and gala links', function (): void {
+test( 'the page: heading, intro, winners as work cards grouped by award, linked winner name, back and gala links', function (): void {
 	$groups = array(
 		array(
 			'award'   => 'Gedigte',
@@ -105,10 +105,11 @@ test( 'the page: heading, intro, winners grouped by award, linked name, photo, b
 	expect( substr_count( $html, 'ink-komp-uitslae__teks' ) )->toBe( 2 );
 	expect( substr_count( $html, '<h2 class="ink-heading-h2-section">' ) )->toBe( 2 );
 	expect( strpos( $html, 'Gedigte' ) )->toBeLessThan( strpos( $html, 'Boekprys' ) );
-	expect( $html )->toContain( '<a class="ink-link--ink" href="/skrywer/anna/">Anna</a>' );
-	expect( $html )->toContain( '<h3 class="ink-heading-h3">Piet</h3>' );
-	expect( substr_count( $html, 'class="ink-photo"' ) )->toBe( 1 );
-	expect( $html )->toContain( 'width="768" height="512"' );
+	// The shared work card, text only: the entry is the title, the winner the (linked) author, the note the excerpt.
+	expect( substr_count( $html, 'ink-work-card ' ) )->toBe( 3 );
+	expect( $html )->toContain( '<a class="ink-work-card__outeur" href="/skrywer/anna/">Anna</a>' );
+	expect( $html )->toContain( '<span class="ink-work-card__titel ink-heading-h3-card">Piet</span>' );
+	expect( $html )->not->toContain( '<img' );
 	expect( $html )->toContain( 'Reën' )->toContain( 'Pragtig' );
 	expect( $html )->toContain( 'ink-nav-link--footer" href="/kompetisies/"' );
 	expect( $html )->toContain( 'href="/kompetisies/gala/2025/"' );
@@ -130,7 +131,8 @@ test( 'the gala photos page links to the results only when published', function 
 	expect( $without )->not->toContain( 'uitslae' );
 } );
 
-test( 'the year chips on /kompetisies/: a results link in the panel of a year with published results only', function (): void {
+// Ruling (worklist): old results are never linked from the site, so the year panels carry no results link.
+test( 'the year chips on /kompetisies/ never link to the results of a year, published or not', function (): void {
 	$galas = array(
 		new GalaYear( 2025, 'H', array( 1 ), array(), ink_uitslae_edition( 2025, true ) ),
 		new GalaYear( 2024, 'H', array( 1 ), array(), ink_uitslae_edition( 2024, false ) ),
@@ -141,7 +143,7 @@ test( 'the year chips on /kompetisies/: a results link in the panel of a year wi
 	expect( $galas[0]->hasResults() )->toBeTrue();
 	expect( $galas[1]->hasResults() )->toBeFalse();
 	expect( $galas[2]->hasResults() )->toBeFalse();
-	expect( substr_count( $html, '/kompetisies/2025/uitslae/' ) )->toBe( 1 );
+	expect( $html )->not->toContain( '/kompetisies/2025/uitslae/' );
 	expect( $html )->not->toContain( '/kompetisies/2024/uitslae/' );
 	expect( $html )->not->toContain( '/kompetisies/2023/uitslae/' );
 } );
