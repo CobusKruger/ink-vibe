@@ -410,7 +410,71 @@ class SubmissionForm {
 			return;
 		}
 
+		$this->cropAttachmentTo32( (int) $attachment_id );
+
 		set_post_thumbnail( $post_id, (int) $attachment_id );
+
+		// Alt text ("Beskrywing van die prent"): blank stays blank, rendered as alt="".
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost() before this runs.
+		$alt = isset( $_POST[ FeaturedImage::FIELD_ALT ] ) && is_scalar( $_POST[ FeaturedImage::FIELD_ALT ] )
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
+			? FeaturedImage::sanitizeAlt( (string) wp_unslash( $_POST[ FeaturedImage::FIELD_ALT ] ) )
+			: '';
+
+		if ( '' !== $alt ) {
+			update_post_meta( $post_id, FeaturedImage::META_ALT, $alt );
+			update_post_meta( (int) $attachment_id, '_wp_attachment_image_alt', $alt );
+		}
+	}
+
+	/**
+	 * Crop the uploaded image to 3:2 and scale it down to at most 1200 x 800, in place.
+	 *
+	 * Non-fatal: any failure leaves the original upload as is. The size check
+	 * (1200 x 800 minimum) is deliberately NOT enforced here (open owner decision); to enforce
+	 * it, read the size below and bail out with {@see FeaturedImage::meetsMinimum()}.
+	 *
+	 * @param int $attachment_id The freshly uploaded image attachment.
+	 */
+	protected function cropAttachmentTo32( int $attachment_id ): void {
+		if ( ! function_exists( 'wp_get_image_editor' ) || ! function_exists( 'get_attached_file' ) ) {
+			return;
+		}
+
+		$path = (string) get_attached_file( $attachment_id );
+
+		if ( '' === $path || ! file_exists( $path ) ) {
+			return;
+		}
+
+		$editor = wp_get_image_editor( $path );
+
+		if ( is_wp_error( $editor ) ) {
+			return;
+		}
+
+		$size = $editor->get_size();
+		$rect = FeaturedImage::cropRect( (int) ( $size['width'] ?? 0 ), (int) ( $size['height'] ?? 0 ) );
+
+		if ( null === $rect ) {
+			return;
+		}
+
+		$cropped = $editor->crop( $rect['x'], $rect['y'], $rect['w'], $rect['h'], $rect['out_w'], $rect['out_h'] );
+
+		if ( is_wp_error( $cropped ) ) {
+			return;
+		}
+
+		$saved = $editor->save( $path );
+
+		if ( is_wp_error( $saved ) ) {
+			return;
+		}
+
+		if ( function_exists( 'wp_generate_attachment_metadata' ) && function_exists( 'wp_update_attachment_metadata' ) ) {
+			wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $path ) );
+		}
 	}
 
 	/**

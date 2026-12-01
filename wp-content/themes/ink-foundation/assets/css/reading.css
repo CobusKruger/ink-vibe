@@ -387,3 +387,19 @@
 .ink-reaksie-tellers--enkel.is-active svg {
 	fill: currentColor;
 }
+
+/* ── Bydrae main image (worklist section 5, option B): top of the reading column, directly under
+   the title block. 3:2 crop, radius-lg, full column width, 2rem below. No caption; the markup is
+   omitted when there is no image. ── */
+.ink-lees-prent {
+	margin: 0 0 2rem;
+}
+
+.ink-lees-prent__img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 3 / 2;
+	object-fit: cover;
+	border-radius: var(--wp--custom--radius--lg);
+}

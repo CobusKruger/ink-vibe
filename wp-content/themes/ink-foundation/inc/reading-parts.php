@@ -115,3 +115,55 @@ if ( ! function_exists( 'ink_foundation_reading_hint' ) ) {
 			. '<span>' . esc_html__( 'Kies enige teks om jou gunsteling passasies uit te lig', 'ink-foundation' ) . '</span></div>';
 	}
 }
+
+if ( ! function_exists( 'ink_foundation_reading_image_id' ) ) {
+	/**
+	 * The attachment id of a bydrae's main image (its featured image), or 0 when it has none.
+	 *
+	 * @param int $post_id The bydrae id; 0 means the queried object.
+	 * @return int
+	 */
+	function ink_foundation_reading_image_id( int $post_id = 0 ): int {
+		$post_id = $post_id > 0 ? $post_id : (int) get_queried_object_id();
+
+		return $post_id > 0 ? (int) get_post_thumbnail_id( $post_id ) : 0;
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_reading_image' ) ) {
+	/**
+	 * The main image at the top of the reading column, directly under the title block
+	 * (worklist section 5, option B): 3:2 crop, radius-lg, full column width, 2rem below
+	 * (all in reading.css). No caption. Renders nothing when the bydrae has no image.
+	 * The alt text is the author's "Beskrywing van die prent" (post meta), and is
+	 * `alt=""` when blank. Impure (post reads).
+	 *
+	 * @return string
+	 */
+	function ink_foundation_reading_image(): string {
+		$post_id       = (int) get_queried_object_id();
+		$attachment_id = ink_foundation_reading_image_id( $post_id );
+
+		if ( $attachment_id < 1 ) {
+			return '';
+		}
+
+		$alt   = trim( (string) get_post_meta( $post_id, 'ink_submission_featured_image_alt', true ) );
+		$image = wp_get_attachment_image(
+			$attachment_id,
+			'full',
+			false,
+			array(
+				'class'    => 'ink-lees-prent__img',
+				'alt'      => $alt,
+				'decoding' => 'async',
+			)
+		);
+
+		if ( '' === $image ) {
+			return '';
+		}
+
+		return '<div data-audit-id="reading-image" class="ink-lees-prent">' . $image . '</div>';
+	}
+}

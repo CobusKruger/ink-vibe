@@ -63,6 +63,7 @@ final class Api {
 			'field_body'         => SubmissionForm::FIELD_BODY,
 			'field_dedication'   => SubmissionForm::FIELD_DEDICATION,
 			'field_image'        => FeaturedImage::FIELD,
+			'field_image_alt'    => FeaturedImage::FIELD_ALT,
 			'field_media'        => MediaAttachment::FIELD,
 			'field_challenges'   => ChallengeLinking::FIELD,
 			'open_challenges'    => ( new ChallengeLinking() )->openChallenges(),

@@ -124,7 +124,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"className":"ink-skryf-lede","fontSize":"md","textColor":"muted-text"} -->
-		<p class="has-muted-text-color has-text-color has-md-font-size ink-skryf-lede" data-audit-id="skryf-intro-lede"><?php esc_html_e( 'Elke storie begin met 'n enkele woord. Begin joune hier.', 'ink-foundation' ); ?></p>
+		<p class="has-muted-text-color has-text-color has-md-font-size ink-skryf-lede" data-audit-id="skryf-intro-lede"><?php esc_html_e( 'Elke storie begin met ’n enkele woord. Begin joune hier.', 'ink-foundation' ); ?></p>
 		<!-- /wp:paragraph -->
 	</div>
 	<!-- /wp:group -->

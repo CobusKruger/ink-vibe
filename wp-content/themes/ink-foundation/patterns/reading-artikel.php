@@ -42,6 +42,7 @@ require_once get_theme_file_path( 'inc/reading-parts.php' );
 	</div></div>
 </div>
 <article data-audit-id="reading-body" class="alignfull ink-band ink-band--sm"><div class="ink-container"><div class="ink-lees-kolom">
+<?php echo ink_foundation_reading_image(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. Main image under the title block; nothing when absent. ?>
 <!-- /wp:html -->
 
 <!-- wp:post-content {"className":"ink-lees-storie__prose","fontSize":"lg","layout":{"type":"default"}} /-->
