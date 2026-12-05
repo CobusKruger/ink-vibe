@@ -154,3 +154,9 @@ if ( ! class_exists( 'WP_REST_Request' ) ) {
 if ( ! class_exists( 'WP_REST_Response' ) ) {
 	require_once __DIR__ . '/stubs/class-wp-rest-response.php';
 }
+
+// Likewise a minimal WP_User_Query double: Accounts\VerificationAdmin (owner ruling D25)
+// narrows the Users list on `pre_get_users` and counts unverified accounts.
+if ( ! class_exists( 'WP_User_Query' ) ) {
+	require_once __DIR__ . '/stubs/class-wp-user-query.php';
+}

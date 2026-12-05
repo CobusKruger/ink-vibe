@@ -68,16 +68,19 @@
 			// An e-mail already in use is flagged too (owner's choice, 2026-12). Error copy: owner
 			// ruling D5 (2026-12-05); the password hint and "te swak" error: board Registreer/RegistreerFout.
 			// The password is never put back in the field, and the e-mail is not kept (ruling D7:
-			// it would have to travel in the URL).
-			$ink_reg_messages = array(
+			// it would have to travel in the URL). Password copy is ink-core PasswordPolicy's
+			// (rulings D22 / D27: the same everywhere); the as-you-type password check is
+			// assets/js/wagwoord-reel.js (ruling D28), reading the hint's data-* attributes.
+			$ink_reg_pass_msgs = ink_foundation_password_messages();
+			$ink_reg_messages  = array(
 				'gebruiker-gebruik'  => __( 'Hierdie gebruikersnaam is reeds in gebruik.', 'ink-foundation' ),
 				'gebruiker-ongeldig' => __( 'Die gebruikersnaam is ongeldig.', 'ink-foundation' ),
 				'gebruiker-leeg'     => __( 'Spesifiseer asseblief ’n gebruikersnaam.', 'ink-foundation' ),
 				'epos-gebruik'       => __( 'Hierdie e-posadres is reeds in gebruik.', 'ink-foundation' ),
 				'epos-ongeldig'      => __( 'Die e-posadres is ongeldig.', 'ink-foundation' ),
 				'epos-leeg'          => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-LEEG', 'ink-foundation' ),
-				'wagwoord-swak'      => __( 'Hierdie wagwoord is te swak. Maak dit langer en meng letters en syfers.', 'ink-foundation' ),
-				'wagwoord-leeg'      => __( '[NEEDS HUMAN AFRIKAANS] REG-WAGWOORD-LEEG', 'ink-foundation' ),
+				'wagwoord-swak'      => $ink_reg_pass_msgs['swak'],
+				'wagwoord-leeg'      => $ink_reg_pass_msgs['leeg'],
 			);
 			$ink_reg_user_hint = __( 'Elke gebruikersnaam kan net een keer gebruik word, en ander lede sal dit sien.', 'ink-foundation' );
 			$ink_reg_mail_hint = __( 'Ons gebruik hierdie adres om jou profiel te bevestig. ’n E-pos kan net aan een profiel gekoppel word.', 'ink-foundation' );
@@ -114,8 +117,8 @@
 				</p>
 				<p data-audit-id="auth-password-field" class="ink-form-field">
 					<label data-audit-id="auth-password-label" class="ink-label" for="user_pass"><?php echo esc_html__( 'Wagwoord', 'ink-foundation' ); ?></label>
-					<input data-audit-id="auth-password-input" type="password" class="ink-field" name="user_pass" id="user_pass" autocomplete="new-password" aria-describedby="user_pass-wenk" required="required"<?php echo '' !== $ink_reg_pass_err ? ' aria-invalid="true"' : ''; ?> />
-					<span class="ink-hint<?php echo '' !== $ink_reg_pass_err ? ' ink-hint--fout' : ''; ?>" id="user_pass-wenk"><?php echo esc_html( '' !== $ink_reg_pass_err ? $ink_reg_pass_err : $ink_reg_pass_hint ); ?></span>
+					<input data-audit-id="auth-password-input" type="password" class="ink-field" name="user_pass" id="user_pass" autocomplete="new-password" aria-describedby="user_pass-wenk" required="required" data-ink-wagwoord-reel="1"<?php echo '' !== $ink_reg_pass_err ? ' aria-invalid="true"' : ''; ?> />
+					<span class="ink-hint<?php echo '' !== $ink_reg_pass_err ? ' ink-hint--fout' : ''; ?>" id="user_pass-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_reg_pass_hint ); ?>" data-fout-swak="<?php echo esc_attr( $ink_reg_messages['wagwoord-swak'] ); ?>"><?php echo esc_html( '' !== $ink_reg_pass_err ? $ink_reg_pass_err : $ink_reg_pass_hint ); ?></span>
 				</p>
 				<?php do_action( 'register_form' ); ?>
 				<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">

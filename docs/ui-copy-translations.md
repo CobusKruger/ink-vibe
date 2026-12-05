@@ -787,7 +787,10 @@ per-field validation notices. Wired into the live code; leak-scan baseline lower
 | E-mail in use | Hierdie e-posadres is reeds in gebruik. | `epos-gebruik` — eienaar D5 |
 | E-mail invalid | Die e-posadres is ongeldig. | `epos-ongeldig` — eienaar D5 |
 | Password hint | Minstens 10 karakters, met ’n mengsel van letters en syfers. Kies iets wat jy nie elders gebruik nie. | Wenk onder wagwoord-veld — bord Registreer |
-| Password too weak | Hierdie wagwoord is te swak. Maak dit langer en meng letters en syfers. | `wagwoord-swak` — bord RegistreerFout |
+| Password too weak | Hierdie wagwoord is te swak. Maak dit langer en meng letters en syfers. | `wagwoord-swak` — bord RegistreerFout; ink-core `PasswordPolicy::message()`, oral dieselfde (eienaar D27: Registreer, nuwe wagwoord, wp-admin) |
+| Password empty | Spesifiseer asseblief ’n wagwoord. | `wagwoord-leeg` — eienaar D22; ook leë nuwe wagwoord (`?stap=nuut&fout=leeg`) |
+| New-password hints | Minstens 10 karakters, met ’n mengsel van letters en syfers. / Tik dieselfde wagwoord weer in. | `?stap=nuut` — bord WagwoordNuut |
+| Users column (wp-admin) | E-pos bevestig — Ja / Nee | eienaar D25 |
 | After submit | Amper daar! Ons het ’n skakel na jou e-pos gestuur. Klik daarop om jou profiel te bevestig, dan kan jy aanmeld. | `?registreer=voltooi` — bord RegistreerVoltooi |
 | No such profile (Herstel wagwoord) | Ons kon nie ’n profiel met daardie besonderhede vind nie. Gaan jou e-pos of gebruikersnaam na. | `?wagwoord=onbekend` — bord WagwoordHerstelFout, eienaar D6 |
 

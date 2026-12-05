@@ -40,7 +40,10 @@ defined( 'ABSPATH' ) || exit;
  *    un-translated screen) — {@see AuthRedirects} (Epic 19 auth fidelity pass);
  *  - e-mail verification for self-registered accounts (single-use link, login gate
  *    before the approval gate, resend from Meld aan) — {@see EmailVerification}
- *    (owner ruling D1, 2026-12-05);
+ *    (owner ruling D1, 2026-12-05), and the wp-admin Users column + view that show
+ *    who has not confirmed yet — {@see VerificationAdmin} (owner ruling D25);
+ *  - the one password rule wherever a password is set — {@see PasswordPolicy}
+ *    (owner ruling D27);
  *  - the Registreer page's as-you-type "gebruikersnaam / e-pos reeds in gebruik"
  *    check — {@see AvailabilityController} (`ink/v1/registreer/beskikbaar`).
  * WordPress owns the auth MECHANISM (credential storage, sessions, lost-password
@@ -96,6 +99,8 @@ final class Module implements ModuleContract {
 		( new RegistrationGuard() )->register();
 		( new AuthRedirects() )->register();
 		( new EmailVerification() )->register();
+		( new VerificationAdmin() )->register();
+		( new PasswordPolicy() )->register();
 		( new AvailabilityController() )->register();
 	}
 }

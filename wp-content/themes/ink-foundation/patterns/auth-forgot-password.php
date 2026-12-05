@@ -50,28 +50,36 @@
 		$ink_wagwoord_status = isset( $_GET['wagwoord'] ) && is_scalar( $_GET['wagwoord'] ) ? sanitize_key( wp_unslash( (string) $_GET['wagwoord'] ) ) : '';
 		$ink_wagwoord_stap   = isset( $_GET['stap'] ) && is_scalar( $_GET['stap'] ) ? sanitize_key( wp_unslash( (string) $_GET['stap'] ) ) : '';
 		$ink_wagwoord_fout   = isset( $_GET['fout'] ) && is_scalar( $_GET['fout'] ) ? sanitize_key( wp_unslash( (string) $_GET['fout'] ) ) : '';
+		// New-password step (board WagwoordNuut). Errors go in the field's own hint, as on
+		// Registreer: empty / too weak under the new password (ink-core PasswordPolicy copy,
+		// rulings D22 / D27), a mismatch under the confirmation. The as-you-type check is
+		// assets/js/wagwoord-reel.js (ruling D28).
+		$ink_wagwoord_pw     = ink_foundation_password_messages();
 		$ink_wagwoord_fouten = array(
-			'leeg'    => __( 'Vul ’n nuwe wagwoord in.', 'ink-foundation' ),
+			'leeg'    => $ink_wagwoord_pw['leeg'],
 			'verskil' => __( 'Die twee wagwoorde stem nie ooreen nie.', 'ink-foundation' ),
-			'swak'    => __( 'Hierdie wagwoord is nie aanvaarbaar nie. Kies ’n ander een.', 'ink-foundation' ),
+			'swak'    => $ink_wagwoord_pw['swak'],
 		);
+		$ink_wagwoord_hint1  = __( 'Minstens 10 karakters, met ’n mengsel van letters en syfers.', 'ink-foundation' );
+		$ink_wagwoord_hint2  = __( 'Tik dieselfde wagwoord weer in.', 'ink-foundation' );
+		$ink_wagwoord_err1   = 'nuut' === $ink_wagwoord_stap && in_array( $ink_wagwoord_fout, array( 'leeg', 'swak' ), true ) ? $ink_wagwoord_fouten[ $ink_wagwoord_fout ] : '';
+		$ink_wagwoord_err2   = 'nuut' === $ink_wagwoord_stap && 'verskil' === $ink_wagwoord_fout ? $ink_wagwoord_fouten['verskil'] : '';
 
 		if ( 'gestuur' === $ink_wagwoord_status ) :
 			?>
 			<p data-audit-id="auth-notice" class="ink-notice ink-notice--ok" role="status"><?php echo esc_html__( 'As daar ’n profiel met daardie besonderhede bestaan, is ’n herstelskakel op pad per e-pos.', 'ink-foundation' ); ?></p>
 			<a data-audit-id="auth-secondary-btn" class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/teken-in' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 		<?php elseif ( 'nuut' === $ink_wagwoord_stap ) : ?>
-			<?php if ( isset( $ink_wagwoord_fouten[ $ink_wagwoord_fout ] ) ) : ?>
-				<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html( $ink_wagwoord_fouten[ $ink_wagwoord_fout ] ); ?></p>
-			<?php endif; ?>
-			<form data-audit-id="auth-form" name="resetpassform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=resetpass', 'login_post' ) ); ?>" method="post">
+			<form data-audit-id="auth-form" name="resetpassform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=resetpass', 'login_post' ) ); ?>" method="post" novalidate="novalidate">
 				<p data-audit-id="auth-email-field" class="ink-form-field">
 					<label data-audit-id="auth-email-label" class="ink-label" for="pass1"><?php echo esc_html__( 'Nuwe wagwoord', 'ink-foundation' ); ?></label>
-					<input data-audit-id="auth-email-input" type="password" class="ink-field" name="pass1" id="pass1" autocomplete="new-password" required="required" />
+					<input data-audit-id="auth-email-input" type="password" class="ink-field" name="pass1" id="pass1" autocomplete="new-password" aria-describedby="pass1-wenk" required="required" data-ink-wagwoord-reel="1"<?php echo '' !== $ink_wagwoord_err1 ? ' aria-invalid="true"' : ''; ?> />
+					<span class="ink-hint<?php echo '' !== $ink_wagwoord_err1 ? ' ink-hint--fout' : ''; ?>" id="pass1-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_wagwoord_hint1 ); ?>" data-fout-swak="<?php echo esc_attr( $ink_wagwoord_fouten['swak'] ); ?>"><?php echo esc_html( '' !== $ink_wagwoord_err1 ? $ink_wagwoord_err1 : $ink_wagwoord_hint1 ); ?></span>
 				</p>
 				<p data-audit-id="auth-password-field" class="ink-form-field">
 					<label data-audit-id="auth-password-label" class="ink-label" for="pass2"><?php echo esc_html__( 'Bevestig nuwe wagwoord', 'ink-foundation' ); ?></label>
-					<input data-audit-id="auth-password-input" type="password" class="ink-field" name="pass2" id="pass2" autocomplete="new-password" required="required" />
+					<input data-audit-id="auth-password-input" type="password" class="ink-field" name="pass2" id="pass2" autocomplete="new-password" aria-describedby="pass2-wenk" required="required"<?php echo '' !== $ink_wagwoord_err2 ? ' aria-invalid="true"' : ''; ?> />
+					<span class="ink-hint<?php echo '' !== $ink_wagwoord_err2 ? ' ink-hint--fout' : ''; ?>" id="pass2-wenk"><?php echo esc_html( '' !== $ink_wagwoord_err2 ? $ink_wagwoord_err2 : $ink_wagwoord_hint2 ); ?></span>
 				</p>
 				<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">
 					<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html__( 'Stel nuwe wagwoord', 'ink-foundation' ); ?></button>

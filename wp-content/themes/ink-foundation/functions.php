@@ -421,6 +421,58 @@ function ink_foundation_enqueue_registreer_beskikbaar(): void {
 add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_registreer_beskikbaar' );
 
 /**
+ * The password rule's messages for the theme's forms, from ink-core's PasswordPolicy
+ * (owner rulings D22 / D27: one copy everywhere). Empty strings without ink-core, so the
+ * forms fall back to their plain hints.
+ *
+ * @return array{leeg: string, swak: string}
+ */
+function ink_foundation_password_messages(): array {
+	if ( ! class_exists( 'Ink\\Accounts\\PasswordPolicy' ) ) {
+		return array(
+			'leeg' => '',
+			'swak' => '',
+		);
+	}
+
+	return array(
+		'leeg' => \Ink\Accounts\PasswordPolicy::message( \Ink\Accounts\PasswordPolicy::ERROR_EMPTY ),
+		'swak' => \Ink\Accounts\PasswordPolicy::message( \Ink\Accounts\PasswordPolicy::ERROR_WEAK ),
+	);
+}
+
+/**
+ * Enqueue the as-you-type password check (owner ruling D28) on Registreer and Herstel
+ * wagwoord (its new-password step carries the marked field) — never on Meld aan. The rule
+ * itself comes from ink-core's PasswordPolicy::clientRules(); nothing is sent anywhere.
+ */
+function ink_foundation_enqueue_wagwoord_reel(): void {
+	if ( ! function_exists( 'is_page' ) || ! is_page( array( 'registreer', 'herstel-wagwoord' ) ) || ! class_exists( 'Ink\\Accounts\\PasswordPolicy' ) ) {
+		return;
+	}
+
+	$theme = wp_get_theme();
+
+	wp_enqueue_script(
+		'ink-foundation-wagwoord-reel',
+		get_theme_file_uri( 'assets/js/wagwoord-reel.js' ),
+		array(),
+		(string) $theme->get( 'Version' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_add_inline_script(
+		'ink-foundation-wagwoord-reel',
+		'window.inkWagwoordReel = ' . wp_json_encode( \Ink\Accounts\PasswordPolicy::clientRules() ) . ';',
+		'before'
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_wagwoord_reel' );
+
+/**
  * Enqueue the reading-page engagement stylesheet on a single gedig, storie OR
  * artikel (Theme-Fidelity re-audit, page 3 — lees-gedig — extended to
  * lees-storie in the third pass, and to lees-artikel in the fourth pass once
