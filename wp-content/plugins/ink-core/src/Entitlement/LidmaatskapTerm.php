@@ -27,9 +27,9 @@ defined( 'ABSPATH' ) || exit;
  * {@see MembershipPlans::priceFor()}, NEVER a literal here. A redakteur changing
  * a price/term in WooCommerce admin needs no `ink-core` code change.
  *
- * No recurring / discount concept is attached — auto-renew and a genuine
- * recurring discount are post-launch (Stories 4.9–4.11). This is a value type
- * only; lives in the Entitlement module (domain-specific) rather than the Kernel
+ * The term is also the Payfast billing frequency when a member chooses automatic
+ * renewal ({@see payfastFrequency()}, owner ruling 2026-12-05). No discount concept is
+ * attached (Story 4.11 stays post-launch). This is a value type only; lives in the Entitlement module (domain-specific) rather than the Kernel
  * (which carries only cross-module enums like {@see \Ink\Kernel\Tier}).
  *
  * THE conflation rule (AD-1): lidmaatskap entitlement is strictly independent of
@@ -48,6 +48,18 @@ enum LidmaatskapTerm: int {
 	 */
 	public function months(): int {
 		return $this->value;
+	}
+
+	/**
+	 * The Payfast recurring-billing `frequency` code for this term: 3 monthly,
+	 * 5 biannually (six months), 6 annually.
+	 */
+	public function payfastFrequency(): int {
+		return match ( $this ) {
+			self::OneMonth     => 3,
+			self::SixMonths    => 5,
+			self::TwelveMonths => 6,
+		};
 	}
 
 	/**

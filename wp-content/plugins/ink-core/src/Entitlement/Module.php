@@ -23,8 +23,8 @@ defined( 'ABSPATH' ) || exit;
  * (the only cross-module surface). The three launch plan slots are fixed-term
  * (1/6/12 months — {@see LidmaatskapTerm}); the price is owned by the WooCommerce
  * product and resolved at runtime ({@see MembershipPlans::priceFor()}), never a
- * hardcoded value. No auto-renew / no discount at launch (Stories 4.9–4.11 are
- * post-launch).
+ * hardcoded value. Every plan can be bought with automatic renewal (owner ruling
+ * 2026-12-05); no discount (Story 4.11 stays post-launch).
  *
  * Story 4.2 adds the front-end PayFast purchase SEAM ({@see PurchaseActivation}):
  * it initiates a purchase of a 4.1 plan by handing off to the WooCommerce checkout
@@ -84,10 +84,12 @@ defined( 'ABSPATH' ) || exit;
  * (NFR-1 / Gate D; never AI-translated). It routes through the Notifications form-letter store,
  * not the 4.7 status registry.
  *
- * Still RESERVED for later Epic-4 stories (NOT built here): the actual publish-flow
- * WIRING of the gate + the denial-message render (Story 6.8 — `Ink\Submission`, which
- * does not exist yet); recurring/auto-renew + the recurring-renewal warning variant +
- * recurring discount (Stories 4.9–4.11, post-launch).
+ * Stories 4.9 / 4.10 (owner ruling 2026-12-05: recurring billing is in for launch) add
+ * automatic renewal through Payfast recurring billing: {@see RecurringBilling} (checkout
+ * choice, Payfast hand-off, renewal ITNs, end-of-term handling), {@see RenewalActions}
+ * (cancel / revoke / switch term), {@see RenewalEmails} (renewal upcoming / renewed /
+ * payment failed), {@see RenewalAdmin} (staff visibility). {@see WholeRandPrices} refuses
+ * product prices with cents (ruling D10). Still post-launch: the recurring discount (4.11).
  *
  * THE conflation rule (AD-1, FR-13): Entitlement controls submission entitlement
  * and is kept strictly independent of writer Gradering — `Ink\Entitlement` ⟂
@@ -157,6 +159,12 @@ final class Module implements ModuleContract {
 		( new LifecycleEmails() )->register();
 		// Whole-rand price display on WooCommerce surfaces (owner, 2026-12-05).
 		( new PriceFormat() )->register();
+		// Whole-rand prices on the product screen (ruling D10).
+		( new WholeRandPrices() )->register();
+		// Automatic renewal (Stories 4.9 / 4.10, owner ruling 2026-12-05).
+		( new RecurringBilling() )->register();
+		( new RenewalActions() )->register();
+		( new RenewalAdmin() )->register();
 	}
 
 	/**

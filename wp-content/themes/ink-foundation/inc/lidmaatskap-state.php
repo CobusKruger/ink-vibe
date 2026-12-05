@@ -10,12 +10,15 @@
  * prices, purchase URLs) from `Api::planRows()` / `Api::renewalRows()`. Nothing here
  * hardcodes a price.
  *
- * Fixed-term, manual memberships: the boards' auto-renew wording ("Hernuwing:
- * Outomaties", the default-on "Hernieu my lidmaatskap outomaties" checkbox, "Jy kan
- * enige tyd kanselleer", the "Outomatiese hernuwing" card and "Kanselleer
- * lidmaatskap") is deliberately NOT rendered: it would promise recurring billing the
- * site does not have. Cancel / undo-cancel / switch-plan wait for the owner's
- * recurring-billing decision.
+ * Automatic renewal (owner ruling 2026-12-05, ink-core `RecurringBilling`): every buy
+ * picker carries the board's default-on "Hernieu my lidmaatskap outomaties" box; an
+ * automatically renewing member gets the Aktief boards ("Hernuwing: Outomaties",
+ * "Volgende hernuwing", the "Outomatiese hernuwing" card, "Kanselleer lidmaatskap");
+ * the My profiel tab then walks the cancel boards (ProfielLidmaatskapKanselleer, then
+ * KanselleerBevestig with "Kies eerder ’n korter duur" and the reasons) and shows
+ * ProfielLidmaatskapGekanselleer with "Herroep kansellasie". A member who renews by hand
+ * keeps the Binnekort board's wording ("Handmatig", "Verstryk") and the renew picker.
+ * The forms post to ink-core's `admin-post` actions (`Api::renewalFormFields()`).
  *
  * @package Ink\Foundation
  */
@@ -26,7 +29,7 @@ if ( ! function_exists( 'ink_foundation_membership_summary' ) ) {
 	 *
 	 * Degrades to `uit` (logged out) / `in` (logged in) when ink-core is inactive.
 	 *
-	 * @return array{state:string, months:int|null, start:string|null, end:string|null, lapsed_on:string|null}
+	 * @return array{state:string, months:int|null, start:string|null, end:string|null, lapsed_on:string|null, renewal:string, renewal_amount:string|null}
 	 */
 	function ink_foundation_membership_summary(): array {
 		$user_id = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
@@ -36,11 +39,13 @@ if ( ! function_exists( 'ink_foundation_membership_summary' ) ) {
 		}
 
 		return array(
-			'state'     => $user_id > 0 ? 'in' : 'uit',
-			'months'    => null,
-			'start'     => null,
-			'end'       => null,
-			'lapsed_on' => null,
+			'state'          => $user_id > 0 ? 'in' : 'uit',
+			'months'         => null,
+			'start'          => null,
+			'end'            => null,
+			'lapsed_on'      => null,
+			'renewal'        => 'handmatig',
+			'renewal_amount' => null,
 		);
 	}
 }
@@ -164,8 +169,13 @@ if ( ! function_exists( 'ink_foundation_lid_kieser' ) ) {
 				. '<div class="ink-lid__aksies"><span class="ink-btn ink-btn--subtle ink-btn--lg" aria-disabled="true">' . esc_html__( 'Binnekort beskikbaar', 'ink-foundation' ) . '</span></div>';
 		}
 
+		// The board's default-on "Hernieu my lidmaatskap outomaties" box (ink-core carries the
+		// choice from the add-to-cart onto the order and the Payfast hand-off).
+		$outo = class_exists( 'Ink\\Entitlement\\Api' ) ? \Ink\Entitlement\Api::autoRenewPickerField() : '';
+
 		return '<form class="ink-lid__vorm" method="get" action="' . esc_url( (string) $action ) . '">'
 			. '<div class="ink-lid__duur" role="radiogroup" aria-label="' . esc_attr( $label ) . '">' . $cards . '</div>'
+			. $outo
 			. '<div class="ink-lid__aksies"><button type="submit" class="ink-btn ink-btn--primary ink-btn--lg">' . esc_html( $label ) . '</button></div>'
 			. '</form>';
 	}
@@ -173,44 +183,253 @@ if ( ! function_exists( 'ink_foundation_lid_kieser' ) ) {
 
 if ( ! function_exists( 'ink_foundation_lid_status_kaart' ) ) {
 	/**
-	 * The status card (boards ProfielLidmaatskapAktief / Binnekort, LidmaatskapAktief):
-	 * eyebrow "INK-lid", "Aktiewe lidmaatskap", then Status / Duur / Hernuwing /
-	 * Verstryk / Lid sedert. "Hernuwing: Handmatig" and "Verstryk" are the Binnekort
-	 * board's fixed-term wording, used for both states (the Aktief board's
-	 * "Outomaties" / "Volgende hernuwing" would be untrue). No cancel button.
+	 * The status card, by renewal kind:
+	 *  - `outomaties` (boards ProfielLidmaatskapAktief / LidmaatskapAktief): Status / Duur /
+	 *    Hernuwing "Outomaties" / Volgende hernuwing / Lid sedert, and the ghost
+	 *    "Kanselleer lidmaatskap" button when `$cancel_url` is given (the cancel boards
+	 *    leave it off);
+	 *  - `gekanselleer` (board ProfielLidmaatskapGekanselleer): "Gekanselleerde
+	 *    lidmaatskap", Status "Gekanselleer" / Toegang tot / Hernuwing "Geen" / Lid sedert;
+	 *  - `handmatig` (board ProfielLidmaatskapBinnekort): Hernuwing "Handmatig" / Verstryk.
+	 * "Duur" is the last purchased term (ruling D9).
 	 *
-	 * @param array<string, mixed> $summary From {@see ink_foundation_membership_summary()}.
+	 * @param array<string, mixed> $summary    From {@see ink_foundation_membership_summary()}.
+	 * @param string               $cancel_url The cancel step's URL, or '' for no button.
 	 * @return string The card markup.
 	 */
-	function ink_foundation_lid_status_kaart( array $summary ): string {
-		$rows = array( array( __( 'Status', 'ink-foundation' ), __( 'Aktief', 'ink-foundation' ) ) );
+	function ink_foundation_lid_status_kaart( array $summary, string $cancel_url = '' ): string {
+		$renewal   = (string) ( $summary['renewal'] ?? 'handmatig' );
+		$cancelled = 'gekanselleer' === $renewal;
+		$duur      = null;
 
 		if ( ! empty( $summary['months'] ) ) {
 			$months = (int) $summary['months'];
 			/* translators: %d: number of months. */
-			$rows[] = array( __( 'Duur', 'ink-foundation' ), sprintf( _n( '%d maand', '%d maande', $months, 'ink-foundation' ), $months ) );
+			$duur = array( __( 'Duur', 'ink-foundation' ), sprintf( _n( '%d maand', '%d maande', $months, 'ink-foundation' ), $months ) );
 		}
 
-		$rows[] = array( __( 'Hernuwing', 'ink-foundation' ), __( 'Handmatig', 'ink-foundation' ) );
+		$end   = ! empty( $summary['end'] ) ? (string) $summary['end'] : '';
+		$next  = ! empty( $summary['renewal_date'] ) ? (string) $summary['renewal_date'] : $end;
+		$start = ! empty( $summary['start'] ) ? array( __( 'Lid sedert', 'ink-foundation' ), (string) $summary['start'] ) : null;
 
-		if ( ! empty( $summary['end'] ) ) {
-			$rows[] = array( __( 'Verstryk', 'ink-foundation' ), (string) $summary['end'] );
-		}
-
-		if ( ! empty( $summary['start'] ) ) {
-			$rows[] = array( __( 'Lid sedert', 'ink-foundation' ), (string) $summary['start'] );
+		if ( $cancelled ) {
+			$rows = array(
+				array( __( 'Status', 'ink-foundation' ), __( 'Gekanselleer', 'ink-foundation' ) ),
+				'' !== $end ? array( __( 'Toegang tot', 'ink-foundation' ), $end ) : null,
+				array( __( 'Hernuwing', 'ink-foundation' ), __( 'Geen', 'ink-foundation' ) ),
+				$start,
+			);
+		} elseif ( 'outomaties' === $renewal ) {
+			$rows = array(
+				array( __( 'Status', 'ink-foundation' ), __( 'Aktief', 'ink-foundation' ) ),
+				$duur,
+				array( __( 'Hernuwing', 'ink-foundation' ), __( 'Outomaties', 'ink-foundation' ) ),
+				'' !== $next ? array( __( 'Volgende hernuwing', 'ink-foundation' ), $next ) : null,
+				$start,
+			);
+		} else {
+			$rows = array(
+				array( __( 'Status', 'ink-foundation' ), __( 'Aktief', 'ink-foundation' ) ),
+				$duur,
+				array( __( 'Hernuwing', 'ink-foundation' ), __( 'Handmatig', 'ink-foundation' ) ),
+				'' !== $end ? array( __( 'Verstryk', 'ink-foundation' ), $end ) : null,
+				$start,
+			);
 		}
 
 		$html  = '<div class="ink-card ink-lidmaatskap-status ink-lid__kaart" data-audit-id="profiel-membership-status-card">';
 		$html .= '<div><p class="ink-eyebrow ink-lidmaatskap-status__etiket">' . esc_html__( 'INK-lid', 'ink-foundation' ) . '</p>';
-		$html .= '<h3 class="ink-heading-h3 ink-heading--regular">' . esc_html__( 'Aktiewe lidmaatskap', 'ink-foundation' ) . '</h3></div>';
+		$html .= '<h3 class="ink-heading-h3 ink-heading--regular">' . esc_html( $cancelled ? __( 'Gekanselleerde lidmaatskap', 'ink-foundation' ) : __( 'Aktiewe lidmaatskap', 'ink-foundation' ) ) . '</h3></div>';
 		$html .= '<dl class="ink-lidmaatskap-status__lys">';
 
-		foreach ( $rows as $row ) {
+		foreach ( array_filter( $rows ) as $row ) {
 			$html .= '<div class="ink-lidmaatskap-status__ry"><dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd></div>';
 		}
 
-		return $html . '</dl></div>';
+		$html .= '</dl>';
+
+		if ( 'outomaties' === $renewal && '' !== $cancel_url ) {
+			$html .= '<div><a class="ink-btn ink-btn--ghost ink-btn--sm" href="' . esc_url( $cancel_url ) . '">' . esc_html__( 'Kanselleer lidmaatskap', 'ink-foundation' ) . '</a></div>';
+		}
+
+		return $html . '</div>';
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_lid_renewal_body' ) ) {
+	/**
+	 * The active-member body for a membership on automatic renewal, or cancelled out of it
+	 * (boards ProfielLidmaatskapAktief, Kanselleer, KanselleerBevestig, Gekanselleer and
+	 * LidmaatskapAktief). The cancel steps live in the My profiel tab only: /lidmaatskap/'s
+	 * cancel button leads there. Forms post to ink-core (`Api::renewalFormFields()`).
+	 *
+	 * @param array<string, mixed> $summary From {@see ink_foundation_membership_summary()}.
+	 * @param string               $where   `bladsy` or `profiel`.
+	 * @return string The markup.
+	 */
+	function ink_foundation_lid_renewal_body( array $summary, string $where ): string {
+		$api     = 'Ink\\Entitlement\\Api';
+		$renewal = (string) ( $summary['renewal'] ?? '' );
+		$end     = (string) ( $summary['end'] ?? '' );
+		$profiel = home_url( '/my-profiel/' );
+		$tab     = $profiel . '#lidmaatskap';
+		$kaart   = static fn( string $inner ): string => '<div class="ink-card ink-lid__kaart">' . $inner . '</div>';
+		$h3      = static fn( string $text ): string => '<h3 class="ink-heading-h3">' . esc_html( $text ) . '</h3>';
+		$p       = static fn( string $text, string $class = '' ): string => '<p' . ( '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>' . esc_html( $text ) . '</p>';
+		$post    = esc_url( admin_url( 'admin-post.php' ) );
+		$fields  = static fn( string $action ): string => class_exists( $api ) ? $api::renewalFormFields( $action ) : '';
+		$keep    = '<a class="ink-btn ink-btn--primary ink-btn--lg" href="' . esc_url( $tab ) . '">' . esc_html__( 'Hou my lidmaatskap', 'ink-foundation' ) . '</a>';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which board step to show; nothing changes on a GET.
+		$step     = 'profiel' === $where && isset( $_GET['ink-lid'] ) && is_scalar( $_GET['ink-lid'] ) ? sanitize_key( wp_unslash( (string) $_GET['ink-lid'] ) ) : '';
+		$step_url = static fn( string $value ): string => add_query_arg( 'ink-lid', $value, $profiel ) . '#lidmaatskap';
+		$notice   = ink_foundation_lid_renewal_notice();
+
+		if ( 'gekanselleer' === $renewal ) {
+			$left  = ink_foundation_lid_status_kaart( $summary );
+			$right = $notice
+				. '<div class="ink-notice ink-notice--ok" role="status">' . esc_html(
+					/* translators: %s: the date access ends. */
+					sprintf( __( 'Jou lidmaatskap is gekanselleer. Dit bly aktief tot %s en sal nie weer outomaties hernieu word nie.', 'ink-foundation' ), $end )
+				) . '</div>'
+				. '<form class="ink-card ink-lid__kaart" method="post" action="' . $post . '">' . $fields( 'herroep' )
+				. $h3( __( 'Het jy van plan verander?', 'ink-foundation' ) )
+				/* translators: %s: the date access ends. */
+				. $p( sprintf( __( 'Herroep die kansellasie voor %s en jou lidmaatskap hernieu weer outomaties soos voorheen.', 'ink-foundation' ), $end ) )
+				. '<div class="ink-lid__aksies"><button type="submit" class="ink-btn ink-btn--primary ink-btn--lg">' . esc_html__( 'Herroep kansellasie', 'ink-foundation' ) . '</button></div>'
+				. '</form>'
+				. $kaart(
+					/* translators: %s: the date access ends. */
+					$h3( sprintf( __( 'Jy behou tot %s', 'ink-foundation' ), $end ) )
+					. ink_foundation_lid_voordele( 'lid' )
+					. $p( __( 'Daarna bly jou gratis profiel aktief.', 'ink-foundation' ), 'ink-lid__hulp' )
+				);
+
+			return '<div class="ink-lid"><div class="ink-lid__kol">' . $left . '</div><div class="ink-lid__kol">' . $right . '</div></div>';
+		}
+
+		if ( 'kanselleer' === $step ) {
+			$count = class_exists( $api ) ? $api::piecesSinceMembership( (int) get_current_user_id() ) : 0;
+			// The board's progress sentence reads for several pieces; with fewer it is left out (no invented singular).
+			$progress = $count >= 2
+				/* translators: %d: pieces published since joining (2 or more). */
+				? $p( sprintf( __( 'Sedert jy lid geword het, het jy %d stukke op INK gepubliseer. Dit is goeie vordering; skryf nog ’n bietjie langer saam met ons.', 'ink-foundation' ), $count ) )
+				: '';
+			$right = $kaart(
+				$h3( __( 'Jou skryfreis op INK is nog maar aan die begin', 'ink-foundation' ) )
+				. $progress
+				/* translators: %s: the date access ends. */
+				. $p( sprintf( __( 'As jy kanselleer, verloor jy ná %s hierdie voordele:', 'ink-foundation' ), $end ) )
+				. ink_foundation_lid_voordele( 'lid' )
+				. '<div class="ink-lid__aksies">' . $keep . '<a class="ink-btn ink-btn--outline ink-btn--lg" href="' . esc_url( $step_url( 'bevestig' ) ) . '">' . esc_html__( 'Gaan voort om te kanselleer', 'ink-foundation' ) . '</a></div>'
+			);
+
+			return '<div class="ink-lid"><div class="ink-lid__kol">' . ink_foundation_lid_status_kaart( $summary ) . '</div><div class="ink-lid__kol">' . $right . '</div></div>';
+		}
+
+		if ( 'bevestig' === $step ) {
+			$right = ink_foundation_lid_switch_card( $summary, $post, $fields( 'skakel' ) );
+			$redes = '';
+
+			foreach ( ( class_exists( $api ) ? $api::cancelReasons() : array() ) as $key => $label ) {
+				$redes .= '<label><input class="ink-checkbox" type="checkbox" name="rede[]" value="' . esc_attr( (string) $key ) . '"> ' . esc_html( (string) $label ) . '</label>';
+			}
+
+			$right .= '<form class="ink-card ink-lid__kaart" method="post" action="' . $post . '">' . $fields( 'kanselleer' )
+				. $h3( __( 'Kanselleer lidmaatskap', 'ink-foundation' ) )
+				/* translators: %s: the date access ends. */
+				. $p( sprintf( __( 'Jou lidmaatskap bly aktief tot %s en word nie weer outomaties hernieu nie. Jy kan die kansellasie tot dan herroep.', 'ink-foundation' ), $end ) )
+				. '<div class="ink-lid__redes">' . $p( __( 'Wat is jou rede? (opsioneel)', 'ink-foundation' ), 'ink-lid__hulp' ) . $redes
+				. '<textarea name="nota" maxlength="1000" placeholder="' . esc_attr__( 'Vertel ons gerus meer', 'ink-foundation' ) . '" aria-label="' . esc_attr__( 'Vertel ons gerus meer', 'ink-foundation' ) . '"></textarea></div>'
+				. '<div class="ink-lid__aksies">' . $keep . '<button type="submit" class="ink-btn ink-btn--outline ink-btn--lg">' . esc_html__( 'Kanselleer lidmaatskap', 'ink-foundation' ) . '</button></div>'
+				. '</form>';
+
+			return '<div class="ink-lid"><div class="ink-lid__kol">' . ink_foundation_lid_status_kaart( $summary ) . '</div><div class="ink-lid__kol">' . $right . '</div></div>';
+		}
+
+		// Aktief (automatic renewal): status card with the cancel button, the "Outomatiese hernuwing" card, benefits.
+		$months = (int) ( $summary['renewal_months'] ?? $summary['months'] ?? 0 );
+		$duur   = $months > 0 ? sprintf( /* translators: %d: number of months. */ _n( '%d maand', '%d maande', $months, 'ink-foundation' ), $months ) : '';
+		$amount = (string) ( $summary['renewal_amount'] ?? '' );
+		$next   = ! empty( $summary['renewal_date'] ) ? (string) $summary['renewal_date'] : $end;
+		$right  = $notice . $kaart(
+			$h3( __( 'Outomatiese hernuwing', 'ink-foundation' ) )
+			/* translators: 1: renewal date, 2: amount, 3: term ("12 maande"). */
+			. $p( sprintf( __( 'Jou lidmaatskap word outomaties hernieu op %1$s vir %2$s (%3$s). Jy hoef niks te doen nie.', 'ink-foundation' ), $next, $amount, $duur ) )
+			. $p( __( 'Jy kan enige tyd kanselleer. Jou lidmaatskap bly aktief tot die volgende hernuwingsdatum.', 'ink-foundation' ), 'ink-lid__hulp' )
+		) . $kaart( $h3( __( 'Jou voordele', 'ink-foundation' ) ) . ink_foundation_lid_voordele( 'lid' ) );
+
+		return '<div class="ink-lid"><div class="ink-lid__kol">' . ink_foundation_lid_status_kaart( $summary, $step_url( 'kanselleer' ) ) . '</div><div class="ink-lid__kol">' . $right . '</div></div>';
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_lid_switch_card' ) ) {
+	/**
+	 * "Kies eerder ’n korter duur" (board ProfielLidmaatskapKanselleerBevestig): the shorter
+	 * sellable terms, the shortest picked, and "Skakel oor na …" (the label follows the pick,
+	 * `lidmaatskap.js`). '' when the member is already on the shortest term.
+	 *
+	 * @param array<string, mixed> $summary From {@see ink_foundation_membership_summary()}.
+	 * @param string               $post    The escaped `admin-post.php` URL.
+	 * @param string               $fields  The hidden action + nonce fields.
+	 * @return string
+	 */
+	function ink_foundation_lid_switch_card( array $summary, string $post, string $fields ): string {
+		$current = (int) ( $summary['months'] ?? 0 );
+		$plans   = function_exists( 'ink_foundation_renewal_plans' ) ? ink_foundation_renewal_plans() : array();
+		$cards   = '';
+		$first   = '';
+
+		foreach ( $plans as $i => $plan ) {
+			$months = (int) ( $plan['months'] ?? 0 );
+
+			if ( empty( $plan['is_available'] ) || $months <= 0 || ( $current > 0 && $months >= $current ) ) {
+				continue;
+			}
+
+			$label  = (string) ( $plan['term_label'] ?? '' );
+			$first  = '' === $first ? $label : $first;
+			$id     = 'ink-skakel-' . $i;
+			$cards .= '<label class="ink-card--selectable" for="' . esc_attr( $id ) . '"><input type="radio" id="' . esc_attr( $id ) . '" name="duur" value="' . esc_attr( (string) $months ) . '" data-ink-skakel-term="' . esc_attr( $label ) . '"' . ( $label === $first ? ' checked' : '' ) . '>'
+				. '<span class="ink-lid__duur-naam">' . esc_html( $label ) . '</span>'
+				. '<span class="ink-lid__duur-prys">' . esc_html( (string) ( $plan['price_display'] ?? '' ) ) . '</span></label>';
+		}
+
+		if ( '' === $cards ) {
+			return '';
+		}
+
+		/* translators: %s: a term ("1 maand"). */
+		$template = __( 'Skakel oor na %s', 'ink-foundation' );
+
+		return '<form class="ink-card ink-lid__kaart" method="post" action="' . $post . '" data-ink-skakel>' . $fields
+			. '<h3 class="ink-heading-h3">' . esc_html__( 'Kies eerder ’n korter duur', 'ink-foundation' ) . '</h3>'
+			. '<p>' . esc_html__( 'Wil jy graag aanhou skryf, maar met minder verbintenis? Skakel oor na ’n kort duur en hernieu net so lank as wat jy wil.', 'ink-foundation' ) . '</p>'
+			. '<div class="ink-lid__duur" role="radiogroup">' . $cards . '</div>'
+			. '<div class="ink-lid__aksies"><button type="submit" class="ink-btn ink-btn--outline ink-btn--lg" data-ink-skakel-knoppie data-ink-skakel-sjabloon="' . esc_attr( $template ) . '">' . esc_html( sprintf( $template, $first ) ) . '</button></div>'
+			. '</form>';
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_lid_renewal_notice' ) ) {
+	/**
+	 * The notice after a renewal action that went wrong or switched term ('' otherwise; the
+	 * cancelled / revoked states speak for themselves). Copy-debt until human Afrikaans exists.
+	 *
+	 * @return string
+	 */
+	function ink_foundation_lid_renewal_notice(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice key.
+		$key = isset( $_GET['ink-lid-kennis'] ) && is_scalar( $_GET['ink-lid-kennis'] ) ? sanitize_key( wp_unslash( (string) $_GET['ink-lid-kennis'] ) ) : '';
+
+		if ( 'fout' === $key ) {
+			return '<div class="ink-notice ink-notice--fout" role="alert">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] LID-HERNUWING-FOUT', 'ink-foundation' ) . '</div>';
+		}
+
+		if ( 'geskakel' === $key ) {
+			return '<div class="ink-notice ink-notice--ok" role="status">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] LID-HERNUWING-GESKAKEL', 'ink-foundation' ) . '</div>';
+		}
+
+		return '';
 	}
 }
 
@@ -243,18 +462,22 @@ if ( ! function_exists( 'ink_foundation_lid_state_body' ) ) {
 					. '<div class="ink-lid__aksies"><a class="ink-btn ink-btn--primary ink-btn--lg" href="' . esc_url( home_url( '/registreer' ) ) . '">' . esc_html__( 'Registreer gratis', 'ink-foundation' ) . '</a>'
 					. '<a class="ink-btn ink-btn--outline ink-btn--lg" href="' . esc_url( home_url( '/teken-in' ) ) . '">' . esc_html( function_exists( 'ink_foundation_term' ) ? ink_foundation_term( 'teken_in', 'Meld aan' ) : 'Meld aan' ) . '</a></div>'
 				);
-				// Board help line, minus its auto-renew sentence ("Jou lidmaatskap hernieu by verstek outomaties, en jy kan enige tyd kanselleer.").
 				$b = $kaart(
 					$h3( __( 'Lidmaatskap', 'ink-foundation' ) )
 					. $p( __( 'Met ’n gratis profiel kan jy daarna lid word om ook die volgende te geniet:', 'ink-foundation' ) )
 					. ink_foundation_lid_voordele( 'lid' )
 					. ink_foundation_lid_kieser( $plans, __( 'Registreer om aan te sluit', 'ink-foundation' ), false, home_url( '/registreer' ), $prefix )
-					. $p( __( 'Kies hoe lank jy wil aansluit; jy betaal eers nadat jy geregistreer het.', 'ink-foundation' ), 'ink-lid__hulp' )
+					. $p( __( 'Kies hoe lank jy wil aansluit; jy betaal eers nadat jy geregistreer het. Jou lidmaatskap hernieu by verstek outomaties, en jy kan enige tyd kanselleer.', 'ink-foundation' ), 'ink-lid__hulp' )
 				);
 				return '<div class="ink-lid ink-lid--een"><div class="ink-lid__kol">' . $a . $b . '</div></div>';
 
 			case 'aktief':
 			case 'binnekort':
+				// Automatic renewal (or cancelled out of it): the Aktief / cancel boards.
+				if ( 'handmatig' !== (string) ( $summary['renewal'] ?? 'handmatig' ) ) {
+					return ink_foundation_lid_renewal_body( $summary, $where );
+				}
+
 				$left  = ink_foundation_lid_status_kaart( $summary );
 				$right = '';
 
@@ -262,8 +485,8 @@ if ( ! function_exists( 'ink_foundation_lid_state_body' ) ) {
 					$right .= '<div class="ink-notice ink-notice--waarskuwing" role="status">' . esc_html__( 'Jou lidmaatskap verstryk binnekort. Hernieu nou om al jou voordele te behou.', 'ink-foundation' ) . '</div>';
 				}
 
-				// The Aktief boards' "Outomatiese hernuwing" card is replaced by the
-				// manual renew picker (Binnekort board copy); the boards' benefits card stays.
+				// Renewed by hand: the Binnekort board's renew picker (with the auto-renew box,
+				// so the member can switch to automatic renewal), plus the benefits card.
 				$right .= $kaart(
 					$renew_h
 					. $p( __( 'Kies hoe lank jy jou INK-lidmaatskap wil hernieu. Jou nuwe tydperk begin nadat die huidige een eindig.', 'ink-foundation' ), 'has-muted-text-color' )
@@ -289,7 +512,6 @@ if ( ! function_exists( 'ink_foundation_lid_state_body' ) ) {
 					) . '</div>';
 				}
 
-				// The board's default-on auto-renew checkbox is not rendered.
 				$a = $kaart(
 					$h3( __( 'Jou voordele', 'ink-foundation' ) )
 					. $p( __( 'Jy het tans toegang tot:', 'ink-foundation' ) )
@@ -315,7 +537,6 @@ if ( ! function_exists( 'ink_foundation_lid_state_body' ) ) {
 					. $p( __( 'Sluit aan as lid en geniet ook:', 'ink-foundation' ) )
 					. ink_foundation_lid_voordele( 'lid' )
 				);
-				// The board's default-on auto-renew checkbox is not rendered.
 				$c = $kaart(
 					$h3( __( 'Sluit nou aan', 'ink-foundation' ) )
 					. $p( __( 'Kies hoe lank jy wil aansluit.', 'ink-foundation' ), 'has-muted-text-color' )

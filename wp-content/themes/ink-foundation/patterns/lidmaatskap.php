@@ -14,10 +14,11 @@
  * picker. The body is rendered by `ink_foundation_lid_state_body()`
  * (inc/lidmaatskap-state.php), shared with the My profiel Lidmaatskap tab. Prices
  * and purchase URLs come from the WooCommerce products via ink-core; nothing is
- * hardcoded. The memberships are fixed-term and renewed by hand: the boards'
- * auto-renew / cancel wording is not shipped (FAQ keeps the site's "nie
- * outomaties nie" answer; the board's "Kan ek my lidmaatskap kanselleer?" is left
- * out until the owner decides on recurring billing).
+ * hardcoded. Memberships renew automatically by default (owner ruling 2026-12-05):
+ * the pickers carry the board's "Hernieu my lidmaatskap outomaties" box, an
+ * automatically renewing member gets the Aktief board with "Kanselleer lidmaatskap"
+ * (the cancel steps run in the My profiel tab), and the FAQ carries the boards'
+ * auto-renew and cancel answers.
  *
  * Quality Gate A: every colour/spacing/type value resolves to a theme.json token.
  * Quality Gate D: term labels come from the ink-core terminology registry; the
@@ -90,7 +91,7 @@ $ink_lid_ledes   = array(
 		<!-- wp:details {"lock":{"move":true,"remove":true},"className":"is-style-card","style":{"spacing":{"padding":{"top":"var:preset|spacing|s-16","bottom":"var:preset|spacing|s-16","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}}} -->
 		<details class="wp-block-details is-style-card" style="padding-top:var(--wp--preset--spacing--s-16);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)"><summary><span class="ink-lidmaatskap-faq__label"><?php echo esc_html__( 'Hernieu my lidmaatskap outomaties?', 'ink-foundation' ); ?></span><?php echo ink_foundation_icon( '<path d="m6 9 6 6 6-6"/>' ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG. */ ?></summary>
 			<!-- wp:paragraph {"fontSize":"md","textColor":"muted-text"} -->
-			<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Nee. Lidmaatskap hernieu nie outomaties nie. Ons sal jou laat weet ’n week voordat dit verval.', 'ink-foundation' ); ?></p>
+			<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Ja, by verstek. Jy kan enige tyd kanselleer; jou lidmaatskap bly dan aktief tot die volgende hernuwingsdatum.', 'ink-foundation' ); ?></p>
 			<!-- /wp:paragraph -->
 		</details>
 		<!-- /wp:details -->
@@ -99,6 +100,14 @@ $ink_lid_ledes   = array(
 		<details class="wp-block-details is-style-card" style="padding-top:var(--wp--preset--spacing--s-16);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)"><summary><span class="ink-lidmaatskap-faq__label"><?php echo esc_html__( 'Hoe betaal ek?', 'ink-foundation' ); ?></span><?php echo ink_foundation_icon( '<path d="m6 9 6 6 6-6"/>' ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG. */ ?></summary>
 			<!-- wp:paragraph {"fontSize":"md","textColor":"muted-text"} -->
 			<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Betaling word veilig hanteer deur PayFast. Ons sien nooit jou kaartbesonderhede nie.', 'ink-foundation' ); ?></p>
+			<!-- /wp:paragraph -->
+		</details>
+		<!-- /wp:details -->
+
+		<!-- wp:details {"lock":{"move":true,"remove":true},"className":"is-style-card","style":{"spacing":{"padding":{"top":"var:preset|spacing|s-16","bottom":"var:preset|spacing|s-16","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}}} -->
+		<details class="wp-block-details is-style-card" style="padding-top:var(--wp--preset--spacing--s-16);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)"><summary><span class="ink-lidmaatskap-faq__label"><?php echo esc_html__( 'Kan ek my lidmaatskap kanselleer?', 'ink-foundation' ); ?></span><?php echo ink_foundation_icon( '<path d="m6 9 6 6 6-6"/>' ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG. */ ?></summary>
+			<!-- wp:paragraph {"fontSize":"md","textColor":"muted-text"} -->
+			<p class="has-muted-text-color has-text-color has-md-font-size"><?php echo esc_html__( 'Ja, enige tyd. Jou lidmaatskap bly aktief tot die volgende hernuwingsdatum, en jy kan die kansellasie tot dan herroep.', 'ink-foundation' ); ?></p>
 			<!-- /wp:paragraph -->
 		</details>
 		<!-- /wp:details -->

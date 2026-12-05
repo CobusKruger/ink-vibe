@@ -115,6 +115,21 @@ if ( ! class_exists( 'WC_Order' ) ) {
 		public function get_payment_method(): string { return ''; } // phpcs:ignore
 		/** @param string $key The key. */
 		public function get_meta( $key ): mixed { return ''; } // phpcs:ignore
+		public function get_id(): int { return 0; } // phpcs:ignore
+		/**
+		 * @param object               $product  The product.
+		 * @param int                  $quantity The quantity.
+		 * @param array<string, mixed> $args     Line args.
+		 */
+		public function add_product( $product, $quantity = 1, $args = array() ): int { return 0; } // phpcs:ignore
+		/** @param string $method The gateway id. */
+		public function set_payment_method( $method ): void {} // phpcs:ignore
+		/** @param string $title The gateway title. */
+		public function set_payment_method_title( $title ): void {} // phpcs:ignore
+		/** @param int $id The parent order. */
+		public function set_parent_id( $id ): void {} // phpcs:ignore
+		/** @param string $transaction_id The transaction id. */
+		public function payment_complete( $transaction_id = '' ): bool { return true; } // phpcs:ignore
 	}
 }
 

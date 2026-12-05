@@ -32,8 +32,8 @@ defined( 'ABSPATH' ) || exit;
  * The theme reads these rows through the `class_exists`-guarded
  * `ink_foundation_membership_plans()` bridge and renders them with token-only,
  * structurally-locked core blocks — it iterates rows it is HANDED and computes
- * nothing. No vanity discount/savings field is exposed (AC-3 / Stories 4.9–4.11
- * are post-launch).
+ * nothing. No vanity discount/savings field is exposed (AC-3; the recurring discount,
+ * Story 4.11, is post-launch).
  *
  * THE conflation rule (AD-1): lidmaatskap-only — zero reference to writer
  * Gradering (`Ink\Tiers`).

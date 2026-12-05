@@ -23,6 +23,7 @@ namespace Ink\Tests\Unit\Entitlement;
 
 use Ink\Entitlement\LidmaatskapTerm;
 use Ink\Entitlement\LifecycleEmails;
+use Ink\Entitlement\MembershipView;
 use Ink\Entitlement\PurchaseActivation;
 use Ink\Notifications\Api as Notifications;
 use Ink\Notifications\Notifier;
@@ -204,14 +205,17 @@ test( 'the warning templates register Afrikaans-source, DISABLED, with the autho
 		expect( $store->isRegistered( $key ) )->toBeTrue();
 		expect( $store->isEnabled( $key ) )->toBeFalse(); // base toggle OFF.
 		expect( $store->body( $key ) )->toContain( '{skrywer}' );
-		expect( $store->body( $key ) )->not->toContain( '[WAG OP MENSLIKE KOPIE]' ); // human copy landed.
-		expect( $store->body( $key ) )->toContain( 'verval' );
+		expect( $store->body( $key ) )->not->toContain( '[WAG OP MENSLIKE KOPIE]' );
 
 		$subject = strtolower( $store->subject( $key ) );
 		foreach ( array( 'membership', 'expire', 'expiry', 'warning', 'reminder', 'renew' ) as $english ) {
 			expect( $subject )->not->toContain( $english );
 		}
 	}
+
+	// The 7-day letter keeps its human copy; the 14-day one (ruling D8) is copy-debt until a human writes it.
+	expect( $store->body( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY ) )->toContain( 'verval oor een week' );
+	expect( $store->body( LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY ) )->toContain( '[NEEDS HUMAN AFRIKAANS] EPOS-VERVAL-TWEE-WEKE' );
 } );
 
 /**
@@ -239,8 +243,8 @@ test( 'a 6-month activation schedules a 1-week and a 1-month warning off the SAS
 	$now    = new \DateTimeImmutable( '2026-06-23 12:00:00', new \DateTimeZone( 'UTC' ) );
 
 	$anchor       = \Ink\Kernel\Sast::endOfDay( new \DateTimeImmutable( '@' . $end_ts ) );
-	$expect_week  = $anchor->modify( '-1 week' )->getTimestamp();
-	$expect_month = $anchor->modify( '-1 month' )->getTimestamp();
+	$expect_week  = $anchor->modify( '-7 days' )->getTimestamp();
+	$expect_month = $anchor->modify( '-14 days' )->getTimestamp(); // Ruling D8: 14 days, the binnekort window.
 
 	$scheduled = array();
 	Functions\when( 'as_unschedule_all_actions' )->justReturn( null );
@@ -399,9 +403,64 @@ test( 'sendWarning sends once when per-term + base toggles are ON and the live m
 	$membership = ink_le_membership( 55, 7, 'active', $end_ts, array( 106 ) );
 	Functions\when( 'wc_memberships_get_user_membership' )->justReturn( $membership );
 
+	Functions\when( 'get_user_meta' )->justReturn( '' ); // No automatic-renewal record.
 	Functions\expect( 'wp_mail' )->once()->andReturn( true );
 
 	( new LifecycleEmails() )->sendWarning( 55, 7, $week_key );
+} );
+
+/**
+ * Story 4.10: a member on automatic renewal gets the renewal-upcoming letter instead of the
+ * expiry warning, and no expiry kennisgewing event fires.
+ */
+test( 'sendWarning sends the renewal-upcoming letter, not the expiry warning, to an automatically renewing member', function (): void {
+	$week_key   = LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY;
+	$toggle_key = LifecycleEmails::toggleKeyFor( $week_key, LidmaatskapTerm::SixMonths );
+
+	ink_le_get_option(
+		array(
+			$week_key                                     => array( 'enabled' => true ),
+			$toggle_key                                   => array( 'enabled' => true ),
+			\Ink\Entitlement\RenewalEmails::UPCOMING_KEY => array( 'enabled' => true ),
+		)
+	);
+	$store = ink_le_wire_notifications();
+	( new LifecycleEmails() )->registerTemplates();
+	\Ink\Entitlement\RenewalEmails::registerTemplates();
+
+	Functions\when( 'get_userdata' )->justReturn( ink_le_userdata( 'lid@ink.test' ) );
+	Functions\when( 'current_datetime' )->justReturn( new \DateTimeImmutable( '2026-11-25 12:00:00', new \DateTimeZone( 'UTC' ) ) );
+	Functions\when( 'date_i18n' )->justReturn( '1 Desember 2026' );
+
+	$end_ts = ( new \DateTimeImmutable( '2026-12-01 10:00:00', new \DateTimeZone( 'UTC' ) ) )->getTimestamp();
+	Functions\when( 'wc_memberships_get_user_membership' )->justReturn( ink_le_membership( 55, 7, 'active', $end_ts, array( 106 ) ) );
+	Functions\when( 'get_user_meta' )->justReturn( \Ink\Entitlement\Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1' )->toArray() );
+
+	$subjects = array();
+	Functions\when( 'wp_mail' )->alias(
+		function ( $to, $subject ) use ( &$subjects ) {
+			$subjects[] = $subject;
+			return true;
+		}
+	);
+	\Brain\Monkey\Actions\expectDone( LifecycleEmails::EVENT_EXPIRY_WARNED )->never();
+
+	( new LifecycleEmails() )->sendWarning( 55, 7, $week_key );
+
+	expect( $subjects )->toHaveCount( 1 )
+		->and( $subjects[0] )->toBe( $store->subject( \Ink\Entitlement\RenewalEmails::UPCOMING_KEY ) );
+} );
+
+/**
+ * Ruling D8: the longer-term warning goes 14 days before, the every-term one 7 days before,
+ * the same day counts as the page's binnekort window.
+ */
+test( 'the warning leads are the binnekort window day counts (one source)', function (): void {
+	$types = ( new LifecycleEmails() )->warningTypes();
+
+	expect( $types[0]['lead'] )->toBe( MembershipView::leadModifier( MembershipView::SOON_DAYS_SHORT ) )
+		->and( $types[1]['lead'] )->toBe( MembershipView::leadModifier( MembershipView::SOON_DAYS_LONG ) )
+		->and( $types[1]['lead'] )->toBe( '-14 days' );
 } );
 
 /**
@@ -472,8 +531,8 @@ test( 'an active-to-active end-date extension reschedules off the new anchor and
 	$now     = new \DateTimeImmutable( '2026-06-23 12:00:00', new \DateTimeZone( 'UTC' ) );
 
 	$anchor       = \Ink\Kernel\Sast::endOfDay( new \DateTimeImmutable( '@' . $new_end ) );
-	$expect_week  = $anchor->modify( '-1 week' )->getTimestamp();
-	$expect_month = $anchor->modify( '-1 month' )->getTimestamp();
+	$expect_week  = $anchor->modify( '-7 days' )->getTimestamp();
+	$expect_month = $anchor->modify( '-14 days' )->getTimestamp(); // Ruling D8: 14 days, the binnekort window.
 
 	$unscheduled = array();
 	$scheduled   = array();

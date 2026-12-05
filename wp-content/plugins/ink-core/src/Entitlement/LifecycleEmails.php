@@ -22,9 +22,18 @@ defined( 'ABSPATH' ) || exit;
  * email (`ink_membership_activated_email`, fired on `→ active`); this collaborator
  * owns the NEW work — the two pre-expiry warning emails:
  *
- *  - a **1-week-prior** warning on EVERY term (1 / 6 / 12 months);
- *  - a **1-month-prior** warning on LONGER terms ONLY (6 & 12) — a 1-month term has
- *    no 1-month-prior warning (the instant would fall on/before activation).
+ *  - a **7-days-prior** warning on EVERY term (1 / 6 / 12 months);
+ *  - a **14-days-prior** warning on LONGER terms ONLY (6 & 12) — owner ruling D8,
+ *    2026-12-05, replacing the old 1-month-prior warning.
+ *
+ * Both leads are the binnekort window's day counts ({@see MembershipView::SOON_DAYS_SHORT} /
+ * {@see MembershipView::SOON_DAYS_LONG}), so the e-mails and the page's expiring-soon state
+ * share one source and cannot drift. The term is the LAST TERM PURCHASED (ruling D9,
+ * {@see MembershipPlans::termForMembership()}).
+ *
+ * A member whose membership renews automatically gets the renewal-upcoming letter
+ * ({@see RenewalEmails::UPCOMING_KEY}, Story 4.10) in the warning's place, on the same
+ * schedule and behind the same per-term toggle; no expiry kennisgewing fires for them.
  *
  * Both are TIME-BASED sends computed off the **membership expiry anchor** — the
  * end-of-day-SAST instant of the membership end date ({@see Sast::endOfDay()}), the
@@ -90,8 +99,7 @@ defined( 'ABSPATH' ) || exit;
  * function symbols persist within a process).
  *
  * Scope (Story 4.8): the expiry-warning scheduling + send + the per-term toggle model.
- * NOT built here: recurring/auto-renew + the recurring-renewal warning variant +
- * recurring discount (Stories 4.9–4.11, post-launch); the BuddyPress in-app expiry
+ * NOT built here: the recurring discount (Story 4.11, post-launch); the BuddyPress in-app expiry
  * kennisgewing (Story 9.9 — shares the anchor, separate surface); an admin settings
  * screen for the templates/toggles (deferred); the NFR-1 leak-scan tool (17.4/18.x).
  *
@@ -110,7 +118,9 @@ class LifecycleEmails {
 	public const WARN_1WEEK_TEMPLATE_KEY = 'ink_membership_expiry_1week_email';
 
 	/**
-	 * The Notifications base template/event key for the 1-MONTH-prior expiry warning.
+	 * The Notifications base template/event key for the LONGER-term expiry warning, now
+	 * 14 days prior (ruling D8). The key keeps its old name so the staff toggles already
+	 * stored against it stay valid.
 	 *
 	 * Applies to LONGER terms only (6 & 12 months) — see {@see warningTypes()}.
 	 */
@@ -160,32 +170,23 @@ class LifecycleEmails {
 	public const AS_GROUP = 'ink';
 
 	/**
-	 * The lead time (a strtotime-relative modifier) for the 1-week-prior warning.
+	 * The lead time (a `modify()` string) for the every-term warning: the 1-month term's
+	 * binnekort window, 7 days ({@see MembershipView::SOON_DAYS_SHORT}).
 	 */
-	private const LEAD_1WEEK = '-1 week';
+	private const LEAD_1WEEK = '-' . MembershipView::SOON_DAYS_SHORT . ' days';
 
 	/**
-	 * The lead time (a strtotime-relative modifier) for the 1-month-prior warning.
-	 *
-	 * FIX 5 — accepted imprecision: `DateTimeImmutable::modify('-1 month')` overflows on a
-	 * long→short month boundary (e.g. an anchor on the 31st minus one month lands on the
-	 * 3rd of two months back, not the 28th/30th of the prior month). For a "~1 month
-	 * prior" courtesy warning this is cosmetic — a day or two of drift on a single
-	 * reminder — and the past-instant skip ({@see scheduleWarnings()}) plus the send-time
-	 * window recompute (which uses this SAME modifier, so schedule and re-check agree)
-	 * keep it safe. Documented and accepted rather than switched to `sub(P1M)` (which has
-	 * the same calendar-overflow behaviour) — no clean-month-prior maths is warranted for
-	 * a cosmetic lead on an unauthored-copy email.
+	 * The lead time for the longer-term warning: the multi-month binnekort window, 14 days
+	 * ({@see MembershipView::SOON_DAYS_LONG}; ruling D8).
 	 */
-	private const LEAD_1MONTH = '-1 month';
+	private const LEAD_1MONTH = '-' . MembershipView::SOON_DAYS_LONG . ' days';
 
 	/**
 	 * The send-time "still due" tolerance in seconds (FIX 3) — ~1 day.
 	 *
 	 * At fire time {@see shouldStillWarn()} recomputes the warning's expected fire instant
 	 * off the LIVE anchor and only sends if it is within this tolerance of "now". A
-	 * comfortably-wide one-day window absorbs Action Scheduler dispatch lag and the
-	 * `-1 month` calendar imprecision while still being far tighter than any renewal
+	 * comfortably-wide one-day window absorbs Action Scheduler dispatch lag while still being far tighter than any renewal
 	 * (which moves the anchor by whole months), so a renewed-forward member is suppressed.
 	 * A literal `86400` (one day in seconds) rather than WP's `DAY_IN_SECONDS` — that
 	 * constant is undefined when WordPress is not loaded (the mocked unit suite), and this
@@ -511,6 +512,16 @@ class LifecycleEmails {
 			$skrywer = (string) $user->user_login;
 		}
 
+		// Automatic renewal (Story 4.10): the renewal-upcoming letter replaces the expiry
+		// warning, and no expiry kennisgewing fires (nothing is expiring).
+		$renewal = $this->renewalFor( $user_id );
+
+		if ( null !== $renewal && $renewal->isActive() ) {
+			$end = $this->endDate( $membership );
+			RenewalEmails::send( RenewalEmails::UPCOMING_KEY, $user_id, null !== $end ? $end->getTimestamp() : null, $renewal->amount );
+			return;
+		}
+
 		// (4) Dispatch on the BASE key — Notifications gates on the base (copy-ready) toggle.
 		Notifications::send(
 			$base_key,
@@ -672,17 +683,18 @@ class LifecycleEmails {
 			new Template(
 				self::WARN_1MONTH_TEMPLATE_KEY,
 				__( 'Jou lidmaatskap verval binnekort', 'ink-core' ),
-				__( 'Hallo {skrywer}. Jou lidmaatskap verval oor een maand.', 'ink-core' ),
+				// Copy-debt (ruling D8 moved this letter to 14 days before; no human Afrikaans yet).
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-VERVAL-TWEE-WEKE ({skrywer})', 'ink-core' ),
 				false,
 				group: __( 'Lidmaatskap', 'ink-core' ),
-				label: __( 'Lidmaatskap verval oor een maand', 'ink-core' ),
+				label: __( '[NEEDS HUMAN AFRIKAANS] EPOS-VERVAL-TWEE-WEKE-ETIKET', 'ink-core' ),
 				terms: array( 6, 12 )
 			)
 		);
 	}
 
 	/**
-	 * Resolve the membership's fixed term from its plan products (the 4.1 mapping inverse).
+	 * Resolve the membership's LAST PURCHASED term (ruling D9; {@see MembershipPlans::termForMembership()}).
 	 *
 	 * A membership is an INK lidmaatskap when its plan grants a configured Story-4.1
 	 * product; the term is the {@see LidmaatskapTerm} whose mapped product id is among
@@ -694,28 +706,7 @@ class LifecycleEmails {
 	 * @return LidmaatskapTerm|null The resolved fixed term, or null.
 	 */
 	protected function resolveTerm( object $membership ): ?LidmaatskapTerm {
-		if ( ! method_exists( $membership, 'get_plan' ) ) {
-			return null;
-		}
-
-		$plan = $membership->get_plan();
-
-		if ( ! is_object( $plan ) || ! method_exists( $plan, 'get_product_ids' ) ) {
-			return null;
-		}
-
-		$plan_product_ids = array_map( 'intval', (array) $plan->get_product_ids() );
-		$plans            = new MembershipPlans();
-
-		foreach ( MembershipPlans::terms() as $term ) {
-			$product_id = $plans->productIdFor( $term );
-
-			if ( null !== $product_id && in_array( $product_id, $plan_product_ids, true ) ) {
-				return $term;
-			}
-		}
-
-		return null;
+		return ( new MembershipPlans() )->termForMembership( $membership );
 	}
 
 	/**
@@ -791,6 +782,16 @@ class LifecycleEmails {
 		$membership = wc_memberships_get_user_membership( $membership_id );
 
 		return is_object( $membership ) ? $membership : null;
+	}
+
+	/**
+	 * The member's automatic-renewal record, or null. Seam.
+	 *
+	 * @param int $user_id The member.
+	 * @return Renewal|null
+	 */
+	protected function renewalFor( int $user_id ): ?Renewal {
+		return function_exists( 'get_user_meta' ) ? ( new RenewalStore() )->get( $user_id ) : null;
 	}
 
 	/**

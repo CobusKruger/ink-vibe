@@ -89,11 +89,12 @@ class MembershipDates {
 
 	/**
 	 * The active INK membership's raw start and end UNIX timestamps (either may be
-	 * null when WooCommerce holds no such date), or null when there is no active
-	 * INK membership. Feeds {@see MembershipView} (state, term span, expiring soon).
+	 * null when WooCommerce holds no such date) and its LAST PURCHASED term in months
+	 * (ruling D9; null when it maps to no INK term), or null when there is no active
+	 * INK membership. Feeds {@see MembershipView} (state, term, expiring soon).
 	 *
 	 * @param int $user_id The member.
-	 * @return array{start:int|null, end:int|null}|null
+	 * @return array{start:int|null, end:int|null, term:int|null}|null
 	 */
 	public function activeTimestampsFor( int $user_id ): ?array {
 		$membership = $this->activeInkMembership( $user_id );
@@ -105,7 +106,21 @@ class MembershipDates {
 		return array(
 			'start' => $this->rawTimestamp( $membership, 'get_start_date' ),
 			'end'   => $this->rawTimestamp( $membership, 'get_end_date' ),
+			'term'  => $this->termMonths( $membership ),
 		);
+	}
+
+	/**
+	 * A membership's last purchased term in months, or null (ruling D9). Seam over
+	 * {@see MembershipPlans::termForMembership()}.
+	 *
+	 * @param object $membership The WC Memberships user-membership object.
+	 * @return int|null
+	 */
+	protected function termMonths( object $membership ): ?int {
+		$term = ( new MembershipPlans() )->termForMembership( $membership );
+
+		return null !== $term ? $term->months() : null;
 	}
 
 	/**

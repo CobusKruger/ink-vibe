@@ -108,6 +108,11 @@ function ink_view_dates( array $memberships ): MembershipDates {
 		protected function inkProductIds(): array {
 			return array( 101 );
 		}
+
+		protected function termMonths( object $membership ): ?int {
+			// Product 101 stands for the 1-month product; get_product_id() is the last purchase.
+			return method_exists( $membership, 'get_product_id' ) && 106 === $membership->get_product_id() ? 6 : ( method_exists( $membership, 'get_product_id' ) ? 1 : null );
+		}
 	};
 }
 
@@ -142,7 +147,7 @@ function ink_view_membership( string $status, ?int $start, ?int $end, array $pro
 test( 'activeTimestampsFor returns the raw start and end of the active INK membership', function (): void {
 	$dates = ink_view_dates( array( ink_view_membership( 'active', 100, 200 ) ) );
 
-	expect( $dates->activeTimestampsFor( 7 ) )->toBe( array( 'start' => 100, 'end' => 200 ) );
+	expect( $dates->activeTimestampsFor( 7 ) )->toBe( array( 'start' => 100, 'end' => 200, 'term' => null ) );
 } );
 
 test( 'activeTimestampsFor is null without an active INK membership', function (): void {
@@ -152,7 +157,7 @@ test( 'activeTimestampsFor is null without an active INK membership', function (
 } );
 
 test( 'activeTimestampsFor keeps a missing date as null', function (): void {
-	expect( ink_view_dates( array( ink_view_membership( 'active', 100, null ) ) )->activeTimestampsFor( 7 ) )->toBe( array( 'start' => 100, 'end' => null ) );
+	expect( ink_view_dates( array( ink_view_membership( 'active', 100, null ) ) )->activeTimestampsFor( 7 ) )->toBe( array( 'start' => 100, 'end' => null, 'term' => null ) );
 } );
 
 test( 'lastEndedTimestampFor is the latest end among non-active INK memberships', function (): void {
@@ -172,4 +177,51 @@ test( 'lastEndedTimestampFor is null with nothing ended, a bad user, or no end d
 	expect( ink_view_dates( array( ink_view_membership( 'active', 10, 900 ) ) )->lastEndedTimestampFor( 7 ) )->toBeNull()
 		->and( ink_view_dates( array( ink_view_membership( 'expired', 10, 500 ) ) )->lastEndedTimestampFor( 0 ) )->toBeNull()
 		->and( ink_view_dates( array( ink_view_membership( 'expired', 10, null ) ) )->lastEndedTimestampFor( 7 ) )->toBeNull();
+} );
+
+/**
+ * Ruling D9 (2026-12-05): the window follows the LAST TERM PURCHASED. A member who bought
+ * 6 months and then renewed for 1 month spans 7 months, but is a 1-month member: 7 days.
+ */
+test( 'the binnekort window follows the last purchased term, not the span (ruling D9)', function (): void {
+	$end = INK_VIEW_NOW + 10 * INK_VIEW_DAY;
+
+	expect( MembershipView::state( true, true, false, $end, 1, INK_VIEW_NOW ) )->toBe( 'aktief' )
+		->and( MembershipView::state( true, true, false, $end, 6, INK_VIEW_NOW ) )->toBe( 'binnekort' );
+} );
+
+test( 'activeTimestampsFor carries the last purchased term', function (): void {
+	$renewed = new class() {
+		public function get_status(): string {
+			return 'active';
+		}
+		public function get_start_date( string $format = 'mysql' ): int {
+			return 100;
+		}
+		public function get_end_date( string $format = 'mysql' ): int {
+			return 200;
+		}
+		public function get_product_id(): int {
+			return 101; // The 1-month product bought last.
+		}
+		public function get_plan(): object {
+			return new class() {
+				public function get_product_ids(): array {
+					return array( 101 );
+				}
+			};
+		}
+	};
+
+	expect( ink_view_dates( array( $renewed ) )->activeTimestampsFor( 7 ) )->toBe( array( 'start' => 100, 'end' => 200, 'term' => 1 ) );
+} );
+
+test( 'a membership on automatic renewal is never binnekort', function (): void {
+	expect( MembershipView::state( true, true, false, INK_VIEW_NOW + 2 * INK_VIEW_DAY, 1, INK_VIEW_NOW, true ) )->toBe( 'aktief' )
+		->and( MembershipView::state( true, true, false, INK_VIEW_NOW + 2 * INK_VIEW_DAY, 1, INK_VIEW_NOW, false ) )->toBe( 'binnekort' );
+} );
+
+test( 'the reminder lead is the window in days', function (): void {
+	expect( MembershipView::leadModifier( MembershipView::SOON_DAYS_SHORT ) )->toBe( '-7 days' )
+		->and( MembershipView::leadModifier( MembershipView::SOON_DAYS_LONG ) )->toBe( '-14 days' );
 } );

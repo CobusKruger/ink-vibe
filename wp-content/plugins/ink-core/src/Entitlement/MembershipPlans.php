@@ -37,9 +37,9 @@ defined( 'ABSPATH' ) || exit;
  *    ({@see OPTION_PRODUCTS}) holding a `term-months => product_id` map,
  *    fail-safe empty (an unset/garbled value yields no mapping, never a fatal).
  *
- * No auto-renew, no discount at launch (AC-1 / AC-3): the slot value object
- * ({@see MembershipPlan}) is non-recurring and exposes no discount/savings
- * field — Stories 4.9–4.11 (recurring + genuine discount) are post-launch.
+ * Every plan can be bought with automatic renewal (owner ruling 2026-12-05, Story 4.9:
+ * Payfast recurring billing, {@see RecurringBilling}); there is still no discount/savings
+ * field (Story 4.11 stays post-launch, AC-3).
  *
  * THE conflation rule (AD-1): this seam is lidmaatskap-only — zero reference to
  * writer Gradering (`Ink\Tiers`).
@@ -115,6 +115,68 @@ class MembershipPlans {
 		$product_id = Scalar::asInt( $product_id );
 
 		return $product_id > 0 ? $product_id : null;
+	}
+
+	/**
+	 * The term whose mapped product is `$product_id`, or null for any other product.
+	 *
+	 * @param int $product_id A WooCommerce product id.
+	 * @return LidmaatskapTerm|null
+	 */
+	public function termForProduct( int $product_id ): ?LidmaatskapTerm {
+		if ( $product_id <= 0 ) {
+			return null;
+		}
+
+		foreach ( self::terms() as $term ) {
+			if ( $this->productIdFor( $term ) === $product_id ) {
+				return $term;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The LAST TERM PURCHASED for a WooCommerce Memberships user-membership (owner ruling D9,
+	 * 2026-12-05): WooCommerce Memberships records the product of the latest purchase that
+	 * granted or renewed the membership (`get_product_id()`), so a renewed 1-month member reads
+	 * as 1 month even when the membership now spans longer. Falls back to the plan's products
+	 * (a membership granted by hand has no product); null when neither maps to an INK term.
+	 *
+	 * @param object $membership The WC Memberships user-membership object.
+	 * @return LidmaatskapTerm|null
+	 */
+	public function termForMembership( object $membership ): ?LidmaatskapTerm {
+		if ( method_exists( $membership, 'get_product_id' ) ) {
+			$term = $this->termForProduct( (int) $membership->get_product_id() );
+
+			if ( null !== $term ) {
+				return $term;
+			}
+		}
+
+		if ( ! method_exists( $membership, 'get_plan' ) ) {
+			return null;
+		}
+
+		$plan = $membership->get_plan();
+
+		if ( ! is_object( $plan ) || ! method_exists( $plan, 'get_product_ids' ) ) {
+			return null;
+		}
+
+		$plan_product_ids = array_map( 'intval', (array) $plan->get_product_ids() );
+
+		foreach ( self::terms() as $term ) {
+			$product_id = $this->productIdFor( $term );
+
+			if ( null !== $product_id && in_array( $product_id, $plan_product_ids, true ) ) {
+				return $term;
+			}
+		}
+
+		return null;
 	}
 
 	/**

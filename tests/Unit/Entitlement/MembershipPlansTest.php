@@ -331,13 +331,13 @@ test( 'the product filter name is the exact prefixed single source', function ()
  * AC-1/AC-3: no auto-renew and no discount/savings framing at launch. Every
  * plan slot is non-recurring and the value object carries NO discount field.
  */
-test( 'every plan is non-recurring with no discount field at launch', function (): void {
+test( 'every plan offers automatic renewal and has no discount field', function (): void {
 	Functions\when( 'get_option' )->justReturn( array() );
 
 	$plans = ( new MembershipPlans() )->plans();
 
 	foreach ( $plans as $plan ) {
-		expect( $plan->isRecurring() )->toBeFalse();
+		expect( $plan->isRecurring() )->toBeTrue(); // Owner ruling 2026-12-05: auto-renew is offered on every plan.
 	}
 
 	// The value object MUST NOT expose any discount/savings surface (AC-3).
@@ -411,4 +411,37 @@ test( 'the entitlement plan code has no Ink\\Tiers coupling (conflation rule)', 
 		expect( $code )->not->toContain( 'use Ink\Tiers' );
 		expect( $code )->not->toContain( 'Ink\Tiers\\' );
 	}
+} );
+
+/**
+ * Ruling D9: a membership's term is the LAST product bought (WooCommerce Memberships'
+ * `get_product_id()`), falling back to the plan's products when no product is recorded.
+ */
+test( 'termForMembership prefers the last purchased product over the plan', function (): void {
+	$plans = new class() extends MembershipPlans {
+		public function productIdFor( \Ink\Entitlement\LidmaatskapTerm $term ): ?int {
+			return 100 + $term->months();
+		}
+	};
+
+	$membership = static fn ( int $product, array $plan_products ): object => new class( $product, $plan_products ) {
+		public function __construct( private int $product, private array $planProducts ) {}
+		public function get_product_id(): int {
+			return $this->product;
+		}
+		public function get_plan(): object {
+			return new class( $this->planProducts ) {
+				public function __construct( private array $ids ) {}
+				public function get_product_ids(): array {
+					return $this->ids;
+				}
+			};
+		}
+	};
+
+	expect( $plans->termForMembership( $membership( 101, array( 106 ) ) ) )->toBe( \Ink\Entitlement\LidmaatskapTerm::OneMonth )
+		->and( $plans->termForMembership( $membership( 0, array( 112 ) ) ) )->toBe( \Ink\Entitlement\LidmaatskapTerm::TwelveMonths )
+		->and( $plans->termForMembership( $membership( 999, array( 998 ) ) ) )->toBeNull()
+		->and( $plans->termForProduct( 106 ) )->toBe( \Ink\Entitlement\LidmaatskapTerm::SixMonths )
+		->and( $plans->termForProduct( 0 ) )->toBeNull();
 } );

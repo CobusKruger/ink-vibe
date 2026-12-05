@@ -21,10 +21,10 @@ defined( 'ABSPATH' ) || exit;
  *  - the WooCommerce product id (the mapping, admin/config-driven);
  *  - NO price field — the price is owned by the WooCommerce product and resolved
  *    at runtime by {@see MembershipPlans::priceFor()} (AC-2: no hardcoded value);
- *  - NO `isRecurring` data and NO discount/savings field — auto-renew and a
- *    genuine recurring discount are post-launch (Stories 4.9–4.11). {@see
- *    isRecurring()} is a hard `false` at launch (AC-1), and there is no discount
- *    surface for any "%-off"/"save R…"/"best value" vanity framing (AC-3).
+ *  - NO discount/savings field — a genuine recurring discount is post-launch
+ *    (Story 4.11), and there is no surface for any "%-off"/"save R…"/"best value"
+ *    vanity framing (AC-3). Every plan can be bought with automatic renewal
+ *    ({@see isRecurring()}; owner ruling 2026-12-05, Story 4.9).
  *
  * THE conflation rule (AD-1): a plan describes lidmaatskap access only — zero
  * reference to writer Gradering (`Ink\Tiers`).
@@ -45,11 +45,12 @@ final class MembershipPlan {
 	) {}
 
 	/**
-	 * Whether this plan auto-renews. Always FALSE at launch (AC-1: "no auto-renew
-	 * at launch"); recurring is post-launch (Story 4.9). Exposed as a method (not
-	 * mutable data) so the launch invariant cannot be configured ON by accident.
+	 * Whether this plan can be bought with automatic renewal: Payfast recurring billing
+	 * every term (owner ruling 2026-12-05 supersedes Story 4.1 AC-1 "no auto-renew at
+	 * launch"; {@see RecurringBilling}). The member chooses per purchase ("Hernieu my
+	 * lidmaatskap outomaties", ticked by default).
 	 */
 	public function isRecurring(): bool {
-		return false;
+		return true;
 	}
 }

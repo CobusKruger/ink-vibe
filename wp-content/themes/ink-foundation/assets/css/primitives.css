@@ -3846,6 +3846,49 @@ a.ink-link--ink:hover {
 	margin: 0;
 }
 
+/* The auto-renew checkbox (boards Lidmaatskap*, Betaal: `label.ink-lid__outo`) and the
+   cancel reasons (board ProfielLidmaatskapKanselleerBevestig: `.ink-lid__redes`). */
+.ink-lid__outo {
+	display: flex;
+	gap: var(--wp--preset--spacing--s-12);
+	align-items: flex-start;
+	font-size: var(--wp--preset--font-size--md);
+	cursor: pointer;
+}
+
+.ink-lid__outo input {
+	margin-top: 4px;
+}
+
+.ink-lid__redes {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+}
+
+.ink-lid__redes p {
+	margin: 0;
+}
+
+.ink-lid__redes label {
+	display: flex;
+	gap: var(--wp--preset--spacing--s-12);
+	align-items: center;
+	font-size: var(--wp--preset--font-size--md);
+	cursor: pointer;
+}
+
+.ink-lid__redes textarea {
+	width: 100%;
+	min-height: 88px;
+	font: inherit;
+	padding: 12px;
+	border: 1px solid var(--wp--preset--color--border);
+	border-radius: var(--wp--custom--radius--md);
+	background: transparent;
+	box-sizing: border-box;
+}
+
 @media (max-width: 900px) {
 	.ink-lid,
 	.ink-lid__duur {

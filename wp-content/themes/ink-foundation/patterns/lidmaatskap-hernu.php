@@ -17,7 +17,8 @@
  *
  * "Renew" at launch IS the manual fixed-term purchase flow: the per-term renew CTA links
  * to the 4.2 PayFast checkout for that term (renew = buy another fixed term). There is
- * NO auto-renew / recurring affordance (Stories 4.9–4.11 are post-launch) and NO vanity
+ * (Automatic renewal is chosen in the state pickers of inc/lidmaatskap-state.php; this
+ * legacy section only links to the checkout.) NO vanity
  * discount/savings/%-off framing anywhere (FR-4 / Storie 4.1-AC3 / 4.5).
  *
  * A `class_exists`/`function_exists`-guarded logged-in gate

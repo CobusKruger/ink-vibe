@@ -1296,6 +1296,15 @@ function ink_foundation_enqueue_profiel_tabs(): void {
 		(string) $theme->get( 'Version' ),
 		true
 	);
+
+	// The Lidmaatskap tab's "Skakel oor na …" label follows the picked term (cancel flow).
+	wp_enqueue_script(
+		'ink-foundation-lidmaatskap',
+		get_theme_file_uri( 'assets/js/lidmaatskap.js' ),
+		array(),
+		(string) $theme->get( 'Version' ),
+		true
+	);
 }
 add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_profiel_tabs' );
 
@@ -2268,8 +2277,9 @@ if ( ! function_exists( 'ink_foundation_renewal_plans' ) ) {
 	 * sellability flag, and the WC/PayFast purchase URL (the RENEW CTA target) — WITHOUT
 	 * any plan business logic living in the theme (three-layer separation). The rows are
 	 * the same 4.4 plan-row shape REUSED for renewal: "renew" at launch is the manual
-	 * fixed-term purchase (renew = buy another fixed term via the 4.2 hand-off); there is
-	 * no auto-renew/recurring affordance and no discount/savings field. The theme
+	 * fixed-term purchase (renew = buy another fixed term via the 4.2 hand-off), with the
+	 * default-on automatic-renewal box on the picker (ink-core RecurringBilling); there is
+	 * no discount/savings field. The theme
 	 * iterates the rows it is handed and renders token-only locked blocks; it computes
 	 * nothing, hardcodes no price, and never re-queries WooCommerce.
 	 *

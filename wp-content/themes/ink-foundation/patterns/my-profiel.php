@@ -109,7 +109,7 @@ $ink_icons = array(
 $ink_bio         = class_exists( '\Ink\Social\Api' ) ? \Ink\Social\Api::bioFor( $ink_user_id ) : trim( (string) get_the_author_meta( 'description', $ink_user_id ) );
 $ink_volg_getal  = class_exists( '\Ink\Social\Api' ) ? \Ink\Social\Api::followingCount( $ink_user_id ) : 0;
 $ink_ongelees    = class_exists( '\Ink\Notifications\KennisgewingsSurface' ) ? \Ink\Notifications\KennisgewingsSurface::unreadCount( $ink_user_id ) : 0;
-$ink_hernu_datum = class_exists( '\Ink\Entitlement\Api' ) ? \Ink\Entitlement\Api::renewalDateFor( $ink_user_id ) : null;
+$ink_lid_summary = function_exists( 'ink_foundation_membership_summary' ) ? ink_foundation_membership_summary() : array();
 $ink_onlangs     = class_exists( '\Ink\Notifications\KennisgewingsSurface' ) ? \Ink\Notifications\KennisgewingsSurface::recent( $ink_user_id ) : array();
 
 // Kennisgewings tab (§5.8): the full list + "Merk alles as gelees" button, rendered
@@ -304,19 +304,23 @@ $ink_kennisgewings_html = class_exists( '\Ink\Notifications\KennisgewingsSurface
 							</div>
 						</dl>
 						<!-- /wp:html -->
-<?php if ( null !== $ink_hernu_datum && '' !== $ink_hernu_datum ) : ?>
+<?php
+// The membership one-liner, by renewal kind (boards ProfielLidmaatskapAktief / Binnekort /
+// Gekanselleer): "outomatiese hernuwing", "verstryk" or "eindig" plus the date.
+$ink_lid_kind  = (string) ( $ink_lid_summary['renewal'] ?? 'handmatig' );
+$ink_lid_datum = 'outomaties' === $ink_lid_kind ? ( $ink_lid_summary['renewal_date'] ?? $ink_lid_summary['end'] ?? null ) : ( $ink_lid_summary['end'] ?? null );
+$ink_lid_reels = array(
+	/* translators: %s: the next automatic renewal date. */
+	'outomaties'   => __( 'INK-lid · outomatiese hernuwing %s', 'ink-foundation' ),
+	/* translators: %s: the date access ends. */
+	'gekanselleer' => __( 'INK-lid · eindig %s', 'ink-foundation' ),
+	/* translators: %s: the expiry date. */
+	'handmatig'    => __( 'INK-lid · verstryk %s', 'ink-foundation' ),
+);
+?>
+<?php if ( in_array( (string) ( $ink_lid_summary['state'] ?? '' ), array( 'aktief', 'binnekort' ), true ) && ! empty( $ink_lid_datum ) ) : ?>
 						<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text","className":"ink-profiel-oogopslag__lidmaatskap"} -->
-						<p class="has-muted-text-color has-text-color has-sm-font-size ink-profiel-oogopslag__lidmaatskap" data-audit-id="profiel-glance-membership">
-						<?php
-						echo esc_html(
-							sprintf(
-								/* translators: %s: the member's next renewal date. */
-								__( 'INK-lid · hernieu %s', 'ink-foundation' ),
-								$ink_hernu_datum
-							)
-						);
-						?>
-						</p>
+						<p class="has-muted-text-color has-text-color has-sm-font-size ink-profiel-oogopslag__lidmaatskap" data-audit-id="profiel-glance-membership"><?php echo esc_html( sprintf( $ink_lid_reels[ $ink_lid_kind ] ?? $ink_lid_reels['handmatig'], (string) $ink_lid_datum ) ); ?></p>
 						<!-- /wp:paragraph -->
 <?php endif; ?>
 					</div>
@@ -401,9 +405,9 @@ $ink_kennisgewings_html = class_exists( '\Ink\Notifications\KennisgewingsSurface
 		<?php // Lidmaatskap — state-aware status card, benefits and renew picker (worklist 2026-12; replaces the 4.5 renewal-pattern embed + the §5.9 status card). ?>
 		<!-- wp:group {"tagName":"section","className":"ink-profiel-panel","lock":{"move":true,"remove":true}} -->
 		<section class="wp-block-group ink-profiel-panel" id="lidmaatskap" data-ink-profiel-panel="lidmaatskap" data-audit-id="profiel-membership">
-<?php // Board states ProfielLidmaatskapGeen / Aktief / Binnekort / Verval, picked by ink-core (Entitlement\Api::membershipSummary()); the body is shared with /lidmaatskap/ (inc/lidmaatskap-state.php). Renewal is the manual fixed-term purchase (the same renew rows the lidmaatskap-hernu pattern uses); no auto-renew or cancel affordance. ?>
+<?php // Board states ProfielLidmaatskapGeen / Aktief / Binnekort / Verval / Kanselleer / KanselleerBevestig / Gekanselleer, picked by ink-core (Entitlement\Api::membershipSummary()) and the ?ink-lid= cancel step; the body is shared with /lidmaatskap/ (inc/lidmaatskap-state.php). ?>
 			<!-- wp:html -->
-			<?php echo ink_foundation_lid_state_body( ink_foundation_membership_summary(), 'profiel' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped markup from inc/lidmaatskap-state.php. ?>
+			<?php echo ink_foundation_lid_state_body( $ink_lid_summary, 'profiel' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped markup from inc/lidmaatskap-state.php. ?>
 			<!-- /wp:html -->
 		</section>
 		<!-- /wp:group -->

@@ -20,11 +20,16 @@ defined( 'ABSPATH' ) || exit;
  *
  * "Binnekort" (expiring soon) is derived from the membership END DATE (owner
  * ruling 2026-12-05): a 1-month membership is "soon" in its last 7 days, any
- * multi-month term (6 or 12 months) in its last 14 days. This window is the page
- * state only; the expiry reminder e-mails ({@see LifecycleEmails}) keep their own
- * schedule (1 week for every term, plus 1 month for the 6- and 12-month terms).
- * The memberships are fixed-term and renewed by hand, so this is only a nudge to
- * renew; nothing renews by itself.
+ * multi-month term (6 or 12 months) in its last 14 days. The term is the LAST TERM
+ * PURCHASED (ruling D9: a renewed 1-month member still gets 7 days; with automatic
+ * renewal the renewing term is the last purchased one), not the start-to-end span.
+ * The same two day counts drive the expiry reminder e-mails ({@see LifecycleEmails}:
+ * 7 days before for every term, 14 days before for the 6- and 12-month terms; ruling
+ * D8), so the page window and the e-mails cannot drift.
+ *
+ * A member whose membership renews automatically (or whose renewal was cancelled and
+ * who keeps access until the end) is never "binnekort": there is nothing to renew by
+ * hand ({@see state()}'s `$recurring`).
  *
  * @package Ink\Core
  */
@@ -62,11 +67,12 @@ final class MembershipView {
 	 * @param bool     $active    Whether the user has an active INK membership.
 	 * @param bool     $lapsed    Whether the user is a lapsed member ({@see SubmissionGate::isLapsed()}).
 	 * @param int|null $end_ts    The active membership's end (UNIX timestamp), if known.
-	 * @param int|null $months    The active membership's term length in months, if known.
+	 * @param int|null $months    The last purchased term in months, if known (ruling D9).
 	 * @param int      $now       The current UNIX timestamp.
+	 * @param bool     $recurring Whether the membership is on (or cancelled out of) automatic renewal.
 	 * @return string One of the STATE_* constants.
 	 */
-	public static function state( bool $logged_in, bool $active, bool $lapsed, ?int $end_ts, ?int $months, int $now ): string {
+	public static function state( bool $logged_in, bool $active, bool $lapsed, ?int $end_ts, ?int $months, int $now, bool $recurring = false ): string {
 		if ( ! $logged_in ) {
 			return self::STATE_UIT;
 		}
@@ -76,7 +82,7 @@ final class MembershipView {
 		}
 
 		if ( $active ) {
-			return self::isSoon( $end_ts, $months, $now ) ? self::STATE_BINNEKORT : self::STATE_AKTIEF;
+			return ! $recurring && self::isSoon( $end_ts, $months, $now ) ? self::STATE_BINNEKORT : self::STATE_AKTIEF;
 		}
 
 		return self::STATE_IN;
@@ -110,6 +116,17 @@ final class MembershipView {
 	 */
 	public static function soonDays( ?int $months ): int {
 		return ( null !== $months && $months <= 1 ) ? self::SOON_DAYS_SHORT : self::SOON_DAYS_LONG;
+	}
+
+	/**
+	 * The expiry-reminder lead for a term as a `DateTimeImmutable::modify()` string
+	 * (`-7 days` / `-14 days`): the binnekort window, so e-mail and page share one source.
+	 *
+	 * @param int $days A window in days ({@see SOON_DAYS_SHORT} / {@see SOON_DAYS_LONG}).
+	 * @return string
+	 */
+	public static function leadModifier( int $days ): string {
+		return '-' . $days . ' days';
 	}
 
 	/**

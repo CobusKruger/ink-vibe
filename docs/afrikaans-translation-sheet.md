@@ -721,3 +721,47 @@ AF:
 GEDIG-TOEWYDING-ADMIN
 EN: (label of the dedication field in the gedig's admin box)
 AF:
+
+## Lidmaatskap: automatic renewal and whole-rand prices (owner rulings 2026-12-05)
+
+Owner-approved features (recurring billing in for launch; D8 14-day reminder; D10 whole rands). The code shows `[NEEDS HUMAN AFRIKAANS] <ID>` until they're filled. E-mail letters start switched off; staff can also edit them in the Notifications screen.
+
+EPOS-VERVAL-TWEE-WEKE
+EN: (body of the reminder e-mail to 6- and 12-month members, now sent 14 days before the membership expires; greeting token {skrywer}. Replaces "Hallo {skrywer}. Jou lidmaatskap verval oor een maand.")
+AF:
+
+EPOS-VERVAL-TWEE-WEKE-ETIKET
+EN: (admin name of that e-mail in the Notifications screen: "Membership expires in two weeks")
+AF:
+
+EPOS-HERNUWING-BINNEKORT-ONDERWERP / EPOS-HERNUWING-BINNEKORT / EPOS-HERNUWING-BINNEKORT-ETIKET
+EN: (subject, body and admin name of the e-mail to a member on automatic renewal before the next charge: "your membership renews automatically on {datum} for {bedrag}; you can cancel any time in My profiel". Tokens {skrywer}, {datum}, {bedrag})
+AF:
+
+EPOS-HERNIEU-ONDERWERP / EPOS-HERNIEU / EPOS-HERNIEU-ETIKET
+EN: (subject, body and admin name of the e-mail after an automatic renewal payment went through: "thank you, your membership was renewed; next renewal {datum}, {bedrag}". Tokens {skrywer}, {datum}, {bedrag})
+AF:
+
+EPOS-BETALING-MISLUK-ONDERWERP
+EN: (subject of the e-mail when Payfast could not collect a renewal; the body already uses "Hallo {skrywer}. Jou betaling het misluk of is gekanselleer.")
+AF:
+
+LID-HERNUWING-FOUT
+EN: (notice in the Lidmaatskap tab when cancelling, revoking the cancellation or switching term did not go through at Payfast: "That did not work. Please try again, or contact us.")
+AF:
+
+LID-HERNUWING-GESKAKEL
+EN: (notice after switching term: "Done. From your next renewal your membership runs for the new term at the new price.")
+AF:
+
+ADMIN-HERNUWING-BETALING-MISLUK
+EN: (admin only: Users list / profile label when the last automatic renewal payment failed)
+AF:
+
+ADMIN-FOOI-HEEL-RAND
+EN: (admin only: error after saving a competition with an entry fee in cents: "Entry fees are whole rands only. The fee with cents was not saved; the previous fee was kept.")
+AF:
+
+ADMIN-PRYS-HEEL-RAND
+EN: (admin only: error on the WooCommerce product screen: "Prices are whole rands only. The price with cents was not saved; the previous price was kept.")
+AF:

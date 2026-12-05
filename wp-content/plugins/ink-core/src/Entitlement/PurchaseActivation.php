@@ -42,8 +42,10 @@ defined( 'ABSPATH' ) || exit;
  * `.env` / a WP option (AD-4) and is read by the WC PayFast gateway, not here. Tests
  * use the PayFast SANDBOX only; this class targets no gateway endpoint literal.
  *
- * No recurring / auto-renew (one-off fixed-term purchase only — Stories 4.9–4.11 are
- * post-launch); the 4.1 registry already models no recurring concept.
+ * Automatic renewal (Payfast recurring billing, owner ruling 2026-12-05) rides the same
+ * checkout: {@see RecurringBilling} adds the recurring fields to the Payfast hand-off and
+ * handles the renewal ITNs; each renewal is a paid WooCommerce order, so this listener
+ * sees it as an ordinary renewal of the membership.
  *
  * THE conflation rule (AD-1, FR-13): buying / activating a lidmaatskap is strictly
  * independent of writer Gradering — this class carries ZERO reference to `Ink\Tiers`

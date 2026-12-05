@@ -139,6 +139,10 @@ final class FieldSets {
 	public const PHOTO_CHOICES_MAX  = 500;
 	public const REJECTED_TRANSIENT = 'ink_repeater_verwerp_';
 
+	// The transient that carries "a fee with cents was refused" from the save to the next
+	// screen (per user; owner ruling D10, 2026-12-05: whole rands only).
+	public const CENTS_TRANSIENT = 'ink_fooi_sente_';
+
 	// The longest a winner record's text cells may be (characters).
 	public const WINNER_AWARD_MAX = 200;
 	public const WINNER_NAME_MAX  = 120;
@@ -668,6 +672,17 @@ final class FieldSets {
 	 * Tell the editor that records were left out on the last save (once).
 	 */
 	public function rejectedNotice(): void {
+		$cents_key = self::CENTS_TRANSIENT . get_current_user_id();
+
+		if ( get_transient( $cents_key ) ) {
+			delete_transient( $cents_key );
+			printf(
+				'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
+				// Copy-debt: no human Afrikaans yet for "fees are whole rands; the old fee was kept".
+				esc_html__( '[NEEDS HUMAN AFRIKAANS] ADMIN-FOOI-HEEL-RAND', 'ink-core' )
+			);
+		}
+
 		$key  = self::REJECTED_TRANSIENT . get_current_user_id();
 		$left = (int) get_transient( $key );
 
@@ -749,7 +764,16 @@ final class FieldSets {
 			// declared sanitize callback ($field['sanitize'], e.g. absint /
 			// sanitize_text_field). WPCS cannot trace the dynamic callable, so the
 			// access is annotated; nonce + capability are verified above.
-			$raw       = wp_unslash( $_POST[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on the next line via $field['sanitize'].
+			$raw = wp_unslash( $_POST[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on the next line via $field['sanitize'].
+
+			// Whole rands only (owner ruling D10): a fee typed with cents is refused and the
+			// stored fee kept, never silently emptied (an empty category fee would fall back
+			// to the competition's fee).
+			if ( ! empty( $field['whole_rand'] ) && \Ink\Kernel\WholeRand::hasCents( $raw ) ) {
+				set_transient( self::CENTS_TRANSIENT . get_current_user_id(), 1, MINUTE_IN_SECONDS );
+				continue;
+			}
+
 			$sanitized = call_user_func( $field['sanitize'], $raw );
 
 			update_post_meta( $post_id, $key, $sanitized );
@@ -1084,6 +1108,21 @@ final class FieldSets {
 	}
 
 	/**
+	 * A fee field in whole rands (owner ruling D10, 2026-12-05): {@see self::save()} refuses an
+	 * amount with cents and keeps the stored fee; the sanitiser stores whole rands only.
+	 *
+	 * @param string $key   Meta key.
+	 * @param string $label Admin label.
+	 * @return array<string, mixed>
+	 */
+	private static function wholeRandField( string $key, string $label ): array {
+		$field               = self::textField( $key, $label, 'text', array( self::class, 'sanitizeWholeRand' ) );
+		$field['whole_rand'] = true;
+
+		return $field;
+	}
+
+	/**
 	 * The `kompetisie` fields, in `05-kompetisies` §3.2's order. Labels are copy-debt
 	 * markers until the owner has the Afrikaans. The post title is the naam.
 	 *
@@ -1133,7 +1172,7 @@ final class FieldSets {
 			self::textField( self::kompetisieKey( 'sluitingsdatum' ), __( 'Sluitingsdatum', 'ink-core' ), 'date' ),
 			self::textField( self::kompetisieKey( 'inskrywing_nota' ), __( 'Inskrywing', 'ink-core' ) ),
 			// The fee a writer pays per entry through Payfast (owner, 2026-12-05). Copy-debt: admin label.
-			self::textField( self::kompetisieKey( 'inskrywingsfooi' ), __( 'Inskrywingsfooi per inskrywing, in rand (bv. 40)', 'ink-core' ), 'text', array( self::class, 'sanitizeMoney' ) ),
+			self::wholeRandField( self::kompetisieKey( 'inskrywingsfooi' ), __( 'Inskrywingsfooi per inskrywing, in rand (bv. 40)', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'naaswenner_nota' ), __( 'Naaswenner', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'kat_titel' ), __( 'Kategorieë: opskrif (leeg = die standaardopskrif)', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'kat_inleiding' ), __( 'Kategorieë: inleiding (leeg = die standaardteks)', 'ink-core' ), 'textarea' ),
@@ -1188,7 +1227,7 @@ final class FieldSets {
 				'sanitize' => array( self::class, 'sanitizeCategoryType' ),
 				'default'  => '',
 			);
-			$fields[] = self::textField( self::kompetisieKey( "kat{$n}_fooi" ), $slot( $category, $n, __( 'Eie inskrywingsfooi in rand (leeg = die kompetisie se fooi)', 'ink-core' ) ), 'text', array( self::class, 'sanitizeMoney' ) );
+			$fields[] = self::wholeRandField( self::kompetisieKey( "kat{$n}_fooi" ), $slot( $category, $n, __( 'Eie inskrywingsfooi in rand (leeg = die kompetisie se fooi)', 'ink-core' ) ) );
 		}
 
 		$fields[] = self::textField( self::kompetisieKey( 'gala_naam' ), __( 'Naam', 'ink-core' ) );
@@ -1462,6 +1501,20 @@ final class FieldSets {
 		$whole = ltrim( $parts[0], '0' );
 
 		return ( '' === $whole ? '0' : $whole ) . ( isset( $parts[1] ) && 0 !== (int) $parts[1] ? '.' . str_pad( $parts[1], 2, '0' ) : '' );
+	}
+
+	/**
+	 * Sanitise a fee to whole rands ("40"); '' when it is not an amount or carries cents
+	 * (owner ruling D10: whole rands only). The meta-box save refuses cents before this runs
+	 * ({@see self::save()}), so '' here only reaches the REST path.
+	 *
+	 * @param mixed $value Incoming value.
+	 * @return string
+	 */
+	public static function sanitizeWholeRand( $value ): string {
+		$rands = \Ink\Kernel\WholeRand::rands( $value );
+
+		return null === $rands ? '' : (string) $rands;
 	}
 
 	/**
