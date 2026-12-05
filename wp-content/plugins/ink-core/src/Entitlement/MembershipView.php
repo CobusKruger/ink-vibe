@@ -18,12 +18,13 @@ defined( 'ABSPATH' ) || exit;
  * handed in, so the rules are unit-testable ({@see Api::membershipSummary()} does
  * the reading and hands the facts here).
  *
- * "Binnekort" (expiring soon) is derived from the membership END DATE, with a
- * window that follows the expiry reminder emails ({@see LifecycleEmails}): every
- * term gets the 1-week warning, only the 6- and 12-month terms get the 1-month
- * one. So a 1-month membership is "soon" in its last 7 days, a 6- or 12-month
- * membership in its last 30 days. The memberships are fixed-term and renewed by
- * hand, so this is only a nudge to renew; nothing renews by itself.
+ * "Binnekort" (expiring soon) is derived from the membership END DATE (owner
+ * ruling 2026-12-05): a 1-month membership is "soon" in its last 7 days, any
+ * multi-month term (6 or 12 months) in its last 14 days. This window is the page
+ * state only; the expiry reminder e-mails ({@see LifecycleEmails}) keep their own
+ * schedule (1 week for every term, plus 1 month for the 6- and 12-month terms).
+ * The memberships are fixed-term and renewed by hand, so this is only a nudge to
+ * renew; nothing renews by itself.
  *
  * @package Ink\Core
  */
@@ -44,11 +45,11 @@ final class MembershipView {
 	/** Had an INK membership that has run out. */
 	public const STATE_VERVAL = 'verval';
 
-	/** Expiring-soon window, in days, for a 1-month term (matches the 1-week email). */
+	/** Expiring-soon window, in days, for a 1-month term (owner, 2026-12-05). */
 	public const SOON_DAYS_SHORT = 7;
 
-	/** Expiring-soon window, in days, for the 6- and 12-month terms (matches the 1-month email). */
-	public const SOON_DAYS_LONG = 30;
+	/** Expiring-soon window, in days, for any multi-month term: 6 or 12 months (owner, 2026-12-05). */
+	public const SOON_DAYS_LONG = 14;
 
 	/**
 	 * Select the view state.

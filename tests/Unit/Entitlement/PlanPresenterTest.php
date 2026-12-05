@@ -213,34 +213,38 @@ test( 'each row exposes a price_display key alongside the raw price', function (
 } );
 
 /**
- * FIX-1 (HIGH): the consistent ZAR format is `R<thousands>.<2 decimals>` — an
- * integer-ish raw price renders with 2 decimals, never bare. `60` -> `R60.00`.
+ * Owner ruling 2026-12-05: prices never show cents. `60` -> `R60`.
  */
-test( 'price_display formats an integer price to a consistent R + 2-decimal string', function (): void {
-	$display = ink_test_price_display_for( '60' );
-
-	expect( $display )->toBe( 'R60.00' );
+test( 'price_display formats an integer price as whole rands', function (): void {
+	expect( ink_test_price_display_for( '60' ) )->toBe( 'R60' )
+		->and( ink_test_price_display_for( '600' ) )->toBe( 'R600' );
 } );
 
 /**
- * FIX-1 (HIGH): an already-2-decimal raw price renders identically — `300.00` ->
- * `R300.00` (no double-formatting, no stray zeros).
+ * A 2-decimal raw price drops its zero cents: `600.00` -> `R600`.
  */
-test( 'price_display keeps a 2-decimal price consistent', function (): void {
-	$display = ink_test_price_display_for( '300.00' );
-
-	expect( $display )->toBe( 'R300.00' );
+test( 'price_display drops the cents of a 2-decimal price', function (): void {
+	expect( ink_test_price_display_for( '300.00' ) )->toBe( 'R300' )
+		->and( ink_test_price_display_for( '600.00' ) )->toBe( 'R600' );
 } );
 
 /**
- * FIX-1 (HIGH): a 1-decimal raw price is normalised to 2 decimals — `1200.5` ->
- * `R1200.50` (the inconsistent `R1200.5` the raw echo produced is gone). No
+ * A stray fraction is rounded to the nearest rand, never shown as cents. No
  * thousands separator is injected (deterministic, locale-free default).
  */
-test( 'price_display normalises a ragged-decimal price to 2 decimals', function (): void {
-	$display = ink_test_price_display_for( '1200.5' );
+test( 'price_display rounds a fractional price to whole rands', function (): void {
+	expect( ink_test_price_display_for( '1200.5' ) )->toBe( 'R1201' )
+		->and( ink_test_price_display_for( '599.49' ) )->toBe( 'R599' );
+} );
 
-	expect( $display )->toBe( 'R1200.50' );
+/**
+ * WooCommerce's own decimals setting no longer adds cents to the display.
+ */
+test( 'price_display ignores the WooCommerce decimals setting', function (): void {
+	Functions\when( 'wc_get_price_decimals' )->justReturn( 2 );
+	Functions\when( 'wc_get_price_decimal_separator' )->justReturn( ',' );
+
+	expect( ink_test_price_display_for( '600.00' ) )->toBe( 'R600' );
 } );
 
 /**

@@ -40,11 +40,17 @@ test( 'an active member with no known end date is aktief, never binnekort', func
 	expect( MembershipView::state( true, true, false, null, null, INK_VIEW_NOW ) )->toBe( 'aktief' );
 } );
 
-test( 'the soon window is 30 days for 6- and 12-month terms', function (): void {
-	expect( MembershipView::isSoon( INK_VIEW_NOW + 30 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBeTrue()
-		->and( MembershipView::isSoon( INK_VIEW_NOW + 31 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBeFalse()
-		->and( MembershipView::isSoon( INK_VIEW_NOW + 30 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBeTrue()
-		->and( MembershipView::isSoon( INK_VIEW_NOW + 31 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBeFalse();
+test( 'the soon window is 14 days for 6- and 12-month terms (owner, 2026-12-05)', function (): void {
+	expect( MembershipView::isSoon( INK_VIEW_NOW + 14 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBeTrue()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 15 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBeFalse()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 14 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBeTrue()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 15 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBeFalse()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 30 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBeFalse();
+} );
+
+test( 'a multi-month member 20 days from the end is aktief, 10 days out binnekort', function (): void {
+	expect( MembershipView::state( true, true, false, INK_VIEW_NOW + 20 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBe( 'aktief' )
+		->and( MembershipView::state( true, true, false, INK_VIEW_NOW + 10 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBe( 'binnekort' );
 } );
 
 test( 'the soon window is 7 days for a 1-month term', function (): void {
@@ -53,9 +59,10 @@ test( 'the soon window is 7 days for a 1-month term', function (): void {
 } );
 
 test( 'an unknown term length uses the longer window', function (): void {
-	expect( MembershipView::soonDays( null ) )->toBe( 30 )
+	expect( MembershipView::soonDays( null ) )->toBe( 14 )
 		->and( MembershipView::soonDays( 1 ) )->toBe( 7 )
-		->and( MembershipView::soonDays( 6 ) )->toBe( 30 );
+		->and( MembershipView::soonDays( 6 ) )->toBe( 14 )
+		->and( MembershipView::soonDays( 12 ) )->toBe( 14 );
 } );
 
 test( 'a missing or zero end date is never soon', function (): void {

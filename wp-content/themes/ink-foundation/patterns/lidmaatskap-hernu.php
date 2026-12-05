@@ -115,8 +115,8 @@ if ( empty( $ink_renewal_plans ) ) {
 					<p class="has-xxl-font-size"<?php echo $ink_plan_audit( 'plan-price' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute. ?> style="font-weight:var(--wp--custom--font-weight--bold)">
 			<?php
 			if ( null !== $ink_price_display && '' !== (string) $ink_price_display ) {
-				// The display price is shaped in the ink-core read-model (consistent ZAR
-				// R<amount>.00) from the WooCommerce runtime value — the theme neither
+				// The display price is shaped in the ink-core read-model (whole rands, e.g.
+				// R600; never cents) from the WooCommerce runtime value — the theme neither
 				// formats nor concatenates the currency symbol; it escapes the plain string.
 				echo esc_html( (string) $ink_price_display );
 			} else {

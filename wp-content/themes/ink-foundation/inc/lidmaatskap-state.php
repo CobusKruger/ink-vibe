@@ -90,9 +90,10 @@ if ( ! function_exists( 'ink_foundation_lid_kieser' ) ) {
 	 * no sellable plan the button degrades to "Binnekort beskikbaar". With `$buy` false
 	 * (logged out) the cards only show the prices and the button links to `$href`.
 	 *
-	 * Price note: the boards show a per-month figure under each price ("R50,00 per
-	 * maand"); it is not rendered (it reads as savings framing, house rule FR-4). The
-	 * plan description takes its slot.
+	 * Price note: the boards show a per-month figure under each price; it is never
+	 * rendered (owner, 2026-12-05: members could read it as a monthly payment option
+	 * that does not exist; it also reads as savings framing, house rule FR-4). The plan
+	 * description takes its slot. Prices are whole rands (`R600`), shaped in ink-core.
 	 *
 	 * @param array<int, array<string, mixed>> $plans  Plan rows from ink-core.
 	 * @param string                           $label  The button label.

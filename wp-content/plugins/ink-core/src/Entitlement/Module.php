@@ -155,6 +155,8 @@ final class Module implements ModuleContract {
 		( new PurchaseActivation() )->register();
 		( new StorefrontSuppression() )->register();
 		( new LifecycleEmails() )->register();
+		// Whole-rand price display on WooCommerce surfaces (owner, 2026-12-05).
+		( new PriceFormat() )->register();
 	}
 
 	/**

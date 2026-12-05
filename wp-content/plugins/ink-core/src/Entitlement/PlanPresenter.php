@@ -51,7 +51,7 @@ final class PlanPresenter {
 	 *  - `term_label`    (string)      the registry-resolved Afrikaans term label;
 	 *  - `price`         (string|null) the WooCommerce runtime price (raw), or null;
 	 *  - `price_display` (string|null) the consistently-formatted ZAR string the
-	 *    theme echoes (e.g. `R60.00`), or null when there is no live price;
+	 *    theme echoes, whole rands (e.g. `R600`), or null when there is no live price;
 	 *  - `is_available`  (bool)        whether the slot is sellable right now;
 	 *  - `purchase_url`  (string|null) the WC/PayFast checkout URL, or null.
 	 *
@@ -77,36 +77,17 @@ final class PlanPresenter {
 	}
 
 	/**
-	 * Format a raw WooCommerce price into a consistent, plain ZAR display string.
+	 * Format a raw WooCommerce price into the plain ZAR display string.
 	 *
-	 * Presentation shaping belongs in the read-model, NOT the theme: the theme used
-	 * to echo `'R' . $price` raw, so `60` / `300.00` / `1200.5` rendered as the
-	 * inconsistent `R60` / `R300.00` / `R1200.5`. This normalises every price to the
-	 * same `R<amount>.<2 decimals>` shape. There is NO price literal here — only the
-	 * `R` currency symbol and a decimal/separator FORMAT.
-	 *
-	 * WooCommerce's own locale config is honoured when present
-	 * ({@see wc_get_price_decimals()} / {@see wc_get_price_decimal_separator()} /
-	 * {@see wc_get_price_thousand_separator()}), each `function_exists()`-guarded so
-	 * the seam degrades gracefully to a deterministic, locale-free default
-	 * (`number_format( $amount, 2 )`) when WooCommerce is absent. Returns a plain
-	 * string (no HTML) so the theme can `esc_html()` it. Null in, null out — the
-	 * pattern keeps its "Prys binnekort beskikbaar" degrade.
+	 * Presentation shaping belongs in the read-model, NOT the theme. Every price is
+	 * shown as whole rands (`R600`, never cents; owner ruling 2026-12-05) through
+	 * the shared {@see PriceFormat::rand()}. There is NO price literal here. Null in,
+	 * null out — the pattern keeps its "Prys binnekort beskikbaar" degrade.
 	 *
 	 * @param string|null $price The raw WooCommerce price, or null.
 	 * @return string|null The formatted ZAR string, or null when there is no price.
 	 */
 	private function priceDisplay( ?string $price ): ?string {
-		if ( null === $price || '' === $price || ! is_numeric( $price ) ) {
-			return null;
-		}
-
-		$amount = (float) $price;
-
-		$decimals  = function_exists( 'wc_get_price_decimals' ) ? (int) wc_get_price_decimals() : 2;
-		$dec_point = function_exists( 'wc_get_price_decimal_separator' ) ? (string) wc_get_price_decimal_separator() : '.';
-		$thousands = function_exists( 'wc_get_price_thousand_separator' ) ? (string) wc_get_price_thousand_separator() : '';
-
-		return 'R' . number_format( $amount, $decimals, $dec_point, $thousands );
+		return PriceFormat::rand( $price );
 	}
 }
