@@ -624,13 +624,26 @@ final class Approval {
 	/**
 	 * The accounts currently holding the pending flag (queue source).
 	 *
+	 * An account that has not yet confirmed its e-mail ({@see EmailVerification}) is left
+	 * out: verification comes first, approval after (owner ruling D1, 2026-12-05).
+	 *
 	 * @return list<\WP_User>
 	 */
 	private static function pendingUsers(): array {
 		$users = get_users(
 			array(
-				'meta_key'   => self::META_PENDING, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- low-volume admin queue; a pending account is short-lived.
-				'meta_value' => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- low-volume admin queue; a pending account is short-lived.
+				'meta_query' => array(
+					'relation' => 'AND',
+					array(
+						'key'   => self::META_PENDING,
+						'value' => '1',
+					),
+					array(
+						'key'     => EmailVerification::META_UNVERIFIED,
+						'compare' => 'NOT EXISTS',
+					),
+				),
 			)
 		);
 

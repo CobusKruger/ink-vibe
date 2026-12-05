@@ -26,8 +26,9 @@
  * sitewide per direct product-owner instruction.
  *
  * Worklist section 6 (2026-12): the page is "Herstel wagwoord" at /herstel-wagwoord/ and
- * carries every state of the flow on the same centred card: the form, "gestuur" (also
- * shown for an unknown profile, so no account-existence leak), "ongeldig" (a dead reset
+ * carries every state of the flow on the same centred card: the form, "gestuur",
+ * "onbekend" (no profile has that username/e-mail: owner ruling D6, 2026-12-05, to match
+ * Registreer), "ongeldig" (a dead reset
  * link) and `?stap=nuut` (set a new password, posted to {@see \Ink\Accounts\AuthRedirects}).
  * The result button is primary and reads "Meld aan".
  */
@@ -80,12 +81,15 @@
 			<?php // Renders WordPress's OWN lost-password handler in-theme (Afrikaans, single-column) — auth is used, not rebuilt. ?>
 			<?php if ( 'fout' === $ink_wagwoord_status ) : ?>
 				<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html__( 'Ons kon nie jou versoek verwerk nie. Gaan jou e-pos of gebruikersnaam na.', 'ink-foundation' ); ?></p>
+			<?php elseif ( 'onbekend' === $ink_wagwoord_status ) : ?>
+				<?php // Owner ruling D6 (2026-12-05): say so when no profile matches (board WagwoordHerstelFout). ?>
+				<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html__( 'Ons kon nie ’n profiel met daardie besonderhede vind nie. Gaan jou e-pos of gebruikersnaam na.', 'ink-foundation' ); ?></p>
 			<?php elseif ( 'ongeldig' === $ink_wagwoord_status ) : ?>
 				<p data-audit-id="auth-notice" class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html__( 'Hierdie herstelskakel is ongeldig of het verval. Vra gerus ’n nuwe een.', 'ink-foundation' ); ?></p>
 			<?php endif; ?>
 			<form data-audit-id="auth-form" name="lostpasswordform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=lostpassword', 'login_post' ) ); ?>" method="post">
 				<p data-audit-id="auth-email-field" class="ink-form-field">
-					<label data-audit-id="auth-email-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam of e-pos adres', 'ink-foundation' ); ?></label>
+					<label data-audit-id="auth-email-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam of e-posadres', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="text" class="ink-field" name="user_login" id="user_login" autocapitalize="off" autocorrect="off" autocomplete="username" aria-describedby="user_login-wenk" required="required" />
 					<span data-audit-id="auth-field-hint" class="ink-hint" id="user_login-wenk"><?php echo esc_html__( 'Vul die e-pos of gebruikersnaam in wat aan jou profiel gekoppel is.', 'ink-foundation' ); ?></span>
 				</p>

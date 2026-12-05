@@ -61,14 +61,24 @@ class AuthRedirects {
 	public const NOTICE_LOGGED_OUT   = 'uit';
 	public const NOTICE_NEW_PASSWORD = 'nuut';
 	public const NOTICE_INVALID_KEY  = 'ongeldig';
+	public const NOTICE_UNKNOWN      = 'onbekend'; // Herstel wagwoord: no such profile (owner ruling D6, 2026-12-05).
 	public const STEP_ARG            = 'stap';
 	public const STEP_NEW_PASSWORD   = 'nuut';
+
+	/**
+	 * The password posted with the Registreer form, only while {@see registerSubmission()}
+	 * runs `register_new_user()` (read by {@see passwordErrors()}). Never stored or logged.
+	 *
+	 * @var string|null
+	 */
+	private ?string $pending_password = null;
 
 	/**
 	 * Register the redirect hooks. Invoked from {@see Module::register()}.
 	 */
 	public function register(): void {
 		add_action( 'wp_login_failed', array( $this, 'loginFailed' ), 10, 2 );
+		add_filter( 'registration_errors', array( $this, 'passwordErrors' ), 10, 1 );
 		add_action( 'lost_password', array( $this, 'lostPasswordFailed' ), 10, 1 );
 		// Priority 1: must run before BuddyPress's own `login_form_register`
 		// handler (default priority 10) so ITS screen never gets a chance to
@@ -358,7 +368,9 @@ class AuthRedirects {
 	 * the same).
 	 *
 	 * A login blocked by {@see Approval::blockPendingLogin()} gets its own notice
-	 * (`wag` / `afgekeur`) instead of the generic `fout`, so the member sees why.
+	 * (`wag` / `afgekeur`) instead of the generic `fout`, so the member sees why; one
+	 * blocked by {@see EmailVerification} (e-mail not yet confirmed) gets `onbevestig`,
+	 * where Meld aan offers to resend the link.
 	 *
 	 * @param string        $username The attempted (unsanitised) username/e-mail.
 	 * @param WP_Error|null $error    The error that failed the login (WP 5.4+).
@@ -370,6 +382,8 @@ class AuthRedirects {
 				$notice = self::NOTICE_PENDING;
 			} elseif ( $error->get_error_code() === Approval::ERROR_CODE_REJECTED ) {
 				$notice = self::NOTICE_REJECTED;
+			} elseif ( $error->get_error_code() === EmailVerification::ERROR_CODE ) {
+				$notice = EmailVerification::NOTICE_UNVERIFIED;
 			}
 		}
 
@@ -394,12 +408,13 @@ class AuthRedirects {
 			return;
 		}
 
-		// No account-existence leak: an unknown profile gets the very same screen as a
-		// known one ("as daar 'n profiel bestaan ..."). Only a genuinely empty field is an error.
+		// Owner ruling D6 (2026-12-05): match Registreer, which already says when a username or
+		// e-mail is taken. An unknown profile is told so (board WagwoordHerstelFout); an empty
+		// field keeps the generic notice.
 		$unknown = in_array( $errors->get_error_code(), array( 'invalid_email', 'invalidcombo' ), true );
 
 		$this->redirect(
-			add_query_arg( self::LOST_NOTICE_ARG, $unknown ? 'gestuur' : self::NOTICE_FAILED, home_url( self::LOST_URL_PATH ) )
+			add_query_arg( self::LOST_NOTICE_ARG, $unknown ? self::NOTICE_UNKNOWN : self::NOTICE_FAILED, home_url( self::LOST_URL_PATH ) )
 		);
 	}
 
@@ -429,8 +444,13 @@ class AuthRedirects {
 		// Abuse is gated inside `register_new_user()` by `RegistrationGuard`.
 		$user_login = isset( $_POST['user_login'] ) && is_string( $_POST['user_login'] ) ? sanitize_user( wp_unslash( $_POST['user_login'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- anonymous core register form, no nonce by design (see above).
 		$user_email = isset( $_POST['user_email'] ) && is_string( $_POST['user_email'] ) ? sanitize_email( wp_unslash( $_POST['user_email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- anonymous core register form, no nonce by design (see above).
+		// The chosen password (owner ruling D1, 2026-12-05). Never sanitised (that would change it)
+		// and never put in a URL; checked by passwordErrors() inside register_new_user().
+		$password = isset( $_POST['user_pass'] ) && is_string( $_POST['user_pass'] ) ? wp_unslash( $_POST['user_pass'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- as above; passwords must not be altered.
 
-		$errors = register_new_user( $user_login, $user_email );
+		$this->pending_password = $password;
+		$errors                 = register_new_user( $user_login, $user_email );
+		$this->pending_password = null;
 
 		if ( is_wp_error( $errors ) ) {
 			$url    = add_query_arg( self::REGISTER_NOTICE_ARG, self::NOTICE_FAILED, home_url( self::REGISTER_URL_PATH ) );
@@ -448,6 +468,15 @@ class AuthRedirects {
 			return;
 		}
 
+		// Core made the account with a random password; give it the one the person chose,
+		// through core's own hashing. The account still has to confirm its e-mail
+		// ({@see EmailVerification}) before it can sign in.
+		$user_id = (int) $errors;
+		if ( $user_id > 0 && '' !== $password ) { // An empty password never gets here (PasswordPolicy).
+			wp_set_password( $password, $user_id );
+			delete_user_meta( $user_id, 'default_password_nag' );
+		}
+
 		// Validated by `wp_safe_redirect()` in redirect(): off-site hosts are rejected.
 		$posted_to   = isset( $_POST['redirect_to'] ) && is_string( $_POST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_POST['redirect_to'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- anonymous core register form, no nonce by design (see above).
 		$redirect_to = '' !== $posted_to
@@ -455,6 +484,38 @@ class AuthRedirects {
 			: add_query_arg( self::REGISTER_NOTICE_ARG, self::NOTICE_COMPLETE, home_url( self::REGISTER_URL_PATH ) );
 
 		$this->redirect( $redirect_to );
+	}
+
+	/**
+	 * `registration_errors`: refuse a Registreer password that breaks {@see PasswordPolicy},
+	 * alongside core's own username/e-mail errors. A no-op outside {@see registerSubmission()}.
+	 *
+	 * The message is never shown: {@see registrationFieldErrors()} maps the code and the
+	 * theme owns the copy.
+	 *
+	 * @param WP_Error $errors The accumulating registration errors.
+	 * @return WP_Error
+	 */
+	public function passwordErrors( WP_Error $errors ): WP_Error {
+		if ( null === $this->pending_password ) {
+			return $errors;
+		}
+
+		$code = PasswordPolicy::check( $this->pending_password );
+		if ( null !== $code ) {
+			$errors->add( $code, '' );
+		}
+
+		return $errors;
+	}
+
+	/**
+	 * Expose the pending password to tests of {@see passwordErrors()}.
+	 *
+	 * @param string|null $password The password, or null outside a submission.
+	 */
+	protected function setPendingPassword( ?string $password ): void {
+		$this->pending_password = $password;
 	}
 
 	/**
@@ -469,7 +530,7 @@ class AuthRedirects {
 	 * @return list<string> Codes, in form order, without duplicates.
 	 */
 	public static function registrationFieldErrors( WP_Error $errors ): array {
-		$map   = array(
+		$map = array(
 			'empty_username'   => 'gebruiker-leeg',
 			'invalid_username' => 'gebruiker-ongeldig',
 			'username_exists'  => 'gebruiker-gebruik',
@@ -477,6 +538,10 @@ class AuthRedirects {
 			'invalid_email'    => 'epos-ongeldig',
 			'email_exists'     => 'epos-gebruik',
 		);
+		// The password comes last on the form (owner ruling D1, 2026-12-05).
+		$map[ PasswordPolicy::ERROR_EMPTY ] = 'wagwoord-leeg';
+		$map[ PasswordPolicy::ERROR_WEAK ]  = 'wagwoord-swak';
+
 		$found = array();
 
 		foreach ( $errors->get_error_codes() as $code ) {

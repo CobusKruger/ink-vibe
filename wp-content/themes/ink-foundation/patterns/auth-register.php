@@ -16,6 +16,10 @@
  * All copy is Afrikaans, curated in docs/ui-copy-translations.md (labels + the
  * username/e-pos field hints).
  *
+ * Owner ruling D1 (2026-12-05): the person chooses a password here (board Registreer) and
+ * must confirm the e-mail before signing in ({@see \Ink\Accounts\EmailVerification});
+ * `voltooi` shows the board RegistreerVoltooi copy.
+ *
  * Epic 19 auth-fidelity pass: both the FAILURE and SUCCESS outcomes of a POST
  * to `wp-login.php?action=register` are caught by
  * {@see \Ink\Accounts\AuthRedirects::registerSubmission()} (fired at priority 1
@@ -53,7 +57,7 @@
 
 		if ( 'voltooi' === $ink_registreer_status ) :
 			?>
-			<p data-audit-id="auth-notice" class="ink-notice ink-notice--ok" role="status"><?php echo esc_html__( 'Registrasie voltooi. Ons het jou intekenbesonderhede per e-pos gestuur.', 'ink-foundation' ); ?></p>
+			<p data-audit-id="auth-notice" class="ink-notice ink-notice--ok" role="status"><?php echo esc_html__( 'Amper daar! Ons het ’n skakel na jou e-pos gestuur. Klik daarop om jou profiel te bevestig, dan kan jy aanmeld.', 'ink-foundation' ); ?></p>
 			<a data-audit-id="auth-secondary-btn" class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/teken-in' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 		<?php else : ?>
 			<?php // Renders WordPress's OWN registration handler in-theme (Afrikaans, single-column) — auth is used, not rebuilt. ?>
@@ -61,26 +65,35 @@
 			// Per-field errors (board RegistreerFout): codes come from AuthRedirects::registrationFieldErrors()
 			// on submit (the no-JS path), and the same messages are shown as the visitor types by
 			// assets/js/registreer-beskikbaar.js (read from the hint's data-* attributes below).
-			// An e-mail already in use is flagged too (owner's choice, 2026-12).
+			// An e-mail already in use is flagged too (owner's choice, 2026-12). Error copy: owner
+			// ruling D5 (2026-12-05); the password hint and "te swak" error: board Registreer/RegistreerFout.
+			// The password is never put back in the field, and the e-mail is not kept (ruling D7:
+			// it would have to travel in the URL).
 			$ink_reg_messages = array(
-				'gebruiker-gebruik'  => __( 'Hierdie gebruikersnaam is reeds in gebruik. Probeer ’n ander een.', 'ink-foundation' ),
-				'gebruiker-ongeldig' => __( '[NEEDS HUMAN AFRIKAANS] REG-GEBRUIKER-ONGELDIG', 'ink-foundation' ),
-				'gebruiker-leeg'     => __( '[NEEDS HUMAN AFRIKAANS] REG-GEBRUIKER-LEEG', 'ink-foundation' ),
-				'epos-gebruik'       => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-GEBRUIK', 'ink-foundation' ),
-				'epos-ongeldig'      => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-ONGELDIG', 'ink-foundation' ),
+				'gebruiker-gebruik'  => __( 'Hierdie gebruikersnaam is reeds in gebruik.', 'ink-foundation' ),
+				'gebruiker-ongeldig' => __( 'Die gebruikersnaam is ongeldig.', 'ink-foundation' ),
+				'gebruiker-leeg'     => __( 'Spesifiseer asseblief ’n gebruikersnaam.', 'ink-foundation' ),
+				'epos-gebruik'       => __( 'Hierdie e-posadres is reeds in gebruik.', 'ink-foundation' ),
+				'epos-ongeldig'      => __( 'Die e-posadres is ongeldig.', 'ink-foundation' ),
 				'epos-leeg'          => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-LEEG', 'ink-foundation' ),
+				'wagwoord-swak'      => __( 'Hierdie wagwoord is te swak. Maak dit langer en meng letters en syfers.', 'ink-foundation' ),
+				'wagwoord-leeg'      => __( '[NEEDS HUMAN AFRIKAANS] REG-WAGWOORD-LEEG', 'ink-foundation' ),
 			);
 			$ink_reg_user_hint = __( 'Elke gebruikersnaam kan net een keer gebruik word, en ander lede sal dit sien.', 'ink-foundation' );
 			$ink_reg_mail_hint = __( 'Ons gebruik hierdie adres om jou profiel te bevestig. ’n E-pos kan net aan een profiel gekoppel word.', 'ink-foundation' );
+			$ink_reg_pass_hint = __( 'Minstens 10 karakters, met ’n mengsel van letters en syfers. Kies iets wat jy nie elders gebruik nie.', 'ink-foundation' );
 			$ink_reg_raw      = isset( $_GET['velde'] ) && is_scalar( $_GET['velde'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['velde'] ) ) : '';
 			$ink_reg_codes    = 'fout' === $ink_registreer_status ? array_values( array_intersect( array_keys( $ink_reg_messages ), explode( ',', $ink_reg_raw ) ) ) : array();
 			$ink_reg_user_err = '';
 			$ink_reg_mail_err = '';
+			$ink_reg_pass_err = '';
 			foreach ( $ink_reg_codes as $ink_reg_code ) {
 				if ( 0 === strpos( $ink_reg_code, 'gebruiker-' ) && '' === $ink_reg_user_err ) {
 					$ink_reg_user_err = $ink_reg_messages[ $ink_reg_code ];
 				} elseif ( 0 === strpos( $ink_reg_code, 'epos-' ) && '' === $ink_reg_mail_err ) {
 					$ink_reg_mail_err = $ink_reg_messages[ $ink_reg_code ];
+				} elseif ( 0 === strpos( $ink_reg_code, 'wagwoord-' ) && '' === $ink_reg_pass_err ) {
+					$ink_reg_pass_err = $ink_reg_messages[ $ink_reg_code ];
 				}
 			}
 			$ink_reg_user_val = isset( $_GET['gebruiker'] ) && is_scalar( $_GET['gebruiker'] ) ? sanitize_user( wp_unslash( (string) $_GET['gebruiker'] ) ) : '';
@@ -98,6 +111,11 @@
 					<label data-audit-id="auth-email-label" class="ink-label" for="user_email"><?php echo esc_html__( 'E-pos', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="email" class="ink-field" name="user_email" id="user_email" autocomplete="email" aria-describedby="user_email-wenk" required="required"<?php echo '' !== $ink_reg_mail_err ? ' aria-invalid="true"' : ''; ?> />
 					<span class="ink-hint<?php echo '' !== $ink_reg_mail_err ? ' ink-hint--fout' : ''; ?>" id="user_email-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_reg_mail_hint ); ?>" data-fout-gebruik="<?php echo esc_attr( $ink_reg_messages['epos-gebruik'] ); ?>" data-fout-ongeldig="<?php echo esc_attr( $ink_reg_messages['epos-ongeldig'] ); ?>"><?php echo esc_html( '' !== $ink_reg_mail_err ? $ink_reg_mail_err : $ink_reg_mail_hint ); ?></span>
+				</p>
+				<p data-audit-id="auth-password-field" class="ink-form-field">
+					<label data-audit-id="auth-password-label" class="ink-label" for="user_pass"><?php echo esc_html__( 'Wagwoord', 'ink-foundation' ); ?></label>
+					<input data-audit-id="auth-password-input" type="password" class="ink-field" name="user_pass" id="user_pass" autocomplete="new-password" aria-describedby="user_pass-wenk" required="required"<?php echo '' !== $ink_reg_pass_err ? ' aria-invalid="true"' : ''; ?> />
+					<span class="ink-hint<?php echo '' !== $ink_reg_pass_err ? ' ink-hint--fout' : ''; ?>" id="user_pass-wenk"><?php echo esc_html( '' !== $ink_reg_pass_err ? $ink_reg_pass_err : $ink_reg_pass_hint ); ?></span>
 				</p>
 				<?php do_action( 'register_form' ); ?>
 				<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">

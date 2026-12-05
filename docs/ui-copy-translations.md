@@ -781,6 +781,15 @@ per-field validation notices. Wired into the live code; leak-scan baseline lower
 |---|---|---|
 | Choose a username — other members will see this. | Kies 'n gebruikersnaam — ander lede sal dit sien. | Wenk onder gebruikersnaam-veld |
 | We'll send your sign-in details to this address. | Ons stuur jou intekenbesonderhede na hierdie adres. | Wenk onder e-pos-veld |
+| Username in use | Hierdie gebruikersnaam is reeds in gebruik. | `gebruiker-gebruik` — eienaar D5 (2026-12-05) |
+| Username invalid | Die gebruikersnaam is ongeldig. | `gebruiker-ongeldig` — eienaar D5 |
+| Username empty | Spesifiseer asseblief ’n gebruikersnaam. | `gebruiker-leeg` — eienaar D5 |
+| E-mail in use | Hierdie e-posadres is reeds in gebruik. | `epos-gebruik` — eienaar D5 |
+| E-mail invalid | Die e-posadres is ongeldig. | `epos-ongeldig` — eienaar D5 |
+| Password hint | Minstens 10 karakters, met ’n mengsel van letters en syfers. Kies iets wat jy nie elders gebruik nie. | Wenk onder wagwoord-veld — bord Registreer |
+| Password too weak | Hierdie wagwoord is te swak. Maak dit langer en meng letters en syfers. | `wagwoord-swak` — bord RegistreerFout |
+| After submit | Amper daar! Ons het ’n skakel na jou e-pos gestuur. Klik daarop om jou profiel te bevestig, dan kan jy aanmeld. | `?registreer=voltooi` — bord RegistreerVoltooi |
+| No such profile (Herstel wagwoord) | Ons kon nie ’n profiel met daardie besonderhede vind nie. Gaan jou e-pos of gebruikersnaam na. | `?wagwoord=onbekend` — bord WagwoordHerstelFout, eienaar D6 |
 
 ### Wagwoord-herstel-vorm (`patterns/auth-forgot-password.php`)
 
@@ -825,7 +834,7 @@ per-field validation notices. Wired into the live code; leak-scan baseline lower
 | We'll email you a link to set a new password. | Ons stuur vir jou 'n skakel per e-pos om 'n nuwe wagwoord te stel. | Onderskrif |
 | Send reset link | Stuur herstelskakel | Knoppie |
 | Sending... | Stuur tans... | Besige knoppie-toestand |
-| If an account exists for [email], a reset link is on its way. | As daar 'n rekening vir [e-pos] bestaan, is 'n herstelskakel op pad. | Bevestigingsboodskap (e-pos-adres ingevoeg) |
+| If an account exists for [email], a reset link is on its way. | As daar 'n rekening vir [e-pos] bestaan, is 'n herstelskakel op pad. | Bevestigingsboodskap (e-posadres ingevoeg) |
 | Back to sign in | Teken in | Skakel (die werklike bou se skakelteks is kaal "Teken in", nie "Terug na aanmeld" nie — bygewerk om ooreen te stem, 2026-09-05) |
 
 ### Wagwoord-herstel-skerm (`ResetPassword.tsx`)

@@ -38,6 +38,9 @@ defined( 'ABSPATH' ) || exit;
  *    of either outcome, on INK's own styled pages rather than WordPress core's
  *    raw `wp-login.php` chrome (or, for registration, BuddyPress's own
  *    un-translated screen) — {@see AuthRedirects} (Epic 19 auth fidelity pass);
+ *  - e-mail verification for self-registered accounts (single-use link, login gate
+ *    before the approval gate, resend from Meld aan) — {@see EmailVerification}
+ *    (owner ruling D1, 2026-12-05);
  *  - the Registreer page's as-you-type "gebruikersnaam / e-pos reeds in gebruik"
  *    check — {@see AvailabilityController} (`ink/v1/registreer/beskikbaar`).
  * WordPress owns the auth MECHANISM (credential storage, sessions, lost-password
@@ -92,6 +95,7 @@ final class Module implements ModuleContract {
 		( new Approval() )->register();
 		( new RegistrationGuard() )->register();
 		( new AuthRedirects() )->register();
+		( new EmailVerification() )->register();
 		( new AvailabilityController() )->register();
 	}
 }

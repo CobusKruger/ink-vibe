@@ -33,6 +33,9 @@ if ( ! class_exists( 'WP_User' ) ) {
 		/** @var string Mirrors WP_User::$user_login (a WP_User data field). */
 		public string $user_login = '';
 
+		/** @var string Mirrors WP_User::$user_pass (the stored hash). */
+		public string $user_pass = '';
+
 		/**
 		 * @param int    $id           Optional user id.
 		 * @param string $user_email   Optional email (the recipient-resolution field).

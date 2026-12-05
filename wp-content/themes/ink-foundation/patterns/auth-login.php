@@ -56,20 +56,44 @@
 		// `wag` / `afgekeur`: a login blocked by Ink\Accounts\Approval (manual approval on); same copy as Approval's WP_Error.
 		$ink_meld_aan = isset( $_GET['meld_aan'] ) && is_scalar( $_GET['meld_aan'] ) ? (string) $_GET['meld_aan'] : '';
 		$ink_meld_aan_boodskappe = array(
-			'fout'     => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
-			'wag'      => __( 'Jou profiel wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
-			'afgekeur' => __( 'Jou profiel is ongelukkig afgekeur.', 'ink-foundation' ),
-			'uit'      => __( 'Jy is uitgeteken.', 'ink-foundation' ),
-			'nuut'     => __( 'Jou wagwoord is verander. Meld nou aan.', 'ink-foundation' ),
+			'fout'              => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
+			'wag'               => __( 'Jou profiel wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
+			'afgekeur'          => __( 'Jou profiel is ongelukkig afgekeur.', 'ink-foundation' ),
+			'uit'               => __( 'Jy is uitgeteken.', 'ink-foundation' ),
+			'nuut'              => __( 'Jou wagwoord is verander. Meld nou aan.', 'ink-foundation' ),
+			// E-mail verification (owner ruling D1, 2026-12-05; Ink\Accounts\EmailVerification):
+			// the link worked / was dead, a correct login before verifying, and a resend.
+			'bevestig'          => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-BEVESTIG', 'ink-foundation' ),
+			'bevestig-ongeldig' => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-BEVESTIG-ONGELDIG', 'ink-foundation' ),
+			'onbevestig'        => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-ONBEVESTIG', 'ink-foundation' ),
+			'herstuur'          => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-HERSTUUR', 'ink-foundation' ),
 		);
 		if ( isset( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ) ) :
-			$ink_meld_aan_ok = in_array( $ink_meld_aan, array( 'uit', 'nuut' ), true );
+			$ink_meld_aan_ok = in_array( $ink_meld_aan, array( 'uit', 'nuut', 'bevestig', 'herstuur' ), true );
 			?>
 			<p data-audit-id="auth-notice" class="ink-notice <?php echo $ink_meld_aan_ok ? 'ink-notice--ok' : 'ink-notice--fout'; ?>" role="<?php echo $ink_meld_aan_ok ? 'status' : 'alert'; ?>"><?php echo esc_html( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ); ?></p>
+			<?php if ( in_array( $ink_meld_aan, array( 'onbevestig', 'bevestig-ongeldig' ), true ) ) : ?>
+				<?php
+				// Resend the verification link (POST). After a login attempt the username is known;
+				// after a dead link it is asked for.
+				?>
+				<form data-audit-id="auth-resend-form" class="ink-auth-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+					<input type="hidden" name="action" value="ink_herstuur_bevestiging" />
+					<?php if ( '' !== $ink_meld_aan_gebruikersnaam ) : ?>
+						<input type="hidden" name="log" value="<?php echo esc_attr( $ink_meld_aan_gebruikersnaam ); ?>" />
+					<?php else : ?>
+						<p class="ink-form-field">
+							<label class="ink-label" for="ink_herstuur_log"><?php echo esc_html__( 'Gebruikersnaam of e-posadres', 'ink-foundation' ); ?></label>
+							<input type="text" class="ink-field" name="log" id="ink_herstuur_log" autocapitalize="off" autocorrect="off" autocomplete="username" required="required" />
+						</p>
+					<?php endif; ?>
+					<button data-audit-id="auth-resend" type="submit" class="ink-btn ink-btn--outline ink-btn--block"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-HERSTUUR-KNOPPIE', 'ink-foundation' ); ?></button>
+				</form>
+			<?php endif; ?>
 		<?php endif; ?>
 		<form data-audit-id="auth-form" name="loginform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
 			<p data-audit-id="auth-email-field" class="ink-form-field">
-				<label data-audit-id="auth-email-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam of e-pos adres', 'ink-foundation' ); ?></label>
+				<label data-audit-id="auth-email-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam of e-posadres', 'ink-foundation' ); ?></label>
 				<input data-audit-id="auth-email-input" type="text" class="ink-field" name="log" id="user_login" value="<?php echo esc_attr( $ink_meld_aan_gebruikersnaam ); ?>" autocapitalize="off" autocorrect="off" autocomplete="username" required="required" />
 			</p>
 			<p data-audit-id="auth-password-field" class="ink-form-field">

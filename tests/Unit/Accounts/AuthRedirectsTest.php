@@ -87,6 +87,15 @@ test( 'loginFailed sends a rejected login to the afgekeur notice', function (): 
 	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\Approval::ERROR_CODE_REJECTED, 'x' ) );
 } );
 
+test( 'loginFailed sends an unverified-e-mail login to the onbevestig notice', function (): void {
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/teken-in/?meld_aan=onbevestig&log=toets' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\EmailVerification::ERROR_CODE, '' ) );
+} );
+
 test( 'loginFailed keeps the generic notice for a wrong password', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
@@ -122,10 +131,10 @@ test( 'releaseWpSignup unhooks BuddyPress\'s wp-signup redirect from bp_init', f
 
 // --- lostPasswordFailed() ---
 
-test( 'lostPasswordFailed shows an unknown profile the SAME screen as a known one (no account-existence leak)', function (): void {
+test( 'lostPasswordFailed tells an unknown profile so (owner ruling D6, 2026-12-05)', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/herstel-wagwoord/?wagwoord=gestuur' );
+		->with( 'https://ink.test/herstel-wagwoord/?wagwoord=onbekend' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->lostPasswordFailed( new WP_Error( 'invalid_email', 'Unknown email address.' ) );
@@ -339,4 +348,72 @@ test( 'registerSubmission sanitises posted credentials before handing them to re
 	expect( $sut->halted )->toBeTrue();
 
 	unset( $_POST['user_login'], $_POST['user_email'] );
+} );
+
+// --- password (owner ruling D1, 2026-12-05) ---
+
+test( 'registerSubmission gives the new account the chosen password through core, and keeps it out of the URL', function (): void {
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+	$_POST['user_login']       = 'nuwelid';
+	$_POST['user_email']       = 'nuwelid@ink.test';
+	$_POST['user_pass']        = 'Geheim12345';
+
+	Functions\expect( 'register_new_user' )->once()->andReturn( 42 );
+	Functions\expect( 'wp_set_password' )->once()->with( 'Geheim12345', 42 );
+	Functions\expect( 'delete_user_meta' )->once()->with( 42, 'default_password_nag' );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/registreer/?registreer=voltooi' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->registerSubmission();
+
+	unset( $_POST['user_login'], $_POST['user_email'], $_POST['user_pass'] );
+} );
+
+test( 'registerSubmission sets no password and keeps it out of the URL when registration fails', function (): void {
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+	$_POST['user_login']       = 'nuwelid';
+	$_POST['user_email']       = 'nuwelid@ink.test';
+	$_POST['user_pass']        = 'kort';
+
+	Functions\expect( 'register_new_user' )->once()->andReturn( new WP_Error( \Ink\Accounts\PasswordPolicy::ERROR_WEAK, '' ) );
+	Functions\expect( 'wp_set_password' )->never();
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( \Mockery::on( static fn ( string $url ): bool => str_contains( $url, 'velde=wagwoord-swak' ) && ! str_contains( $url, 'kort' ) && ! str_contains( $url, 'nuwelid%40' ) && ! str_contains( $url, 'nuwelid@' ) ) );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->registerSubmission();
+
+	unset( $_POST['user_login'], $_POST['user_email'], $_POST['user_pass'] );
+} );
+
+test( 'passwordErrors adds the policy code only while a Registreer submission runs', function (): void {
+	$sut = new class() extends AuthRedirects {
+		public function with( ?string $password ): void {
+			$this->setPendingPassword( $password );
+		}
+	};
+
+	expect( $sut->passwordErrors( new WP_Error() )->has_errors() )->toBeFalse();
+
+	$sut->with( '' );
+	expect( $sut->passwordErrors( new WP_Error() )->get_error_codes() )->toBe( array( \Ink\Accounts\PasswordPolicy::ERROR_EMPTY ) );
+
+	$sut->with( 'kortkort1' );
+	expect( $sut->passwordErrors( new WP_Error() )->get_error_codes() )->toBe( array( \Ink\Accounts\PasswordPolicy::ERROR_WEAK ) );
+
+	$sut->with( 'langgenoeg1' );
+	expect( $sut->passwordErrors( new WP_Error() )->has_errors() )->toBeFalse();
+} );
+
+test( 'registrationFieldErrors puts the password codes after the username and e-mail', function (): void {
+	$errors = new WP_Error();
+	$errors->add( \Ink\Accounts\PasswordPolicy::ERROR_WEAK, '' );
+	$errors->add( 'email_exists', 'x' );
+
+	expect( AuthRedirects::registrationFieldErrors( $errors ) )->toBe( array( 'epos-gebruik', 'wagwoord-swak' ) );
+
+	$empty = new WP_Error();
+	$empty->add( \Ink\Accounts\PasswordPolicy::ERROR_EMPTY, '' );
+	expect( AuthRedirects::registrationFieldErrors( $empty ) )->toBe( array( 'wagwoord-leeg' ) );
 } );
