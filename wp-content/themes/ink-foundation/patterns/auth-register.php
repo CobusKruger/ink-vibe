@@ -58,15 +58,20 @@
 		<?php else : ?>
 			<?php // Renders WordPress's OWN registration handler in-theme (Afrikaans, single-column) — auth is used, not rebuilt. ?>
 			<?php
-			// Per-field errors (board RegistreerFout): codes come from AuthRedirects::registrationFieldErrors().
-			// An e-mail already in use is never flagged (no account-existence leak), so it gets the generic notice.
+			// Per-field errors (board RegistreerFout): codes come from AuthRedirects::registrationFieldErrors()
+			// on submit (the no-JS path), and the same messages are shown as the visitor types by
+			// assets/js/registreer-beskikbaar.js (read from the hint's data-* attributes below).
+			// An e-mail already in use is flagged too (owner's choice, 2026-12).
 			$ink_reg_messages = array(
 				'gebruiker-gebruik'  => __( 'Hierdie gebruikersnaam is reeds in gebruik. Probeer ’n ander een.', 'ink-foundation' ),
 				'gebruiker-ongeldig' => __( '[NEEDS HUMAN AFRIKAANS] REG-GEBRUIKER-ONGELDIG', 'ink-foundation' ),
 				'gebruiker-leeg'     => __( '[NEEDS HUMAN AFRIKAANS] REG-GEBRUIKER-LEEG', 'ink-foundation' ),
+				'epos-gebruik'       => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-GEBRUIK', 'ink-foundation' ),
 				'epos-ongeldig'      => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-ONGELDIG', 'ink-foundation' ),
 				'epos-leeg'          => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-LEEG', 'ink-foundation' ),
 			);
+			$ink_reg_user_hint = __( 'Elke gebruikersnaam kan net een keer gebruik word, en ander lede sal dit sien.', 'ink-foundation' );
+			$ink_reg_mail_hint = __( 'Ons gebruik hierdie adres om jou profiel te bevestig. ’n E-pos kan net aan een profiel gekoppel word.', 'ink-foundation' );
 			$ink_reg_raw      = isset( $_GET['velde'] ) && is_scalar( $_GET['velde'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['velde'] ) ) : '';
 			$ink_reg_codes    = 'fout' === $ink_registreer_status ? array_values( array_intersect( array_keys( $ink_reg_messages ), explode( ',', $ink_reg_raw ) ) ) : array();
 			$ink_reg_user_err = '';
@@ -87,12 +92,12 @@
 				<p data-audit-id="auth-username-field" class="ink-form-field">
 					<label data-audit-id="auth-username-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-username-input" type="text" class="ink-field" name="user_login" id="user_login" autocapitalize="off" autocorrect="off" autocomplete="username" aria-describedby="user_login-wenk" required="required"<?php echo '' !== $ink_reg_user_err ? ' aria-invalid="true"' : ''; ?> value="<?php echo esc_attr( $ink_reg_user_val ); ?>" />
-					<span data-audit-id="auth-field-hint" class="ink-hint<?php echo '' !== $ink_reg_user_err ? ' ink-hint--fout' : ''; ?>" id="user_login-wenk"><?php echo esc_html( '' !== $ink_reg_user_err ? $ink_reg_user_err : __( 'Elke gebruikersnaam kan net een keer gebruik word, en ander lede sal dit sien.', 'ink-foundation' ) ); ?></span>
+					<span data-audit-id="auth-field-hint" class="ink-hint<?php echo '' !== $ink_reg_user_err ? ' ink-hint--fout' : ''; ?>" id="user_login-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_reg_user_hint ); ?>" data-fout-gebruik="<?php echo esc_attr( $ink_reg_messages['gebruiker-gebruik'] ); ?>" data-fout-ongeldig="<?php echo esc_attr( $ink_reg_messages['gebruiker-ongeldig'] ); ?>"><?php echo esc_html( '' !== $ink_reg_user_err ? $ink_reg_user_err : $ink_reg_user_hint ); ?></span>
 				</p>
 				<p data-audit-id="auth-email-field" class="ink-form-field">
 					<label data-audit-id="auth-email-label" class="ink-label" for="user_email"><?php echo esc_html__( 'E-pos', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="email" class="ink-field" name="user_email" id="user_email" autocomplete="email" aria-describedby="user_email-wenk" required="required"<?php echo '' !== $ink_reg_mail_err ? ' aria-invalid="true"' : ''; ?> />
-					<span class="ink-hint<?php echo '' !== $ink_reg_mail_err ? ' ink-hint--fout' : ''; ?>" id="user_email-wenk"><?php echo esc_html( '' !== $ink_reg_mail_err ? $ink_reg_mail_err : __( 'Ons gebruik hierdie adres om jou profiel te bevestig. ’n E-pos kan net aan een profiel gekoppel word.', 'ink-foundation' ) ); ?></span>
+					<span class="ink-hint<?php echo '' !== $ink_reg_mail_err ? ' ink-hint--fout' : ''; ?>" id="user_email-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_reg_mail_hint ); ?>" data-fout-gebruik="<?php echo esc_attr( $ink_reg_messages['epos-gebruik'] ); ?>" data-fout-ongeldig="<?php echo esc_attr( $ink_reg_messages['epos-ongeldig'] ); ?>"><?php echo esc_html( '' !== $ink_reg_mail_err ? $ink_reg_mail_err : $ink_reg_mail_hint ); ?></span>
 				</p>
 				<?php do_action( 'register_form' ); ?>
 				<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">

@@ -242,13 +242,13 @@ test( 'registerSubmission redirects to registreer with the failed notice when re
 	unset( $_POST['user_login'], $_POST['user_email'] );
 } );
 
-test( 'registerSubmission does not flag an already-registered e-mail (no account-existence leak): generic notice only', function (): void {
+test( 'registerSubmission flags an already-registered e-mail on its field (owner choice, 2026-12)', function (): void {
 	$_SERVER['REQUEST_METHOD'] = 'POST';
 	$_POST['user_login']       = 'nuwelid';
 	$_POST['user_email']       = 'nuwelid@ink.test';
 
 	Functions\expect( 'register_new_user' )->once()->andReturn( new WP_Error( 'email_exists', 'Sorry, that email address is already used!' ) );
-	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/registreer/?registreer=fout' );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/registreer/?registreer=fout&velde=epos-gebruik&gebruiker=nuwelid' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->registerSubmission();
@@ -267,9 +267,16 @@ test( 'registrationFieldErrors maps WordPress error codes to field codes in form
 	expect( AuthRedirects::registrationFieldErrors( $errors ) )->toBe( array( 'gebruiker-gebruik', 'epos-ongeldig' ) );
 } );
 
-test( 'registrationFieldErrors ignores e-mail-exists and guard block reasons', function (): void {
+test( 'registrationFieldErrors maps e-mail-exists to its field code', function (): void {
 	$errors = new WP_Error();
 	$errors->add( 'email_exists', 'x' );
+	$errors->add( 'username_exists', 'x' );
+
+	expect( AuthRedirects::registrationFieldErrors( $errors ) )->toBe( array( 'gebruiker-gebruik', 'epos-gebruik' ) );
+} );
+
+test( 'registrationFieldErrors ignores guard block reasons', function (): void {
+	$errors = new WP_Error();
 	$errors->add( 'ink_reg_honeypot', 'x' );
 
 	expect( AuthRedirects::registrationFieldErrors( $errors ) )->toBe( array() );

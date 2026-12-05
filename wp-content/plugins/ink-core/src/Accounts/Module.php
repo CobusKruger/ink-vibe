@@ -37,7 +37,9 @@ defined( 'ABSPATH' ) || exit;
  *  - keeping a failed login / lost-password submission, and a registration POST
  *    of either outcome, on INK's own styled pages rather than WordPress core's
  *    raw `wp-login.php` chrome (or, for registration, BuddyPress's own
- *    un-translated screen) — {@see AuthRedirects} (Epic 19 auth fidelity pass).
+ *    un-translated screen) — {@see AuthRedirects} (Epic 19 auth fidelity pass);
+ *  - the Registreer page's as-you-type "gebruikersnaam / e-pos reeds in gebruik"
+ *    check — {@see AvailabilityController} (`ink/v1/registreer/beskikbaar`).
  * WordPress owns the auth MECHANISM (credential storage, sessions, lost-password
  * tokens) — this module hooks it, never reimplements it. The Afrikaans auth +
  * onboarding SCREENS are presentation and live in the `ink-foundation` theme;
@@ -90,5 +92,6 @@ final class Module implements ModuleContract {
 		( new Approval() )->register();
 		( new RegistrationGuard() )->register();
 		( new AuthRedirects() )->register();
+		( new AvailabilityController() )->register();
 	}
 }

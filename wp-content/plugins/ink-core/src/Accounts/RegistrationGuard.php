@@ -225,6 +225,13 @@ class RegistrationGuard {
 	 * The requester IP (the rate-limit key). Overridable seam.
 	 */
 	protected function requesterIp(): string {
+		return self::clientIp();
+	}
+
+	/**
+	 * The requester IP as the rate-limit key. Shared with {@see AvailabilityController}.
+	 */
+	public static function clientIp(): string {
 		// Behind Cloudflare the origin's REMOTE_ADDR is the edge IP (shared by ALL
 		// visitors) — rate-limiting on it would lock everyone out together. Prefer
 		// Cloudflare's real-client-IP header, fall back to REMOTE_ADDR, and let a

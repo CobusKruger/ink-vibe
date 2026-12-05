@@ -460,10 +460,10 @@ class AuthRedirects {
 	/**
 	 * Which Registreer fields a failed registration should flag, as stable codes. Pure.
 	 *
-	 * Only the username and a malformed or empty e-mail are reported per field. An e-mail
-	 * that is already registered is deliberately NOT reported (the board shows no such error
-	 * and it would reveal whether a profile exists, the same rule as Herstel wagwoord); it
-	 * falls back to the generic notice, as do the guard's block reasons.
+	 * The username and the e-mail are reported per field, including an e-mail that is
+	 * already registered (owner's choice, 2026-12: flag it, as the as-you-type check
+	 * {@see AvailabilityController} does). The guard's block reasons fall back to the
+	 * generic notice.
 	 *
 	 * @param WP_Error $errors The errors from `register_new_user()`.
 	 * @return list<string> Codes, in form order, without duplicates.
@@ -475,6 +475,7 @@ class AuthRedirects {
 			'username_exists'  => 'gebruiker-gebruik',
 			'empty_email'      => 'epos-leeg',
 			'invalid_email'    => 'epos-ongeldig',
+			'email_exists'     => 'epos-gebruik',
 		);
 		$found = array();
 
