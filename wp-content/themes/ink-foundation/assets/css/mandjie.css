@@ -1,0 +1,167 @@
+/**
+ * The competition basket, /mandjie/ (board Mandjie, owner 2026-12-05). Page-scoped layout only;
+ * cards, buttons, notices and the hero come from primitives.css and theme.json. Per the worklist
+ * (section 1) the content column is narrow (48rem) and one column; the summary is not sticky.
+ */
+.ink-mandjie-pagina {
+	padding-top: var(--wp--preset--spacing--s-32);
+	padding-bottom: var(--wp--preset--spacing--s-48);
+}
+
+.ink-mandjie-pagina > .ink-container {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-24);
+	max-width: 48rem;
+}
+
+.ink-mandjie-pagina .ink-notice {
+	margin: 0;
+}
+
+.ink-mandjie-rooster {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--s-32);
+	align-items: start;
+}
+
+.ink-mandjie-groep {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-8);
+}
+
+.ink-mandjie-groep + .ink-mandjie-groep {
+	margin-top: var(--wp--preset--spacing--s-24);
+}
+
+.ink-mandjie-groep h3 {
+	margin: 0;
+}
+
+.ink-mandjie-ry {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	gap: var(--wp--preset--spacing--s-16);
+	align-items: center;
+	padding: 14px 0;
+	border-top: 1px solid var(--wp--preset--color--border);
+}
+
+.ink-mandjie-ry:first-of-type {
+	border-top: 0;
+}
+
+.ink-mandjie-ry__titel {
+	font-family: var(--wp--preset--font-family--serif, Lora, Georgia, serif);
+	font-size: 18px;
+	line-height: 26px;
+	font-weight: 600;
+	margin: 0;
+}
+
+.ink-mandjie-ry__feite {
+	font-size: 14px;
+	line-height: 20px;
+	color: var(--wp--preset--color--muted-text);
+	margin: 0;
+}
+
+.ink-mandjie-ry__aksies {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+}
+
+.ink-mandjie-vorm {
+	margin: 0;
+}
+
+.ink-mandjie-ry__prys {
+	font-weight: 600;
+	min-width: 64px;
+	text-align: right;
+}
+
+.ink-mandjie-opsomming {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+}
+
+.ink-mandjie-opsomming h2,
+.ink-mandjie-opsomming p {
+	margin: 0;
+}
+
+.ink-mandjie-opsomming table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.ink-mandjie-opsomming th,
+.ink-mandjie-opsomming td {
+	padding: 8px 0;
+	text-align: left;
+	border-top: 1px solid var(--wp--preset--color--border);
+	font-weight: 400;
+}
+
+.ink-mandjie-opsomming td {
+	text-align: right;
+}
+
+.ink-mandjie-opsomming tfoot th,
+.ink-mandjie-opsomming tfoot td {
+	font-weight: 700;
+	font-size: 16px;
+}
+
+.ink-mandjie-opsomming form .ink-btn {
+	width: 100%;
+}
+
+.ink-betaal-metode {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--s-12);
+	padding: var(--wp--preset--spacing--s-12) var(--wp--preset--spacing--s-16);
+	border: 2px solid var(--wp--preset--color--primary);
+	border-radius: var(--wp--custom--radius--lg);
+}
+
+.ink-betaal-metode .ink-lid__duur-naam {
+	font-size: var(--wp--preset--font-size--md);
+}
+
+.ink-mandjie-held .ink-lidmaatskap-hero__inner > :not(h1) {
+	max-width: 48rem;
+}
+
+@media (max-width: 900px) {
+	.ink-mandjie-ry {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: "tekst prys" "aksies aksies";
+		gap: 2px var(--wp--preset--spacing--s-16);
+		align-items: start;
+	}
+
+	.ink-mandjie-ry__tekst {
+		grid-area: tekst;
+		min-width: 0;
+	}
+
+	.ink-mandjie-ry > .ink-mandjie-ry__prys {
+		grid-area: prys;
+		white-space: nowrap;
+	}
+
+	.ink-mandjie-ry > .ink-mandjie-ry__aksies {
+		grid-area: aksies;
+		margin-left: -12px;
+		margin-top: 4px;
+	}
+}

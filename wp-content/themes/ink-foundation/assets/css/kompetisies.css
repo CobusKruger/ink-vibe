@@ -593,6 +593,46 @@
 	}
 }
 
+/* "Op die webwerf" on the results page: three cards a row (board KompetisieUitslae). */
+@media (min-width: 901px) {
+	.ink-rang-rooster--drie {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.ink-rang__inhoud a.ink-rang__titel,
+.ink-rang__skrywer a {
+	color: inherit;
+}
+
+/* An announcement section in table form, e.g. Pryse (board KompetisieAankondiging). */
+.ink-komp-tabel {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 14px;
+}
+
+.ink-komp-tabel th,
+.ink-komp-tabel td {
+	text-align: left;
+	padding: 10px 0;
+	border-top: 1px solid var(--wp--preset--color--border);
+}
+
+.ink-komp-tabel tr:first-child th,
+.ink-komp-tabel tr:first-child td {
+	border-top: 0;
+}
+
+.ink-komp-tabel td:last-child {
+	font-weight: 600;
+	text-align: right;
+}
+
+.ink-komp-pagina .ink-card > .ink-heading-h4 {
+	margin-top: 12px;
+}
+
 .ink-kompetisies .ink-rang {
 	display: flex;
 	flex-direction: column;

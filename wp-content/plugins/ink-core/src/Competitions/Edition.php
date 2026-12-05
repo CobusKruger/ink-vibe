@@ -114,6 +114,119 @@ final class Edition {
 	}
 
 	/**
+	 * The gala's number (owner, 2026-12-05): the 11 of "die 11de Gala-aand". 0 when unset.
+	 *
+	 * @return int
+	 */
+	public function galaNumber(): int {
+		return max( 0, (int) $this->field( 'gala_nommer' ) );
+	}
+
+	/**
+	 * An Afrikaans ordinal in digits: 1ste, 2de, 8ste, 11de, 20ste, 21ste, 102de. The suffix
+	 * follows the last spoken part: eerste, agtste and every -tigste/honderdste take `ste`, the
+	 * rest `de`. '' for 0 or less, so a caller can leave the number out. Pure.
+	 *
+	 * @param int $number The number.
+	 * @return string
+	 */
+	public static function ordinal( int $number ): string {
+		if ( $number <= 0 ) {
+			return '';
+		}
+
+		$tail = $number % 100;
+		$ste  = 0 === $tail || 1 === $tail || 8 === $tail || $tail >= 20;
+
+		return $number . ( $ste ? 'ste' : 'de' );
+	}
+
+	/**
+	 * The edition's entry fee, in cents (owner, 2026-12-05); 0 when unset. A category may set its
+	 * own, see {@see self::feeFor()}.
+	 *
+	 * @return int
+	 */
+	public function entryFee(): int {
+		return self::cents( $this->field( 'inskrywingsfooi' ) );
+	}
+
+	/**
+	 * The fee of one entry in a category slot, in cents: the category's own fee, else the
+	 * edition's. 0 when neither is set.
+	 *
+	 * @param int $slot The category slot (1-based).
+	 * @return int
+	 */
+	public function feeFor( int $slot ): int {
+		$own = self::cents( $this->field( "kat{$slot}_fooi" ) );
+
+		return $own > 0 ? $own : $this->entryFee();
+	}
+
+	/**
+	 * A stored rand amount ("40", "40.00", "R 1 000,50") as cents; 0 when it is not an amount. Pure.
+	 *
+	 * @param string $amount The amount.
+	 * @return int
+	 */
+	public static function cents( string $amount ): int {
+		$clean = str_replace( array( 'R', 'r', ' ', "\u{00A0}" ), '', trim( $amount ) );
+		$clean = str_replace( ',', '.', $clean );
+
+		if ( 1 !== preg_match( '/^\d+(\.\d{1,2})?$/', $clean ) ) {
+			return 0;
+		}
+
+		return (int) round( (float) $clean * 100 );
+	}
+
+	/**
+	 * Cents as whole rands for display ("R40", "R1 280"): prices never show cents (owner,
+	 * 2026-12-05). Pure.
+	 *
+	 * @param int $cents The amount.
+	 * @return string
+	 */
+	public static function rand( int $cents ): string {
+		return 'R' . number_format( round( $cents / 100 ), 0, '', ' ' );
+	}
+
+	/**
+	 * The announcement's own sections (owner, 2026-12-05): each a heading and a body the editor
+	 * fills in per edition, shown as the board's cards (Inskrywingsfooi, Beoordeling, Pryse, ...).
+	 * A section without a heading or body is dropped. `vorm` says how the body is shown:
+	 * `paragrawe` (blank line between paragraphs), `genommer` or `kolpunte` (one item per line),
+	 * or `tabel` (one row per line, `Wat | Waarde`). `binne` joins the section to the card before
+	 * it, under a smaller heading.
+	 *
+	 * @return list<array{opskrif:string, vorm:string, inhoud:string, nota:string, binne:bool}>
+	 */
+	public function sections(): array {
+		$out = array();
+
+		foreach ( Repeater::decode( $this->field( 'afdelings' ) ) as $row ) {
+			$heading = isset( $row['opskrif'] ) ? trim( (string) $row['opskrif'] ) : '';
+			$body    = isset( $row['inhoud'] ) ? trim( (string) $row['inhoud'] ) : '';
+			$vorm    = isset( $row['vorm'] ) ? (string) $row['vorm'] : '';
+
+			if ( '' === $heading || '' === $body ) {
+				continue;
+			}
+
+			$out[] = array(
+				'opskrif' => $heading,
+				'vorm'    => in_array( $vorm, FieldSets::AFDELING_VORMS, true ) ? $vorm : FieldSets::AFDELING_VORMS[0],
+				'inhoud'  => $body,
+				'nota'    => isset( $row['nota'] ) ? trim( (string) $row['nota'] ) : '',
+				'binne'   => 'ja' === ( $row['binne'] ?? '' ) && array() !== $out,
+			);
+		}
+
+		return $out;
+	}
+
+	/**
 	 * The gala page's sections, by first photo (1-based), each running until the next one starts.
 	 * A section whose first photo is past the gallery is dropped; of two that start on the same
 	 * photo the later record wins. Photos before the first section have none (heading '').
@@ -226,8 +339,8 @@ final class Edition {
 		$sections = array();
 
 		foreach ( $this->winnersByAward() as $group ) {
-			$section                         = $group['winners'][0]->section;
-			$sections[ $section ]['section'] = $section;
+			$section                          = $group['winners'][0]->section;
+			$sections[ $section ]['section']  = $section;
 			$sections[ $section ]['awards'][] = $group;
 		}
 
@@ -398,7 +511,10 @@ final class Edition {
 	/**
 	 * The categories with a name, in slot order. A guideline is one line.
 	 *
-	 * @return list<array{naam:string, ikoon:string, tema:string, beskrywing:string, woordlimiet:string, riglyne:list<string>}>
+	 * `slot` is the category's slot number (an entry records it), `tipe` the bydrae type it takes
+	 * ('' = any) and `fooi` its entry fee in cents ({@see self::feeFor()}).
+	 *
+	 * @return list<array{slot:int, naam:string, ikoon:string, tema:string, beskrywing:string, woordlimiet:string, riglyne:list<string>, tipe:string, fooi:int}>
 	 */
 	public function categories(): array {
 		$out = array();
@@ -411,6 +527,9 @@ final class Edition {
 			}
 
 			$out[] = array(
+				'slot'        => $n,
+				'tipe'        => FieldSets::sanitizeCategoryType( $this->field( "kat{$n}_tipe" ) ),
+				'fooi'        => $this->feeFor( $n ),
 				'naam'        => $naam,
 				'ikoon'       => FieldSets::sanitizeIcon( $this->field( "kat{$n}_ikoon" ) ),
 				'tema'        => $this->field( "kat{$n}_tema" ),
@@ -421,6 +540,22 @@ final class Edition {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * One category by its slot, or null when that slot has no name.
+	 *
+	 * @param int $slot The slot (1-based).
+	 * @return array{slot:int, naam:string, ikoon:string, tema:string, beskrywing:string, woordlimiet:string, riglyne:list<string>, tipe:string, fooi:int}|null
+	 */
+	public function category( int $slot ): ?array {
+		foreach ( $this->categories() as $category ) {
+			if ( $slot === $category['slot'] ) {
+				return $category;
+			}
+		}
+
+		return null;
 	}
 
 	/**

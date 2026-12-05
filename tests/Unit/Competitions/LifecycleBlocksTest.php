@@ -101,7 +101,7 @@ test( 'hero: the results line links to the results route; absent otherwise', fun
 	$with = Hero::toHtml( k3_default(), '/skryf/', '/kompetisies/2026/uitslae/', 2026 );
 
 	expect( $with )->toContain( 'href="/kompetisies/2026/uitslae/"' )
-		->and( $with )->toContain( 'Nou bekend: Die wenners van die 2026 Ink Kompetisie' )
+		->and( $with )->toContain( 'Nou bekend: Die wenners van die 2026 INK-kompetisie' )
 		->and( $with )->not->toContain( 'href="/skryf/"' ) // The generic announcement has no Enter.
 		->and( Hero::toHtml( k3_default(), '/skryf/' ) )->not->toContain( 'Nou bekend' );
 } );

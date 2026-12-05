@@ -76,11 +76,34 @@ class SubmissionForm {
 	public const INTENT_PUBLISH = 'plaas';
 
 	/**
-	 * The Skryf checkbox-array field name for ticked competition ids (K2). The same literal as
+	 * The Skryf field naming the competition (and category) a work is entered in: one choice,
+	 * `<kompetisie id>:<slot>` (board SkryfInKompetisie). The same literal as
 	 * `Ink\Competitions\EntryLinking::FIELD`, which owns it: Submission may not depend on
-	 * Competitions, so the form hands the ids over through the `ink/skryf_link_competitions` action.
+	 * Competitions, so the entry is handed over through {@see self::ENTER_FILTER}.
 	 */
 	public const FIELD_COMPETITIONS = 'ink_submission_kompetisies';
+
+	/**
+	 * The filter that puts a placed work in a competition's basket; Competitions answers it
+	 * (`Ink\Competitions\EntryLinking::ENTER_FILTER`, the same literal).
+	 */
+	public const ENTER_FILTER = 'ink/skryf_enter_competition';
+
+	/**
+	 * The status of a competition entry (owner, 2026-12-05): never published, since the rules
+	 * ask for unpublished work judged anonymously. `Ink\Competitions\Entries::STATUS`.
+	 */
+	public const ENTRY_STATUS = 'pending';
+
+	/**
+	 * The Skryf notice after a competition entry could not be placed; the work is kept as a konsep.
+	 */
+	public const NOTICE_ENTRY_FAILED = 'kompetisie-fout';
+
+	/**
+	 * The Skryf state after a work went into the basket (board SkryfBevestig).
+	 */
+	public const NOTICE_IN_BASKET = 'mandjie';
 
 	/**
 	 * Register the Skryf hooks. Invoked once from {@see Module::register()}.
@@ -243,6 +266,16 @@ class SubmissionForm {
 
 		$status = self::statusForIntent( $intent );
 
+		// A competition entry (owner, 2026-12-05): "Plaas" with a competition chosen puts the work in
+		// the writer's basket. It needs only a free profile (worklist ruling), is never published
+		// and is never also a challenge entry (board SkryfAktiefKompetisie).
+		$choice   = $this->competitionChoice();
+		$entering = 'publish' === $status && '' !== $choice && self::isOfferedChoice( $choice, $type, Api::competitionChoices() );
+
+		if ( $entering ) {
+			$status = self::ENTRY_STATUS;
+		}
+
 		// THE conflation rule (Story 6.8, FR-19): publishing tracks lidmaatskap.
 		// A plaas is gated on active entitlement AT THIS MOMENT — never on the
 		// writer Gradering. A non-entitled plaas is downgraded to a konsep so the
@@ -271,6 +304,11 @@ class SubmissionForm {
 		$this->attachFeaturedImage( (int) $post_id );
 		$this->attachMedia( (int) $post_id );
 
+		if ( $entering ) {
+			$this->finishEntry( (int) $post_id, $choice );
+			return;
+		}
+
 		if ( $denied ) {
 			// A denied plaas is NOT a round entry. The text + the writer's own
 			// uploaded media are preserved as a konsep, but we do NOT register
@@ -282,7 +320,6 @@ class SubmissionForm {
 		}
 
 		$this->linkChallenges( (int) $post_id );
-		$this->linkCompetitions( (int) $post_id );
 
 		if ( 'publish' === $status ) {
 			$this->redirect( $this->successUrl( (int) $post_id ) );
@@ -351,31 +388,92 @@ class SubmissionForm {
 	}
 
 	/**
-	 * Hand the ticked competition ids to the Competitions module (K2, `05-kompetisies` §14.3).
-	 *
-	 * Submission does not depend on Competitions, so this fires an action; the listener
-	 * (`Ink\Competitions\EntryLinking`) re-checks that each competition is open right now and
-	 * enforces the per-writer cap, so nothing posted here is trusted. A competition entry is not a
-	 * challenge entry: it never touches {@see ChallengeLinking}. Nonce already verified by
+	 * The competition choice posted with the form, `<id>:<slot>`, or '' for none. Only digits and
+	 * one colon survive; whether it is offered is checked separately. Nonce already verified by
 	 * {@see handlePost()}.
 	 *
-	 * @param int $post_id The freshly created bydrae id.
+	 * @return string
 	 */
-	protected function linkCompetitions( int $post_id ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost() before this runs.
-		if ( ! isset( $_POST[ self::FIELD_COMPETITIONS ] ) || ! is_array( $_POST[ self::FIELD_COMPETITIONS ] ) ) {
+	protected function competitionChoice(): string {
+		$raw = $_POST[ self::FIELD_COMPETITIONS ] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); reduced to digits and a colon on the next lines.
+		$raw = is_array( $raw ) ? reset( $raw ) : $raw;
+
+		return self::cleanChoice( is_scalar( $raw ) ? (string) wp_unslash( (string) $raw ) : '' );
+	}
+
+	/**
+	 * A posted choice reduced to `<id>:<slot>` or `<id>`, else ''. Pure.
+	 *
+	 * @param string $raw The posted value.
+	 * @return string
+	 */
+	public static function cleanChoice( string $raw ): string {
+		$raw = trim( $raw );
+
+		return 1 === preg_match( '/^[1-9]\d*(:\d+)?$/', $raw ) ? $raw : '';
+	}
+
+	/**
+	 * Whether a choice is one Skryf offers right now and fits the work's type. Pure; the
+	 * Competitions module checks it again when it takes the entry.
+	 *
+	 * @param string                                  $choice  The choice.
+	 * @param string                                  $type    The work's bydrae type.
+	 * @param list<array{waarde:string, tipe:string}> $offered {@see Api::competitionChoices()}.
+	 * @return bool
+	 */
+	public static function isOfferedChoice( string $choice, string $type, array $offered ): bool {
+		$want = str_contains( $choice, ':' ) ? $choice : $choice . ':0';
+
+		foreach ( $offered as $row ) {
+			if ( $want === $row['waarde'] ) {
+				return '' === $row['tipe'] || $type === $row['tipe'];
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Hand a placed work to the Competitions module and send the writer on: to the basket
+	 * confirmation, or, when the entry was refused (closed in the meantime, the cap reached), back to
+	 * the form with the work kept as a konsep.
+	 *
+	 * @param int    $post_id The bydrae, saved as {@see self::ENTRY_STATUS}.
+	 * @param string $choice  The choice.
+	 */
+	protected function finishEntry( int $post_id, string $choice ): void {
+		$entered = (bool) apply_filters( self::ENTER_FILTER, false, $post_id, $choice ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD).
+
+		if ( ! $entered ) {
+			$this->keepAsDraft( $post_id );
+			$this->redirect( $this->formUrl( self::NOTICE_ENTRY_FAILED ) );
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- each ticked id is absint()-sanitised below; nonce verified in handlePost().
-		$raw = wp_unslash( $_POST[ self::FIELD_COMPETITIONS ] );
-		$ids = array();
+		$this->redirect(
+			add_query_arg(
+				array(
+					'ink_skryf' => self::NOTICE_IN_BASKET,
+					'id'        => $post_id,
+				),
+				home_url( '/skryf/' )
+			)
+		);
+	}
 
-		foreach ( (array) $raw as $value ) {
-			$ids[] = absint( $value );
-		}
-
-		do_action( 'ink/skryf_link_competitions', $post_id, $ids ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD).
+	/**
+	 * Turn a refused entry back into a konsep. Overridable seam for tests.
+	 *
+	 * @param int $post_id The bydrae.
+	 */
+	protected function keepAsDraft( int $post_id ): void {
+		wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => 'draft',
+			)
+		);
 	}
 
 	/**

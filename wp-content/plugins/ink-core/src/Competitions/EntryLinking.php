@@ -40,7 +40,7 @@ defined( 'ABSPATH' ) || exit;
 class EntryLinking {
 
 	/**
-	 * The Skryf checkbox-array field name for ticked competition ids.
+	 * The Skryf field naming the chosen competition and category, `<id>:<slot>` ({@see self::choices()}).
 	 *
 	 * Skryf reads the same literal (it may not depend on this module); a test pins that they match.
 	 *
@@ -70,7 +70,7 @@ class EntryLinking {
 	public const SLUG_PREFIX = 'kompetisie-';
 
 	/**
-	 * Filter: the open competitions Skryf offers, `list<array{id:int, title:string}>`.
+	 * Filter: the open competitions Skryf offers, one row per category ({@see self::offer()}).
 	 *
 	 * @var string
 	 */
@@ -94,12 +94,160 @@ class EntryLinking {
 	public const MAX_ENTRIES_PER_TYPE = 3;
 
 	/**
-	 * Register the taxonomy and the two hooks.
+	 * Filter: `( bool $entered, int $post_id, string $choice )`, applied by Skryf when a writer places
+	 * a work in a competition (owner, 2026-12-05). The choice is `<kompetisie id>:<category slot>`
+	 * ({@see self::choices()}); the answer says whether the entry is now in the writer's basket.
+	 *
+	 * @var string
+	 */
+	public const ENTER_FILTER = 'ink/skryf_enter_competition';
+
+	/**
+	 * Register the taxonomy and the hooks.
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'registerTaxonomy' ), 20 );
 		add_filter( self::OFFER_FILTER, array( $this, 'offer' ) );
 		add_action( self::LINK_ACTION, array( $this, 'onLink' ), 10, 2 );
+		add_filter( self::ENTER_FILTER, array( $this, 'onEnter' ), 10, 3 );
+	}
+
+	/**
+	 * The Skryf URL that enters a competition (owner, 2026-12-05: entries happen on the site): the
+	 * edition and, when given, its category and type are chosen on the form. Plain `/skryf/` for
+	 * no edition (the default announcement).
+	 *
+	 * @param int    $kompetisie_id The `kompetisie` post id; 0 = none.
+	 * @param int    $slot          The category slot; 0 = none.
+	 * @param string $type          The category's bydrae type; '' = any.
+	 * @return string
+	 */
+	public static function enterUrl( int $kompetisie_id, int $slot = 0, string $type = '' ): string {
+		$base = (string) home_url( '/skryf/' );
+
+		if ( $kompetisie_id <= 0 ) {
+			return $base;
+		}
+
+		$args = array( 'kompetisie' => $kompetisie_id );
+
+		if ( $slot > 0 ) {
+			$args['kategorie'] = $slot;
+		}
+
+		if ( '' !== $type ) {
+			$args['tipe'] = $type;
+		}
+
+		return (string) add_query_arg( $args, $base );
+	}
+
+	/**
+	 * A choice's value: `<kompetisie id>:<slot>`. Pure.
+	 *
+	 * @param int $kompetisie_id The `kompetisie` post id.
+	 * @param int $slot          The category slot; 0 for an edition without categories.
+	 * @return string
+	 */
+	public static function choiceValue( int $kompetisie_id, int $slot ): string {
+		return $kompetisie_id . ':' . $slot;
+	}
+
+	/**
+	 * A posted choice as its parts, or null when it is not one. A bare id is slot 0. Pure.
+	 *
+	 * @param mixed $value The posted value.
+	 * @return array{id:int, slot:int}|null
+	 */
+	public static function parseChoice( mixed $value ): ?array {
+		if ( ! is_scalar( $value ) || 1 !== preg_match( '/^\s*(\d+)(?::(\d+))?\s*$/', (string) $value, $m ) || (int) $m[1] <= 0 ) {
+			return null;
+		}
+
+		return array(
+			'id'   => (int) $m[1],
+			'slot' => isset( $m[2] ) ? (int) $m[2] : 0,
+		);
+	}
+
+	/**
+	 * What Skryf offers (board SkryfInKompetisie): one choice per category of each open
+	 * competition, with its type, closing date and fee; an open competition without categories is
+	 * one choice (slot 0). Rows keep `id` and `title` so the older offer shape still reads. Pure.
+	 *
+	 * @param list<Edition>      $editions Every published edition.
+	 * @param \DateTimeImmutable $now      Now, in the site's timezone.
+	 * @return list<array{id:int, title:string, waarde:string, kategorie:int, naam:string, tipe:string, fooi:int, sluit:string, woordlimiet:string}>
+	 */
+	public static function choices( array $editions, \DateTimeImmutable $now ): array {
+		$by_id = array();
+
+		foreach ( $editions as $edition ) {
+			$by_id[ $edition->postId ] = $edition;
+		}
+
+		$out = array();
+
+		foreach ( self::offerable( $editions, $now ) as $offer ) {
+			$edition    = $by_id[ $offer['id'] ];
+			$categories = $edition->categories();
+			$common     = array(
+				'id'    => $edition->postId,
+				'title' => $edition->title,
+				'sluit' => $edition->field( 'sluitingsdatum' ),
+			);
+
+			if ( array() === $categories ) {
+				$out[] = $common + array(
+					'waarde'      => self::choiceValue( $edition->postId, 0 ),
+					'kategorie'   => 0,
+					'naam'        => $edition->title,
+					'tipe'        => '',
+					'fooi'        => $edition->entryFee(),
+					'woordlimiet' => '',
+				);
+				continue;
+			}
+
+			foreach ( $categories as $category ) {
+				$out[] = $common + array(
+					'waarde'      => self::choiceValue( $edition->postId, $category['slot'] ),
+					'kategorie'   => $category['slot'],
+					'naam'        => $category['naam'],
+					'tipe'        => $category['tipe'],
+					'fooi'        => $category['fooi'],
+					'woordlimiet' => $category['woordlimiet'],
+				);
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The offered choice a posted value names, when the work's type fits it; null otherwise. Pure.
+	 *
+	 * @param list<array{waarde:string, tipe:string}> $choices {@see self::choices()}.
+	 * @param mixed                                   $value   The posted choice.
+	 * @param string                                  $type    The work's bydrae type.
+	 * @return array<string, mixed>|null
+	 */
+	public static function acceptableChoice( array $choices, mixed $value, string $type ): ?array {
+		$parsed = self::parseChoice( $value );
+
+		if ( null === $parsed ) {
+			return null;
+		}
+
+		$want = self::choiceValue( $parsed['id'], $parsed['slot'] );
+
+		foreach ( $choices as $choice ) {
+			if ( $want === $choice['waarde'] ) {
+				return '' === $choice['tipe'] || $type === $choice['tipe'] ? $choice : null;
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -203,12 +351,88 @@ class EntryLinking {
 	 * Filter callback: the open competitions for the Skryf form.
 	 *
 	 * @param mixed $current The value so far; ignored (this module is the only source).
-	 * @return list<array{id:int, title:string}>
+	 * @return list<array<string, mixed>> {@see self::choices()}, with display strings `fooi_teks` and `sluit_teks`.
 	 */
 	public function offer( mixed $current = array() ): array {
 		unset( $current );
 
-		return self::offerable( $this->editions(), $this->now() );
+		return array_map(
+			static fn ( array $choice ): array => $choice + array(
+				'fooi_teks'  => $choice['fooi'] > 0 ? Edition::rand( $choice['fooi'] ) : '',
+				'sluit_teks' => '' === $choice['sluit'] ? '' : Markup::date( $choice['sluit'] ),
+			),
+			self::choices( $this->editions(), $this->now() )
+		);
+	}
+
+	/**
+	 * Filter callback for {@see self::ENTER_FILTER}.
+	 *
+	 * @param mixed $entered The value so far; ignored (this module is the only source).
+	 * @param mixed $post_id The saved bydrae.
+	 * @param mixed $choice  The posted choice.
+	 * @return bool
+	 */
+	public function onEnter( mixed $entered, mixed $post_id = 0, mixed $choice = '' ): bool {
+		unset( $entered );
+
+		return $this->enter( (int) $post_id, $choice );
+	}
+
+	/**
+	 * Put a bydrae in a competition: the choice must be offered right now (re-read here, never
+	 * taken from the form), fit the work's type and stay within the cap. On success the entry is
+	 * linked to the competition's term and carries its edition and category, unpaid
+	 * ({@see Entries}). Nothing is linked otherwise.
+	 *
+	 * @param int                     $post_id The bydrae.
+	 * @param mixed                   $choice  The posted choice.
+	 * @param \DateTimeImmutable|null $now     Pinned "now" (tests).
+	 * @return bool Whether the bydrae is now an entry.
+	 */
+	public function enter( int $post_id, mixed $choice, ?\DateTimeImmutable $now = null ): bool {
+		if ( $post_id <= 0 ) {
+			return false;
+		}
+
+		$offer = self::acceptableChoice( self::choices( $this->editions(), $now ?? $this->now() ), $choice, $this->typeOf( $post_id ) );
+
+		if ( null === $offer || ! self::withinCap( $this->entryCountFor( $post_id, (int) $offer['id'] ) ) ) {
+			return false;
+		}
+
+		$term_id = $this->resolveEntryTerm( (int) $offer['id'] );
+
+		if ( $term_id <= 0 ) {
+			return false;
+		}
+
+		$this->assign( $post_id, $term_id );
+		$this->recordEntry( $post_id, (int) $offer['id'], (int) $offer['kategorie'] );
+
+		return true;
+	}
+
+	/**
+	 * A bydrae's post type. Overridable seam for tests.
+	 *
+	 * @param int $post_id The bydrae.
+	 * @return string
+	 */
+	protected function typeOf( int $post_id ): string {
+		return (string) get_post_type( $post_id );
+	}
+
+	/**
+	 * Store which edition and category the entry is in. Overridable seam for tests.
+	 *
+	 * @param int $post_id       The bydrae.
+	 * @param int $kompetisie_id The `kompetisie` post.
+	 * @param int $slot          The category slot.
+	 */
+	protected function recordEntry( int $post_id, int $kompetisie_id, int $slot ): void {
+		update_post_meta( $post_id, Entries::META_KOMPETISIE, $kompetisie_id );
+		update_post_meta( $post_id, Entries::META_KATEGORIE, $slot );
 	}
 
 	/**

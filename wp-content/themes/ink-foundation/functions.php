@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/inc/header-nav.php';
 require_once __DIR__ . '/inc/lidmaatskap-state.php';
+require_once __DIR__ . '/inc/kompetisie-inskrywings.php';
 
 /**
  * The QA/component-gallery page slug (Phase 2, Theme Visual-Fidelity rework —
@@ -384,6 +385,40 @@ function ink_foundation_enqueue_auth_assets(): void {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_auth_assets' );
+
+/**
+ * Enqueue the Registreer as-you-type "already in use" check (board RegistreerFout)
+ * on /registreer/ only. It asks ink-core's `ink/v1/registreer/beskikbaar`; the
+ * server-side per-field errors on submit remain the no-JS fallback.
+ */
+function ink_foundation_enqueue_registreer_beskikbaar(): void {
+	if ( ! function_exists( 'is_page' ) || ! is_page( 'registreer' ) ) {
+		return;
+	}
+
+	$theme = wp_get_theme();
+
+	wp_enqueue_script(
+		'ink-foundation-registreer-beskikbaar',
+		get_theme_file_uri( 'assets/js/registreer-beskikbaar.js' ),
+		array(),
+		(string) $theme->get( 'Version' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+
+	wp_localize_script(
+		'ink-foundation-registreer-beskikbaar',
+		'inkRegistreerBeskikbaar',
+		array(
+			'restUrl' => esc_url_raw( rest_url( 'ink/v1/registreer/beskikbaar' ) ),
+			'nonce'   => wp_create_nonce( 'wp_rest' ),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_registreer_beskikbaar' );
 
 /**
  * Enqueue the reading-page engagement stylesheet on a single gedig, storie OR

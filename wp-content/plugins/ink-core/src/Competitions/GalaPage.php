@@ -308,7 +308,8 @@ final class GalaPage {
 			home_url( '/' . Module::PAGE_SLUG . '/' ),
 			null !== $gala->edition && $gala->edition->hasPublishedResults() ? UitslaePage::urlFor( $year ) : '',
 			'' === $date ? '' : Markup::date( $date ),
-			count( $gala->photoIds )
+			count( $gala->photoIds ),
+			null !== $gala->edition ? $gala->edition->galaNumber() : 0
 		);
 	}
 
@@ -412,9 +413,10 @@ final class GalaPage {
 	 * @param string                     $results The year's results URL (K5), or '' when not published.
 	 * @param string                     $date    The gala's date, formatted, for the eyebrow; '' shows the year.
 	 * @param int                        $total   How many photos the gallery has, for the lightbox counter; 0 = this page's.
+	 * @param int                        $number  The gala's number (the 11 of "die 11de Gala-aand"); 0 = none.
 	 * @return string
 	 */
-	public static function toHtml( int $year, array $photos, string $pager, string $back, string $results = '', string $date = '', int $total = 0 ): string {
+	public static function toHtml( int $year, array $photos, string $pager, string $back, string $results = '', string $date = '', int $total = 0, int $number = 0 ): string {
 		$sections = '';
 
 		foreach ( self::groupBySection( $photos ) as $group ) {
@@ -440,13 +442,7 @@ final class GalaPage {
 			. Markup::icon( '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>' )
 			. esc_html( Terms::label( 'kompetisie_plural' ) ) . '</a>'
 			. '<p class="ink-komp-gala-fotos__jaar ink-eyebrow ink-eyebrow--card">' . esc_html( '' === $date ? (string) $year : $date ) . '</p>'
-			// Copy: the board's "Foto’s van die 11de Gala-aand" needs the gala's ordinal, which no
-			// field holds yet (owner question); the existing title stays.
-			. '<h1 class="ink-komp-gala-fotos__titel ink-heading-h1-index ink-heading--on-ink">' . esc_html( sprintf(
-				/* translators: %d: the gala year. */
-				__( 'Ink se Prestige Gala-aand %d', 'ink-core' ),
-				$year
-			) ) . '</h1>'
+			. '<h1 class="ink-komp-gala-fotos__titel ink-heading-h1-index ink-heading--on-ink">' . esc_html( self::title( $year, $number ) ) . '</h1>'
 			. ( '' === $results ? '' : '<p class="ink-komp-gala-fotos__uitslae"><a class="ink-link--ink" href="' . esc_url( $results ) . '">'
 				. esc_html__( 'Klik hier om al die wenners te sien', 'ink-core' )
 				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-link__icon--end' )
@@ -458,6 +454,27 @@ final class GalaPage {
 			. ' data-ink-lb="' . esc_attr( false === $labels ? '{}' : $labels ) . '">' . $sections . '</div>'
 			. $pager
 			. '</div></section>';
+	}
+
+	/**
+	 * The page's heading (board KompetisieGala): "Foto’s van die 11de Gala-aand" from the edition's
+	 * gala number (owner, 2026-12-05). Without a number the title that names the year stays, so the
+	 * heading never reads "die Gala-aand" with nothing to tell the years apart. Pure.
+	 *
+	 * @param int $year   The gala year.
+	 * @param int $number The gala's number; 0 = none.
+	 * @return string
+	 */
+	public static function title( int $year, int $number ): string {
+		$ordinal = Edition::ordinal( $number );
+
+		if ( '' === $ordinal ) {
+			/* translators: %d: the gala year. */
+			return sprintf( __( 'Ink se Prestige Gala-aand %d', 'ink-core' ), $year );
+		}
+
+		/* translators: %s: the gala's ordinal in digits, e.g. 11de. */
+		return sprintf( __( 'Foto’s van die %s Gala-aand', 'ink-core' ), $ordinal );
 	}
 
 	/**

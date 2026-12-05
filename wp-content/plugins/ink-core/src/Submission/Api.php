@@ -41,7 +41,7 @@ final class Api {
 	 * show lines+words for a gedig and words-only for prose without re-defining the
 	 * rule — {@see Counters} / {@see ContentType} remain the single source.
 	 *
-	 * @return array{post_action:string, nonce_action:string, nonce_name:string, field_type:string, field_title:string, field_body:string, field_dedication:string, field_image:string, field_media:string, field_challenges:string, open_challenges:list<array{id:int, title:string}>, field_competitions:string, open_competitions:list<array{id:int, title:string}>, intent_field:string, intent_draft:string, intent_publish:string, types:list<array{slug:string, label:string, counter_mode:string}>}
+	 * @return array{post_action:string, nonce_action:string, nonce_name:string, field_type:string, field_title:string, field_body:string, field_dedication:string, field_image:string, field_media:string, field_challenges:string, open_challenges:list<array{id:int, title:string}>, field_competitions:string, open_competitions:list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>, intent_field:string, intent_draft:string, intent_publish:string, types:list<array{slug:string, label:string, counter_mode:string}>}
 	 */
 	public static function formModel(): array {
 		$types = array();
@@ -78,24 +78,61 @@ final class Api {
 
 	/**
 	 * The open competitions Skryf offers, from the Competitions module through a filter (Submission
-	 * does not depend on Competitions). Anything malformed from a listener is dropped.
+	 * does not depend on Competitions): one choice per category (board SkryfInKompetisie), with
+	 * `waarde` (`<id>:<slot>`), the category's `naam`, its bydrae `tipe` ('' = any) and the display
+	 * strings `fooi_teks` and `sluit_teks`. Anything malformed from a listener is dropped.
 	 *
-	 * @return list<array{id:int, title:string}>
+	 * @return list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>
 	 */
-	private static function openCompetitions(): array {
+	public static function competitionChoices(): array {
 		$offered = apply_filters( 'ink/skryf_open_competitions', array() ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD).
-		$out     = array();
 
-		foreach ( is_array( $offered ) ? $offered : array() as $row ) {
-			if ( is_array( $row ) && isset( $row['id'], $row['title'] ) && (int) $row['id'] > 0 ) {
-				$out[] = array(
-					'id'    => (int) $row['id'],
-					'title' => Scalar::asString( $row['title'] ),
-				);
+		return self::cleanChoices( is_array( $offered ) ? $offered : array() );
+	}
+
+	/**
+	 * The well-formed rows of an offer. Pure.
+	 *
+	 * @param array<mixed> $offered The filter's value.
+	 * @return list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>
+	 */
+	public static function cleanChoices( array $offered ): array {
+		$out = array();
+
+		foreach ( $offered as $row ) {
+			if ( ! is_array( $row ) || ! isset( $row['id'], $row['title'] ) || (int) $row['id'] <= 0 ) {
+				continue;
 			}
+
+			$waarde = SubmissionForm::cleanChoice( Scalar::asString( $row['waarde'] ?? (string) (int) $row['id'] ) );
+
+			if ( '' === $waarde ) {
+				continue;
+			}
+
+			$text  = static fn ( string $key ): string => isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) ? Scalar::asString( $row[ $key ] ) : '';
+			$out[] = array(
+				'id'          => (int) $row['id'],
+				'title'       => Scalar::asString( $row['title'] ),
+				'waarde'      => str_contains( $waarde, ':' ) ? $waarde : $waarde . ':0',
+				'naam'        => '' !== $text( 'naam' ) ? $text( 'naam' ) : Scalar::asString( $row['title'] ),
+				'tipe'        => $text( 'tipe' ),
+				'fooi_teks'   => $text( 'fooi_teks' ),
+				'sluit_teks'  => $text( 'sluit_teks' ),
+				'woordlimiet' => $text( 'woordlimiet' ),
+			);
 		}
 
 		return $out;
+	}
+
+	/**
+	 * The open competitions, for the form model.
+	 *
+	 * @return list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>
+	 */
+	private static function openCompetitions(): array {
+		return self::competitionChoices();
 	}
 
 	/**

@@ -51,6 +51,9 @@ final class Module implements ModuleContract {
 		( new UitslaePage() )->register();
 		( new AankondigingPage() )->register();
 		( new EntryLinking() )->register();
+		( new Basket() )->register();
+		( new EntryPayment() )->register();
+		( new EntriesAdmin() )->register();
 		( new PageTitles() )->register();
 
 		if ( function_exists( 'register_block_type' ) ) {

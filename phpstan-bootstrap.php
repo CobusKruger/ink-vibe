@@ -62,3 +62,74 @@ if ( ! function_exists( 'wc_get_checkout_url' ) ) {
 		return '';
 	}
 }
+
+if ( ! function_exists( 'wc_create_order' ) ) {
+	/**
+	 * Analysis-only signature for WooCommerce's order factory (platform plugin). `ink-core` calls it
+	 * only after checking it exists ({@see \Ink\Competitions\EntryPayment}).
+	 *
+	 * @param array<string, mixed> $args Order args.
+	 * @return \WC_Order|\WP_Error
+	 */
+	function wc_create_order( $args = array() ) { // phpcs:ignore
+		return new \WC_Order();
+	}
+}
+
+if ( ! function_exists( 'wc_get_order' ) ) {
+	/**
+	 * Analysis-only signature for WooCommerce's order accessor (platform plugin).
+	 *
+	 * @param mixed $the_order Order id or object.
+	 * @return \WC_Order|false
+	 */
+	function wc_get_order( $the_order = false ) { // phpcs:ignore
+		return false;
+	}
+}
+
+if ( ! class_exists( 'WC_Order' ) ) {
+	/**
+	 * Analysis-only shape of the WooCommerce order the competition entries use.
+	 */
+	class WC_Order { // phpcs:ignore
+		/** @param \WC_Order_Item_Fee $item The item. */
+		public function add_item( $item ): void {} // phpcs:ignore
+		/** @param string $email The e-mail. */
+		public function set_billing_email( $email ): void {} // phpcs:ignore
+		/** @param string $name The name. */
+		public function set_billing_first_name( $name ): void {} // phpcs:ignore
+		/** @param string $name The name. */
+		public function set_billing_last_name( $name ): void {} // phpcs:ignore
+		/**
+		 * @param string $key   The key.
+		 * @param mixed  $value The value.
+		 */
+		public function update_meta_data( $key, $value ): void {} // phpcs:ignore
+		/** @param bool $and_taxes Whether to calculate taxes. */
+		public function calculate_totals( $and_taxes = true ): float { return 0.0; } // phpcs:ignore
+		/** @param string $status The status. */
+		public function set_status( $status ): void {} // phpcs:ignore
+		public function save(): int { return 0; } // phpcs:ignore
+		public function get_checkout_payment_url(): string { return ''; } // phpcs:ignore
+		public function get_payment_method(): string { return ''; } // phpcs:ignore
+		/** @param string $key The key. */
+		public function get_meta( $key ): mixed { return ''; } // phpcs:ignore
+	}
+}
+
+if ( ! class_exists( 'WC_Order_Item_Fee' ) ) {
+	/**
+	 * Analysis-only shape of WooCommerce's fee line item.
+	 */
+	class WC_Order_Item_Fee { // phpcs:ignore
+		/** @param string $name The name. */
+		public function set_name( $name ): void {} // phpcs:ignore
+		/** @param string $amount The amount. */
+		public function set_amount( $amount ): void {} // phpcs:ignore
+		/** @param string $total The total. */
+		public function set_total( $total ): void {} // phpcs:ignore
+		/** @param string $status The tax status. */
+		public function set_tax_status( $status ): void {} // phpcs:ignore
+	}
+}

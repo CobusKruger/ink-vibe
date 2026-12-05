@@ -99,9 +99,63 @@
 		publishBtn.disabled = ! ready;
 	}
 
+	// Competition entries (board SkryfInKompetisie): only the categories that take the chosen type
+	// show; one category at most is ticked; a competition entry is never also a challenge entry
+	// (board SkryfAktiefKompetisie), so the challenges are switched off while one is ticked.
+	var kompInputs = form.querySelectorAll( '.ink-komp-opsie input[type="checkbox"]' );
+	var challengeInputs = form.querySelectorAll( '.ink-skryf-challenges input[type="checkbox"]' );
+	var challengeNote = form.querySelector( '.ink-skryf-challenges__komp' );
+
+	for ( var c = 0; c < challengeInputs.length; c++ ) {
+		challengeInputs[ c ].setAttribute( 'data-ink-af', challengeInputs[ c ].disabled ? '1' : '0' );
+	}
+
+	function syncCompetitions() {
+		var type = selectedInput().value;
+		var chosen = false;
+		for ( var k = 0; k < kompInputs.length; k++ ) {
+			var wants = kompInputs[ k ].getAttribute( 'data-tipe' ) || '';
+			var fits = wants === '' || wants === type;
+			var label = kompInputs[ k ].closest( '.ink-komp-opsie' );
+			if ( label ) {
+				label.hidden = ! fits;
+			}
+			if ( ! fits ) {
+				kompInputs[ k ].checked = false;
+			}
+			chosen = chosen || kompInputs[ k ].checked;
+		}
+		for ( var h = 0; h < challengeInputs.length; h++ ) {
+			if ( chosen ) {
+				challengeInputs[ h ].checked = false;
+			}
+			challengeInputs[ h ].disabled = chosen || challengeInputs[ h ].getAttribute( 'data-ink-af' ) === '1';
+		}
+		if ( challengeNote ) {
+			challengeNote.hidden = ! chosen;
+		}
+	}
+
+	function onCompetitionChange( event ) {
+		if ( event.target.checked ) {
+			for ( var k = 0; k < kompInputs.length; k++ ) {
+				if ( kompInputs[ k ] !== event.target ) {
+					kompInputs[ k ].checked = false;
+				}
+			}
+		}
+		syncCompetitions();
+	}
+
+	for ( var k2 = 0; k2 < kompInputs.length; k2++ ) {
+		kompInputs[ k2 ].addEventListener( 'change', onCompetitionChange );
+	}
+
 	for ( var i = 0; i < typeInputs.length; i++ ) {
 		typeInputs[ i ].addEventListener( 'change', onTypeChange );
+		typeInputs[ i ].addEventListener( 'change', syncCompetitions );
 	}
+	syncCompetitions();
 	body.addEventListener( 'input', render );
 	body.addEventListener( 'input', updatePublishState );
 	if ( title ) {

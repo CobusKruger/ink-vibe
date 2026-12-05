@@ -31,9 +31,9 @@ defined( 'ABSPATH' ) || exit;
  * (the winner records' `afdeling`, e.g. Volwassenes), one card per award with its winners ranked
  * in record order (the first three on the gold podium). A migrated old results post (K6) shows as
  * it is, in its own card. Old results are never linked from elsewhere on the site.
- * Not built: the board's "Op die webwerf" block (the year's on-site standouts), which no field or
- * derivation defines yet (owner question).
-
+ * "Op die webwerf" (owner, 2026-12-05): the winner records the editor marked as won with a post on
+ * the website, each linked to its post when found, else listed unlinked ({@see WinnerPosts}).
+ *
  * @phpstan-type WinnerRow array{name:string, url:string, entry:string, note:string, photo:array{url:string, width:int, height:int}|null}
  * @phpstan-type WinnerGroup array{award:string, winners:list<WinnerRow>, section?:string}
  *
@@ -286,7 +286,8 @@ final class UitslaePage {
 				'kop'        => $edition->field( 'uitslae_toespraak_kop' ),
 				'onderskrif' => $edition->field( 'uitslae_toespraak_onderskrif' ),
 				'teks'       => $edition->paragraphs( 'uitslae_toespraak' ),
-			)
+			),
+			WinnerPosts::forEdition( $edition )
 		);
 	}
 
@@ -332,17 +333,18 @@ final class UitslaePage {
 	/**
 	 * The page. Pure.
 	 *
-	 * @param int                                                    $year   The year.
-	 * @param string                                                 $title  The competition's name (kept for callers; the board's heading names the year).
-	 * @param list<string>                                           $intro  The intro paragraphs, under "Wenners".
-	 * @param list<WinnerGroup>                                      $groups The winners under their award, each optionally with its section.
-	 * @param string                                                 $gala   The year's gala photos URL, or '' for none.
-	 * @param string                                                 $back   The `/kompetisies/` URL.
-	 * @param string                                                 $body   A migrated old results post (HTML); '' for none.
-	 * @param array{kop?:string, onderskrif?:string, teks?:list<string>} $speech The gala speech; no text, no block.
+	 * @param int                                                                                                             $year   The year.
+	 * @param string                                                                                                          $title  The competition's name (kept for callers; the board's heading names the year).
+	 * @param list<string>                                                                                                    $intro  The intro paragraphs, under "Wenners".
+	 * @param list<WinnerGroup>                                                                                               $groups The winners under their award, each optionally with its section.
+	 * @param string                                                                                                          $gala   The year's gala photos URL, or '' for none.
+	 * @param string                                                                                                          $back   The `/kompetisies/` URL.
+	 * @param string                                                                                                          $body   A migrated old results post (HTML); '' for none.
+	 * @param array{kop?:string, onderskrif?:string, teks?:list<string>}                                                      $speech The gala speech; no text, no block.
+	 * @param list<array{award:string, rows:list<array{rank:int, title:string, url:string, name:string, author_url:string}>}> $site The winners found on the site ({@see WinnerPosts}); none, no block.
 	 * @return string
 	 */
-	public static function toHtml( int $year, string $title, array $intro, array $groups, string $gala, string $back, string $body = '', array $speech = array() ): string {
+	public static function toHtml( int $year, string $title, array $intro, array $groups, string $gala, string $back, string $body = '', array $speech = array(), array $site = array() ): string {
 		unset( $title );
 
 		$hero = '<section class="ink-band ink-band--dark ink-band--flush ink-band--no-border">'
@@ -407,7 +409,57 @@ final class UitslaePage {
 				. '</div></div></section>';
 		}
 
-		return $out;
+		return $out . self::siteHtml( $site );
+	}
+
+	/**
+	 * "Op die webwerf" (board KompetisieUitslae): per award, the winners marked as having won with a
+	 * post on the website, the title linked to the post when it was found and the name to the
+	 * writer. '' when no winner is marked. Pure.
+	 *
+	 * @param list<array{award:string, rows:list<array{rank:int, title:string, url:string, name:string, author_url:string}>}> $site {@see WinnerPosts::match()}.
+	 * @return string
+	 */
+	public static function siteHtml( array $site ): string {
+		if ( array() === $site ) {
+			return '';
+		}
+
+		$cards = '';
+
+		foreach ( $site as $group ) {
+			$rows = '';
+
+			foreach ( $group['rows'] as $row ) {
+				$name = '' === $row['author_url'] ? esc_html( $row['name'] )
+					: '<a class="ink-link--ink" href="' . esc_url( $row['author_url'] ) . '">' . esc_html( $row['name'] ) . '</a>';
+
+				$title = '' === $row['url']
+					? '<span class="ink-rang__titel">' . esc_html( $row['title'] ) . '</span>'
+					: '<a class="ink-rang__titel ink-link--ink" href="' . esc_url( $row['url'] ) . '">' . esc_html( $row['title'] ) . '</a>';
+				$named = '' === $row['title'];
+
+				$rows .= '<li class="ink-rang__ry' . ( $row['rank'] <= 3 ? ' ink-rang__ry--podium' : '' ) . ( $named ? ' ink-rang__ry--naam' : '' ) . '">'
+					. '<span class="ink-rang__nr">' . (int) $row['rank'] . '</span>'
+					. '<span class="ink-rang__foto" aria-hidden="true">' . esc_html( self::initials( $row['name'] ) ) . '</span>'
+					. '<span class="ink-rang__inhoud">'
+					. ( $named ? '<span class="ink-rang__titel">' . $name . '</span>' : $title . '<span class="ink-rang__skrywer">' . $name . '</span>' )
+					. '</span></li>';
+			}
+
+			$cards .= '<div class="ink-card ink-card--lg"><h3 class="ink-heading-h3">' . esc_html( $group['award'] ) . '</h3>'
+				. '<ol class="ink-rang">' . $rows . '</ol></div>';
+		}
+
+		// Copy-debt: the board's lede ("Die uitblinkers wat regdeur die jaar op INK geplaas het. Elke werk
+		// skakel na die plasing.") does not fit the owner's 2026-12-05 definition (an unmatched post is
+		// listed unlinked).
+		return '<section class="ink-band ink-band--flush ink-band--strip"><div class="ink-container ink-band--step">'
+			. '<div class="ink-uitslae-seksie">'
+			. '<header class="ink-uitslae-kop"><h3 class="ink-heading-h2-sub">' . esc_html__( 'Op die webwerf', 'ink-core' ) . '</h3>'
+			. '<p class="has-muted-text-color">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] UITSLAE-OP-DIE-WEBWERF-TEKS', 'ink-core' ) . '</p></header>'
+			. '<div class="ink-rang-rooster ink-rang-rooster--drie">' . $cards . '</div>'
+			. '</div></div></section>';
 	}
 
 	/**

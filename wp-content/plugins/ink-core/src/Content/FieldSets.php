@@ -123,6 +123,17 @@ final class FieldSets {
 	// The category and ticket slots on a `kompetisie`.
 	public const KOMPETISIE_SLOTS = 3;
 
+	// How an announcement section's body is shown (owner, 2026-12-05): paragraphs, a numbered
+	// list, a bulleted list, or a two-column table. The first is the default.
+	public const AFDELING_VORMS = array( 'paragrawe', 'genommer', 'kolpunte', 'tabel' );
+
+	// The bydrae types a competition category may take; '' = any.
+	public const KATEGORIE_TIPES = array( '', 'gedig', 'storie', 'artikel' );
+
+	// The longest an announcement section's heading and body may be (characters).
+	public const AFDELING_KOP_MAX    = 200;
+	public const AFDELING_INHOUD_MAX = 5000;
+
 	// How many photos a winner record's pick-list offers, and the transient that carries the
 	// "records left out" count from the save to the next screen (per user).
 	public const PHOTO_CHOICES_MAX  = 500;
@@ -530,10 +541,10 @@ final class FieldSets {
 	 * clones. Works without JS (the rows save in page order); `admin-repeater-field.js` adds the
 	 * add, remove and up/down buttons. Cells are posted as `key[n][column]`.
 	 *
-	 * @param WP_Post                                                      $post    The post.
-	 * @param string                                                       $key     The meta key.
-	 * @param array<int, array{key: string, label: string, input: string}> $columns The columns.
-	 * @param string                                                       $stored  The stored JSON.
+	 * @param WP_Post                                                                                       $post    The post.
+	 * @param string                                                                                        $key     The meta key.
+	 * @param array<int, array{key: string, label: string, input: string, options?: array<string, string>}> $columns The columns.
+	 * @param string                                                                                        $stored  The stored JSON.
 	 */
 	private function renderRepeater( WP_Post $post, string $key, array $columns, string $stored ): void {
 		$rows    = Repeater::decode( $stored );
@@ -562,11 +573,11 @@ final class FieldSets {
 	/**
 	 * One repeater row.
 	 *
-	 * @param string                                                       $key     The meta key.
-	 * @param array<int, array{key: string, label: string, input: string}> $columns The columns.
-	 * @param string                                                       $index   The row index in the posted name.
-	 * @param array<string, scalar>                                        $row     The row values.
-	 * @param array<int, string>                                           $choices Photo id to label.
+	 * @param string                                                                                        $key     The meta key.
+	 * @param array<int, array{key: string, label: string, input: string, options?: array<string, string>}> $columns The columns.
+	 * @param string                                                                                        $index   The row index in the posted name.
+	 * @param array<string, scalar>                                                                         $row     The row values.
+	 * @param array<int, string>                                                                            $choices Photo id to label.
 	 */
 	private function renderRepeaterRow( string $key, array $columns, string $index, array $row, array $choices ): void {
 		echo '<fieldset class="ink-repeater__ry" style="border:1px solid #c3c4c7;padding:8px;margin:0 0 8px;">';
@@ -579,6 +590,14 @@ final class FieldSets {
 
 			if ( 'textarea' === $column['input'] ) {
 				printf( '<textarea name="%1$s" rows="2" class="large-text">%2$s</textarea>', esc_attr( $name ), esc_textarea( $value ) );
+			} elseif ( 'select' === $column['input'] ) {
+				printf( '<select name="%s">', esc_attr( $name ) );
+
+				foreach ( (array) ( $column['options'] ?? array() ) as $opt_value => $opt_label ) {
+					printf( '<option value="%1$s"%2$s>%3$s</option>', esc_attr( (string) $opt_value ), selected( $value, (string) $opt_value, false ), esc_html( (string) $opt_label ) );
+				}
+
+				echo '</select>';
 			} elseif ( 'photo' === $column['input'] ) {
 				$options = $choices;
 
@@ -1113,6 +1132,8 @@ final class FieldSets {
 			self::textField( self::kompetisieKey( 'oopdatum' ), __( 'Begindatum', 'ink-core' ), 'date' ),
 			self::textField( self::kompetisieKey( 'sluitingsdatum' ), __( 'Sluitingsdatum', 'ink-core' ), 'date' ),
 			self::textField( self::kompetisieKey( 'inskrywing_nota' ), __( 'Inskrywing', 'ink-core' ) ),
+			// The fee a writer pays per entry through Payfast (owner, 2026-12-05). Copy-debt: admin label.
+			self::textField( self::kompetisieKey( 'inskrywingsfooi' ), __( 'Inskrywingsfooi per inskrywing, in rand (bv. 40)', 'ink-core' ), 'text', array( self::class, 'sanitizeMoney' ) ),
 			self::textField( self::kompetisieKey( 'naaswenner_nota' ), __( 'Naaswenner', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'kat_titel' ), __( 'Kategorieë: opskrif (leeg = die standaardopskrif)', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'kat_inleiding' ), __( 'Kategorieë: inleiding (leeg = die standaardteks)', 'ink-core' ), 'textarea' ),
@@ -1121,6 +1142,16 @@ final class FieldSets {
 			self::textField( self::kompetisieKey( 'oor' ), __( 'Oor die kompetisie (blanko reël tussen paragrawe)', 'ink-core' ), 'textarea' ),
 			self::textField( self::kompetisieKey( 'wie' ), __( 'Wie kan deelneem (blanko reël tussen paragrawe)', 'ink-core' ), 'textarea' ),
 			self::textField( self::kompetisieKey( 'reels' ), __( 'Reëls (een reël per lyn)', 'ink-core' ), 'textarea' ),
+			// The announcement's further cards (owner, 2026-12-05): Inskrywingsfooi, Beoordeling,
+			// Pryse, Prysuitdeling and the like, each a heading and a body. Copy-debt: admin labels.
+			array(
+				'key'      => self::kompetisieKey( 'afdelings' ),
+				'label'    => __( 'Aankondiging: verdere afdelings (elk ’n kaart op die bladsy, in hierdie volgorde)', 'ink-core' ),
+				'type'     => 'string',
+				'input'    => 'repeater',
+				'sanitize' => array( self::class, 'sanitizeSections' ),
+				'columns'  => self::sectionColumns(),
+			),
 		);
 
 		for ( $n = 1; $n <= self::KOMPETISIE_SLOTS; $n++ ) {
@@ -1142,9 +1173,33 @@ final class FieldSets {
 			$fields[] = self::textField( self::kompetisieKey( "kat{$n}_beskrywing" ), $slot( $category, $n, __( 'Beskrywing', 'ink-core' ) ), 'textarea' );
 			$fields[] = self::textField( self::kompetisieKey( "kat{$n}_woordlimiet" ), $slot( $category, $n, __( 'Woordbeperking', 'ink-core' ) ) );
 			$fields[] = self::textField( self::kompetisieKey( "kat{$n}_riglyne" ), $slot( $category, $n, __( 'Riglyne', 'ink-core' ) ), 'textarea' );
+			// What an entry in this category is, and its own fee (owner, 2026-12-05). Copy-debt: admin labels.
+			$fields[] = array(
+				'key'      => self::kompetisieKey( "kat{$n}_tipe" ),
+				'label'    => $slot( $category, $n, __( 'Soort inskrywing', 'ink-core' ) ),
+				'type'     => 'string',
+				'input'    => 'select',
+				'options'  => array(
+					''        => __( 'Enige soort', 'ink-core' ),
+					'gedig'   => __( 'Gedigte', 'ink-core' ),
+					'storie'  => __( 'Stories', 'ink-core' ),
+					'artikel' => __( 'Artikels', 'ink-core' ),
+				),
+				'sanitize' => array( self::class, 'sanitizeCategoryType' ),
+				'default'  => '',
+			);
+			$fields[] = self::textField( self::kompetisieKey( "kat{$n}_fooi" ), $slot( $category, $n, __( 'Eie inskrywingsfooi in rand (leeg = die kompetisie se fooi)', 'ink-core' ) ), 'text', array( self::class, 'sanitizeMoney' ) );
 		}
 
 		$fields[] = self::textField( self::kompetisieKey( 'gala_naam' ), __( 'Naam', 'ink-core' ) );
+		// The gala's number (owner, 2026-12-05): "Foto’s van die 11de Gala-aand". Copy-debt: admin label.
+		$fields[] = array(
+			'key'      => self::kompetisieKey( 'gala_nommer' ),
+			'label'    => __( 'Die hoeveelste gala dit is (bv. 11 vir die 11de Gala-aand; leeg = geen nommer)', 'ink-core' ),
+			'type'     => 'integer',
+			'input'    => 'number',
+			'sanitize' => 'absint',
+		);
 		$fields[] = self::textField( self::kompetisieKey( 'gala_beskrywing' ), __( 'Beskrywing', 'ink-core' ), 'textarea' );
 		$fields[] = self::textField( self::kompetisieKey( 'gala_datum' ), __( 'Datum', 'ink-core' ), 'date' );
 		$fields[] = self::textField( self::kompetisieKey( 'gala_deure' ), __( 'Deure open', 'ink-core' ) );
@@ -1279,6 +1334,18 @@ final class FieldSets {
 				'input'    => 'text',
 				'sanitize' => static fn ( $value ): string => self::clipLine( $value, self::WINNER_NAME_MAX ),
 			),
+			array(
+				// Owner, 2026-12-05: the results page's "Op die webwerf" lists the winners marked here,
+				// linked to their post when it is found. Copy-debt: admin label.
+				'key'      => 'op_webwerf',
+				'label'    => __( 'Gewen met ’n plasing op die webwerf?', 'ink-core' ),
+				'input'    => 'select',
+				'options'  => array(
+					'nee' => __( 'Nee', 'ink-core' ),
+					'ja'  => __( 'Ja: wys onder “Op die webwerf”', 'ink-core' ),
+				),
+				'sanitize' => static fn ( $value ): string => 'ja' === $value ? 'ja' : 'nee',
+			),
 		);
 	}
 
@@ -1302,6 +1369,109 @@ final class FieldSets {
 				'sanitize' => 'absint',
 			),
 		);
+	}
+
+	/**
+	 * The columns of one announcement section (owner, 2026-12-05). Copy-debt labels.
+	 *
+	 * @return list<array{key: string, label: string, input: string, sanitize: callable, options?: array<string, string>}>
+	 */
+	private static function sectionColumns(): array {
+		return array(
+			array(
+				'key'      => 'opskrif',
+				'label'    => __( 'Opskrif (bv. Inskrywingsfooi, Beoordeling, Pryse)', 'ink-core' ),
+				'input'    => 'text',
+				'sanitize' => static fn ( $value ): string => self::clipLine( $value, self::AFDELING_KOP_MAX ),
+			),
+			array(
+				'key'      => 'vorm',
+				'label'    => __( 'Hoe die teks gewys word', 'ink-core' ),
+				'input'    => 'select',
+				'options'  => array(
+					'paragrawe' => __( 'Paragrawe (blanko reël tussen paragrawe)', 'ink-core' ),
+					'genommer'  => __( 'Genommerde lys (een item per reël)', 'ink-core' ),
+					'kolpunte'  => __( 'Kolpuntlys (een item per reël)', 'ink-core' ),
+					'tabel'     => __( 'Tabel (een ry per reël: Wat | Waarde)', 'ink-core' ),
+				),
+				'sanitize' => static fn ( $value ): string => in_array( $value, self::AFDELING_VORMS, true ) ? (string) $value : self::AFDELING_VORMS[0],
+			),
+			array(
+				'key'      => 'inhoud',
+				'label'    => __( 'Teks', 'ink-core' ),
+				'input'    => 'textarea',
+				'sanitize' => static fn ( $value ): string => self::clipText( $value, self::AFDELING_INHOUD_MAX ),
+			),
+			array(
+				'key'      => 'nota',
+				'label'    => __( 'Kleiner nota onderaan (opsioneel)', 'ink-core' ),
+				'input'    => 'textarea',
+				'sanitize' => static fn ( $value ): string => self::clipText( $value, self::WINNER_NOTE_MAX ),
+			),
+			array(
+				'key'      => 'binne',
+				'label'    => __( 'Plek', 'ink-core' ),
+				'input'    => 'select',
+				'options'  => array(
+					'nee' => __( 'Eie kaart', 'ink-core' ),
+					'ja'  => __( 'In die vorige kaart, onder ’n kleiner opskrif', 'ink-core' ),
+				),
+				'sanitize' => static fn ( $value ): string => 'ja' === $value ? 'ja' : 'nee',
+			),
+		);
+	}
+
+	/**
+	 * Sanitise the announcement sections to their stored JSON: a section needs a heading and a
+	 * body. Order is kept.
+	 *
+	 * @param mixed $value Incoming value.
+	 * @return string JSON, or '' for none.
+	 */
+	public static function sanitizeSections( $value ): string {
+		$columns = array();
+
+		foreach ( self::sectionColumns() as $column ) {
+			$columns[ $column['key'] ] = $column['sanitize'];
+		}
+
+		return Repeater::encode(
+			Repeater::clean(
+				$value,
+				$columns,
+				static fn ( array $row ): bool => '' !== (string) $row['opskrif'] && '' !== (string) $row['inhoud']
+			)
+		);
+	}
+
+	/**
+	 * Sanitise a rand amount to a plain decimal ("40", "1000.50"); '' when it is not an amount.
+	 *
+	 * @param mixed $value Incoming value.
+	 * @return string
+	 */
+	public static function sanitizeMoney( $value ): string {
+		$clean = str_replace( array( 'R', 'r', ' ', "\u{00A0}" ), '', trim( is_scalar( $value ) ? (string) $value : '' ) );
+		$clean = str_replace( ',', '.', $clean );
+
+		if ( 1 !== preg_match( '/^\d{1,7}(\.\d{1,2})?$/', $clean ) ) {
+			return '';
+		}
+
+		$parts = explode( '.', $clean );
+		$whole = ltrim( $parts[0], '0' );
+
+		return ( '' === $whole ? '0' : $whole ) . ( isset( $parts[1] ) && 0 !== (int) $parts[1] ? '.' . str_pad( $parts[1], 2, '0' ) : '' );
+	}
+
+	/**
+	 * Sanitise a category's entry type to the closed set; junk is '' (any).
+	 *
+	 * @param mixed $value Incoming value.
+	 * @return string
+	 */
+	public static function sanitizeCategoryType( $value ): string {
+		return in_array( $value, self::KATEGORIE_TIPES, true ) ? (string) $value : '';
 	}
 
 	/**

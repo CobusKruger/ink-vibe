@@ -4,7 +4,7 @@
 
 **Status:** planned, awaiting recipe-gap ratification. **Treatment:** A. No values here: every style value comes from captures (R4/R5). **Map:** `../maps/kompetisies.csv`. **Rulings:** `owner-rulings.md`, D2, D3, D4, and THE FIRST RULE in `CLAUDE.md`.
 
-**Scope:** web pages and their admin screens, plus competition entries on Skryf and a results route (**§14, 2026-11-09, supersedes the earlier "no entry pipeline"**). No judging pipeline, no payment (D3, D4).
+**Scope:** web pages and their admin screens, plus competition entries on Skryf and a results route (**§14, 2026-11-09, supersedes the earlier "no entry pipeline"**). No judging pipeline, no payment (D3, D4); superseded for entry fees by the owner on 2026-12-05 (entries paid through the basket and Payfast).
 
 **Competitions are not challenges (owner).** They get their own post type. `uitdaging` isn't reused, cadence `jaarliks` isn't used, and nothing here reads `CadenceType`. README N4's old wording, Epic 12B and the `kadens` row in `afrikaans-terms.md` are stale on this.
 
@@ -519,7 +519,7 @@ New field on `kompetisie`: `oopdatum` (entries open), beside the existing `sluit
 | `announced` | published, before `oopdatum` | the announcement, "opens <date>" |
 | `open` | `oopdatum` <= now <= `sluitingsdatum` | the announcement + Enter |
 | `closed` | after `sluitingsdatum`, no results | generic annual info (the default announcement, §12b) |
-| `results` | results published (14.4) | "Nou bekend: Die wenners van die <jaar> INK Kompetisie", linking to the results route |
+| `results` | results published (14.4) | "Nou bekend: Die wenners van die <jaar> INK-kompetisie" (board KompetisieHeldeStaat wording, owner 2026-12-05; was "... <jaar> Ink Kompetisie"), linking to the results route |
 | `archive` | a later edition exists | generic again; the results stay reachable from the year's gala chip |
 
 Gala band: planned gala when `gala_naam` is set and there are no photos yet; otherwise the last past gala (§12b). Unchanged.

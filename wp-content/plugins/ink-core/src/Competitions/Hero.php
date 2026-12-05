@@ -18,7 +18,8 @@ defined( 'ABSPATH' ) || exit;
  * standard elements (owner). Always a full hero (owner, 2026-11-08): with no competition open it
  * shows the default announcement (an editor-written `kompetisie` post marked `standaard`, else
  * {@see Edition::builtIn()}), with no pills and no buttons, because there is nothing to enter
- * yet. A real edition replaces it. The Enter button goes to `/skryf/` (ruled); the guidelines
+ * yet. A real edition replaces it. The Enter button goes to `/skryf/` (ruled) with the edition
+ * chosen, so the entry lands in that competition's basket (owner, 2026-12-05); the guidelines
  * button has no target, as in the design.
  *
  * @package Ink\Core
@@ -41,10 +42,11 @@ final class Hero {
 		$editions = Data::editions();
 		$now      = Sast::now();
 		$results  = Data::pickResultsHero( $editions, $now );
+		$shown    = Data::pickShown( $editions, $now );
 
 		return self::toHtml(
-			Data::pickShown( $editions, $now ),
-			(string) home_url( '/skryf/' ),
+			$shown,
+			EntryLinking::enterUrl( $shown->postId ),
 			null === $results ? '' : UitslaePage::urlFor( $results->year() ),
 			null === $results ? 0 : $results->year()
 		);
@@ -99,14 +101,13 @@ final class Hero {
 			. '</button>'
 			. '</div>';
 
-		// PROVISIONAL (K3, 2026-11-11): the design has no "results" hero state. The owner's line is shown
-		// as one existing primary hero button in the existing actions row (no new CSS, no audit-id)
-		// below the generic announcement. The owner must ratify a design before any fidelity claim.
+		// Board KompetisieHeldeStaat state 4: the generic announcement plus a "Nou bekend" button. Wording
+		// from the board (owner, 2026-12-05), replacing the 2026-11-09 "Die wenners van die %d Ink Kompetisie".
 		if ( '' !== $results && $year > 0 ) {
 			$actions .= '<div class="ink-komp-held__aksies">'
 				. '<a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $results ) . '">'
 				/* translators: %d: the competition year. */
-				. esc_html( sprintf( __( 'Nou bekend: Die wenners van die %d Ink Kompetisie', 'ink-core' ), $year ) )
+				. esc_html( sprintf( __( 'Nou bekend: Die wenners van die %d INK-kompetisie', 'ink-core' ), $year ) )
 				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-btn__icon--end' )
 				. '</a>'
 				. '</div>';

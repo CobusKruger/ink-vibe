@@ -26,7 +26,7 @@ final class Winner {
 	 *
 	 * @var list<string>
 	 */
-	public const COLUMNS = array( 'toekenning', 'wenner_gebruiker', 'wenner_naam', 'inskrywing', 'foto', 'aantekening', 'afdeling' );
+	public const COLUMNS = array( 'toekenning', 'wenner_gebruiker', 'wenner_naam', 'inskrywing', 'foto', 'aantekening', 'afdeling', 'op_webwerf' );
 
 	/**
 	 * Build a winner.
@@ -38,6 +38,8 @@ final class Winner {
 	 * @param int    $photoId    The attachment of the winner receiving the award, 0 for none.
 	 * @param string $note       A citation, blank for none.
 	 * @param string $section    The heading the award is grouped under (e.g. Volwassenes), blank for none.
+	 * @param bool   $onSite     Whether the editor marked the win as one with a post on the website
+	 *                           (owner, 2026-12-05): such a winner is listed under "Op die webwerf".
 	 */
 	public function __construct(
 		public readonly string $award,
@@ -47,6 +49,7 @@ final class Winner {
 		public readonly int $photoId,
 		public readonly string $note,
 		public readonly string $section = '',
+		public readonly bool $onSite = false,
 	) {
 	}
 
@@ -68,7 +71,7 @@ final class Winner {
 			return null;
 		}
 
-		return new self( $award, $user, $name, $text( 'inskrywing' ), $id( 'foto' ), $text( 'aantekening' ), $text( 'afdeling' ) );
+		return new self( $award, $user, $name, $text( 'inskrywing' ), $id( 'foto' ), $text( 'aantekening' ), $text( 'afdeling' ), 'ja' === $text( 'op_webwerf' ) );
 	}
 
 	/**
@@ -85,6 +88,7 @@ final class Winner {
 			'foto'             => $this->photoId,
 			'aantekening'      => $this->note,
 			'afdeling'         => $this->section,
+			'op_webwerf'       => $this->onSite ? 'ja' : 'nee',
 		);
 	}
 

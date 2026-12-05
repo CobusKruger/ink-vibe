@@ -20,7 +20,8 @@ defined( 'ABSPATH' ) || exit;
  * edition, so without this page a competition's announcement would vanish when the next edition
  * replaces it. Every real edition with a description keeps its own address, with the same fields
  * the main page shows: the description, dates, categories and guidelines, the gala details and
- * the tickets. Mirrors {@see UitslaePage}.
+ * the tickets, plus the editor's own sections (owner, 2026-12-05). Entries happen on the site: the
+ * call to action opens Skryf with this edition chosen. Mirrors {@see UitslaePage}.
  *
  *  - **Route:** `^kompetisies/<jaar>/$` → the `kompetisies` Page with {@see QUERY_VAR}, so the
  *    page's sheet loads; {@see TEMPLATE} goes first in the page hierarchy, and core's canonical
@@ -32,7 +33,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * Layout: the canvas board KompetisieAankondiging (dark hero, text cards beside an "Oorsig" card;
  * closed state with the "gesluit" badge and notice). "Oor die kompetisie", "Wie kan deelneem"
- * and "Reëls" are the edition's own fields (`oor`, `wie`, `reels`); a blank one does not show.
+ * and "Reëls" are the edition's own fields (`oor`, `wie`, `reels`); a blank one does not show. The
+ * rest of the board's cards (Inskrywingsfooi, Beoordeling, Pryse, Prysuitdeling, ...) are the
+ * repeatable `afdelings`, each a heading and a body in a chosen form, never one parsed text blob.
  *
  * @package Ink\Core
  */
@@ -218,29 +221,37 @@ final class AankondigingPage {
 			$edition->hasPublishedResults() ? UitslaePage::urlFor( $year ) : '',
 			null !== Data::galaYear( $year ) ? GalaPage::urlFor( $year ) : '',
 			Data::stateOf( $edition, Data::editions(), Sast::now() ),
-			(string) home_url( '/skryf/' )
+			EntryLinking::enterUrl( $edition->postId )
 		);
 	}
 
 	/**
 	 * The hero text of a closed edition (board KompetisieAankondiging), from its dates; '' when it
-	 * has no closing date. Copy-debt: the board names the gala's ordinal ("by die 10de gala"),
-	 * which no field holds, so the sentence says "by die gala". Pure.
+	 * has no closing date. With the gala's number (owner, 2026-12-05) it reads as the board: "by
+	 * die 10de gala"; without one, "by die gala". Pure.
 	 *
 	 * @param string $closed    The closing date, formatted, or ''.
 	 * @param string $announced The gala date the winners were announced on, formatted, or ''.
+	 * @param int    $number    The gala's number; 0 = none.
 	 * @return string
 	 */
-	public static function closedLede( string $closed, string $announced ): string {
+	public static function closedLede( string $closed, string $announced, int $number = 0 ): string {
 		if ( '' === $closed ) {
 			return '';
 		}
 
-		$first = '' === $announced
+		$ordinal = Edition::ordinal( $number );
+
+		if ( '' === $announced ) {
 			/* translators: %s: the closing date. */
-			? sprintf( __( 'Inskrywings het gesluit op %s.', 'ink-core' ), $closed )
+			$first = sprintf( __( 'Inskrywings het gesluit op %s.', 'ink-core' ), $closed );
+		} elseif ( '' === $ordinal ) {
 			/* translators: 1: the closing date, 2: the gala date. */
-			: sprintf( __( 'Inskrywings het gesluit op %1$s en die wenners is by die gala op %2$s aangekondig.', 'ink-core' ), $closed, $announced );
+			$first = sprintf( __( 'Inskrywings het gesluit op %1$s en die wenners is by die gala op %2$s aangekondig.', 'ink-core' ), $closed, $announced );
+		} else {
+			/* translators: 1: the closing date, 2: the gala's ordinal, e.g. 10de, 3: the gala date. */
+			$first = sprintf( __( 'Inskrywings het gesluit op %1$s en die wenners is by die %2$s gala op %3$s aangekondig.', 'ink-core' ), $closed, $ordinal, $announced );
+		}
 
 		return $first . ' ' . __( 'Lees die oorspronklike aankondiging hieronder, soos dit destyds geplaas is.', 'ink-core' );
 	}
@@ -267,7 +278,7 @@ final class AankondigingPage {
 		$badge = sprintf( __( 'Kompetisie · %d', 'ink-core' ), $year );
 		$badge = $closed ? $badge . ' · ' . __( 'gesluit', 'ink-core' ) : $badge . ( '' === $uit ? '' : ' · ' . $uit );
 
-		$lede = $closed ? self::closedLede( $close, '' === $results ? '' : $gala_on ) : '';
+		$lede = $closed ? self::closedLede( $close, '' === $results ? '' : $gala_on, $edition->galaNumber() ) : '';
 		$lede = '' === $lede ? $edition->field( 'beskrywing' ) : $lede;
 
 		$action = '';
@@ -321,6 +332,9 @@ final class AankondigingPage {
 		}
 
 		$cards .= self::card( __( 'Reëls', 'ink-core' ), '' === $rules ? '' : '<ol class="ink-komp-lys">' . $rules . '</ol>' );
+		$cards .= self::sectionsHtml( $edition->sections() );
+
+		$open = EditionState::Open === $state && '' !== $enter;
 
 		foreach ( $edition->categories() as $category ) {
 			$lines = '';
@@ -334,7 +348,9 @@ final class AankondigingPage {
 				( '' === $category['tema'] ? '' : '<p class="ink-eyebrow ink-eyebrow--theme">' . esc_html( $category['tema'] ) . '</p>' )
 				. ( '' === $category['beskrywing'] ? '' : '<p>' . esc_html( $category['beskrywing'] ) . '</p>' )
 				. ( '' === $category['woordlimiet'] ? '' : '<p>' . esc_html( $category['woordlimiet'] ) . '</p>' )
-				. ( '' === $lines ? '' : '<ul class="ink-komp-lys">' . $lines . '</ul>' ),
+				. ( '' === $lines ? '' : '<ul class="ink-komp-lys">' . $lines . '</ul>' )
+				// An open edition: each category enters on Skryf with itself chosen (board KompetisieAankondigingNuut).
+				. ( $open ? '<div class="ink-komp-kategorie__aksies"><a class="ink-btn ink-btn--primary" href="' . esc_url( self::withCategory( $enter, $category['slot'], $category['tipe'] ) ) . '">' . esc_html__( 'Skryf in', 'ink-core' ) . '</a></div>' : '' ),
 				true
 			);
 		}
@@ -348,6 +364,94 @@ final class AankondigingPage {
 			. '<div class="ink-komp-pagina">' . $cards . '</div>'
 			. self::overview( $edition, $closed, $close, $gala_on, $results, $gala )
 			. '</div></div></section></div>';
+	}
+
+	/**
+	 * The enter URL with a category chosen. Pure.
+	 *
+	 * @param string $enter The edition's enter URL.
+	 * @param int    $slot  The category slot.
+	 * @param string $type  The category's bydrae type, or ''.
+	 * @return string
+	 */
+	private static function withCategory( string $enter, int $slot, string $type ): string {
+		$args = array( 'kategorie' => $slot );
+
+		if ( '' !== $type ) {
+			$args['tipe'] = $type;
+		}
+
+		return (string) add_query_arg( $args, $enter );
+	}
+
+	/**
+	 * The editor's further sections as the board's cards (owner, 2026-12-05): each its own card,
+	 * or, marked `binne`, part of the card before it under a smaller heading. Pure.
+	 *
+	 * @param list<array{opskrif:string, vorm:string, inhoud:string, nota:string, binne:bool}> $sections {@see Edition::sections()}.
+	 * @return string
+	 */
+	public static function sectionsHtml( array $sections ): string {
+		$cards = array();
+
+		foreach ( $sections as $section ) {
+			$body = self::sectionBody( $section['vorm'], $section['inhoud'] )
+				. ( '' === $section['nota'] ? '' : '<p class="has-muted-text-color has-sm-font-size">' . esc_html( $section['nota'] ) . '</p>' );
+
+			if ( $section['binne'] && array() !== $cards ) {
+				$cards[ count( $cards ) - 1 ] .= '<h3 class="ink-heading-h4">' . esc_html( $section['opskrif'] ) . '</h3>' . $body;
+				continue;
+			}
+
+			$cards[] = '<h2 class="ink-heading-h3">' . esc_html( $section['opskrif'] ) . '</h2>' . $body;
+		}
+
+		$out = '';
+
+		foreach ( $cards as $card ) {
+			$out .= '<div class="ink-card ink-card--lg">' . $card . '</div>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * A section's body in its form: paragraphs, a numbered or bulleted list, or a table whose rows
+	 * are `Wat | Waarde` (a row without the bar is one cell across). Pure.
+	 *
+	 * @param string $vorm The form, one of {@see \Ink\Content\FieldSets::AFDELING_VORMS}.
+	 * @param string $text The text.
+	 * @return string
+	 */
+	public static function sectionBody( string $vorm, string $text ): string {
+		if ( 'paragrawe' === $vorm ) {
+			$parts = preg_split( '/\R\s*\R/u', trim( $text ) );
+
+			return self::paras( array_values( array_filter( array_map( 'trim', false === $parts ? array() : $parts ), static fn ( string $p ): bool => '' !== $p ) ) );
+		}
+
+		$lines = preg_split( '/\R/u', trim( $text ) );
+		$lines = array_values( array_filter( array_map( 'trim', false === $lines ? array() : $lines ), static fn ( string $l ): bool => '' !== $l ) );
+		$items = '';
+
+		if ( 'tabel' === $vorm ) {
+			foreach ( $lines as $line ) {
+				$cells  = array_map( 'trim', explode( '|', $line, 2 ) );
+				$items .= isset( $cells[1] )
+					? '<tr><th scope="row">' . esc_html( $cells[0] ) . '</th><td>' . esc_html( $cells[1] ) . '</td></tr>'
+					: '<tr><td colspan="2">' . esc_html( $cells[0] ) . '</td></tr>';
+			}
+
+			return '' === $items ? '' : '<table class="ink-komp-tabel"><tbody>' . $items . '</tbody></table>';
+		}
+
+		foreach ( $lines as $line ) {
+			$items .= '<li>' . esc_html( $line ) . '</li>';
+		}
+
+		$tag = 'genommer' === $vorm ? 'ol' : 'ul';
+
+		return '' === $items ? '' : '<' . $tag . ' class="ink-komp-lys">' . $items . '</' . $tag . '>';
 	}
 
 	/**

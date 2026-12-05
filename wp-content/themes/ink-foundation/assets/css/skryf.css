@@ -386,3 +386,132 @@
 .ink-skryf-lidmaatskap-nota a {
 	font-weight: 600;
 }
+
+/* --- Competition entries (boards SkryfInKompetisie, SkryfBevestig; owner 2026-12-05) --- */
+.ink-skryf-bestemming {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+}
+
+.ink-skryf-bestemming legend {
+	float: left;
+	width: 100%;
+	padding: 0;
+	margin: 0 0 var(--wp--preset--spacing--s-8);
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+}
+
+.ink-skryf-bestemming legend + * {
+	clear: both;
+}
+
+.ink-skryf-bestemming p {
+	margin: 0;
+}
+
+.ink-komp-opsies {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--s-12);
+}
+
+.ink-komp-opsie {
+	display: flex;
+	gap: var(--wp--preset--spacing--s-12);
+	align-items: flex-start;
+	padding: 16px;
+	border: 1px solid var(--wp--preset--color--border);
+	border-radius: var(--wp--custom--radius--lg, 8px);
+	background: var(--wp--preset--color--surface);
+	cursor: pointer;
+}
+
+.ink-komp-opsie[hidden] {
+	display: none;
+}
+
+.ink-komp-opsie:has(input:checked) {
+	border-color: var(--wp--preset--color--primary);
+	background: color-mix(in srgb, var(--wp--preset--color--primary) 6%, var(--wp--preset--color--surface));
+	box-shadow: 0 0 0 1px var(--wp--preset--color--primary);
+}
+
+.ink-komp-opsie__ikoon {
+	display: inline-flex;
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	align-items: center;
+	justify-content: center;
+	border-radius: 9999px;
+	background: color-mix(in srgb, var(--wp--preset--color--gold) 24%, transparent);
+	color: var(--wp--preset--color--goud-text);
+}
+
+.ink-komp-opsie__inhoud {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.ink-komp-opsie__naam {
+	font-weight: 600;
+	font-size: 16px;
+	line-height: 24px;
+}
+
+.ink-komp-opsie__feite {
+	font-size: 14px;
+	line-height: 20px;
+	color: var(--wp--preset--color--muted-text);
+}
+
+@media (max-width: 900px) {
+	.ink-komp-opsies {
+		grid-template-columns: 1fr;
+	}
+}
+
+.ink-bevestig {
+	max-width: 560px;
+	margin: 0 auto;
+	padding: var(--wp--preset--spacing--s-48) 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+.ink-bevestig h1,
+.ink-bevestig p {
+	margin: 0;
+}
+
+.ink-bevestig__nota {
+	text-align: left;
+	width: 100%;
+}
+
+.ink-bevestig__vink {
+	display: inline-flex;
+	width: 56px;
+	height: 56px;
+	align-items: center;
+	justify-content: center;
+	border-radius: 9999px;
+	background: color-mix(in srgb, var(--wp--preset--color--gold) 24%, transparent);
+	color: var(--wp--preset--color--goud-text);
+}
+
+.ink-bevestig__aksies {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--s-12);
+	justify-content: center;
+	margin-top: var(--wp--preset--spacing--s-8);
+}
