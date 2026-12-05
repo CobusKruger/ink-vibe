@@ -228,11 +228,11 @@ test( 'registerSubmission redirects to registreer with the failed notice when re
 	Functions\expect( 'register_new_user' )
 		->once()
 		->with( 'nuwelid', 'nuwelid@ink.test' )
-		->andReturn( new WP_Error( 'existing_user_login', 'Sorry, that username already exists!' ) );
+		->andReturn( new WP_Error( 'username_exists','Sorry, that username already exists!' ) );
 
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/registreer/?registreer=fout' );
+		->with( 'https://ink.test/registreer/?registreer=fout&velde=gebruiker-gebruik&gebruiker=nuwelid' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->registerSubmission();
@@ -240,6 +240,40 @@ test( 'registerSubmission redirects to registreer with the failed notice when re
 	expect( $sut->halted )->toBeTrue();
 
 	unset( $_POST['user_login'], $_POST['user_email'] );
+} );
+
+test( 'registerSubmission does not flag an already-registered e-mail (no account-existence leak): generic notice only', function (): void {
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+	$_POST['user_login']       = 'nuwelid';
+	$_POST['user_email']       = 'nuwelid@ink.test';
+
+	Functions\expect( 'register_new_user' )->once()->andReturn( new WP_Error( 'email_exists', 'Sorry, that email address is already used!' ) );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/registreer/?registreer=fout' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->registerSubmission();
+
+	expect( $sut->halted )->toBeTrue();
+
+	unset( $_POST['user_login'], $_POST['user_email'] );
+} );
+
+test( 'registrationFieldErrors maps WordPress error codes to field codes in form order', function (): void {
+	$errors = new WP_Error();
+	$errors->add( 'invalid_email', 'x' );
+	$errors->add( 'username_exists', 'x' );
+	$errors->add( 'invalid_email', 'again' );
+
+	expect( AuthRedirects::registrationFieldErrors( $errors ) )->toBe( array( 'gebruiker-gebruik', 'epos-ongeldig' ) );
+} );
+
+test( 'registrationFieldErrors ignores e-mail-exists and guard block reasons', function (): void {
+	$errors = new WP_Error();
+	$errors->add( 'email_exists', 'x' );
+	$errors->add( 'ink_reg_honeypot', 'x' );
+
+	expect( AuthRedirects::registrationFieldErrors( $errors ) )->toBe( array() );
+	expect( AuthRedirects::registrationFieldErrors( new WP_Error() ) )->toBe( array() );
 } );
 
 test( 'registerSubmission redirects to registreer with the complete notice on success, when no redirect_to was posted', function (): void {

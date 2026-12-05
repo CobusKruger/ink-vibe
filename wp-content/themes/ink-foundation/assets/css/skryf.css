@@ -325,3 +325,64 @@
 	margin-top: var(--wp--preset--spacing--s-4);
 	line-height: 1.25rem;
 }
+
+/* ── Gating states (boards SkryfUit, SkryfIn, SkryfVerval). Values from the boards. ── */
+
+/* SkryfUit: sign-in card, then two benefit cards side by side (stack below 900px). */
+.ink-skryf-uit-aanmeld {
+	max-width: 32rem;
+	margin: var(--wp--preset--spacing--s-32) auto 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+	text-align: center;
+	align-items: center;
+}
+
+.ink-skryf-uit-aanmeld h2,
+.ink-skryf-uit-aanmeld p,
+.ink-skryf-uit-kaart h2,
+.ink-skryf-uit-kaart p {
+	margin: 0;
+}
+
+.ink-skryf-uit-aksies {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--s-12);
+	justify-content: center;
+	margin-top: var(--wp--preset--spacing--s-8);
+}
+
+.ink-skryf-uit-rooster {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--s-24);
+	max-width: 56rem;
+	margin: var(--wp--preset--spacing--s-32) auto 0 !important;
+}
+
+.ink-skryf-uit-kaart {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+@media (max-width: 900px) {
+	.ink-skryf-uit-rooster {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* SkryfIn / SkryfVerval: challenges shown but disabled; draft-only note above the actions. */
+.ink-skryf-challenges--af {
+	opacity: 0.55;
+}
+
+.ink-skryf-lidmaatskap-nota {
+	margin: 0 0 var(--wp--preset--spacing--s-16);
+}
+
+.ink-skryf-lidmaatskap-nota a {
+	font-weight: 600;
+}

@@ -60,6 +60,25 @@ if ( ! class_exists( 'WP_Error' ) ) {
 		}
 
 		/**
+		 * Add an error, mirroring WP_Error::add().
+		 *
+		 * @param string|int $code    Error code.
+		 * @param string     $message Error message.
+		 */
+		public function add( $code, string $message ): void {
+			$this->errors[ (string) $code ][] = $message;
+		}
+
+		/**
+		 * Every error code, mirroring WP_Error::get_error_codes().
+		 *
+		 * @return list<string>
+		 */
+		public function get_error_codes(): array {
+			return array_map( 'strval', array_keys( $this->errors ) );
+		}
+
+		/**
 		 * Whether any errors are present, mirroring WP_Error::has_errors() (WP 5.1+).
 		 *
 		 * @return bool

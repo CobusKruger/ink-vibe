@@ -150,4 +150,22 @@ final class Api {
 	public static function denialMessage(): string {
 		return EntitlementApi::statusMessage( MembershipStatus::AccessDenied );
 	}
+
+	/**
+	 * The Skryf gating state for the current viewer ({@see AccessState}): what the page
+	 * shows. The publish-time check is unchanged and still decides a plaas.
+	 *
+	 * @return string One of the AccessState constants.
+	 */
+	public static function accessState(): string {
+		$user_id = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+
+		if ( $user_id <= 0 ) {
+			return AccessState::UIT;
+		}
+
+		$can_submit = EntitlementApi::can_submit( $user_id );
+
+		return AccessState::resolve( true, $can_submit, ! $can_submit && EntitlementApi::is_expired( $user_id ) );
+	}
 }

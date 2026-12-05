@@ -15,7 +15,11 @@
 
 $ink_skryf       = function_exists( 'ink_foundation_skryf_model' ) ? ink_foundation_skryf_model() : array();
 $ink_skryf_types = isset( $ink_skryf['types'] ) && is_array( $ink_skryf['types'] ) ? $ink_skryf['types'] : array();
-$ink_skryf_in    = function_exists( 'ink_foundation_is_member_logged_in' ) && ink_foundation_is_member_logged_in();
+// Gating state (boards SkryfUit / SkryfIn / SkryfVerval / SkryfAktief). Display only: the
+// publish-time membership check in ink-core still decides whether a plaas succeeds.
+$ink_skryf_state = function_exists( 'ink_foundation_skryf_access_state' ) ? ink_foundation_skryf_access_state() : 'uit';
+$ink_skryf_in    = 'uit' !== $ink_skryf_state;
+$ink_skryf_beperk = in_array( $ink_skryf_state, array( 'geen', 'verval' ), true );
 
 // Per-type supporting descriptions + body placeholders (theme presentation copy).
 $ink_skryf_desc       = array(
@@ -139,9 +143,54 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 	<!-- /wp:group -->
 
 	<?php if ( ! $ink_skryf_in ) : ?>
-	<!-- wp:paragraph {"fontSize":"md"} -->
-	<p class="has-md-font-size" data-audit-id="skryf-signin-notice"><?php echo esc_html__( 'Meld aan om werk te plaas.', 'ink-foundation' ); ?> <a href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
-	<!-- /wp:paragraph -->
+	<?php
+	// Board SkryfUit: sign-in card, then the free-profile and membership benefit cards.
+	$ink_vink = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
+	?>
+	<!-- wp:html -->
+	<div class="ink-card ink-card--lg ink-skryf-uit-aanmeld" data-audit-id="skryf-signin-notice">
+		<h2 class="ink-heading-h3"><?php echo esc_html__( 'Meld aan om te skryf', 'ink-foundation' ); ?></h2>
+		<p class="has-muted-text-color has-sm-font-size"><?php echo esc_html__( 'Het jy nog nie ’n profiel nie? Dit is gratis om een te skep.', 'ink-foundation' ); ?></p>
+		<div class="ink-skryf-uit-aksies">
+			<a class="ink-btn ink-btn--lg ink-btn--primary" href="<?php echo esc_url( add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/teken-in/' ) ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
+			<a class="ink-btn ink-btn--lg ink-btn--outline" href="<?php echo esc_url( home_url( '/registreer/' ) ); ?>"><?php echo esc_html__( 'Registreer gratis', 'ink-foundation' ); ?></a>
+		</div>
+	</div>
+	<div class="ink-skryf-uit-rooster">
+		<div class="ink-card ink-skryf-uit-kaart">
+			<h2 class="ink-heading-h3"><?php echo esc_html__( 'Jou gratis INK-profiel', 'ink-foundation' ); ?></h2>
+			<p class="has-muted-text-color has-sm-font-size"><?php echo esc_html__( 'Dit kos niks om aan te sluit. Jy kry:', 'ink-foundation' ); ?></p>
+			<ul class="ink-lys-vink">
+				<?php
+				foreach ( array(
+					__( '’n Persoonlike leeslys', 'ink-foundation' ),
+					__( 'Inskrywing vir die INK-kompetisie, ook sonder lidmaatskap', 'ink-foundation' ),
+					__( 'Toegang tot al die skryfwerk, die biblioteek en die opleidingsmateriaal', 'ink-foundation' ),
+					__( 'Ondersteuning van Afrikaanse letterkunde', 'ink-foundation' ),
+				) as $ink_item ) :
+					?>
+				<li><?php echo $ink_vink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG literal. ?><span><?php echo esc_html( $ink_item ); ?></span></li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+		<div class="ink-card ink-skryf-uit-kaart">
+			<h2 class="ink-heading-h3"><?php echo esc_html__( 'Lidmaatskap', 'ink-foundation' ); ?></h2>
+			<p class="has-muted-text-color has-sm-font-size"><?php echo esc_html__( 'Om jou eie werk buite die kompetisie te plaas, word jy lid en geniet ook:', 'ink-foundation' ); ?></p>
+			<ul class="ink-lys-vink">
+				<?php
+				foreach ( array(
+					__( 'Plasing van tot drie stukke per dag', 'ink-foundation' ),
+					__( 'Toegang tot maandelikse uitdagings, met kanse om te wen en terugvoer van die beoordelaarspaneel te ontvang', 'ink-foundation' ),
+					__( '’n Versorgde openbare profiel wat jy kan gebruik om jou werk te bevorder', 'ink-foundation' ),
+					__( 'Verskeie statistieke oor jou skryfwerk en hoe dit op die werf vaar', 'ink-foundation' ),
+				) as $ink_item ) :
+					?>
+				<li><?php echo $ink_vink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG literal. ?><span><?php echo esc_html( $ink_item ); ?></span></li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</div>
+	<!-- /wp:html -->
 	<?php else : ?>
 		<?php if ( 'geen-toegang' === $ink_skryf_notice && function_exists( 'ink_foundation_skryf_denial' ) ) : ?>
 	<!-- wp:paragraph {"className":"ink-notice ink-notice--waarskuwing ink-skryf-denial"} -->
@@ -185,9 +234,17 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		$ink_skryf_challenges = isset( $ink_skryf['open_challenges'] ) && is_array( $ink_skryf['open_challenges'] ) ? $ink_skryf['open_challenges'] : array();
 		if ( ! empty( $ink_skryf_challenges ) ) :
 			?>
-		<fieldset class="ink-card ink-card--panel-sm ink-skryf-challenges" data-audit-id="skryf-challenges">
+		<fieldset class="ink-card ink-card--panel-sm ink-skryf-challenges<?php echo $ink_skryf_beperk ? ' ink-skryf-challenges--af' : ''; ?>" data-audit-id="skryf-challenges">
 			<legend class="ink-label" data-audit-id="skryf-challenges-title"><?php echo ink_foundation_icon( '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.937A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>' ) . esc_html__( 'Aktiewe uitdagings (opsioneel)', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__() (§0.9). ?></legend>
-			<p class="ink-hint ink-skryf-challenges__hint" data-audit-id="skryf-challenges-hint"><?php echo esc_html__( 'Merk enige uitdagings waarop hierdie stuk reageer.', 'ink-foundation' ); ?></p>
+			<p class="ink-hint ink-skryf-challenges__hint" data-audit-id="skryf-challenges-hint"><?php
+			if ( 'verval' === $ink_skryf_state ) {
+				echo esc_html__( 'Uitdagings is net vir lede met ’n aktiewe lidmaatskap.', 'ink-foundation' );
+			} elseif ( 'geen' === $ink_skryf_state ) {
+				echo esc_html__( 'Uitdagings is net vir lede.', 'ink-foundation' );
+			} else {
+				echo esc_html__( 'Merk enige uitdagings waarop hierdie stuk reageer.', 'ink-foundation' );
+			}
+			?></p>
 			<?php
 			foreach ( $ink_skryf_challenges as $ink_ch_i => $ink_ch ) :
 				$ink_ch_id    = isset( $ink_ch['id'] ) ? (int) $ink_ch['id'] : 0;
@@ -197,7 +254,7 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 				}
 				?>
 				<label class="ink-choice ink-skryf-challenge"<?php echo 0 === $ink_ch_i ? ' data-audit-id="skryf-checkbox"' : ''; ?>>
-					<input type="checkbox" class="ink-checkbox" name="<?php echo esc_attr( $ink_skryf['field_challenges'] ?? 'ink_submission_uitdagings' ); ?>[]" value="<?php echo esc_attr( (string) $ink_ch_id ); ?>"<?php echo 0 === $ink_ch_i ? ' data-audit-id="skryf-checkbox-input"' : ''; ?> />
+					<input type="checkbox" class="ink-checkbox" name="<?php echo esc_attr( $ink_skryf['field_challenges'] ?? 'ink_submission_uitdagings' ); ?>[]" value="<?php echo esc_attr( (string) $ink_ch_id ); ?>"<?php echo 0 === $ink_ch_i ? ' data-audit-id="skryf-checkbox-input"' : ''; ?><?php echo $ink_skryf_beperk ? ' disabled' : ''; ?> />
 					<span<?php echo 0 === $ink_ch_i ? ' data-audit-id="skryf-checkbox-title"' : ''; ?>><?php echo esc_html( $ink_ch_title ); ?></span>
 				</label>
 			<?php endforeach; ?>
@@ -278,9 +335,15 @@ $ink_skryf_success = ( 'geplaas' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		}
 		?>
 
+		<?php if ( 'geen' === $ink_skryf_state ) : ?>
+		<p class="ink-notice ink-notice--waarskuwing ink-skryf-lidmaatskap-nota" role="note" data-audit-id="skryf-lidmaatskap-nota"><?php echo esc_html__( 'Jy kan jou werk nou al skryf en as konsep stoor. Om dit op INK te plaas of vir ’n uitdaging in te sluit, het jy ’n lidmaatskap nodig. Kompetisie-inskrywings is oop vir almal.', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/lidmaatskap/' ) ); ?>"><?php echo esc_html__( 'Sluit nou aan', 'ink-foundation' ); ?></a></p>
+		<?php elseif ( 'verval' === $ink_skryf_state ) : ?>
+		<p class="ink-notice ink-notice--waarskuwing ink-skryf-lidmaatskap-nota" role="note" data-audit-id="skryf-lidmaatskap-nota"><?php echo esc_html__( 'Jou lidmaatskap het verstryk. Jy kan jou werk as konsep stoor. Om dit op INK te plaas of vir ’n uitdaging in te sluit, moet jy eers', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/lidmaatskap/' ) ); ?>"><?php echo esc_html__( 'jou lidmaatskap hernieu', 'ink-foundation' ); ?></a>. <?php echo esc_html__( 'Kompetisie-inskrywings bly oop vir almal.', 'ink-foundation' ); ?></p>
+		<?php endif; ?>
+
 		<p class="ink-skryf-actions" data-audit-id="skryf-actions">
 			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_draft'] ?? 'konsep' ); ?>" class="ink-btn ink-btn--lg ink-btn--outline ink-skryf-draft" data-audit-id="skryf-draft-btn"><?php echo esc_html__( 'Stoor konsep', 'ink-foundation' ); ?></button>
-			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_publish'] ?? 'plaas' ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-submit" data-audit-id="skryf-publish-btn"><?php echo esc_html__( 'Plaas', 'ink-foundation' ); ?></button>
+			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_publish'] ?? 'plaas' ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-submit" data-audit-id="skryf-publish-btn"<?php echo $ink_skryf_beperk ? ' disabled' : ''; ?>><?php echo esc_html__( 'Plaas', 'ink-foundation' ); ?></button>
 		</p>
 	</form>
 	<!-- /wp:html -->

@@ -9,31 +9,30 @@
  * before this the 404 fell back to `index.html` and rendered an empty `<main>`
  * between the header and footer — no heading, message or home link.
  *
- * Structure and values follow the design's 404 page: a centred
- * band on the `muted` surface, viewport-tall (`min-h-screen`), holding a
- * "404" heading (Lora 36/40 700, `mb-4`), a muted 20/28 message (`mb-4`) and
- * an underlined primary link home. The site header and footer stay (the INK
- * template frame); whether a 404 should drop them as the design does is the same
- * owner call as the auth pages' chrome.
+ * A centred, viewport-tall band on the `muted` surface. The site header and
+ * footer stay (the INK template frame).
  *
- * COPY DEBT: the message and the link label have no authored Afrikaans yet
- * (`docs/afrikaans-translation-sheet.md` §13, IDs `404-BOODSKAP` and
- * `404-TUIS-SKAKEL`). They carry the needs-human-Afrikaans placeholder marker per the
- * copy-debt process — never an AI translation of the design's English.
+ * Board Fout404 (2026-12): eyebrow "404", headline, message, a search box that
+ * submits to Ontdek (`?soek=`, {@see \Ink\Discovery\Search::QUERY_VAR}) and three
+ * outline quick links (Tuisblad, Ontdek, Biblioteek). Copy is the board's.
  */
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"ink-vier-nul-vier","lock":{"move":true,"remove":true},"style":{"dimensions":{"minHeight":"100vh"},"spacing":{"padding":{"top":"var:preset|spacing|s-48","bottom":"var:preset|spacing|s-48","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"},"blockGap":"var:preset|spacing|s-16"}},"backgroundColor":"muted","layout":{"type":"flex","orientation":"vertical","justifyContent":"center","verticalAlignment":"center"}} -->
-<section data-audit-id="vier-nul-vier" class="wp-block-group alignfull ink-vier-nul-vier has-muted-background-color has-background" style="min-height:100vh;padding-top:var(--wp--preset--spacing--s-48);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-48);padding-left:var(--wp--preset--spacing--s-16)">
-	<!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontWeight":"700","lineHeight":"2.5rem"}},"fontSize":"xxxxl","fontFamily":"heading"} -->
-	<h1 data-audit-id="vier-nul-vier-heading" class="wp-block-heading has-text-align-center has-heading-font-family has-xxxxl-font-size" style="font-weight:700;line-height:2.5rem">404</h1>
-	<!-- /wp:heading -->
-
-	<!-- wp:paragraph {"align":"center","style":{"typography":{"lineHeight":"1.75rem"}},"fontSize":"xl","textColor":"muted-text"} -->
-	<p data-audit-id="vier-nul-vier-message" class="has-text-align-center has-muted-text-color has-text-color has-xl-font-size" style="line-height:1.75rem"><?php echo esc_html__( 'Gits! Daardie bladsy bestaan nie.', 'ink-foundation' ); ?></p>
-	<!-- /wp:paragraph -->
-
-	<!-- wp:paragraph {"align":"center","fontSize":"md"} -->
-	<p data-audit-id="vier-nul-vier-home" class="has-text-align-center has-md-font-size"><a data-audit-id="vier-nul-vier-home-link" class="ink-link" style="text-decoration-line:underline" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html__( 'Begin gerus op ons tuisblad en vind iets om te lees.', 'ink-foundation' ); ?></a></p>
-	<!-- /wp:paragraph -->
+<!-- wp:group {"tagName":"section","align":"full","className":"ink-vier-nul-vier","lock":{"move":true,"remove":true},"style":{"dimensions":{"minHeight":"100vh"},"spacing":{"padding":{"top":"var:preset|spacing|s-48","bottom":"var:preset|spacing|s-48","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"},"blockGap":"var:preset|spacing|s-24"}},"backgroundColor":"muted","layout":{"type":"flex","orientation":"vertical","justifyContent":"center","verticalAlignment":"center"}} -->
+<section data-audit-id="vier-nul-vier" class="wp-block-group alignfull ink-vier-nul-vier has-muted-background-color has-background" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--s-24);text-align:center;padding:var(--wp--preset--spacing--s-48) var(--wp--preset--spacing--s-16)">
+	<!-- wp:html -->
+	<p data-audit-id="vier-nul-vier-kode" class="ink-eyebrow ink-eyebrow--card" style="margin:0">404</p>
+	<h1 data-audit-id="vier-nul-vier-heading" class="ink-heading-h1-index" style="margin:0;max-width:18ch"><?php echo esc_html__( 'Hierdie bladsy het êrens tussen die reëls verdwaal', 'ink-foundation' ); ?></h1>
+	<p data-audit-id="vier-nul-vier-message" class="has-muted-text-color has-text-color has-xl-font-size" style="margin:0;max-width:44ch;line-height:1.75rem"><?php echo esc_html__( 'Gelukkig is daar nog baie om te lees. Soek vir ’n nuwe gunsteling, of begin by een van hierdie plekke.', 'ink-foundation' ); ?></p>
+	<form data-audit-id="vier-nul-vier-soek" role="search" action="<?php echo esc_url( home_url( '/ontdek/' ) ); ?>" method="get" style="display:flex;align-items:center;gap:var(--wp--preset--spacing--s-8);width:100%;max-width:480px">
+		<label class="screen-reader-text" for="vier-nul-vier-q"><?php echo esc_html__( 'Soek', 'ink-foundation' ); ?></label>
+		<input id="vier-nul-vier-q" name="soek" type="search" class="ink-search-field" placeholder="<?php echo esc_attr__( 'Vind stories, gedigte of skrywers...', 'ink-foundation' ); ?>" aria-label="<?php echo esc_attr__( 'Vind stories, gedigte of skrywers...', 'ink-foundation' ); ?>" style="flex:1;min-width:0;margin:0" />
+		<button type="submit" class="ink-btn ink-btn--primary" style="flex-shrink:0;margin:0"><?php echo ink_foundation_icon( '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG (§0.9). ?><?php echo esc_html__( 'Soek', 'ink-foundation' ); ?></button>
+	</form>
+	<div data-audit-id="vier-nul-vier-skakels" style="display:flex;flex-wrap:wrap;gap:var(--wp--preset--spacing--s-12);justify-content:center">
+		<a data-audit-id="vier-nul-vier-home-link" class="ink-btn ink-btn--lg ink-btn--outline" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo esc_html__( 'Tuisblad', 'ink-foundation' ); ?></a>
+		<a class="ink-btn ink-btn--lg ink-btn--outline" href="<?php echo esc_url( home_url( '/ontdek/' ) ); ?>"><?php echo esc_html__( 'Ontdek', 'ink-foundation' ); ?></a>
+		<a class="ink-btn ink-btn--lg ink-btn--outline" href="<?php echo esc_url( home_url( '/biblioteek/' ) ); ?>"><?php echo esc_html__( 'Biblioteek', 'ink-foundation' ); ?></a>
+	</div>
+	<!-- /wp:html -->
 </section>
 <!-- /wp:group -->

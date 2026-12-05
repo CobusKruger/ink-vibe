@@ -52,6 +52,9 @@ class AuthRedirects {
 	public const LOST_NOTICE_ARG     = 'wagwoord';
 
 	public const NOTICE_FAILED   = 'fout';
+	/** Registreer: the per-field error codes (comma-separated) and the retyped username. */
+	public const REGISTER_FIELDS_ARG   = 'velde';
+	public const REGISTER_USERNAME_ARG = 'gebruiker';
 	public const NOTICE_COMPLETE = 'voltooi';
 	public const NOTICE_PENDING  = 'wag';
 	public const NOTICE_REJECTED = 'afgekeur';
@@ -430,9 +433,18 @@ class AuthRedirects {
 		$errors = register_new_user( $user_login, $user_email );
 
 		if ( is_wp_error( $errors ) ) {
-			$this->redirect(
-				add_query_arg( self::REGISTER_NOTICE_ARG, self::NOTICE_FAILED, home_url( self::REGISTER_URL_PATH ) )
-			);
+			$url    = add_query_arg( self::REGISTER_NOTICE_ARG, self::NOTICE_FAILED, home_url( self::REGISTER_URL_PATH ) );
+			$fields = self::registrationFieldErrors( $errors );
+
+			if ( array() !== $fields ) {
+				$url = add_query_arg( self::REGISTER_FIELDS_ARG, implode( ',', $fields ), $url );
+
+				if ( '' !== $user_login ) {
+					$url = add_query_arg( self::REGISTER_USERNAME_ARG, rawurlencode( $user_login ), $url );
+				}
+			}
+
+			$this->redirect( $url );
 			return;
 		}
 
@@ -443,6 +455,36 @@ class AuthRedirects {
 			: add_query_arg( self::REGISTER_NOTICE_ARG, self::NOTICE_COMPLETE, home_url( self::REGISTER_URL_PATH ) );
 
 		$this->redirect( $redirect_to );
+	}
+
+	/**
+	 * Which Registreer fields a failed registration should flag, as stable codes. Pure.
+	 *
+	 * Only the username and a malformed or empty e-mail are reported per field. An e-mail
+	 * that is already registered is deliberately NOT reported (the board shows no such error
+	 * and it would reveal whether a profile exists, the same rule as Herstel wagwoord); it
+	 * falls back to the generic notice, as do the guard's block reasons.
+	 *
+	 * @param WP_Error $errors The errors from `register_new_user()`.
+	 * @return list<string> Codes, in form order, without duplicates.
+	 */
+	public static function registrationFieldErrors( WP_Error $errors ): array {
+		$map   = array(
+			'empty_username'   => 'gebruiker-leeg',
+			'invalid_username' => 'gebruiker-ongeldig',
+			'username_exists'  => 'gebruiker-gebruik',
+			'empty_email'      => 'epos-leeg',
+			'invalid_email'    => 'epos-ongeldig',
+		);
+		$found = array();
+
+		foreach ( $errors->get_error_codes() as $code ) {
+			if ( isset( $map[ $code ] ) ) {
+				$found[ $map[ $code ] ] = true;
+			}
+		}
+
+		return array_values( array_intersect( array_values( $map ), array_keys( $found ) ) );
 	}
 
 	/**
