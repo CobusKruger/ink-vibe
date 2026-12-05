@@ -301,6 +301,51 @@ final class Api {
 	}
 
 	/**
+	 * Everything the Lidmaatskap page and the My profiel Lidmaatskap tab need to pick a
+	 * state and fill its rows, in one read. The state itself comes from
+	 * {@see MembershipView::state()}: `uit`, `in`, `aktief`, `binnekort` or `verval`.
+	 *
+	 * Keys: `state`; `months` (whole-month span of the active membership, null when
+	 * unknown); `start` / `end` (formatted dates of the active membership, null when
+	 * none); `lapsed_on` (formatted end date of the most recent lapsed membership,
+	 * null unless the state is `verval`). Fail-safe: with WooCommerce Memberships
+	 * absent a logged-in user is `in` and nothing is fabricated.
+	 *
+	 * @param int|\WP_User|null $user The user id, WP_User, or null/logged-out.
+	 * @return array{state:string, months:int|null, start:string|null, end:string|null, lapsed_on:string|null}
+	 */
+	public static function membershipSummary( int|\WP_User|null $user ): array {
+		$user_id = $user instanceof \WP_User ? (int) $user->ID : (int) $user;
+		$now     = time();
+
+		if ( $user_id <= 0 ) {
+			return array(
+				'state'     => MembershipView::STATE_UIT,
+				'months'    => null,
+				'start'     => null,
+				'end'       => null,
+				'lapsed_on' => null,
+			);
+		}
+
+		$active = self::dates()->activeTimestampsFor( $user_id );
+		$lapsed = self::gate()->isLapsed( $user_id );
+		$start  = $active['start'] ?? null;
+		$end    = $active['end'] ?? null;
+		$months = MembershipView::monthsBetween( $start, $end );
+		$state  = MembershipView::state( true, null !== $active, $lapsed, $end, $months, $now );
+		$ended  = MembershipView::STATE_VERVAL === $state ? self::dates()->lastEndedTimestampFor( $user_id ) : null;
+
+		return array(
+			'state'     => $state,
+			'months'    => $months,
+			'start'     => null !== $start ? self::dates()->formatTimestamp( $start ) : null,
+			'end'       => null !== $end ? self::dates()->formatTimestamp( $end ) : null,
+			'lapsed_on' => null !== $ended ? self::dates()->formatTimestamp( $ended ) : null,
+		);
+	}
+
+	/**
 	 * The shared registry instance.
 	 */
 	private static function registry(): MembershipPlans {

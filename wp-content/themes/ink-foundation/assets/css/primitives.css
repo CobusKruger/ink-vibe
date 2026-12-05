@@ -1549,6 +1549,152 @@ img.ink-avatar {
 .ink-notice--info { --ink-tone: var(--wp--preset--color--accent); }
 .ink-notice--waarskuwing { --ink-tone: var(--wp--preset--color--warning); }
 
+/* --- Photo lightbox and share menu (board KompetisieGalaLightbox; assets/js/gala-lightbox.js).
+   The board's values as given: a near-black scrim and translucent white round controls. --- */
+.ink-lb {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(10, 10, 12, 0.92);
+}
+
+.ink-lb[hidden] {
+	display: none;
+}
+
+html.ink-lb-oop {
+	overflow: hidden;
+}
+
+.ink-lb__toe {
+	position: absolute;
+	inset: 0;
+	cursor: zoom-out;
+}
+
+.ink-lb__beeld {
+	position: relative;
+	max-width: min(92vw, 1200px);
+	max-height: 86vh;
+	object-fit: contain;
+	border-radius: 4px;
+}
+
+.ink-lb__knoppie,
+.ink-lb__deel {
+	position: absolute;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 44px;
+	border: 0;
+	border-radius: 9999px;
+	background: rgba(255, 255, 255, 0.14);
+	color: #fff;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ink-lb__knoppie {
+	width: 44px;
+	padding: 0;
+	font-size: 24px;
+	line-height: 1;
+}
+
+.ink-lb__knoppie:hover,
+.ink-lb__deel:hover {
+	background: rgba(255, 255, 255, 0.28);
+}
+
+.ink-lb__knoppie:focus-visible,
+.ink-lb__deel:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.ink-lb__knoppie--x {
+	top: 16px;
+	right: 16px;
+	font-size: 18px;
+}
+
+.ink-lb__knoppie--vorige {
+	left: 16px;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.ink-lb__knoppie--volgende {
+	right: 16px;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.ink-lb__teller {
+	position: absolute;
+	bottom: 16px;
+	left: 50%;
+	transform: translateX(-50%);
+	color: #fff;
+	font-size: 14px;
+}
+
+.ink-lb__deel {
+	top: 16px;
+	right: 72px;
+	gap: 8px;
+	padding: 0 18px;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.ink-deel-kieslys {
+	position: absolute;
+	top: 68px;
+	right: 72px;
+	min-width: 220px;
+	display: flex;
+	flex-direction: column;
+	padding: 6px;
+	border-radius: 12px;
+	background: var(--wp--preset--color--surface);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.ink-deel-kieslys[hidden] {
+	display: none;
+}
+
+.ink-deel-kieslys > a,
+.ink-deel-kieslys > button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--wp--preset--color--ink-text);
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ink-deel-kieslys > a:hover,
+.ink-deel-kieslys > button:hover,
+.ink-deel-kieslys > a:focus-visible,
+.ink-deel-kieslys > button:focus-visible {
+	background: var(--wp--preset--color--secondary);
+}
+
 /* ==========================================================================
    13. Buttons — shared base (button-base), sizes, variants
    Serif on every button (BTN-FONT). Block-style bindings:
@@ -2436,6 +2582,46 @@ textarea.ink-field,
 	font-weight: 400;
 	line-height: 1rem;
 	color: var(--wp--preset--color--muted-text);
+}
+
+/* Field error: the hint turns danger-coloured, the control gets a danger border. */
+.ink-hint--fout {
+	color: var(--wp--preset--color--danger);
+}
+
+.ink-field[aria-invalid="true"] {
+	border-color: var(--wp--preset--color--danger);
+}
+
+/* Check list ("Jou gratis profiel", Lidmaatskap benefits): a primary tick per item.
+   Values from the RegistreerFout and SkryfUit boards. */
+.ink-lys-vink {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+}
+
+.ink-lys-vink li {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--wp--preset--spacing--s-12);
+	font-size: var(--wp--preset--font-size--md);
+	line-height: 1.5;
+}
+
+.ink-lys-vink svg {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+	fill: none;
+	stroke: var(--wp--preset--color--primary);
+	stroke-width: 2.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 
@@ -3524,4 +3710,177 @@ a.ink-link--ink:hover {
 	font-size: var(--wp--preset--font-size--sm);
 	color: var(--wp--preset--color--danger);
 	text-align: right;
+}
+
+/* ==========================================================================
+   Lidmaatskap states (canvas LidmaatskapUit/In/Aktief/Verval and
+   ProfielLidmaatskapGeen/Aktief/Binnekort/Verval, board `.ink-lid*`): the
+   1fr/2fr grid (one column with `--een`), stacked cards, check lists (primary
+   for the free profile, gold `--plus` for membership), the term picker and the
+   action row. Shared by /lidmaatskap/ and the My profiel Lidmaatskap tab.
+   ========================================================================== */
+.ink-lid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	gap: var(--wp--preset--spacing--s-24);
+	align-items: start;
+}
+
+.ink-lid--een {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.ink-lid__kol {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-24);
+	min-width: 0;
+}
+
+.ink-lid__kaart {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+.ink-lid__kaart h3,
+.ink-lid__kaart p {
+	margin: 0;
+}
+
+.ink-lid__lys {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+}
+
+.ink-lid__lys li {
+	display: flex;
+	gap: var(--wp--preset--spacing--s-12);
+	align-items: flex-start;
+	font-size: var(--wp--preset--font-size--md);
+	line-height: 1.5;
+}
+
+.ink-lid__lys svg {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+	margin-top: 2px;
+	stroke: var(--wp--preset--color--primary);
+	fill: none;
+	stroke-width: 2.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.ink-lid__lys--plus svg {
+	stroke: var(--wp--preset--color--gold);
+}
+
+.ink-lid__aksies {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--s-12);
+	align-items: center;
+}
+
+.ink-lid__vorm {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-16);
+	margin: 0;
+}
+
+.ink-lid__duur {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+.ink-lid__duur > .ink-card--selectable {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-8);
+	align-items: flex-start;
+}
+
+.ink-lid__duur input[type="radio"] {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.ink-lid__duur > .ink-card--selectable:focus-within {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 2px;
+}
+
+.ink-lid__duur > .ink-card--selectable:has(input:disabled) {
+	cursor: default;
+	opacity: 0.6;
+}
+
+.ink-lid__duur-naam {
+	font-weight: 600;
+	font-size: var(--wp--preset--font-size--lg);
+}
+
+.ink-lid__duur-prys {
+	font-weight: 700;
+	font-size: var(--wp--preset--font-size--xxl);
+	line-height: 1.1;
+}
+
+.ink-lid__duur-nota,
+.ink-lid__hulp {
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-lid .ink-notice {
+	margin: 0;
+}
+
+@media (max-width: 900px) {
+	.ink-lid,
+	.ink-lid__duur {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Lidmaatskap status card rows (Status / Duur / Hernuwing / Verstryk / Lid sedert);
+   moved here from profiel.css so /lidmaatskap/ shares them. */
+.ink-lidmaatskap-status__etiket {
+	margin: 0 0 var(--wp--preset--spacing--s-4);
+}
+
+.ink-lidmaatskap-status__lys {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+	margin: var(--wp--preset--spacing--s-16) 0 0;
+	padding-top: var(--wp--preset--spacing--s-16);
+	border-top: 1px solid var(--wp--preset--color--border);
+}
+
+.ink-lidmaatskap-status__ry {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--s-16);
+	font-size: var(--wp--preset--font-size--sm);
+}
+
+.ink-lidmaatskap-status__ry dt {
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-lidmaatskap-status__ry dd {
+	margin: 0;
+	color: var(--wp--preset--color--ink-text);
 }

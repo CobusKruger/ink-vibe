@@ -1,0 +1,168 @@
+<?php
+/**
+ * Unit tests for the lidmaatskap view-state selection (Lidmaatskap page states and
+ * My profiel Lidmaatskap tab states, incl. the expiring-soon window).
+ *
+ * Target: {@see \Ink\Entitlement\MembershipView} (pure: no WordPress, no clock) and
+ * the timestamp readers added to {@see \Ink\Entitlement\MembershipDates}.
+ *
+ * @package Ink\Tests
+ */
+
+declare(strict_types=1);
+
+namespace Ink\Tests\Unit\Entitlement;
+
+use Ink\Entitlement\MembershipDates;
+use Ink\Entitlement\MembershipView;
+
+const INK_VIEW_NOW = 1_800_000_000;
+const INK_VIEW_DAY = 86400;
+
+test( 'a logged-out visitor is uit, whatever else is passed', function (): void {
+	expect( MembershipView::state( false, true, true, INK_VIEW_NOW + 10, 6, INK_VIEW_NOW ) )->toBe( 'uit' );
+} );
+
+test( 'a logged-in non-member is in', function (): void {
+	expect( MembershipView::state( true, false, false, null, null, INK_VIEW_NOW ) )->toBe( 'in' );
+} );
+
+test( 'a lapsed member is verval, even when WooCommerce still says active', function (): void {
+	expect( MembershipView::state( true, false, true, null, null, INK_VIEW_NOW ) )->toBe( 'verval' )
+		->and( MembershipView::state( true, true, true, INK_VIEW_NOW - INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBe( 'verval' );
+} );
+
+test( 'an active member far from the end is aktief', function (): void {
+	expect( MembershipView::state( true, true, false, INK_VIEW_NOW + 90 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBe( 'aktief' );
+} );
+
+test( 'an active member with no known end date is aktief, never binnekort', function (): void {
+	expect( MembershipView::state( true, true, false, null, null, INK_VIEW_NOW ) )->toBe( 'aktief' );
+} );
+
+test( 'the soon window is 30 days for 6- and 12-month terms', function (): void {
+	expect( MembershipView::isSoon( INK_VIEW_NOW + 30 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBeTrue()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 31 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBeFalse()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 30 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBeTrue()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 31 * INK_VIEW_DAY, 12, INK_VIEW_NOW ) )->toBeFalse();
+} );
+
+test( 'the soon window is 7 days for a 1-month term', function (): void {
+	expect( MembershipView::isSoon( INK_VIEW_NOW + 7 * INK_VIEW_DAY, 1, INK_VIEW_NOW ) )->toBeTrue()
+		->and( MembershipView::isSoon( INK_VIEW_NOW + 8 * INK_VIEW_DAY, 1, INK_VIEW_NOW ) )->toBeFalse();
+} );
+
+test( 'an unknown term length uses the longer window', function (): void {
+	expect( MembershipView::soonDays( null ) )->toBe( 30 )
+		->and( MembershipView::soonDays( 1 ) )->toBe( 7 )
+		->and( MembershipView::soonDays( 6 ) )->toBe( 30 );
+} );
+
+test( 'a missing or zero end date is never soon', function (): void {
+	expect( MembershipView::isSoon( null, 6, INK_VIEW_NOW ) )->toBeFalse()
+		->and( MembershipView::isSoon( 0, 6, INK_VIEW_NOW ) )->toBeFalse();
+} );
+
+test( 'an active member inside the window is binnekort', function (): void {
+	expect( MembershipView::state( true, true, false, INK_VIEW_NOW + 5 * INK_VIEW_DAY, 6, INK_VIEW_NOW ) )->toBe( 'binnekort' );
+} );
+
+test( 'monthsBetween rounds the start-to-end span to whole months', function (): void {
+	$start = INK_VIEW_NOW;
+
+	expect( MembershipView::monthsBetween( $start, $start + 31 * INK_VIEW_DAY ) )->toBe( 1 )
+		->and( MembershipView::monthsBetween( $start, $start + 183 * INK_VIEW_DAY ) )->toBe( 6 )
+		->and( MembershipView::monthsBetween( $start, $start + 365 * INK_VIEW_DAY ) )->toBe( 12 )
+		->and( MembershipView::monthsBetween( $start, $start + 3 * INK_VIEW_DAY ) )->toBe( 1 );
+} );
+
+test( 'monthsBetween is null for missing or reversed dates', function (): void {
+	expect( MembershipView::monthsBetween( null, INK_VIEW_NOW ) )->toBeNull()
+		->and( MembershipView::monthsBetween( INK_VIEW_NOW, null ) )->toBeNull()
+		->and( MembershipView::monthsBetween( INK_VIEW_NOW, INK_VIEW_NOW ) )->toBeNull()
+		->and( MembershipView::monthsBetween( INK_VIEW_NOW + 5, INK_VIEW_NOW ) )->toBeNull();
+} );
+
+/**
+ * A MembershipDates double with the memberships and INK product ids supplied directly.
+ */
+function ink_view_dates( array $memberships ): MembershipDates {
+	return new class( $memberships ) extends MembershipDates {
+		public function __construct( private array $memberships ) {}
+
+		protected function isMembershipsAvailable(): bool {
+			return true;
+		}
+
+		protected function userMemberships( int $user_id ): array {
+			return $this->memberships;
+		}
+
+		protected function inkProductIds(): array {
+			return array( 101 );
+		}
+	};
+}
+
+function ink_view_membership( string $status, ?int $start, ?int $end, array $products = array( 101 ) ): object {
+	return new class( $status, $start, $end, $products ) {
+		public function __construct( private string $status, private ?int $start, private ?int $end, private array $products ) {}
+
+		public function get_status(): string {
+			return $this->status;
+		}
+
+		public function get_start_date( string $format = 'mysql' ): mixed {
+			return $this->start ?? '';
+		}
+
+		public function get_end_date( string $format = 'mysql' ): mixed {
+			return $this->end ?? '';
+		}
+
+		public function get_plan(): object {
+			return new class( $this->products ) {
+				public function __construct( private array $products ) {}
+
+				public function get_product_ids(): array {
+					return $this->products;
+				}
+			};
+		}
+	};
+}
+
+test( 'activeTimestampsFor returns the raw start and end of the active INK membership', function (): void {
+	$dates = ink_view_dates( array( ink_view_membership( 'active', 100, 200 ) ) );
+
+	expect( $dates->activeTimestampsFor( 7 ) )->toBe( array( 'start' => 100, 'end' => 200 ) );
+} );
+
+test( 'activeTimestampsFor is null without an active INK membership', function (): void {
+	expect( ink_view_dates( array( ink_view_membership( 'expired', 100, 200 ) ) )->activeTimestampsFor( 7 ) )->toBeNull()
+		->and( ink_view_dates( array( ink_view_membership( 'active', 100, 200, array( 999 ) ) ) )->activeTimestampsFor( 7 ) )->toBeNull()
+		->and( ink_view_dates( array() )->activeTimestampsFor( 7 ) )->toBeNull();
+} );
+
+test( 'activeTimestampsFor keeps a missing date as null', function (): void {
+	expect( ink_view_dates( array( ink_view_membership( 'active', 100, null ) ) )->activeTimestampsFor( 7 ) )->toBe( array( 'start' => 100, 'end' => null ) );
+} );
+
+test( 'lastEndedTimestampFor is the latest end among non-active INK memberships', function (): void {
+	$dates = ink_view_dates(
+		array(
+			ink_view_membership( 'expired', 10, 300 ),
+			ink_view_membership( 'expired', 10, 500 ),
+			ink_view_membership( 'active', 10, 900 ),
+			ink_view_membership( 'expired', 10, 700, array( 999 ) ),
+		)
+	);
+
+	expect( $dates->lastEndedTimestampFor( 7 ) )->toBe( 500 );
+} );
+
+test( 'lastEndedTimestampFor is null with nothing ended, a bad user, or no end date', function (): void {
+	expect( ink_view_dates( array( ink_view_membership( 'active', 10, 900 ) ) )->lastEndedTimestampFor( 7 ) )->toBeNull()
+		->and( ink_view_dates( array( ink_view_membership( 'expired', 10, 500 ) ) )->lastEndedTimestampFor( 0 ) )->toBeNull()
+		->and( ink_view_dates( array( ink_view_membership( 'expired', 10, null ) ) )->lastEndedTimestampFor( 7 ) )->toBeNull();
+} );

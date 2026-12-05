@@ -120,17 +120,8 @@ $ink_kennisgewings_html = class_exists( '\Ink\Notifications\KennisgewingsSurface
 	? \Ink\Notifications\KennisgewingsSurface::toHtml( \Ink\Notifications\KennisgewingsSurface::rows( $ink_user_id ) )
 	: '';
 
-// Lidmaatskap tab (§5.9): the status-card dates. "Lid sedert" reuses a fresh read
-// (memberSinceFor); "Hernieu" reuses the SAME renewal date already computed above
-// for the Oorsig one-liner ($ink_hernu_datum) — one call, two consumers, per this
-// file's own "compute once, share it" convention (see KennisgewingsSurface::rows()
-// for the same principle on the ink-core side). Both getters share ONE underlying
-// gate (Entitlement\MembershipDates::activeInkMembership() — literally-active
-// WooCommerce status): the card renders only when at least one resolves, since
-// that is only ever true for a genuinely active INK membership — never fabricated
-// for a non-member, and no new membership-state source is invented here.
-$ink_lid_sedert         = class_exists( '\Ink\Entitlement\Api' ) ? \Ink\Entitlement\Api::memberSinceFor( $ink_user_id ) : null;
-$ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_sedert );
+// Lidmaatskap tab: state, dates and renew rows are read inside ink_foundation_lid_state_body()
+// (inc/lidmaatskap-state.php) from Entitlement\Api::membershipSummary().
 ?>
 <?php // Identity band (My Profiel rebuild, Tier-0 structural match to the design's bottom-bordered section on a 40% cream tint): a full-bleed tinted band housing ONLY the identity strip, distinct from the tab-shell section below (the design never puts the tabs inside this band). ?>
 <!-- wp:group {"tagName":"section","className":"ink-band ink-band--flush ink-band--intro ink-profiel-identiteit-band","align":"full","lock":{"move":true,"remove":true},"layout":{"type":"default"}} -->
@@ -407,62 +398,13 @@ $ink_lidmaatskap_aktief = ( null !== $ink_hernu_datum ) || ( null !== $ink_lid_s
 
 <?php $ink_panels['kennisgewings'] = ob_get_clean(); ?>
 <?php ob_start(); ?>
-		<?php // Lidmaatskap — Story 4.5's renewal pattern (data plumbing untouched per strategy §2) + the left-hand status card (§5.9). ?>
+		<?php // Lidmaatskap — state-aware status card, benefits and renew picker (worklist 2026-12; replaces the 4.5 renewal-pattern embed + the §5.9 status card). ?>
 		<!-- wp:group {"tagName":"section","className":"ink-profiel-panel","lock":{"move":true,"remove":true}} -->
 		<section class="wp-block-group ink-profiel-panel" id="lidmaatskap" data-ink-profiel-panel="lidmaatskap" data-audit-id="profiel-membership">
-<?php if ( $ink_lidmaatskap_aktief ) : ?>
-			<?php // Status card only when the member genuinely has an active INK membership (never fabricated) — narrower left column, renewal section takes the rest (§5.9). ?>
-			<!-- wp:columns {"align":"wide","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":{"left":"var:preset|spacing|s-24","top":"var:preset|spacing|s-24"}}}} -->
-			<div class="wp-block-columns" data-audit-id="profiel-membership-grid">
-				<!-- wp:column {"width":"33.33%","lock":{"move":true,"remove":true}} -->
-				<div class="wp-block-column" style="flex-basis:33.33%">
-					<!-- wp:group {"className":"is-style-card ink-lidmaatskap-status","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-16"}}} -->
-					<div class="wp-block-group is-style-card ink-lidmaatskap-status" data-audit-id="profiel-membership-status-card">
-						<!-- wp:paragraph {"className":"ink-eyebrow ink-lidmaatskap-status__etiket"} -->
-						<p class="ink-eyebrow ink-lidmaatskap-status__etiket" data-audit-id="profiel-membership-status-label"><?php echo esc_html__( 'INK-lid', 'ink-foundation' ); ?></p>
-						<!-- /wp:paragraph -->
-
-						<!-- wp:heading {"level":3,"className":"ink-heading-h3 ink-heading--regular"} -->
-						<h3 class="wp-block-heading ink-heading-h3 ink-heading--regular" data-audit-id="profiel-membership-status-title"><?php echo esc_html__( 'Aktiewe lidmaatskap', 'ink-foundation' ); ?></h3>
-						<!-- /wp:heading -->
-
-						<!-- wp:html -->
-						<dl class="ink-lidmaatskap-status__lys" data-audit-id="profiel-membership-status-list">
-							<div class="ink-lidmaatskap-status__ry" data-audit-id="profiel-membership-status-row">
-								<dt data-audit-id="profiel-membership-status-dt"><?php echo esc_html__( 'Status', 'ink-foundation' ); ?></dt>
-								<dd data-audit-id="profiel-membership-status-dd"><?php echo esc_html__( 'Aktief', 'ink-foundation' ); ?></dd>
-							</div>
-	<?php if ( null !== $ink_hernu_datum ) : ?>
-							<div class="ink-lidmaatskap-status__ry">
-								<dt><?php echo esc_html__( 'Hernieu', 'ink-foundation' ); ?></dt>
-								<dd><?php echo esc_html( $ink_hernu_datum ); ?></dd>
-							</div>
-	<?php endif; ?>
-	<?php if ( null !== $ink_lid_sedert ) : ?>
-							<div class="ink-lidmaatskap-status__ry">
-								<dt><?php echo esc_html__( 'Lid sedert', 'ink-foundation' ); ?></dt>
-								<dd><?php echo esc_html( $ink_lid_sedert ); ?></dd>
-							</div>
-	<?php endif; ?>
-						</dl>
-						<!-- /wp:html -->
-					</div>
-					<!-- /wp:group -->
-				</div>
-				<!-- /wp:column -->
-
-				<!-- wp:column {"width":"66.66%","lock":{"move":true,"remove":true}} -->
-				<div class="wp-block-column" style="flex-basis:66.66%">
-					<?php // Story 4.5 / 9.4: the lidmaatskap renewal section (supersedes the interim host) — kept exactly as-is, only wrapped. ?>
-					<!-- wp:pattern {"slug":"ink-foundation/lidmaatskap-hernu"} /-->
-				</div>
-				<!-- /wp:column -->
-			</div>
-			<!-- /wp:columns -->
-<?php else : ?>
-			<?php // Story 4.5 / 9.4: the lidmaatskap renewal section (supersedes the interim host). No status card for a non-member — never a fabricated "Aktief" state. ?>
-			<!-- wp:pattern {"slug":"ink-foundation/lidmaatskap-hernu"} /-->
-<?php endif; ?>
+<?php // Board states ProfielLidmaatskapGeen / Aktief / Binnekort / Verval, picked by ink-core (Entitlement\Api::membershipSummary()); the body is shared with /lidmaatskap/ (inc/lidmaatskap-state.php). Renewal is the manual fixed-term purchase (the same renew rows the lidmaatskap-hernu pattern uses); no auto-renew or cancel affordance. ?>
+			<!-- wp:html -->
+			<?php echo ink_foundation_lid_state_body( ink_foundation_membership_summary(), 'profiel' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped markup from inc/lidmaatskap-state.php. ?>
+			<!-- /wp:html -->
 		</section>
 		<!-- /wp:group -->
 <?php

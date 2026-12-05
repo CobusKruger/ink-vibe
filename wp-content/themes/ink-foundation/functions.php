@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/inc/header-nav.php';
+require_once __DIR__ . '/inc/lidmaatskap-state.php';
 
 /**
  * The QA/component-gallery page slug (Phase 2, Theme Visual-Fidelity rework —
@@ -331,6 +332,11 @@ function ink_foundation_enqueue_kompetisies_assets(): void {
 
 	wp_enqueue_style( 'ink-foundation-kompetisies', get_theme_file_uri( 'assets/css/kompetisies.css' ), array(), $version );
 	wp_enqueue_script( 'ink-foundation-kompetisies', get_theme_file_uri( 'assets/js/kompetisies.js' ), array(), $version, array( 'strategy' => 'defer' ) );
+
+	// The gala photos page's lightbox and "Deel foto" (board KompetisieGalaLightbox).
+	if ( '' !== (string) get_query_var( 'ink_gala_jaar', '' ) ) {
+		wp_enqueue_script( 'ink-foundation-gala-lightbox', get_theme_file_uri( 'assets/js/gala-lightbox.js' ), array(), $version, array( 'strategy' => 'defer' ) );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_kompetisies_assets' );
 
@@ -2166,6 +2172,26 @@ if ( ! function_exists( 'ink_foundation_skryf_denial' ) ) {
 		}
 
 		return \Ink\Submission\Api::denialMessage();
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_skryf_access_state' ) ) {
+	/**
+	 * The Skryf gating state for the viewer: 'uit', 'geen', 'verval' or 'aktief'
+	 * (boards SkryfUit / SkryfIn / SkryfVerval / SkryfAktief).
+	 *
+	 * Presentation glue: a read-through to {@see \Ink\Submission\Api::accessState()}.
+	 * Without ink-core it falls back to logged in/out only ('aktief' keeps the old
+	 * behaviour of showing the form; the handler still gates a plaas).
+	 *
+	 * @return string The state.
+	 */
+	function ink_foundation_skryf_access_state(): string {
+		if ( class_exists( 'Ink\\Submission\\Api' ) ) {
+			return \Ink\Submission\Api::accessState();
+		}
+
+		return function_exists( 'is_user_logged_in' ) && is_user_logged_in() ? 'aktief' : 'uit';
 	}
 }
 

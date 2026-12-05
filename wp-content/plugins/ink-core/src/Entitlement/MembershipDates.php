@@ -88,6 +88,99 @@ class MembershipDates {
 	}
 
 	/**
+	 * The active INK membership's raw start and end UNIX timestamps (either may be
+	 * null when WooCommerce holds no such date), or null when there is no active
+	 * INK membership. Feeds {@see MembershipView} (state, term span, expiring soon).
+	 *
+	 * @param int $user_id The member.
+	 * @return array{start:int|null, end:int|null}|null
+	 */
+	public function activeTimestampsFor( int $user_id ): ?array {
+		$membership = $this->activeInkMembership( $user_id );
+
+		if ( null === $membership ) {
+			return null;
+		}
+
+		return array(
+			'start' => $this->rawTimestamp( $membership, 'get_start_date' ),
+			'end'   => $this->rawTimestamp( $membership, 'get_end_date' ),
+		);
+	}
+
+	/**
+	 * When the member's most recent INK membership ended: the latest end date among
+	 * their INK memberships that are not active. Null when there is none, or WooCommerce
+	 * Memberships is unavailable. The caller decides (via {@see SubmissionGate::isLapsed()})
+	 * whether the member is lapsed; this only supplies the "verstryk op" date.
+	 *
+	 * @param int $user_id The member.
+	 * @return int|null The end timestamp, or null.
+	 */
+	public function lastEndedTimestampFor( int $user_id ): ?int {
+		if ( $user_id <= 0 || ! $this->isMembershipsAvailable() ) {
+			return null;
+		}
+
+		$ink_product_ids = $this->inkProductIds();
+
+		if ( array() === $ink_product_ids ) {
+			return null;
+		}
+
+		$latest = null;
+
+		foreach ( $this->userMemberships( $user_id ) as $membership ) {
+			if ( ! $this->isInkMembership( $membership, $ink_product_ids ) || ! method_exists( $membership, 'get_status' ) ) {
+				continue;
+			}
+
+			if ( PurchaseActivation::STATUS_ACTIVE === (string) $membership->get_status() ) {
+				continue;
+			}
+
+			$end = $this->rawTimestamp( $membership, 'get_end_date' );
+
+			if ( null !== $end && ( null === $latest || $end > $latest ) ) {
+				$latest = $end;
+			}
+		}
+
+		return $latest;
+	}
+
+	/**
+	 * A UNIX timestamp formatted for display with the site's `date_format`.
+	 *
+	 * @param int $timestamp The UNIX timestamp.
+	 * @return string The locale-formatted date.
+	 */
+	public function formatTimestamp( int $timestamp ): string {
+		return date_i18n( (string) get_option( 'date_format' ), $timestamp );
+	}
+
+	/**
+	 * A membership's raw date as a UNIX timestamp, or null when absent / unparseable.
+	 *
+	 * @param object $membership The WC Memberships user-membership object.
+	 * @param string $getter     Either `'get_start_date'` or `'get_end_date'`.
+	 * @return int|null The timestamp, or null.
+	 */
+	private function rawTimestamp( object $membership, string $getter ): ?int {
+		if ( ! method_exists( $membership, $getter ) ) {
+			return null;
+		}
+
+		$timestamp = $membership->{$getter}( 'timestamp' );
+
+		if ( ! is_numeric( $timestamp ) || (int) $timestamp <= 0 ) {
+			return null;
+		}
+
+		return (int) $timestamp;
+	}
+
+	/**
 	 * The member's current ACTIVE INK lidmaatskap membership, or null.
 	 *
 	 * Fail-safe null for: an invalid user id, WooCommerce Memberships absent, no

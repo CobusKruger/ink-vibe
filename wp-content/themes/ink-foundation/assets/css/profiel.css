@@ -500,64 +500,8 @@ main > .ink-profiel-oortjies {
  * Lidmaatskap tab — status card + the embedded `lidmaatskap-hernu` plans.
  * ───────────────────────────────────────────────────────────────────────── */
 
-/* Members: `grid lg:grid-cols-3 gap-8` (status 1, renew 2). */
-#lidmaatskap > .wp-block-columns {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--wp--preset--spacing--s-32);
-}
-
-#lidmaatskap > .wp-block-columns > .wp-block-column {
-	flex-basis: auto !important;
-	margin: 0;
-}
-
-.ink-lidmaatskap-status__etiket {
-	margin: 0 0 var(--wp--preset--spacing--s-4);
-}
-
-.ink-lidmaatskap-status__lys {
-	display: flex;
-	flex-direction: column;
-	gap: var(--wp--preset--spacing--s-12);
-	margin: var(--wp--preset--spacing--s-16) 0 0;
-	padding-top: var(--wp--preset--spacing--s-16);
-	border-top: 1px solid var(--wp--preset--color--border);
-}
-
-.ink-lidmaatskap-status__ry {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--wp--preset--spacing--s-16);
-	font-size: var(--wp--preset--font-size--sm);
-}
-
-.ink-lidmaatskap-status__ry dt {
-	color: var(--wp--preset--color--muted-text);
-}
-
-.ink-lidmaatskap-status__ry dd {
-	margin: 0;
-	color: var(--wp--preset--color--ink-text);
-}
-
-/* Renew: the design puts it in a `Card` > `CardContent p-6` (F31); the shared
-   pattern renders a padded full-bleed section, re-dressed here as the card. */
-#lidmaatskap [data-audit-id="profiel-membership-renew"] {
-	box-sizing: border-box;
-	padding: var(--wp--preset--spacing--s-24) !important;
-	background-color: var(--wp--preset--color--surface-alt);
-	border: 1px solid var(--wp--preset--color--border);
-	border-radius: var(--wp--custom--radius--lg);
-	box-shadow: var(--wp--preset--shadow--xs);
-}
-
-#lidmaatskap [data-audit-id="profiel-membership-renew-wide"],
-#lidmaatskap [data-audit-id="profiel-membership-renew-wide"] > * {
-	max-width: none;
-	margin-block-start: 0;
-}
+/* The tab body is the shared `.ink-lid` layout and the status card lives in
+   primitives.css (Lidmaatskap states, worklist 2026-12). */
 
 /* `font-serif text-xl mb-1` + `text-sm text-muted-foreground mb-5` */
 #lidmaatskap [data-audit-id="profiel-membership-renew-title"] {
