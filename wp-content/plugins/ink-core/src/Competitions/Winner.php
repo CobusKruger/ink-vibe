@@ -26,7 +26,7 @@ final class Winner {
 	 *
 	 * @var list<string>
 	 */
-	public const COLUMNS = array( 'toekenning', 'wenner_gebruiker', 'wenner_naam', 'inskrywing', 'foto', 'aantekening' );
+	public const COLUMNS = array( 'toekenning', 'wenner_gebruiker', 'wenner_naam', 'inskrywing', 'foto', 'aantekening', 'afdeling' );
 
 	/**
 	 * Build a winner.
@@ -37,6 +37,7 @@ final class Winner {
 	 * @param string $entryTitle The winning entry or work, blank for none.
 	 * @param int    $photoId    The attachment of the winner receiving the award, 0 for none.
 	 * @param string $note       A citation, blank for none.
+	 * @param string $section    The heading the award is grouped under (e.g. Volwassenes), blank for none.
 	 */
 	public function __construct(
 		public readonly string $award,
@@ -45,6 +46,7 @@ final class Winner {
 		public readonly string $entryTitle,
 		public readonly int $photoId,
 		public readonly string $note,
+		public readonly string $section = '',
 	) {
 	}
 
@@ -66,7 +68,7 @@ final class Winner {
 			return null;
 		}
 
-		return new self( $award, $user, $name, $text( 'inskrywing' ), $id( 'foto' ), $text( 'aantekening' ) );
+		return new self( $award, $user, $name, $text( 'inskrywing' ), $id( 'foto' ), $text( 'aantekening' ), $text( 'afdeling' ) );
 	}
 
 	/**
@@ -82,6 +84,7 @@ final class Winner {
 			'inskrywing'       => $this->entryTitle,
 			'foto'             => $this->photoId,
 			'aantekening'      => $this->note,
+			'afdeling'         => $this->section,
 		);
 	}
 

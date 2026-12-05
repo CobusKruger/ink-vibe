@@ -1116,6 +1116,11 @@ final class FieldSets {
 			self::textField( self::kompetisieKey( 'naaswenner_nota' ), __( 'Naaswenner', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'kat_titel' ), __( 'Kategorieë: opskrif (leeg = die standaardopskrif)', 'ink-core' ) ),
 			self::textField( self::kompetisieKey( 'kat_inleiding' ), __( 'Kategorieë: inleiding (leeg = die standaardteks)', 'ink-core' ), 'textarea' ),
+			// The announcement page's own sections (`/kompetisies/<jaar>/`, board KompetisieAankondiging).
+			// Plain text the editor writes; a blank section is not shown. Copy-debt: admin labels.
+			self::textField( self::kompetisieKey( 'oor' ), __( 'Oor die kompetisie (blanko reël tussen paragrawe)', 'ink-core' ), 'textarea' ),
+			self::textField( self::kompetisieKey( 'wie' ), __( 'Wie kan deelneem (blanko reël tussen paragrawe)', 'ink-core' ), 'textarea' ),
+			self::textField( self::kompetisieKey( 'reels' ), __( 'Reëls (een reël per lyn)', 'ink-core' ), 'textarea' ),
 		);
 
 		for ( $n = 1; $n <= self::KOMPETISIE_SLOTS; $n++ ) {
@@ -1177,6 +1182,18 @@ final class FieldSets {
 			'sanitize' => array( self::class, 'sanitizeIdList' ),
 		);
 
+		// The gala page's sections (board KompetisieGala: Rooi tapyt, Toesprake, ...): each names the
+		// number of its first photo in the gallery above, and runs until the next section starts.
+		// Copy-debt: admin labels.
+		$fields[] = array(
+			'key'      => self::kompetisieKey( 'gala_afdelings' ),
+			'label'    => __( 'Gala-foto’s: afdelings (opsioneel)', 'ink-core' ),
+			'type'     => 'string',
+			'input'    => 'repeater',
+			'sanitize' => array( self::class, 'sanitizeGalaSections' ),
+			'columns'  => self::galaSectionColumns(),
+		);
+
 		// Results (K4, `05-kompetisies` §14.4). Copy-debt: these admin labels await the owner's Afrikaans.
 		// Publishing is one flag, like `standaard`: `ja` makes the edition's state `results` and the
 		// results route exist. The records below it are an ordered list, one award per record.
@@ -1193,6 +1210,10 @@ final class FieldSets {
 			'default'  => 'nee',
 		);
 		$fields[] = self::textField( self::kompetisieKey( 'uitslae_inleiding' ), __( 'Uitslae: inleiding (blanko reël tussen paragrawe)', 'ink-core' ), 'textarea' );
+		// The gala speech on the results page (board KompetisieUitslae). Copy-debt: admin labels.
+		$fields[] = self::textField( self::kompetisieKey( 'uitslae_toespraak_kop' ), __( 'Uitslae: toespraak se opskrif (bv. wie se toespraak)', 'ink-core' ) );
+		$fields[] = self::textField( self::kompetisieKey( 'uitslae_toespraak_onderskrif' ), __( 'Uitslae: toespraak se onderskrif (bv. waar en wanneer gelewer)', 'ink-core' ) );
+		$fields[] = self::textField( self::kompetisieKey( 'uitslae_toespraak' ), __( 'Uitslae: toespraak (blanko reël tussen paragrawe)', 'ink-core' ), 'textarea' );
 		// A migrated old results post, reused as it is (not parsed): shown on the results page after the intro.
 		$fields[] = self::textField( self::kompetisieKey( 'uitslae_oud' ), __( 'Uitslae: ou berig (HTML van die ou webwerf; kan gewysig word)', 'ink-core' ), 'textarea', 'wp_kses_post' );
 		$fields[] = array(
@@ -1251,6 +1272,58 @@ final class FieldSets {
 				'input'    => 'textarea',
 				'sanitize' => static fn ( $value ): string => self::clipText( $value, self::WINNER_NOTE_MAX ),
 			),
+			array(
+				// The results page groups awards under this heading (board: Volwassenes, Jeug).
+				'key'      => 'afdeling',
+				'label'    => __( 'Afdeling (opsioneel, bv. Volwassenes)', 'ink-core' ),
+				'input'    => 'text',
+				'sanitize' => static fn ( $value ): string => self::clipLine( $value, self::WINNER_NAME_MAX ),
+			),
+		);
+	}
+
+	/**
+	 * The columns of one gala section: its name and the number of its first photo. Copy-debt labels.
+	 *
+	 * @return list<array{key: string, label: string, input: string, sanitize: callable}>
+	 */
+	private static function galaSectionColumns(): array {
+		return array(
+			array(
+				'key'      => 'naam',
+				'label'    => __( 'Afdeling se naam (bv. Rooi tapyt)', 'ink-core' ),
+				'input'    => 'text',
+				'sanitize' => static fn ( $value ): string => self::clipLine( $value, self::WINNER_NAME_MAX ),
+			),
+			array(
+				'key'      => 'vanaf',
+				'label'    => __( 'Begin by foto nommer', 'ink-core' ),
+				'input'    => 'number',
+				'sanitize' => 'absint',
+			),
+		);
+	}
+
+	/**
+	 * Sanitise the gala sections to their stored JSON: a section needs a name and a first photo
+	 * number of at least 1. Order is kept; the page sorts by first photo.
+	 *
+	 * @param mixed $value Incoming value.
+	 * @return string JSON, or '' for none.
+	 */
+	public static function sanitizeGalaSections( $value ): string {
+		$columns = array();
+
+		foreach ( self::galaSectionColumns() as $column ) {
+			$columns[ $column['key'] ] = $column['sanitize'];
+		}
+
+		return Repeater::encode(
+			Repeater::clean(
+				$value,
+				$columns,
+				static fn ( array $row ): bool => '' !== (string) $row['naam'] && (int) $row['vanaf'] >= 1
+			)
 		);
 	}
 

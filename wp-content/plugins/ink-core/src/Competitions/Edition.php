@@ -89,9 +89,82 @@ final class Edition {
 	 * @return list<string>
 	 */
 	public function resultsIntro(): array {
-		$parts = preg_split( '/\R{2,}/u', $this->field( 'uitslae_inleiding' ) );
+		return $this->paragraphs( 'uitslae_inleiding' );
+	}
+
+	/**
+	 * A textarea field as paragraphs, split on blank lines.
+	 *
+	 * @param string $suffix The key suffix.
+	 * @return list<string>
+	 */
+	public function paragraphs( string $suffix ): array {
+		$parts = preg_split( '/\R\s*\R/u', $this->field( $suffix ) );
 
 		return array_values( array_filter( array_map( 'trim', false === $parts ? array() : $parts ), static fn ( string $p ): bool => '' !== $p ) );
+	}
+
+	/**
+	 * The announcement's rules (`reels`), one per line, in order.
+	 *
+	 * @return list<string>
+	 */
+	public function rules(): array {
+		return self::lines( $this->field( 'reels' ) );
+	}
+
+	/**
+	 * The gala page's sections, by first photo (1-based), each running until the next one starts.
+	 * A section whose first photo is past the gallery is dropped; of two that start on the same
+	 * photo the later record wins. Photos before the first section have none (heading '').
+	 *
+	 * @return list<array{naam:string, vanaf:int}>
+	 */
+	public function galaSections(): array {
+		$count = count( $this->photoIds() );
+		$by    = array();
+
+		foreach ( Repeater::decode( $this->field( 'gala_afdelings' ) ) as $row ) {
+			$naam  = isset( $row['naam'] ) ? trim( (string) $row['naam'] ) : '';
+			$vanaf = isset( $row['vanaf'] ) ? (int) $row['vanaf'] : 0;
+
+			if ( '' !== $naam && $vanaf >= 1 && $vanaf <= $count ) {
+				$by[ $vanaf ] = $naam;
+			}
+		}
+
+		ksort( $by );
+		$out = array();
+
+		foreach ( $by as $vanaf => $naam ) {
+			$out[] = array(
+				'naam'  => $naam,
+				'vanaf' => (int) $vanaf,
+			);
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The section heading of a photo by its 1-based position in the gallery; '' for none. Pure.
+	 *
+	 * @param list<array{naam:string, vanaf:int}> $sections From {@see self::galaSections()}.
+	 * @param int                                 $position The photo's position.
+	 * @return string
+	 */
+	public static function sectionAt( array $sections, int $position ): string {
+		$naam = '';
+
+		foreach ( $sections as $section ) {
+			if ( $section['vanaf'] > $position ) {
+				break;
+			}
+
+			$naam = $section['naam'];
+		}
+
+		return $naam;
 	}
 
 	/**
@@ -140,6 +213,25 @@ final class Edition {
 		}
 
 		return array_values( $groups );
+	}
+
+	/**
+	 * The award groups under their section heading (the winner record's `afdeling`), sections in
+	 * the order each first appears; an award sits in the section of its first winner. Awards with
+	 * no section form a group with heading ''.
+	 *
+	 * @return list<array{section:string, awards:list<array{award:string, winners:list<Winner>}>}>
+	 */
+	public function winnersBySection(): array {
+		$sections = array();
+
+		foreach ( $this->winnersByAward() as $group ) {
+			$section                         = $group['winners'][0]->section;
+			$sections[ $section ]['section'] = $section;
+			$sections[ $section ]['awards'][] = $group;
+		}
+
+		return array_values( $sections );
 	}
 
 	/**

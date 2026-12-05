@@ -76,10 +76,25 @@
 					var after = doc.querySelector( '.ink-komp-gala-fotos__volgende' );
 
 					if ( more ) {
-						Array.prototype.forEach.call( more.children, function ( figure ) {
-							grid.appendChild( document.importNode( figure, true ) );
+						// A section that runs on from the last page joins its tiles to it.
+						Array.prototype.slice.call( more.children ).forEach( function ( section ) {
+							var last = grid.lastElementChild;
+							var into = last && last.getAttribute( 'data-ink-afdeling' ) === section.getAttribute( 'data-ink-afdeling' )
+								? last.querySelector( '.ink-gala-galery' )
+								: null;
+							var tiles = section.querySelector( '.ink-gala-galery' );
+
+							if ( into && tiles ) {
+								Array.prototype.slice.call( tiles.children ).forEach( function ( tile ) {
+									into.appendChild( document.importNode( tile, true ) );
+								} );
+							} else {
+								grid.appendChild( document.importNode( section, true ) );
+							}
 						} );
 					}
+
+					grid.dispatchEvent( new window.CustomEvent( 'ink-gala-gelaai', { detail: { meer: !! after } } ) );
 
 					if ( after ) {
 						next.href = after.href;
@@ -98,6 +113,9 @@
 					stop();
 				} );
 		}
+
+		// The lightbox asks for the next batch when the reader steps past the last loaded photo.
+		grid.addEventListener( 'ink-gala-meer', load );
 
 		next.hidden = true;
 		sentinel = document.createElement( 'div' );

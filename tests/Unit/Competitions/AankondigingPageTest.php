@@ -12,6 +12,7 @@ namespace Ink\Tests\Unit\Competitions;
 use Ink\Competitions\AankondigingPage;
 use Ink\Competitions\Data;
 use Ink\Competitions\Edition;
+use Ink\Competitions\EditionState;
 use Ink\Competitions\GalaPage;
 use Ink\Competitions\UitslaePage;
 use Ink\Kernel\SystemPages;
@@ -86,18 +87,19 @@ test( 'the page: heading, description, dates, categories, gala and tickets; blan
 
 	expect( $html )->toContain( '<h1' )->toContain( 'Ink Kompetisie 2026' )
 		->toContain( 'Skryf in vir die groot kompetisie.' )
-		->toContain( 'Sluit ' )
+		->toContain( '<dt>Sluit</dt>' )
 		->toContain( 'Gedigte' )->toContain( 'Maksimum 40 reëls' )
-		->toContain( 'Ink se Gala' )->toContain( 'Plek: Pretoria' )->toContain( 'Prysuitreiking' )
+		->toContain( 'Ink se Gala' )->toContain( '<dt>Plek</dt><dd>Pretoria</dd>' )->toContain( 'Prysuitreiking' )
 		->toContain( 'Gewone kaartjie R150' )
 		->toContain( '10de' )
 		->not->toContain( 'data-audit-id' )
 		->not->toContain( 'Uitslae 2026' )
-		->not->toContain( "Gala-foto's 2026" );
+		->not->toContain( 'Gala-foto’s 2026' )
+		->not->toContain( 'gesluit' );
 
 	$plain = AankondigingPage::toHtml( ink_aankondiging_edition( 2026, array( 'beskrywing' => 'Net teks.' ) ), '/kompetisies/' );
 
-	expect( $plain )->not->toContain( '<ul>' )->not->toContain( '<h2' );
+	expect( $plain )->not->toContain( '<ul' )->not->toContain( '<h2' )->toContain( 'Net teks.' );
 } );
 
 test( 'the page links to the results and the gala photos only when they exist', function (): void {
@@ -106,4 +108,48 @@ test( 'the page links to the results and the gala photos only when they exist', 
 
 	expect( substr_count( $html, '/kompetisies/2026/uitslae/' ) )->toBe( 1 );
 	expect( substr_count( $html, '/kompetisies/gala/2026/' ) )->toBe( 1 );
+	expect( $html )->toContain( 'Gala-foto’s 2026' );
+} );
+
+test( 'closed (board KompetisieAankondiging): gesluit badge, closed note, dates lede, results in the hero and the overview', function (): void {
+	$edition = ink_aankondiging_edition(
+		2025,
+		array(
+			'beskrywing'     => 'Kom gee vlerke.',
+			'oopdatum'       => '2025-02-01',
+			'sluitingsdatum' => '2025-05-31',
+			'gala_datum'     => '2025-11-15',
+			'oor'            => "Eerste paragraaf.\n\nTweede paragraaf.",
+			'wie'            => 'Almal van enige ouderdom.',
+			'reels'          => "Net oorspronklike werk.\n\nGeen KI nie.",
+		)
+	);
+	$html    = AankondigingPage::toHtml( $edition, '/kompetisies/', '/kompetisies/2025/uitslae/', '/kompetisies/gala/2025/', EditionState::Archive, '/skryf/' );
+
+	expect( $html )->toContain( 'Kompetisie · 2025 · gesluit' )
+		->toContain( 'Inskrywings het gesluit op' )->toContain( 'die wenners is by die gala op' )
+		->toContain( '<p class="ink-notice">Hierdie kompetisie het gesluit.' )
+		->toContain( '<a class="ink-link--ink" href="/kompetisies/">' )
+		->toContain( '<h2 class="ink-heading-h3">Oor die kompetisie</h2><p>Eerste paragraaf.</p><p>Tweede paragraaf.</p>' )
+		->toContain( '<h2 class="ink-heading-h3">Wie kan deelneem</h2><p>Almal van enige ouderdom.</p>' )
+		->toContain( '<ol class="ink-komp-lys"><li>Net oorspronklike werk.</li><li>Geen KI nie.</li></ol>' )
+		->toContain( '<dt>Gesluit</dt>' )->toContain( '<dt>Prysuitdeling</dt>' )
+		->not->toContain( 'Skryf nou in' )
+		->not->toContain( 'Kom gee vlerke.' );
+	expect( substr_count( $html, '/kompetisies/2025/uitslae/' ) )->toBe( 2 );
+} );
+
+test( 'open: the description and Skryf nou in; no closed note; blank sections stay out', function (): void {
+	$edition = ink_aankondiging_edition( 2027, array( 'beskrywing' => 'Skryf in.', 'sluitingsdatum' => '2027-05-31' ) );
+	$html    = AankondigingPage::toHtml( $edition, '/kompetisies/', '', '', EditionState::Open, '/skryf/' );
+
+	expect( $html )->toContain( 'Skryf in.' )->toContain( 'href="/skryf/"' )->toContain( '<dt>Sluit</dt>' )
+		->not->toContain( 'ink-notice' )->not->toContain( 'Oor die kompetisie' )->not->toContain( 'Reëls' );
+	expect( AankondigingPage::toHtml( $edition, '/kompetisies/', '', '', EditionState::Announced, '/skryf/' ) )->not->toContain( 'href="/skryf/"' );
+} );
+
+test( 'the closed lede follows the dates it has', function (): void {
+	expect( AankondigingPage::closedLede( '', 'x' ) )->toBe( '' );
+	expect( AankondigingPage::closedLede( '31 Mei 2025', '' ) )->toStartWith( 'Inskrywings het gesluit op 31 Mei 2025. Lees' );
+	expect( AankondigingPage::closedLede( '31 Mei 2025', '15 Nov 2025' ) )->toStartWith( 'Inskrywings het gesluit op 31 Mei 2025 en die wenners is by die gala op 15 Nov 2025 aangekondig. Lees' );
 } );

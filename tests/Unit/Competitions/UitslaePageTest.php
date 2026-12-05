@@ -85,13 +85,16 @@ test( 'a winner name: the account first, the typed name when the account is gone
 	expect( UitslaePage::displayName( '  ', '' ) )->toBe( '' );
 } );
 
-test( 'the page: heading, intro, winners as work cards grouped by award, linked winner name, back and gala links', function (): void {
+test( 'the page (board KompetisieUitslae): hero, intro, ranked winners per award under their section, linked names', function (): void {
 	$groups = array(
 		array(
 			'award'   => 'Gedigte',
+			'section' => 'Volwassenes',
 			'winners' => array(
-				array( 'name' => 'Anna', 'url' => '/skrywer/anna/', 'entry' => 'Reën', 'note' => 'Pragtig', 'photo' => array( 'url' => '/a.jpg', 'width' => 768, 'height' => 512 ) ),
+				array( 'name' => 'Anna Smit', 'url' => '/skrywer/anna/', 'entry' => 'Reën', 'note' => 'Pragtig', 'photo' => array( 'url' => '/a.jpg', 'width' => 150, 'height' => 150 ) ),
 				array( 'name' => 'Piet', 'url' => '', 'entry' => '', 'note' => '', 'photo' => null ),
+				array( 'name' => 'Jan', 'url' => '', 'entry' => 'Een', 'note' => '', 'photo' => null ),
+				array( 'name' => 'Sarie', 'url' => '', 'entry' => 'Vier', 'note' => '', 'photo' => null ),
 			),
 		),
 		array(
@@ -101,26 +104,55 @@ test( 'the page: heading, intro, winners as work cards grouped by award, linked 
 	);
 	$html   = UitslaePage::toHtml( 2025, 'Ink Kompetisie 2025', array( 'Een.', 'Twee.' ), $groups, '/kompetisies/gala/2025/', '/kompetisies/' );
 
-	expect( $html )->toContain( 'ink-heading-h1-index' )->toContain( 'Ink Kompetisie 2025' );
-	expect( substr_count( $html, 'ink-komp-uitslae__teks' ) )->toBe( 2 );
-	expect( substr_count( $html, '<h2 class="ink-heading-h2-section">' ) )->toBe( 2 );
+	expect( $html )->toContain( 'Nou bekend' )->toContain( 'Wenners van die INK-kompetisie 2025' );
+	expect( substr_count( $html, 'ink-uitslae-kop__teks' ) )->toBe( 2 );
+	expect( $html )->toContain( '<h3 class="ink-heading-h2-sub">Volwassenes</h3>' );
+	expect( strpos( $html, 'Volwassenes' ) )->toBeLessThan( strpos( $html, 'Gedigte' ) );
 	expect( strpos( $html, 'Gedigte' ) )->toBeLessThan( strpos( $html, 'Boekprys' ) );
-	// The shared work card, text only: the entry is the title, the winner the (linked) author, the note the excerpt.
-	expect( substr_count( $html, 'ink-work-card ' ) )->toBe( 3 );
-	expect( $html )->toContain( '<a class="ink-work-card__outeur" href="/skrywer/anna/">Anna</a>' );
-	expect( $html )->toContain( '<span class="ink-work-card__titel ink-heading-h3-card">Piet</span>' );
-	expect( $html )->not->toContain( '<img' );
-	expect( $html )->toContain( 'Reën' )->toContain( 'Pragtig' );
+	expect( substr_count( $html, 'class="ink-card ink-card--lg"><h3 class="ink-heading-h3">' ) )->toBe( 2 );
+	expect( substr_count( $html, 'ink-rang__ry--podium' ) )->toBe( 4 );
+	expect( $html )->toContain( '<span class="ink-rang__nr">4</span>' );
+	expect( $html )->toContain( '<a class="ink-link--ink" href="/skrywer/anna/">Anna Smit</a>' );
+	expect( $html )->toContain( 'ink-rang__ry--naam' )->toContain( '<span class="ink-rang__foto" aria-hidden="true">P</span>' );
+	expect( $html )->toContain( 'src="/a.jpg"' );
+	expect( $html )->toContain( 'Reën' )->toContain( '<span class="ink-rang__nota">Pragtig</span>' );
 	expect( $html )->toContain( 'ink-nav-link--footer" href="/kompetisies/"' );
 	expect( $html )->toContain( 'href="/kompetisies/gala/2025/"' );
 	expect( $html )->not->toContain( 'data-audit-id' );
 } );
 
-test( 'no gala photos means no gala link; a blank title falls back to the year heading', function (): void {
+test( 'no gala photos means no gala link; no winners and no intro means no Wenners block', function (): void {
 	$html = UitslaePage::toHtml( 2025, '', array(), array(), '', '/kompetisies/' );
 
-	expect( $html )->not->toContain( 'ink-link--ink' );
-	expect( $html )->toContain( 'Die wenners van die 2025 Ink Kompetisie' );
+	expect( $html )->not->toContain( 'ink-btn--primary' );
+	expect( $html )->not->toContain( '>Wenners</h2>' );
+	expect( $html )->toContain( 'Wenners van die INK-kompetisie 2025' );
+} );
+
+test( 'the gala speech shows with its heading and note only when it has text', function (): void {
+	$speech = array( 'kop' => 'Anzé se toespraak', 'onderskrif' => 'Gelewer by die gala.', 'teks' => array( 'Goeie naand.', 'Dankie.' ) );
+	$html   = UitslaePage::toHtml( 2025, '', array(), array(), '', '/kompetisies/', '', $speech );
+
+	expect( $html )->toContain( '<p class="ink-eyebrow">Toespraak</p>' )->toContain( 'Anzé se toespraak' )->toContain( 'Gelewer by die gala.' );
+	expect( substr_count( $html, '<div class="ink-toespraak"><p>Goeie naand.</p><p>Dankie.</p></div>' ) )->toBe( 1 );
+	expect( UitslaePage::toHtml( 2025, '', array(), array(), '', '/kompetisies/', '', array( 'kop' => 'X', 'teks' => array() ) ) )->not->toContain( 'Toespraak' );
+} );
+
+test( 'initials and sections are pure', function (): void {
+	expect( UitslaePage::initials( 'Ansie van der Merwe (RIV)' ) )->toBe( 'AM' );
+	expect( UitslaePage::initials( 'élize' ) )->toBe( 'É' );
+	expect( UitslaePage::initials( '  ' ) )->toBe( '' );
+
+	$sections = UitslaePage::bySection(
+		array(
+			array( 'award' => 'A', 'winners' => array(), 'section' => 'Jeug' ),
+			array( 'award' => 'B', 'winners' => array() ),
+			array( 'award' => 'C', 'winners' => array(), 'section' => 'Jeug' ),
+		)
+	);
+
+	expect( array_column( $sections, 'section' ) )->toBe( array( 'Jeug', '' ) );
+	expect( array_column( $sections[0]['groups'], 'award' ) )->toBe( array( 'A', 'C' ) );
 } );
 
 test( 'the gala photos page links to the results only when published', function (): void {
@@ -158,7 +190,7 @@ test( 'a migrated old results post is shown after the intro, filtered, and only 
 
 	$html = UitslaePage::toHtml( 2022, 'Uitslae', array( 'Intro.' ), array(), '', '/kompetisies/', '<h2>Wenners</h2><script><p>Anna</p>' );
 
-	expect( $html )->toContain( '<div class="ink-komp-uitslae__oud"><h2>Wenners</h2><p>Anna</p></div>' );
+	expect( $html )->toContain( '<div class="ink-card ink-card--lg ink-komp-uitslae__oud"><h2>Wenners</h2><p>Anna</p></div>' );
 	expect( strpos( $html, 'Intro.' ) )->toBeLessThan( strpos( $html, 'ink-komp-uitslae__oud' ) );
 	expect( UitslaePage::toHtml( 2022, 'Uitslae', array(), array(), '', '/kompetisies/' ) )->not->toContain( 'ink-komp-uitslae__oud' );
 	expect( ( new Edition( 1, 'x', array( 'uitslae_oud' => " <p>Oud</p>\n" ) ) )->resultsBody() )->toBe( '<p>Oud</p>' );

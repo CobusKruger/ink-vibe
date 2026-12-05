@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Ink\Competitions;
 
 use Ink\I18n\Terms;
+use Ink\Kernel\Sast;
 use Ink\Kernel\SystemPages;
 
 defined( 'ABSPATH' ) || exit;
@@ -29,8 +30,9 @@ defined( 'ABSPATH' ) || exit;
  *    2026-11-11), so nothing is duplicated and no old link breaks.
  *  - **One edition per year:** as the gala and results pages: the newest post of the year.
  *
- * LAYOUT IS PROVISIONAL (K8, 2026-11-11), as {@see UitslaePage}: the design has no such page, so
- * the markup is structural, reuses shared primitives only and carries no audit-id or page CSS.
+ * Layout: the canvas board KompetisieAankondiging (dark hero, text cards beside an "Oorsig" card;
+ * closed state with the "gesluit" badge and notice). "Oor die kompetisie", "Wie kan deelneem"
+ * and "Reëls" are the edition's own fields (`oor`, `wie`, `reels`); a blank one does not show.
  *
  * @package Ink\Core
  */
@@ -214,38 +216,111 @@ final class AankondigingPage {
 			$edition,
 			home_url( '/' . Module::PAGE_SLUG . '/' ),
 			$edition->hasPublishedResults() ? UitslaePage::urlFor( $year ) : '',
-			null !== Data::galaYear( $year ) ? GalaPage::urlFor( $year ) : ''
+			null !== Data::galaYear( $year ) ? GalaPage::urlFor( $year ) : '',
+			Data::stateOf( $edition, Data::editions(), Sast::now() ),
+			(string) home_url( '/skryf/' )
 		);
 	}
 
 	/**
-	 * The page. Pure.
+	 * The hero text of a closed edition (board KompetisieAankondiging), from its dates; '' when it
+	 * has no closing date. Copy-debt: the board names the gala's ordinal ("by die 10de gala"),
+	 * which no field holds, so the sentence says "by die gala". Pure.
 	 *
-	 * @param Edition $edition The edition.
-	 * @param string  $back    The `/kompetisies/` URL.
-	 * @param string  $results The year's results URL, or '' when not published.
-	 * @param string  $gala    The year's gala photos URL, or '' for none.
+	 * @param string $closed    The closing date, formatted, or ''.
+	 * @param string $announced The gala date the winners were announced on, formatted, or ''.
 	 * @return string
 	 */
-	public static function toHtml( Edition $edition, string $back, string $results = '', string $gala = '' ): string {
-		$year  = $edition->year();
-		$uit   = $edition->field( 'uitgawe' );
-		$facts = '';
-
-		foreach ( array(
-			array( __( 'Open', 'ink-core' ), $edition->field( 'oopdatum' ) ),
-			array( __( 'Sluit', 'ink-core' ), $edition->field( 'sluitingsdatum' ) ),
-		) as $fact ) {
-			if ( '' !== $fact[1] ) {
-				$facts .= '<li>' . esc_html( $fact[0] . ' ' . Markup::date( $fact[1] ) ) . '</li>';
-			}
+	public static function closedLede( string $closed, string $announced ): string {
+		if ( '' === $closed ) {
+			return '';
 		}
 
-		if ( '' !== $edition->field( 'inskrywing_nota' ) ) {
-			$facts .= '<li>' . esc_html( $edition->field( 'inskrywing_nota' ) ) . '</li>';
+		$first = '' === $announced
+			/* translators: %s: the closing date. */
+			? sprintf( __( 'Inskrywings het gesluit op %s.', 'ink-core' ), $closed )
+			/* translators: 1: the closing date, 2: the gala date. */
+			: sprintf( __( 'Inskrywings het gesluit op %1$s en die wenners is by die gala op %2$s aangekondig.', 'ink-core' ), $closed, $announced );
+
+		return $first . ' ' . __( 'Lees die oorspronklike aankondiging hieronder, soos dit destyds geplaas is.', 'ink-core' );
+	}
+
+	/**
+	 * The page (board KompetisieAankondiging). Pure.
+	 *
+	 * @param Edition           $edition The edition.
+	 * @param string            $back    The `/kompetisies/` URL.
+	 * @param string            $results The year's results URL, or '' when not published.
+	 * @param string            $gala    The year's gala photos URL, or '' for none.
+	 * @param EditionState|null $state   The edition's state; null counts as open.
+	 * @param string            $enter   The Skryf URL, for an open edition's button; '' for none.
+	 * @return string
+	 */
+	public static function toHtml( Edition $edition, string $back, string $results = '', string $gala = '', ?EditionState $state = null, string $enter = '' ): string {
+		$year    = $edition->year();
+		$closed  = null !== $state && ! $state->isAnnouncement();
+		$uit     = $edition->field( 'uitgawe' );
+		$close   = '' === $edition->field( 'sluitingsdatum' ) ? '' : Markup::date( $edition->field( 'sluitingsdatum' ) );
+		$gala_on = '' === $edition->field( 'gala_datum' ) ? '' : Markup::date( $edition->field( 'gala_datum' ) );
+
+		/* translators: %d: the competition year. */
+		$badge = sprintf( __( 'Kompetisie · %d', 'ink-core' ), $year );
+		$badge = $closed ? $badge . ' · ' . __( 'gesluit', 'ink-core' ) : $badge . ( '' === $uit ? '' : ' · ' . $uit );
+
+		$lede = $closed ? self::closedLede( $close, '' === $results ? '' : $gala_on ) : '';
+		$lede = '' === $lede ? $edition->field( 'beskrywing' ) : $lede;
+
+		$action = '';
+
+		if ( $closed && '' !== $results ) {
+			$action = '<a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $results ) . '">' . esc_html__( 'Sien die uitslae', 'ink-core' )
+				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-btn__icon--end' ) . '</a>';
+		} elseif ( EditionState::Open === $state && '' !== $enter ) {
+			$action = '<a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $enter ) . '">' . esc_html__( 'Skryf nou in', 'ink-core' )
+				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-btn__icon--end' ) . '</a>';
 		}
 
-		$categories = '';
+		$hero = '<section class="ink-band ink-band--dark ink-band--flush ink-band--no-border">'
+			. '<div class="ink-texture ink-texture--on-ink"></div>'
+			. '<div class="ink-container ink-band--step">'
+			. '<a class="ink-komp-gala-fotos__terug ink-nav-link--footer" href="' . esc_url( $back ) . '">'
+			. Markup::icon( '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>' )
+			. esc_html( Terms::label( 'kompetisie_plural' ) ) . '</a>'
+			. '<div class="ink-komp-held">'
+			. '<span class="ink-komp-held__kenteken ink-pill ink-pill--tint-lg ink-pill--gold">' . Markup::icon( Markup::TROPHY ) . esc_html( $badge ) . '</span>'
+			. '<h1 class="ink-komp-held__titel ink-heading-h1-index ink-heading--on-ink">' . esc_html( $edition->title ) . '</h1>'
+			. ( '' === $lede ? '' : '<p class="ink-komp-held__teks ink-text--on-ink">' . esc_html( $lede ) . '</p>' )
+			. ( '' === $action ? '' : '<div class="ink-komp-held__aksies">' . $action . '</div>' )
+			. '</div></div></section>';
+
+		$cards = '';
+
+		if ( $closed ) {
+			$cards .= '<p class="ink-notice">' . sprintf(
+				/* translators: %s: a link to the Kompetisies page. */
+				esc_html__( 'Hierdie kompetisie het gesluit. Inskrywings word nie meer aanvaar nie. Kyk by %s vir die nuutste kompetisie.', 'ink-core' ),
+				'<a class="ink-link--ink" href="' . esc_url( $back ) . '">' . esc_html( Terms::label( 'kompetisie_plural' ) ) . '</a>'
+			) . '</p>';
+		}
+
+		// The editor's own sections. In the closed state the description has left the hero, so it
+		// stands in for a blank "Oor die kompetisie".
+		$about = $edition->paragraphs( 'oor' );
+
+		if ( array() === $about && $closed && '' !== $edition->field( 'beskrywing' ) ) {
+			$about = array( $edition->field( 'beskrywing' ) );
+		}
+
+		$cards .= self::card( __( 'Oor die kompetisie', 'ink-core' ), self::paras( $about ) );
+		$cards .= self::card( __( 'Wie kan deelneem', 'ink-core' ), self::paras( $edition->paragraphs( 'wie' ) ) );
+
+		$rules = '';
+
+		foreach ( $edition->rules() as $rule ) {
+			$rules .= '<li>' . esc_html( $rule ) . '</li>';
+		}
+
+		$cards .= self::card( __( 'Reëls', 'ink-core' ), '' === $rules ? '' : '<ol class="ink-komp-lys">' . $rules . '</ol>' );
 
 		foreach ( $edition->categories() as $category ) {
 			$lines = '';
@@ -254,45 +329,111 @@ final class AankondigingPage {
 				$lines .= '<li>' . esc_html( $line ) . '</li>';
 			}
 
-			$categories .= '<div class="ink-card--feature ink-card--static">'
-				. '<h3 class="ink-heading-h3">' . esc_html( $category['naam'] ) . '</h3>'
-				. ( '' === $category['tema'] ? '' : '<p class="ink-eyebrow ink-eyebrow--theme">' . esc_html( $category['tema'] ) . '</p>' )
+			$cards .= self::card(
+				$category['naam'],
+				( '' === $category['tema'] ? '' : '<p class="ink-eyebrow ink-eyebrow--theme">' . esc_html( $category['tema'] ) . '</p>' )
 				. ( '' === $category['beskrywing'] ? '' : '<p>' . esc_html( $category['beskrywing'] ) . '</p>' )
 				. ( '' === $category['woordlimiet'] ? '' : '<p>' . esc_html( $category['woordlimiet'] ) . '</p>' )
-				. ( '' === $lines ? '' : '<ul>' . $lines . '</ul>' )
-				. '</div>';
+				. ( '' === $lines ? '' : '<ul class="ink-komp-lys">' . $lines . '</ul>' ),
+				true
+			);
+		}
+
+		$cards .= self::galaHtml( $edition );
+
+		return '<div class="ink-kompetisies-aankondiging">' . $hero
+			. '<section class="ink-band ink-band--flush">'
+			. '<div class="ink-container ink-band--step">'
+			. '<div class="ink-kontak-rooster">'
+			. '<div class="ink-komp-pagina">' . $cards . '</div>'
+			. self::overview( $edition, $closed, $close, $gala_on, $results, $gala )
+			. '</div></div></section></div>';
+	}
+
+	/**
+	 * The "Oorsig" card beside the text: the dates and the links. Pure.
+	 *
+	 * @param Edition $edition The edition.
+	 * @param bool    $closed  Whether it has closed.
+	 * @param string  $close   The closing date, formatted, or ''.
+	 * @param string  $gala_on The gala date, formatted, or ''.
+	 * @param string  $results The results URL, or ''.
+	 * @param string  $gala    The gala photos URL, or ''.
+	 * @return string
+	 */
+	private static function overview( Edition $edition, bool $closed, string $close, string $gala_on, string $results, string $gala ): string {
+		$facts = '';
+
+		foreach ( array(
+			array( __( 'Open', 'ink-core' ), '' === $edition->field( 'oopdatum' ) ? '' : Markup::date( $edition->field( 'oopdatum' ) ) ),
+			array( $closed ? __( 'Gesluit', 'ink-core' ) : __( 'Sluit', 'ink-core' ), $close ),
+			array( __( 'Prysuitdeling', 'ink-core' ), $edition->hasGala() || $closed ? $gala_on : '' ),
+		) as $fact ) {
+			if ( '' !== $fact[1] ) {
+				$facts .= '<dt>' . esc_html( $fact[0] ) . '</dt><dd>' . esc_html( $fact[1] ) . '</dd>';
+			}
 		}
 
 		$links = '';
 
-		foreach ( array(
-			array( $results, sprintf( /* translators: %d: the competition year. */ __( 'Uitslae %d', 'ink-core' ), $year ) ),
-			array( $gala, sprintf( /* translators: %d: the gala year. */ __( "Gala-foto's %d", 'ink-core' ), $year ) ),
-		) as $link ) {
-			if ( '' !== $link[0] ) {
-				$links .= '<p><a class="ink-link--ink" href="' . esc_url( $link[0] ) . '">' . esc_html( $link[1] )
-					. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-link__icon--end' ) . '</a></p>';
-			}
+		if ( '' !== $results ) {
+			$links .= '<a class="ink-btn ink-btn--primary ink-btn--block" href="' . esc_url( $results ) . '">' . esc_html__( 'Sien die uitslae', 'ink-core' ) . '</a>';
 		}
 
-		// Provisional layout: see the class comment. No audit ids exist for this page.
-		return '<section class="ink-band ink-band--step">'
-			. '<div class="ink-container">'
-			. '<a class="ink-komp-gala-fotos__terug ink-nav-link--footer" href="' . esc_url( $back ) . '">'
-			. Markup::icon( '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>' )
-			. esc_html( Terms::label( 'kompetisie_plural' ) ) . '</a>'
-			. '<p class="ink-komp-gala-fotos__jaar ink-eyebrow ink-eyebrow--card">' . esc_html( trim( ( $year > 0 ? (string) $year : '' ) . ( '' === $uit ? '' : ' · ' . $uit ) ) ) . '</p>'
-			. '<h1 class="ink-komp-gala-fotos__titel ink-heading-h1-index">' . esc_html( $edition->title ) . '</h1>'
-			. '<p>' . esc_html( $edition->field( 'beskrywing' ) ) . '</p>'
-			. ( '' === $facts ? '' : '<ul>' . $facts . '</ul>' )
-			. $links
-			. ( '' === $categories ? '' : '<h2 class="ink-heading-h2-section">' . esc_html__( 'Kategorieë', 'ink-core' ) . '</h2>' . $categories )
-			. self::galaHtml( $edition )
-			. '</div></section>';
+		if ( '' !== $gala ) {
+			$links .= '<a class="ink-btn ink-btn--outline ink-btn--block" href="' . esc_url( $gala ) . '">'
+				/* translators: %d: the gala year. */
+				. esc_html( sprintf( __( 'Gala-foto’s %d', 'ink-core' ), $edition->year() ) ) . '</a>';
+		}
+
+		$note = $edition->field( 'inskrywing_nota' );
+
+		if ( '' === $facts && '' === $links && '' === $note ) {
+			return '';
+		}
+
+		return '<aside class="ink-card ink-komp-kort">'
+			. '<h2 class="ink-heading-h3">' . esc_html__( 'Oorsig', 'ink-core' ) . '</h2>'
+			. ( '' === $facts ? '' : '<dl class="ink-komp-feite">' . $facts . '</dl>' )
+			. ( '' === $note ? '' : '<p class="has-muted-text-color has-sm-font-size">' . esc_html( $note ) . '</p>' )
+			. ( '' === $links ? '' : '<div class="ink-komp-aksies">' . $links . '</div>' )
+			. '</aside>';
 	}
 
 	/**
-	 * The gala details and tickets, or '' when the edition describes no gala. Pure.
+	 * Paragraphs as markup. Pure.
+	 *
+	 * @param list<string> $paragraphs The paragraphs.
+	 * @return string
+	 */
+	private static function paras( array $paragraphs ): string {
+		$out = '';
+
+		foreach ( $paragraphs as $paragraph ) {
+			$out .= '<p>' . esc_html( $paragraph ) . '</p>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * One text card, or '' when it has no body. Pure.
+	 *
+	 * @param string $heading The heading (plain text).
+	 * @param string $body    The body markup.
+	 * @param bool   $always  Show the card even with an empty body (a category's name alone).
+	 * @return string
+	 */
+	private static function card( string $heading, string $body, bool $always = false ): string {
+		if ( '' === $body && ! $always ) {
+			return '';
+		}
+
+		return '<div class="ink-card ink-card--lg"><h2 class="ink-heading-h3">' . esc_html( $heading ) . '</h2>' . $body . '</div>';
+	}
+
+	/**
+	 * The gala details and tickets as a card, or '' when the edition describes no gala. Pure.
 	 *
 	 * @param Edition $edition The edition.
 	 * @return string
@@ -311,7 +452,7 @@ final class AankondigingPage {
 			array( __( 'Drag', 'ink-core' ), $edition->field( 'gala_drag' ) ),
 		) as $row ) {
 			if ( '' !== $row[1] ) {
-				$rows .= '<li>' . esc_html( $row[0] . ': ' . $row[1] ) . '</li>';
+				$rows .= '<dt>' . esc_html( $row[0] ) . '</dt><dd>' . esc_html( $row[1] ) . '</dd>';
 			}
 		}
 
@@ -327,10 +468,13 @@ final class AankondigingPage {
 			$tickets .= '<li>' . esc_html( trim( $ticket['label'] . ' ' . $ticket['price'] ) ) . '</li>';
 		}
 
-		return '<h2 class="ink-heading-h2-section">' . esc_html( $edition->field( 'gala_naam' ) ) . '</h2>'
-			. ( '' === $edition->field( 'gala_beskrywing' ) ? '' : '<p>' . esc_html( $edition->field( 'gala_beskrywing' ) ) . '</p>' )
-			. ( '' === $rows ? '' : '<ul>' . $rows . '</ul>' )
-			. ( '' === $programme ? '' : '<h3 class="ink-heading-h3">' . esc_html__( 'Program', 'ink-core' ) . '</h3><ol>' . $programme . '</ol>' )
-			. ( '' === $tickets ? '' : '<h3 class="ink-heading-h3">' . esc_html__( 'Kaartjies', 'ink-core' ) . '</h3><ul>' . $tickets . '</ul>' );
+		return self::card(
+			$edition->field( 'gala_naam' ),
+			( '' === $edition->field( 'gala_beskrywing' ) ? '' : '<p>' . esc_html( $edition->field( 'gala_beskrywing' ) ) . '</p>' )
+			. ( '' === $rows ? '' : '<dl class="ink-komp-feite">' . $rows . '</dl>' )
+			. ( '' === $programme ? '' : '<h3 class="ink-heading-h4">' . esc_html__( 'Program', 'ink-core' ) . '</h3><ol class="ink-komp-lys">' . $programme . '</ol>' )
+			. ( '' === $tickets ? '' : '<h3 class="ink-heading-h4">' . esc_html__( 'Kaartjies', 'ink-core' ) . '</h3><ul class="ink-komp-lys">' . $tickets . '</ul>' ),
+			true
+		);
 	}
 }

@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
-use Ink\Content\WorkCard;
 use Ink\I18n\Terms;
 use Ink\Kernel\SystemPages;
 
@@ -27,15 +26,16 @@ defined( 'ABSPATH' ) || exit;
  *    first). A second competition in one year (the `-2` key of spec §14.4) has NO defined route and
  *    is not invented here: such a year shows its newest edition with published results.
  *
- * LAYOUT IS PROVISIONAL (K5, 2026-11-11). The design has no competition
- * results route or winner list, so there is no ratified build spec or audit-ids. The markup is
- * structural and minimal and reuses shared primitives only (band, container, eyebrow,
- * `ink-heading-h1-index`, `ink-heading-h2-section`, `ink-heading-h3`, the shared work card,
- * `ink-link--ink`, back link `ink-nav-link--footer`); there is no page CSS and no
- * audit-id. The owner must ratify a design before any fidelity claim.
- *
+ * Layout: the canvas board KompetisieUitslae. A dark hero ("Nou bekend", the gala photos), the
+ * gala speech when the editor filled it in, then "Wenners": the editor's intro and, per section
+ * (the winner records' `afdeling`, e.g. Volwassenes), one card per award with its winners ranked
+ * in record order (the first three on the gold podium). A migrated old results post (K6) shows as
+ * it is, in its own card. Old results are never linked from elsewhere on the site.
+ * Not built: the board's "Op die webwerf" block (the year's on-site standouts), which no field or
+ * derivation defines yet (owner question).
+
  * @phpstan-type WinnerRow array{name:string, url:string, entry:string, note:string, photo:array{url:string, width:int, height:int}|null}
- * @phpstan-type WinnerGroup array{award:string, winners:list<WinnerRow>}
+ * @phpstan-type WinnerGroup array{award:string, winners:list<WinnerRow>, section?:string}
  *
  * @package Ink\Core
  */
@@ -244,7 +244,7 @@ final class UitslaePage {
 				}
 
 				$photo = null;
-				$src   = $winner->hasPhoto() ? wp_get_attachment_image_src( $winner->photoId, 'medium_large' ) : false;
+				$src   = $winner->hasPhoto() ? wp_get_attachment_image_src( $winner->photoId, 'thumbnail' ) : false;
 
 				if ( is_array( $src ) && is_string( $src[0] ) ) {
 					$photo = array(
@@ -267,90 +267,209 @@ final class UitslaePage {
 				$groups[] = array(
 					'award'   => $group['award'],
 					'winners' => $rows,
+					'section' => $group['winners'][0]->section,
 				);
 			}
 		}
 
 		$has_gala = null !== Data::galaYear( $year );
 
-		return self::toHtml( $year, $edition->title, $edition->resultsIntro(), $groups, $has_gala ? GalaPage::urlFor( $year ) : '', home_url( '/' . Module::PAGE_SLUG . '/' ), $edition->resultsBody() );
+		return self::toHtml(
+			$year,
+			$edition->title,
+			$edition->resultsIntro(),
+			$groups,
+			$has_gala ? GalaPage::urlFor( $year ) : '',
+			home_url( '/' . Module::PAGE_SLUG . '/' ),
+			$edition->resultsBody(),
+			array(
+				'kop'        => $edition->field( 'uitslae_toespraak_kop' ),
+				'onderskrif' => $edition->field( 'uitslae_toespraak_onderskrif' ),
+				'teks'       => $edition->paragraphs( 'uitslae_toespraak' ),
+			)
+		);
+	}
+
+	/**
+	 * A name's initials for a winner without a photo: the first letters of its first and last
+	 * words, upper case. Pure.
+	 *
+	 * @param string $name The name.
+	 * @return string
+	 */
+	public static function initials( string $name ): string {
+		$words = preg_split( '/\s+/u', trim( (string) preg_replace( '/\([^)]*\)/u', '', $name ) ) );
+		$words = array_values( array_filter( false === $words ? array() : $words, static fn ( string $w ): bool => '' !== $w ) );
+
+		if ( array() === $words ) {
+			return '';
+		}
+
+		$first = mb_substr( $words[0], 0, 1 );
+		$last  = count( $words ) > 1 ? mb_substr( $words[ count( $words ) - 1 ], 0, 1 ) : '';
+
+		return mb_strtoupper( $first . $last );
+	}
+
+	/**
+	 * The award groups under their section, sections in the order each first appears. Pure.
+	 *
+	 * @param list<WinnerGroup> $groups The groups.
+	 * @return list<array{section:string, groups:list<WinnerGroup>}>
+	 */
+	public static function bySection( array $groups ): array {
+		$out = array();
+
+		foreach ( $groups as $group ) {
+			$section                     = (string) ( $group['section'] ?? '' );
+			$out[ $section ]['section']  = $section;
+			$out[ $section ]['groups'][] = $group;
+		}
+
+		return array_values( $out );
 	}
 
 	/**
 	 * The page. Pure.
 	 *
-	 * @param int               $year   The year.
-	 * @param string            $title  The competition's name.
-	 * @param list<string>      $intro  The intro paragraphs.
-	 * @param list<WinnerGroup> $groups The winners under their award.
-	 * @param string            $gala   The year's gala photos URL, or '' for none.
-	 * @param string            $back   The `/kompetisies/` URL.
-	 * @param string            $body   A migrated old results post (HTML), shown after the intro; '' for none.
+	 * @param int                                                    $year   The year.
+	 * @param string                                                 $title  The competition's name (kept for callers; the board's heading names the year).
+	 * @param list<string>                                           $intro  The intro paragraphs, under "Wenners".
+	 * @param list<WinnerGroup>                                      $groups The winners under their award, each optionally with its section.
+	 * @param string                                                 $gala   The year's gala photos URL, or '' for none.
+	 * @param string                                                 $back   The `/kompetisies/` URL.
+	 * @param string                                                 $body   A migrated old results post (HTML); '' for none.
+	 * @param array{kop?:string, onderskrif?:string, teks?:list<string>} $speech The gala speech; no text, no block.
 	 * @return string
 	 */
-	public static function toHtml( int $year, string $title, array $intro, array $groups, string $gala, string $back, string $body = '' ): string {
-		$heading = '' !== trim( $title ) ? $title : sprintf(
-			/* translators: %d: the competition year. */
-			__( 'Die wenners van die %d Ink Kompetisie', 'ink-core' ),
-			$year
-		);
+	public static function toHtml( int $year, string $title, array $intro, array $groups, string $gala, string $back, string $body = '', array $speech = array() ): string {
+		unset( $title );
 
-		/* translators: %d: the gala year. */
-		$gala_label = sprintf( __( "Gala-foto's %d", 'ink-core' ), $year );
-		$text       = '';
-
-		foreach ( $intro as $paragraph ) {
-			$text .= '<p class="ink-komp-uitslae__teks">' . esc_html( $paragraph ) . '</p>';
-		}
-
-		$awards = '';
-
-		foreach ( $groups as $group ) {
-			$cards = '';
-
-			foreach ( $group['winners'] as $winner ) {
-				// The shared work card, text only: the entry is the title (the award is the section heading above), the winner
-				// the author (linked to their profile when they have one) and the judges' note the excerpt.
-				// A winner without an entry title shows their name as the title. No link: the entry has no page.
-				$has_entry = '' !== $winner['entry'];
-				$cards    .= WorkCard::html(
-					array(
-						'title'       => $has_entry ? $winner['entry'] : $winner['name'],
-						'excerpt'     => $winner['note'],
-						'author'      => $has_entry ? $winner['name'] : '',
-						'author_url'  => $has_entry ? $winner['url'] : '',
-						'extra_class' => 'ink-card--static',
-					)
-				);
-			}
-
-			$awards .= '<div class="ink-komp-uitslae__toekenning">'
-				. '<h2 class="ink-heading-h2-section">' . esc_html( $group['award'] ) . '</h2>'
-				. '<ul class="ink-komp-uitslae__lys">' . $cards . '</ul>'
-				. '</div>';
-		}
-
-		// Provisional layout: see the class comment. No audit ids exist for this page.
-		return '<section class="ink-band ink-band--step">'
-			. '<div class="ink-container">'
+		$hero = '<section class="ink-band ink-band--dark ink-band--flush ink-band--no-border">'
+			. '<div class="ink-texture ink-texture--on-ink"></div>'
+			. '<div class="ink-container ink-band--step">'
 			. '<a class="ink-komp-gala-fotos__terug ink-nav-link--footer" href="' . esc_url( $back ) . '">'
 			. Markup::icon( '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>' )
 			. esc_html( Terms::label( 'kompetisie_plural' ) ) . '</a>'
-			. '<p class="ink-komp-gala-fotos__jaar ink-eyebrow ink-eyebrow--card">' . esc_html( (string) $year ) . '</p>'
-			. '<h1 class="ink-komp-gala-fotos__titel ink-heading-h1-index">' . esc_html( $heading ) . '</h1>'
-			. $text
-			. ( '' === $body ? '' : '<div class="ink-komp-uitslae__oud">' . wp_kses_post( $body ) . '</div>' )
-			. $awards
-			. ( '' === $gala ? '' : '<a class="ink-link--ink" href="' . esc_url( $gala ) . '">'
+			. '<div class="ink-komp-held">'
+			. '<span class="ink-komp-held__kenteken ink-pill ink-pill--tint-lg ink-pill--gold">' . Markup::icon( Markup::TROPHY ) . esc_html__( 'Nou bekend', 'ink-core' ) . '</span>'
+			. '<h1 class="ink-komp-held__titel ink-heading-h1-index ink-heading--on-ink">' . esc_html(
+				sprintf(
+					/* translators: %d: the competition year. */
+					__( 'Wenners van die INK-kompetisie %d', 'ink-core' ),
+					$year
+				)
+			) . '</h1>'
+			. '<p class="ink-komp-held__teks ink-text--on-ink">' . esc_html__( 'Geluk aan elke wenner, en aan almal wat ingeskryf het.', 'ink-core' ) . '</p>'
+			. ( '' === $gala ? '' : '<div class="ink-komp-held__aksies"><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $gala ) . '">'
 				. esc_html(
 					sprintf(
-					/* translators: %d: the gala year. */
-						__( 'Gala-foto\'s %d', 'ink-core' ),
+						/* translators: %d: the gala year. */
+						__( 'Gala-foto’s %d', 'ink-core' ),
 						$year
 					)
 				)
-				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-link__icon--end' )
-				. '</a>' )
-			. '</div></section>';
+				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-btn__icon--end' ) . '</a></div>' )
+			. '</div></div></section>';
+
+		$out  = $hero . self::speechHtml( $speech );
+		$text = '';
+
+		foreach ( $intro as $paragraph ) {
+			$text .= '<p class="ink-uitslae-kop__teks has-muted-text-color">' . esc_html( $paragraph ) . '</p>';
+		}
+
+		if ( array() !== $groups || '' !== $text ) {
+			$out .= '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step">'
+				. '<header class="ink-uitslae-kop"><h2 class="ink-heading-h2-section">' . esc_html__( 'Wenners', 'ink-core' ) . '</h2>' . $text . '</header>'
+				. '</div></section>';
+		}
+
+		// A migrated old results post (K6), as it is: it holds that year's winners.
+		if ( '' !== $body ) {
+			$out .= '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step">'
+				. '<div class="ink-card ink-card--lg ink-komp-uitslae__oud">' . wp_kses_post( $body ) . '</div>'
+				. '</div></section>';
+		}
+
+		foreach ( self::bySection( $groups ) as $section ) {
+			$cards = '';
+
+			foreach ( $section['groups'] as $group ) {
+				$cards .= '<div class="ink-card ink-card--lg"><h3 class="ink-heading-h3">' . esc_html( $group['award'] ) . '</h3>'
+					. '<ol class="ink-rang">' . self::rows( $group['winners'] ) . '</ol></div>';
+			}
+
+			$out .= '<section class="ink-band ink-band--flush ink-band--strip"><div class="ink-container ink-band--step">'
+				. '<div class="ink-uitslae-seksie">'
+				. ( '' === $section['section'] ? '' : '<header class="ink-uitslae-kop"><h3 class="ink-heading-h2-sub">' . esc_html( $section['section'] ) . '</h3></header>' )
+				. '<div class="ink-rang-rooster">' . $cards . '</div>'
+				. '</div></div></section>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The ranked winners of one award, in record order; the first three on the podium. Pure.
+	 *
+	 * @param list<WinnerRow> $winners The winners.
+	 * @return string
+	 */
+	private static function rows( array $winners ): string {
+		$out = '';
+
+		foreach ( $winners as $i => $winner ) {
+			$has_entry = '' !== $winner['entry'];
+			$name      = '' === $winner['url'] ? esc_html( $winner['name'] )
+				: '<a class="ink-link--ink" href="' . esc_url( $winner['url'] ) . '">' . esc_html( $winner['name'] ) . '</a>';
+			$photo     = null !== $winner['photo']
+				? '<span class="ink-rang__foto"><img class="ink-avatar ink-avatar--40" src="' . esc_url( $winner['photo']['url'] ) . '" width="40" height="40" alt="' . esc_attr( $winner['name'] ) . '" loading="lazy" /></span>'
+				: '<span class="ink-rang__foto" aria-hidden="true">' . esc_html( self::initials( $winner['name'] ) ) . '</span>';
+
+			$out .= '<li class="ink-rang__ry' . ( $i < 3 ? ' ink-rang__ry--podium' : '' ) . ( $has_entry ? '' : ' ink-rang__ry--naam' ) . '">'
+				. '<span class="ink-rang__nr">' . ( $i + 1 ) . '</span>'
+				. $photo
+				. '<span class="ink-rang__inhoud">'
+				. ( $has_entry
+					? '<span class="ink-rang__titel">' . esc_html( $winner['entry'] ) . '</span><span class="ink-rang__skrywer">' . $name . '</span>'
+					: '<span class="ink-rang__titel">' . $name . '</span>' )
+				. ( '' === $winner['note'] ? '' : '<span class="ink-rang__nota">' . esc_html( $winner['note'] ) . '</span>' )
+				. '</span></li>';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The gala speech block, or '' without text. Pure.
+	 *
+	 * @param array{kop?:string, onderskrif?:string, teks?:list<string>} $speech The speech.
+	 * @return string
+	 */
+	private static function speechHtml( array $speech ): string {
+		$paragraphs = $speech['teks'] ?? array();
+
+		if ( array() === $paragraphs ) {
+			return '';
+		}
+
+		$text = '';
+
+		foreach ( $paragraphs as $paragraph ) {
+			$text .= '<p>' . esc_html( $paragraph ) . '</p>';
+		}
+
+		$heading = trim( $speech['kop'] ?? '' );
+		$sub     = trim( $speech['onderskrif'] ?? '' );
+
+		return '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step">'
+			. '<div class="ink-uitslae-seksie">'
+			. '<header class="ink-uitslae-kop"><p class="ink-eyebrow">' . esc_html__( 'Toespraak', 'ink-core' ) . '</p>'
+			. ( '' === $heading ? '' : '<h2 class="ink-heading-h2-section">' . esc_html( $heading ) . '</h2>' )
+			. ( '' === $sub ? '' : '<p class="has-muted-text-color">' . esc_html( $sub ) . '</p>' )
+			. '</header>'
+			. '<div class="ink-card ink-card--lg"><div class="ink-toespraak">' . $text . '</div></div>'
+			. '</div></div></section>';
 	}
 }
