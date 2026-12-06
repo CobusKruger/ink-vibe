@@ -100,6 +100,13 @@ class AuthRedirects {
 		add_action( 'login_form_resetpass', array( $this, 'resetPassword' ), 1 );
 		add_filter( 'login_display_language_dropdown', '__return_false' );
 
+		// D30 (2026-12-05): the remaining core screens (check-your-e-mail, log-out confirmation,
+		// password-protected post, privacy confirmation) never show.
+		add_action( 'login_form_checkemail', array( $this, 'forwardLogin' ), 1 );
+		add_action( 'login_form_logout', array( $this, 'logout' ), 0 );
+		add_action( 'login_form_postpass', array( $this, 'forwardHome' ), 0 );
+		add_action( 'login_form_confirmaction', array( $this, 'forwardConfirmAction' ), 0 );
+
 		// The old /wagwoord-herstel/ address and the signed-out My profiel.
 		add_action( 'template_redirect', array( $this, 'redirectLegacyLost' ), 1 );
 		add_action( 'template_redirect', array( $this, 'guardProfile' ), 1 );
@@ -177,6 +184,38 @@ class AuthRedirects {
 		}
 
 		$this->redirect( $url );
+	}
+
+	/**
+	 * `wp-login.php?action=logout`: sign out and land on Meld aan. Core would show its "do you
+	 * really want to log out?" screen when the link carries no valid nonce; INK never does.
+	 * (A forged link can therefore sign someone out, which costs nothing.)
+	 */
+	public function logout(): void {
+		if ( is_user_logged_in() ) {
+			wp_logout();
+		}
+
+		$this->redirect( add_query_arg( self::LOGIN_NOTICE_ARG, self::NOTICE_LOGGED_OUT, home_url( self::LOGIN_URL_PATH ) ) );
+	}
+
+	/**
+	 * A password-protected post's form posts to `wp-login.php?action=postpass`; a plain GET there is
+	 * meaningless and goes home. A POST is core's (it sets the cookie and goes back).
+	 */
+	public function forwardHome(): void {
+		if ( $this->isGet() ) {
+			$this->redirect( home_url( '/' ) );
+		}
+	}
+
+	/**
+	 * A privacy-request confirmation link without its request goes home; a real one is core's.
+	 */
+	public function forwardConfirmAction(): void {
+		if ( '' === $this->query( 'request_id' ) || '' === $this->query( 'confirm_key' ) ) {
+			$this->redirect( home_url( '/' ) );
+		}
 	}
 
 	/**

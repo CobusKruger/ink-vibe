@@ -1,0 +1,131 @@
+/**
+ * Betaal, Bestelling betaal and Bestelling ontvang (boards of the same names, owner ruling D30)
+ * and the order summary and payment method the Mandjie page shares. Page-scoped layout only; cards,
+ * buttons, fields, notices and the hero come from primitives.css and theme.json. Per the boards
+ * the content column is narrow (48rem) and one column.
+ */
+.ink-betaal-pagina {
+	padding-top: var(--wp--preset--spacing--s-32);
+	padding-bottom: var(--wp--preset--spacing--s-48);
+}
+
+.ink-betaal-pagina > .ink-container {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-24);
+	max-width: 48rem;
+}
+
+.ink-betaal-pagina .ink-notice {
+	margin: 0;
+}
+
+.ink-betaal-held .ink-lidmaatskap-hero__inner > * {
+	margin-left: 0;
+	margin-right: 0;
+}
+
+.ink-betaal-held .ink-lidmaatskap-hero__inner > :not(h1) {
+	max-width: 48rem;
+}
+
+.ink-betaal-rooster {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--s-32);
+	align-items: start;
+}
+
+.ink-betaal-kaart {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+.ink-betaal-kaart h2,
+.ink-betaal-kaart p {
+	margin: 0;
+}
+
+.ink-betaal-velde {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--s-16);
+}
+
+.ink-betaal-velde .ink-auth-field {
+	margin: 0;
+}
+
+.ink-betaal-velde .ink-auth-field--breed {
+	grid-column: 1 / -1;
+}
+
+.ink-bestelling {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--wp--preset--font-size--md);
+}
+
+.ink-bestelling th,
+.ink-bestelling td {
+	padding: var(--wp--preset--spacing--s-12) 0;
+	text-align: left;
+	border-bottom: 1px solid var(--wp--preset--color--border);
+}
+
+.ink-bestelling th:last-child,
+.ink-bestelling td:last-child {
+	text-align: right;
+}
+
+.ink-bestelling tfoot th {
+	font-weight: 400;
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-bestelling tfoot tr:last-child th,
+.ink-bestelling tfoot tr:last-child td {
+	font-weight: 700;
+	color: var(--wp--preset--color--ink-text);
+	border-bottom: 0;
+}
+
+.ink-betaal-metode {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--s-12);
+	padding: var(--wp--preset--spacing--s-12) var(--wp--preset--spacing--s-16);
+	border: 2px solid var(--wp--preset--color--primary);
+	border-radius: var(--wp--custom--radius--lg);
+}
+
+.ink-betaal-metode .ink-lid__duur-naam {
+	font-size: var(--wp--preset--font-size--md);
+}
+
+.ink-bestelling-opsomming {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--s-16);
+	margin: 0;
+}
+
+.ink-bestelling-opsomming dt {
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-bestelling-opsomming dd {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+	.ink-betaal-velde,
+	.ink-bestelling-opsomming {
+		grid-template-columns: 1fr;
+	}
+}

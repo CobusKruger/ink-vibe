@@ -72,6 +72,11 @@ register_deactivation_hook( INK_CORE_FILE, array( Kernel\Activation::class, 'dea
 // keeps the dbDelta off the front-end request path; dbDelta is idempotent.
 add_action( 'admin_init', array( Kernel\Activation::class, 'maybeUpgrade' ) );
 
+// BuddyPress reads its active components once, on `plugins_loaded`, so the scope filter must be
+// in place before that (Social\Module registers it on `init`, which is too late: Activity,
+// Groups and Messages stayed on and their directories answered). Pure and harmless without BuddyPress.
+add_filter( 'bp_active_components', array( Social\BuddyPress::class, 'scopeComponents' ) );
+
 // Boot the Kernel once WordPress and all plugins are loaded. The Kernel is the
 // single place later stories register their module bootstraps.
 add_action( 'plugins_loaded', Kernel\Plugin::boot( ... ) );
@@ -103,6 +108,7 @@ add_action(
 		Kernel\Plugin::instance()->addModule( 'challenges', new Challenges\Module() );
 		Kernel\Plugin::instance()->addModule( 'inkpols', new InkPols\Module() );
 		Kernel\Plugin::instance()->addModule( 'competitions', new Competitions\Module() );
+		Kernel\Plugin::instance()->addModule( 'checkout', new Checkout\Module() );
 		Kernel\Plugin::instance()->addModule( 'sponsors', new Sponsors\Module() );
 		Kernel\Plugin::instance()->addModule( 'notices', new Notices\Module() );
 		Kernel\Plugin::instance()->addModule( 'forms', new Forms\Module() );

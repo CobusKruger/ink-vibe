@@ -15,9 +15,12 @@ if ( ! function_exists( 'ink_foundation_enqueue_mandjie_assets' ) ) {
 	 * Enqueue the basket's stylesheet on /mandjie/ only.
 	 */
 	function ink_foundation_enqueue_mandjie_assets(): void {
-		if ( ! function_exists( 'is_page' ) || ! is_page( 'mandjie' ) ) {
+		if ( ! function_exists( 'is_page' ) || ! is_page( array( 'mandjie', 'betaal' ) ) ) {
 			return;
 		}
+
+		// The order summary and the payment method are shared by Mandjie and Betaal.
+		wp_enqueue_style( 'ink-foundation-betaal', get_theme_file_uri( 'assets/css/betaal.css' ), array(), (string) wp_get_theme()->get( 'Version' ) );
 
 		wp_enqueue_style( 'ink-foundation-mandjie', get_theme_file_uri( 'assets/css/mandjie.css' ), array(), (string) wp_get_theme()->get( 'Version' ) );
 	}

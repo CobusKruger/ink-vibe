@@ -75,6 +75,10 @@ deptrac:
           collectors:
             - type: classNameRegex
               value: '#^Ink\\Competitions\\.*#'
+        - name: Checkout
+          collectors:
+            - type: classNameRegex
+              value: '#^Ink\\Checkout\\.*#'
         - name: Notifications
           collectors:
             - type: classNameRegex
@@ -306,6 +310,12 @@ deptrac:
             # `Ink\Migration\StaticRedirects::OPTION_OLD_PAGES` (the option the redirects
             # read). Constant only; Migration does not depend on Competitions.
             - Migration
+        Checkout:
+            - Kernel
+            # INK's Betaal pages show the Entitlement price format and the auto-renew box, and
+            # recognise a competition-entry order by Competitions\EntryPayment's constants.
+            - Entitlement
+            - Competitions
         Notifications:
             - Kernel
             # Story 9.9: the in-app kennisgewing sources fan out to the work

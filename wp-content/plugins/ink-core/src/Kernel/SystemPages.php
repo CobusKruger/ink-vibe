@@ -63,6 +63,7 @@ final class SystemPages {
 		'ledegids'         => 'Ledegids',
 		'kompetisies'      => 'Kompetisies',
 		'mandjie'          => 'Mandjie',
+		'betaal'           => 'Betaal',
 	);
 
 	/**

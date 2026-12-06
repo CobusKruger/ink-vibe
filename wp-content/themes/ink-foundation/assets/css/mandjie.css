@@ -123,20 +123,6 @@
 	width: 100%;
 }
 
-.ink-betaal-metode {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--wp--preset--spacing--s-12);
-	padding: var(--wp--preset--spacing--s-12) var(--wp--preset--spacing--s-16);
-	border: 2px solid var(--wp--preset--color--primary);
-	border-radius: var(--wp--custom--radius--lg);
-}
-
-.ink-betaal-metode .ink-lid__duur-naam {
-	font-size: var(--wp--preset--font-size--md);
-}
-
 .ink-mandjie-held .ink-lidmaatskap-hero__inner > :not(h1) {
 	max-width: 48rem;
 }
