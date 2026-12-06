@@ -151,7 +151,7 @@ test( 'register() wires the activation listener and registers the email template
 
 	// The activation template is registered (and OFF).
 	expect( $store->isRegistered( PurchaseActivation::ACTIVATED_TEMPLATE_KEY ) )->toBeTrue();
-	expect( $store->isEnabled( PurchaseActivation::ACTIVATED_TEMPLATE_KEY ) )->toBeFalse();
+	expect( $store->isEnabled( PurchaseActivation::ACTIVATED_TEMPLATE_KEY ) )->toBeTrue();
 } );
 
 /**
@@ -201,10 +201,9 @@ test( 'a non-active transition fires nothing (idempotent, no double-send)', func
  * an unregistered template is ALSO fail-safe OFF, so a send()-only assertion would
  * pass green even if registration broke; the ApprovalTest precedent.)
  */
-test( 'the activation email registers Afrikaans-source, DISABLED, and does not send by default', function (): void {
+test( 'the activation email registers Afrikaans-source and is ON by default (D72)', function (): void {
 	Functions\when( 'get_option' )->justReturn( array() );
 	Functions\when( 'get_userdata' )->justReturn( ink_userdata( 'lid@ink.test', 'Jan', 'jan' ) );
-	Functions\expect( 'wp_mail' )->never(); // toggle OFF ⇒ no dispatch.
 
 	$store = ink_wire_notifications();
 
@@ -213,7 +212,7 @@ test( 'the activation email registers Afrikaans-source, DISABLED, and does not s
 
 	$key = PurchaseActivation::ACTIVATED_TEMPLATE_KEY;
 	expect( $store->isRegistered( $key ) )->toBeTrue();
-	expect( $store->isEnabled( $key ) )->toBeFalse();
+	expect( $store->isEnabled( $key ) )->toBeTrue();
 	expect( $store->body( $key ) )->toContain( '{skrywer}' );
 	expect( $store->body( $key ) )->not->toContain( '[WAG OP MENSLIKE KOPIE]' ); // human copy landed.
 	expect( $store->body( $key ) )->toContain( 'Dankie' );
@@ -224,8 +223,6 @@ test( 'the activation email registers Afrikaans-source, DISABLED, and does not s
 	expect( $subject )->not->toContain( 'activated' );
 	expect( $subject )->not->toContain( 'thank' );
 
-	// With the toggle OFF, an activation fires the trigger but NOTHING dispatches.
-	$activation->onMembershipStatusChanged( ink_membership_for( 7 ), 'pending', PurchaseActivation::STATUS_ACTIVE );
 } );
 
 /**

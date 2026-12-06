@@ -203,8 +203,8 @@ test( 'the warning templates register Afrikaans-source, with the authored body (
 
 	foreach ( array( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY ) as $key ) {
 		expect( $store->isRegistered( $key ) )->toBeTrue();
-		// Base toggle: the 7-day letter stays OFF; letter 4 (14 days, automatic renewal off) is ON by default (D70).
-		expect( $store->isEnabled( $key ) )->toBe( LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY === $key );
+		// Base toggle: both warning letters are ON by default (D72); letter 4 (14 days, automatic renewal off) is ON by default (D70).
+		expect( $store->isEnabled( $key ) )->toBeTrue();
 		expect( $store->body( $key ) )->toContain( '{skrywer}' );
 		expect( $store->body( $key ) )->not->toContain( '[WAG OP MENSLIKE KOPIE]' );
 
@@ -712,9 +712,9 @@ test( 'letter 4 is on for its terms by default and a saved per-term toggle wins;
 	$long = LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY;
 
 	expect( $mail->on( $long, LidmaatskapTerm::SixMonths ) )->toBeTrue()
-		->and( $mail->on( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, LidmaatskapTerm::SixMonths ) )->toBeFalse()
+		->and( $mail->on( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, LidmaatskapTerm::SixMonths ) )->toBeTrue()
 		->and( $store->isTermEnabled( $long, 12 ) )->toBeTrue()
-		->and( $store->isTermEnabled( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, 12 ) )->toBeFalse();
+		->and( $store->isTermEnabled( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, 12 ) )->toBeTrue();
 
 	ink_le_get_option( array( LifecycleEmails::toggleKeyFor( $long, LidmaatskapTerm::SixMonths ) => array( 'enabled' => false ) ) );
 

@@ -485,7 +485,7 @@ final class Approval {
 				self::APPROVED_TEMPLATE_KEY,
 				__( 'Jou INK-profiel is goedgekeur', 'ink-core' ),
 				__( 'Hallo {skrywer}. Jou profiel is goedgekeur. Jy kan nou inteken en begin skryf.', 'ink-core' ),
-				false,
+				true,
 				group: __( 'Rekeninge', 'ink-core' ),
 				label: __( 'Rekening goedgekeur', 'ink-core' )
 			)
@@ -496,7 +496,7 @@ final class Approval {
 				self::REJECTED_TEMPLATE_KEY,
 				__( 'Aangaande jou INK-profielaansoek', 'ink-core' ),
 				__( 'Hallo {skrywer}. Jou profielaansoek is ongelukkig afgekeur.', 'ink-core' ),
-				false,
+				true,
 				group: __( 'Rekeninge', 'ink-core' ),
 				label: __( 'Rekening afgekeur', 'ink-core' )
 			)

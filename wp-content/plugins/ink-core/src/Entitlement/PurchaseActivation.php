@@ -249,7 +249,7 @@ class PurchaseActivation {
 				self::DEACTIVATED_TEMPLATE_KEY,
 				__( 'Jou lidmaatskap het verstryk', 'ink-core' ),
 				__( 'Hallo {skrywer}. Jou lidmaatskap is nie meer aktief nie. Jy kan enige tyd weer by ons aansluit op die My profiel-bladsy.', 'ink-core' ),
-				false,
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Lidmaatskap gedeaktiveer', 'ink-core' )
 			)
@@ -277,7 +277,7 @@ class PurchaseActivation {
 				// Body — human-authored Afrikaans; send toggle stays OFF until staff enable sending.
 				__( 'Hallo {skrywer}! Jou lidmaatskap is nou aktief. Dankie dat jy vir INK ondersteun.', 'ink-core' ),
 				// Send toggle OFF by default — copy is ready; enable deliberately to start sending.
-				false,
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Lidmaatskap geaktiveer', 'ink-core' ),
 				terms: array( 1, 6, 12 )

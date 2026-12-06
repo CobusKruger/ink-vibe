@@ -448,10 +448,9 @@ test( 'register() wires every backstop hook', function (): void {
  * registration state directly (an unregistered template is ALSO fail-safe OFF, so
  * a send()===false-only assertion would pass green even if registration broke).
  */
-test( 'the approval + rejection emails register Afrikaans, DISABLED, and never send', function (): void {
+test( 'the approval + rejection emails register Afrikaans and are ON by default (D72)', function (): void {
 	Functions\when( 'update_option' )->justReturn( true );
 	Functions\when( 'get_option' )->justReturn( array() );
-	Functions\expect( 'wp_mail' )->never(); // toggles OFF ⇒ no dispatch.
 
 	$store    = new \Ink\Notifications\TemplateStore();
 	$notifier = new \Ink\Notifications\Notifier( $store );
@@ -465,7 +464,7 @@ test( 'the approval + rejection emails register Afrikaans, DISABLED, and never s
 
 	foreach ( array( Approval::APPROVED_TEMPLATE_KEY, Approval::REJECTED_TEMPLATE_KEY ) as $key ) {
 		expect( $store->isRegistered( $key ) )->toBeTrue();
-		expect( $store->isEnabled( $key ) )->toBeFalse();
+		expect( $store->isEnabled( $key ) )->toBeTrue();
 		expect( $store->body( $key ) )->toContain( '{skrywer}' );
 	}
 
@@ -474,7 +473,4 @@ test( 'the approval + rejection emails register Afrikaans, DISABLED, and never s
 	expect( $approved_subject )->toContain( 'goedgekeur' );
 	expect( $approved_subject )->not->toContain( 'approved' );
 
-	// Send path gated OFF → false (and asserted: no wp_mail).
-	$sent = \Ink\Notifications\Api::send( Approval::APPROVED_TEMPLATE_KEY, 'lid@ink.test', array( 'skrywer' => 'Jan' ) );
-	expect( $sent )->toBeFalse();
 } );

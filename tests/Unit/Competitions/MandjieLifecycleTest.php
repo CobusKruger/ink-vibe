@@ -219,7 +219,7 @@ test( 'both reminder templates register with the send toggle off', function (): 
 		$seen[]   = $template;
 
 		expect( $template )->toBeInstanceOf( \Ink\Notifications\Template::class )
-			->and( $template->defaultEnabled )->toBeFalse()
+			->and( $template->defaultEnabled )->toBeTrue()
 			->and( $template->defaultBody )->toContain( '{skakel}' )->toContain( '{werke}' );
 	}
 

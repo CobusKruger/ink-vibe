@@ -691,7 +691,7 @@ class LifecycleEmails {
 				// Body — human-authored Afrikaans; send toggle stays OFF until staff enable sending.
 				__( 'Hallo {skrywer}. Jou lidmaatskap verval oor een week.', 'ink-core' ),
 				// Send toggle OFF by default — copy is ready; enable deliberately to start sending.
-				false,
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Lidmaatskap verval oor een week', 'ink-core' ),
 				terms: array( 1, 6, 12 )

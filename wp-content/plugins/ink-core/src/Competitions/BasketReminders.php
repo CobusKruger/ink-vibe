@@ -176,7 +176,7 @@ final class BasketReminders {
 				. '<p>' . __( 'Hulle sal eers oorweeg word nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
 				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
 				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
-				false,
+				true,
 				group: __( 'Kompetisies', 'ink-core' ),
 				label: __( 'Herinnering: Inskrywing wag nog in die mandjie', 'ink-core' ),
 				tokens: $tokens
@@ -194,7 +194,7 @@ final class BasketReminders {
 				. '<p>' . __( 'Hulle tel eers nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
 				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
 				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
-				false,
+				true,
 				group: __( 'Kompetisies', 'ink-core' ),
 				label: __( 'Herinnering: Inskrywings is nog nie betaal nie', 'ink-core' ),
 				tokens: $tokens
@@ -214,7 +214,7 @@ final class BasketReminders {
 				. '<p>' . __( 'Hulle sal eers oorweeg word nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
 				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
 				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
-				false,
+				true,
 				group: __( 'Kompetisies', 'ink-core' ),
 				label: $label,
 				tokens: $tokens
