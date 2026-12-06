@@ -10,7 +10,6 @@ Copy and files still needed (everything supplied so far is built and listed unde
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D68 | Afrikaans for the two new unpaid-entry reminder e-mails, "a week before" and "two weeks before" the competition closes (owner, 2026-12-06). Each needs a subject, a bold heading line and an admin name: `EPOS-MANDJIE-WEEK-ONDERWERP`, `-KOP`, `-ETIKET`; `EPOS-MANDJIE-TWEE-WEKE-ONDERWERP`, `-KOP`, `-ETIKET`. The rest of the body is the first reminder's. English: subject "Your entries are waiting for payment: the competition closes in a week" / "...in two weeks"; heading "The competition closes in a week" / "in two weeks"; admin name "Reminder: entries are still unpaid (a week before closing)" / "(two weeks before closing)". Like the other reminders, the send tick stays OFF until staff enable it. | wp-admin, e-mail |
 
 ## B. Choices (reply with the number, or "defaults")
 
@@ -61,4 +60,4 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 ## Closed (for reference)
 
-D1–D14, D16–D19, D21–D36, D67 (mandjie reminder admin names supplied), D37 (admin texts supplied; the two whole-rand admin notices and the product-price refusal were dropped, a competition fee with cents is rounded to the nearest rand), D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D43–D55 and D61–D65 stay open above.
+D1–D14, D16–D19, D21–D36, D67 (mandjie reminder admin names supplied), D68 (week and two-week reminder texts supplied), D37 (admin texts supplied; the two whole-rand admin notices and the product-price refusal were dropped, a competition fee with cents is rounded to the nearest rand), D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D43–D55 and D61–D65 stay open above.

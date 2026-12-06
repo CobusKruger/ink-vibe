@@ -201,7 +201,7 @@ final class BasketReminders {
 			)
 		);
 
-		// A week and two weeks before closing (owner, 2026-12-06). Subject, heading and admin name are copy debt;
+		// A week and two weeks before closing (owner, 2026-12-06). Subject, heading and admin name are the owner's (D68);
 		// the body is the first reminder's, which already says when the competition closes.
 		$earlier = static function ( string $key, string $subject, string $heading, string $label ) use ( $tokens ): Template {
 			return new Template(
@@ -224,18 +224,18 @@ final class BasketReminders {
 		Notifications::registerTemplate(
 			$earlier(
 				self::KEY_TWO_WEEKS,
-				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-TWEE-WEKE-ONDERWERP', 'ink-core' ),
-				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-TWEE-WEKE-KOP', 'ink-core' ),
-				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-TWEE-WEKE-ETIKET', 'ink-core' )
+				__( 'Jou inskrywings wag nog vir betaling', 'ink-core' ),
+				__( 'Die Ink-kompetisie sluit oor twee weke', 'ink-core' ),
+				__( 'Herinnering: onbetaalde inskrywings (twee weke voor sluiting)', 'ink-core' )
 			)
 		);
 
 		Notifications::registerTemplate(
 			$earlier(
 				self::KEY_WEEK,
-				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-WEEK-ONDERWERP', 'ink-core' ),
-				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-WEEK-KOP', 'ink-core' ),
-				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-WEEK-ETIKET', 'ink-core' )
+				__( 'Jou inskrywings wag nog vir betaling', 'ink-core' ),
+				__( 'Die Ink-kompetisie sluit oor ’n week', 'ink-core' ),
+				__( 'Herinnering: onbetaalde inskrywings (’n week voor sluiting)', 'ink-core' )
 			)
 		);
 	}
