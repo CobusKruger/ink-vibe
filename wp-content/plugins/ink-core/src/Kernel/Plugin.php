@@ -107,7 +107,7 @@ final class Plugin {
 		// the loaders above; must run on `init` (Block Bindings registration time).
 		add_action( 'init', \Ink\I18n\Bindings::register( ... ) );
 
-		// The Pages the theme's page templates need (skryf, ontdek, teken-in ...),
+		// The Pages the theme's page templates need (skryf, ontdek, meld-aan ...),
 		// created idempotently and protected from deletion. Cross-cutting: the
 		// theme links to these slugs, so they cannot belong to a feature module.
 		SystemPages::register();

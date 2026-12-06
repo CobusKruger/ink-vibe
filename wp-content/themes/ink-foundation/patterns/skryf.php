@@ -261,7 +261,7 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		<h2 class="ink-heading-h3"><?php echo esc_html__( 'Meld aan om te skryf', 'ink-foundation' ); ?></h2>
 		<p class="has-muted-text-color has-sm-font-size"><?php echo esc_html__( 'Het jy nog nie ’n profiel nie? Dit is gratis om een te skep.', 'ink-foundation' ); ?></p>
 		<div class="ink-skryf-uit-aksies">
-			<a class="ink-btn ink-btn--lg ink-btn--primary" href="<?php echo esc_url( add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/teken-in/' ) ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
+			<a class="ink-btn ink-btn--lg ink-btn--primary" href="<?php echo esc_url( add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/meld-aan/' ) ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 			<a class="ink-btn ink-btn--lg ink-btn--outline" href="<?php echo esc_url( home_url( '/registreer/' ) ); ?>"><?php echo esc_html__( 'Registreer gratis', 'ink-foundation' ); ?></a>
 		</div>
 	</div>

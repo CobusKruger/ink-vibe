@@ -497,7 +497,7 @@ if ( ! function_exists( 'ink_foundation_lid_state_body' ) ) {
 					. $p( __( 'Dit kos niks om aan te sluit. Jy kry:', 'ink-foundation' ) )
 					. ink_foundation_lid_voordele( 'gratis' )
 					. '<div class="ink-lid__aksies"><a class="ink-btn ink-btn--primary ink-btn--lg" href="' . esc_url( home_url( '/registreer' ) ) . '">' . esc_html__( 'Registreer gratis', 'ink-foundation' ) . '</a>'
-					. '<a class="ink-btn ink-btn--outline ink-btn--lg" href="' . esc_url( home_url( '/teken-in' ) ) . '">' . esc_html( function_exists( 'ink_foundation_term' ) ? ink_foundation_term( 'teken_in', 'Meld aan' ) : 'Meld aan' ) . '</a></div>'
+					. '<a class="ink-btn ink-btn--outline ink-btn--lg" href="' . esc_url( home_url( '/meld-aan' ) ) . '">' . esc_html( function_exists( 'ink_foundation_term' ) ? ink_foundation_term( 'teken_in', 'Meld aan' ) : 'Meld aan' ) . '</a></div>'
 				);
 				$b = $kaart(
 					$h3( __( 'Lidmaatskap', 'ink-foundation' ) )

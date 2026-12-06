@@ -21,7 +21,7 @@
 
 $ink_cta_write = function_exists( 'ink_foundation_is_member_logged_in' ) && ink_foundation_is_member_logged_in()
 	? home_url( '/skryf/' )
-	: add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/teken-in/' ) );
+	: add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/meld-aan/' ) );
 ?>
 <!-- Bottom padding is deliberately s-64, NOT the s-80 that mirrors the top: the theme footer contributes its own 80px margin-top on every page, so an s-80 bottom padding put 160px between the band and the footer against the 144px above it (64px of borg-strook bottom padding + this section's 80px top padding). The design has the identical 160px-below/144px-above asymmetry (measured live), but the product owner overrode it directly on 2026-09-05 ("huge spacing below … matches the design, but isn't right; it should match the spacing above"), so 64 + the footer's 80 = the 144px above. A deliberate, disclosed divergence from the reference. -->
 <!-- wp:html -->

@@ -78,10 +78,10 @@ final class Terms {
 			// it "should always be 'teken in'", so every one of those call sites was
 			// switched to read this key rather than its own bare literal (single-source,
 			// same fix shape as the "werke" -> "skrywes" correction earlier this pass).
-			// The route is /teken-in (renamed from /meld-aan in the first rehearsal
-			// fixes); this registry governs DISPLAY LABELS only (AC-4).
+			// The route is /meld-aan (it was /teken-in for a while, and /meld-aan before that;
+			// the old address redirects); this registry governs DISPLAY LABELS only (AC-4).
 			// 2026-12 (design worklist section 2): the DISPLAY label is now "Meld aan".
-			// The key keeps its name (call sites + route /teken-in unchanged).
+			// The key keeps its name (call sites + route /meld-aan unchanged).
 			'teken_in'                      => __( 'Meld aan', 'ink-core' ),
 			'sluit_aan'                     => __( 'Sluit aan', 'ink-core' ),
 

@@ -29,8 +29,8 @@
  * `ink_foundation_term()` rather than inlined, since the same label now also
  * appears in the header, auth-register.php, auth-forgot-password.php, skryf.php
  * and lidmaatskap-hernu.php — single-source, so it cannot drift apart again. The
- * login lives at `/teken-in`; the `meld_aan` notice query-arg ({@see
- * \Ink\Accounts\AuthRedirects}) keeps its name. The address stays `/teken-in`.
+ * login lives at `/meld-aan`; the `meld_aan` notice query-arg ({@see
+ * \Ink\Accounts\AuthRedirects}) keeps its name. The address stays `/meld-aan`.
  */
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"ink-auth","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-48","bottom":"var:preset|spacing|s-48","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained","contentSize":"448px"}} -->
@@ -106,7 +106,7 @@
 					<button data-audit-id="auth-resend" type="submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html__( 'Stuur nuwe skakel', 'ink-foundation' ); ?></button>
 				</p>
 			</form>
-			<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Reeds bevestig?', 'ink-foundation' ); ?> <a data-audit-id="auth-switch-link" href="<?php echo esc_url( home_url( '/teken-in/' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
+			<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Reeds bevestig?', 'ink-foundation' ); ?> <a data-audit-id="auth-switch-link" href="<?php echo esc_url( home_url( '/meld-aan/' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
 		<?php else : ?>
 		<form data-audit-id="auth-form" name="loginform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
 			<p data-audit-id="auth-email-field" class="ink-form-field">

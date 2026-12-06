@@ -72,7 +72,7 @@ if ( ! function_exists( 'ink_foundation_slegs_lede_html' ) ) {
 	 * @return string
 	 */
 	function ink_foundation_slegs_lede_html( bool $signed_in, string $return_to = '' ): string {
-		$login = home_url( '/teken-in/' );
+		$login = home_url( '/meld-aan/' );
 
 		if ( '' !== $return_to ) {
 			$login = add_query_arg( 'redirect_to', rawurlencode( $return_to ), $login );

@@ -58,10 +58,10 @@ function ink_auth_redirects_testable(): AuthRedirects {
 
 // --- loginFailed() ---
 
-test( 'loginFailed redirects to teken-in with the failed notice and preserves the username', function (): void {
+test( 'loginFailed redirects to meld-aan with the failed notice and preserves the username', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/teken-in/?meld_aan=fout&log=toets%40ink.test' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=fout&log=toets%40ink.test' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets@ink.test' );
@@ -75,7 +75,7 @@ test( 'loginFailed keeps the way back of a sign-in started from Betaal', functio
 
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/teken-in/?meld_aan=fout&log=toets&redirect_to=https%3A%2F%2Fink.test%2Fbetaal%2Forder-pay%2F12%2F%3Fkey%3Dwc_order_x' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=fout&log=toets&redirect_to=https%3A%2F%2Fink.test%2Fbetaal%2Forder-pay%2F12%2F%3Fkey%3Dwc_order_x' );
 
 	ink_auth_redirects_testable()->loginFailed( 'toets' );
 
@@ -85,7 +85,7 @@ test( 'loginFailed keeps the way back of a sign-in started from Betaal', functio
 test( 'loginFailed sends a pending-approval login to the wag notice', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/teken-in/?meld_aan=wag&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=wag&log=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\Approval::ERROR_CODE, 'x' ) );
@@ -94,7 +94,7 @@ test( 'loginFailed sends a pending-approval login to the wag notice', function (
 test( 'loginFailed sends a rejected login to the afgekeur notice', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/teken-in/?meld_aan=afgekeur&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=afgekeur&log=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\Approval::ERROR_CODE_REJECTED, 'x' ) );
@@ -103,7 +103,7 @@ test( 'loginFailed sends a rejected login to the afgekeur notice', function (): 
 test( 'loginFailed sends an unverified-e-mail login to the onbevestig notice', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/teken-in/?meld_aan=onbevestig&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=onbevestig&log=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\EmailVerification::ERROR_CODE, '' ) );
@@ -112,7 +112,7 @@ test( 'loginFailed sends an unverified-e-mail login to the onbevestig notice', f
 test( 'loginFailed keeps the generic notice for a wrong password', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/teken-in/?meld_aan=fout&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=fout&log=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( 'incorrect_password', 'x' ) );
@@ -165,11 +165,11 @@ test( 'lostPasswordFailed keeps the failed notice for an empty field', function 
 } );
 
 test( 'loginTarget maps each core wp-login.php screen to an INK page or state', function (): void {
-	expect( AuthRedirects::loginTarget( array() ) )->toBe( '/teken-in/' )
+	expect( AuthRedirects::loginTarget( array() ) )->toBe( '/meld-aan/' )
 		->and( AuthRedirects::loginTarget( array( 'checkemail' => 'confirm' ) ) )->toBe( '/herstel-wagwoord/?wagwoord=gestuur' )
 		->and( AuthRedirects::loginTarget( array( 'checkemail' => 'registered' ) ) )->toBe( '/registreer/?registreer=voltooi' )
-		->and( AuthRedirects::loginTarget( array( 'loggedout' => 'true' ) ) )->toBe( '/teken-in/?meld_aan=uit' )
-		->and( AuthRedirects::loginTarget( array( 'password' => 'changed' ) ) )->toBe( '/teken-in/?meld_aan=nuut' );
+		->and( AuthRedirects::loginTarget( array( 'loggedout' => 'true' ) ) )->toBe( '/meld-aan/?meld_aan=uit' )
+		->and( AuthRedirects::loginTarget( array( 'password' => 'changed' ) ) )->toBe( '/meld-aan/?meld_aan=nuut' );
 } );
 
 test( 'the lost-password address is /herstel-wagwoord/ and the old one is kept as the legacy path', function (): void {
@@ -210,7 +210,7 @@ test( 'forwardLogin sends a GET on wp-login.php to Meld aan, keeping redirect_to
 
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/teken-in/?redirect_to=' . rawurlencode( 'https://ink.test/my-profiel/' ) );
+		->with( 'https://ink.test/meld-aan/?redirect_to=' . rawurlencode( 'https://ink.test/my-profiel/' ) );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->forwardLogin();

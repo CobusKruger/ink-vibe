@@ -41,10 +41,11 @@ defined( 'ABSPATH' ) || exit;
  */
 class AuthRedirects {
 
-	public const LOGIN_URL_PATH    = '/teken-in/';
+	public const LOGIN_URL_PATH    = '/meld-aan/';
 	public const REGISTER_URL_PATH = '/registreer/';
 	public const LOST_URL_PATH     = '/herstel-wagwoord/';
 	public const LOST_LEGACY_PATH  = 'wagwoord-herstel';
+	public const LOGIN_LEGACY_PATH = 'teken-in';
 	public const PROFILE_SLUG      = 'my-profiel';
 
 	public const LOGIN_NOTICE_ARG    = 'meld_aan';
@@ -338,20 +339,25 @@ class AuthRedirects {
 	}
 
 	/**
-	 * `/wagwoord-herstel/` (the old address) redirects permanently to `/herstel-wagwoord/`.
+	 * The old addresses redirect permanently: `/wagwoord-herstel/` to `/herstel-wagwoord/`, `/teken-in/` to `/meld-aan/`.
 	 */
 	public function redirectLegacyLost(): void {
 		$path = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
 			? (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH )
 			: '';
 
-		if ( self::LOST_LEGACY_PATH !== trim( $path, '/' ) ) {
+		$target = array(
+			self::LOST_LEGACY_PATH  => self::LOST_URL_PATH,
+			self::LOGIN_LEGACY_PATH => self::LOGIN_URL_PATH,
+		)[ trim( $path, '/' ) ] ?? '';
+
+		if ( '' === $target ) {
 			return;
 		}
 
 		$query = isset( $_SERVER['QUERY_STRING'] ) && is_string( $_SERVER['QUERY_STRING'] ) ? (string) $_SERVER['QUERY_STRING'] : '';
 
-		wp_safe_redirect( home_url( self::LOST_URL_PATH ) . ( '' !== $query ? '?' . $query : '' ), 301 );
+		wp_safe_redirect( home_url( $target ) . ( '' !== $query ? '?' . $query : '' ), 301 );
 		$this->halt();
 	}
 
@@ -423,7 +429,7 @@ class AuthRedirects {
 
 	/**
 	 * A failed login attempt (`wp_login_failed`) — redirect back to
-	 * `/teken-in/` with a notice, preserving the attempted username so the
+	 * `/meld-aan/` with a notice, preserving the attempted username so the
 	 * visitor does not have to retype it (WordPress core's own raw screen does
 	 * the same).
 	 *

@@ -394,7 +394,7 @@ test( 'the basket page lists entries, a remove form per entry, the total and the
 } );
 
 test( 'the mandjie states: signed out, entry removed (green, titled) and payment failed (red)', function (): void {
-	$out = Basket::signedOutHtml( '/teken-in/', 'INK Dig- en Skryfkompetisie 2027', '/registreer/' );
+	$out = Basket::signedOutHtml( '/meld-aan/', 'INK Dig- en Skryfkompetisie 2027', '/registreer/' );
 
 	expect( $out )->toContain( 'Meld aan om jou mandjie te sien' )
 		->and( $out )->toContain( 'Jou inskrywings word aan jou profiel gekoppel. Meld aan om te sien wat vir betaling wag.' )

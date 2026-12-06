@@ -49,7 +49,7 @@ final class SystemPages {
 	 * @var array<string, string>
 	 */
 	public const PAGES = array(
-		'teken-in'         => 'Meld aan',
+		'meld-aan'         => 'Meld aan',
 		'herstel-wagwoord' => 'Herstel wagwoord',
 		'staak-kennisgewings' => 'Staak kennisgewings',
 		'privaatheid-bevestig' => 'Versoek bevestig',
@@ -77,6 +77,7 @@ final class SystemPages {
 	 */
 	public const RENAMED = array(
 		'wagwoord-herstel' => 'herstel-wagwoord',
+		'teken-in'         => 'meld-aan',
 	);
 
 	/**

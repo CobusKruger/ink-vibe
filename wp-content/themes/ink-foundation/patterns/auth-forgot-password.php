@@ -68,7 +68,7 @@
 		if ( 'gestuur' === $ink_wagwoord_status ) :
 			?>
 			<p data-audit-id="auth-notice" class="ink-notice ink-notice--ok" role="status"><?php echo esc_html__( 'As daar ’n profiel met daardie besonderhede bestaan, is ’n herstelskakel op pad per e-pos.', 'ink-foundation' ); ?></p>
-			<a data-audit-id="auth-secondary-btn" class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/teken-in' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
+			<a data-audit-id="auth-secondary-btn" class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/meld-aan' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 		<?php elseif ( 'nuut' === $ink_wagwoord_stap ) : ?>
 			<form data-audit-id="auth-form" name="resetpassform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php?action=resetpass', 'login_post' ) ); ?>" method="post" novalidate="novalidate">
 				<p data-audit-id="auth-email-field" class="ink-form-field">
@@ -107,7 +107,7 @@
 					<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html__( 'Herstel wagwoord', 'ink-foundation' ); ?></button>
 				</p>
 			</form>
-			<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Onthou jy jou wagwoord? <a data-audit-id="auth-switch-link" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
+			<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Onthou jy jou wagwoord? <a data-audit-id="auth-switch-link" href="/meld-aan"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
 		<?php endif; ?>
 		<!-- /wp:html -->
 	</div>

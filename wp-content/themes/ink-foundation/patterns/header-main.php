@@ -16,7 +16,7 @@
  * product-owner finding): every visitor used to see "Begin skryf" regardless of
  * auth state — the design shows "Start Writing" only when `user` is
  * set, and "Sign in" (ghost) + "Join Inkwell" (primary) otherwise. Logged-out now
- * renders `is-style-ink-ghost` "Teken in" (linking to `/teken-in`) + `is-style-ink-primary` "Sluit
+ * renders `is-style-ink-ghost` "Teken in" (linking to `/meld-aan`) + `is-style-ink-primary` "Sluit
  * aan" (`/registreer`); logged-in keeps "Begin skryf" exactly as before. Both new
  * labels are sourced from the {@see \Ink\I18n\Terms} registry via
  * `ink_foundation_term()` (`teken_in`/`sluit_aan`) — single-source, since "Teken
@@ -121,7 +121,7 @@ $ink_header_mandjie = $ink_header_logged_in ? max( 0, (int) apply_filters( 'ink_
 <?php else : ?>
 		<!-- wp:html -->
 		<div data-audit-id="header-actions" class="ink-header-actions">
-			<a data-audit-id="header-btn-signin" class="ink-btn ink-btn--sm ink-btn--ghost" href="/teken-in"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
+			<a data-audit-id="header-btn-signin" class="ink-btn ink-btn--sm ink-btn--ghost" href="/meld-aan"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 			<a data-audit-id="header-btn-join" class="ink-btn ink-btn--sm ink-btn--primary" href="/registreer"><?php echo esc_html( ink_foundation_term( 'sluit_aan', 'Sluit aan' ) ); ?></a>
 		</div>
 		<!-- /wp:html -->
@@ -138,7 +138,7 @@ $ink_header_mandjie = $ink_header_logged_in ? max( 0, (int) apply_filters( 'ink_
 	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes each value.
 	echo $ink_header_logged_in
 		? ink_foundation_header_mobile_menu( true, __( 'Teken uit', 'ink-foundation' ), wp_logout_url( home_url( '/' ) ), __( 'Begin skryf', 'ink-foundation' ), '/skryf', $ink_header_mandjie )
-		: ink_foundation_header_mobile_menu( false, ink_foundation_term( 'teken_in', 'Meld aan' ), '/teken-in', ink_foundation_term( 'sluit_aan', 'Sluit aan' ), '/registreer' );
+		: ink_foundation_header_mobile_menu( false, ink_foundation_term( 'teken_in', 'Meld aan' ), '/meld-aan', ink_foundation_term( 'sluit_aan', 'Sluit aan' ), '/registreer' );
 	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	?>
 	<!-- /wp:html -->

@@ -527,7 +527,7 @@ final class SkrywersTab {
 
 		if ( empty( $card['logged_in'] ) ) {
 			$volg = '<a class="ink-ontdek-skrywers__volg ink-btn ink-btn--sm ink-btn--block ink-btn--primary"' . $aid( 'writers-card-btn' )
-				. ' href="' . esc_url( home_url( '/teken-in/' ) ) . '">' . esc_html( Terms::label( 'volg' ) ) . '</a>';
+				. ' href="' . esc_url( home_url( '/meld-aan/' ) ) . '">' . esc_html( Terms::label( 'volg' ) ) . '</a>';
 		} else {
 			$volg = '<div class="ink-ontdek-skrywers__volg">'
 				. FollowToggle::toHtml( (int) $card['id'], (bool) $card['following'], 'sm', $audit ? 'writers-card-btn' : '' )

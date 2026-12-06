@@ -22,7 +22,7 @@
 
 $ink_hero_share = function_exists( 'ink_foundation_is_member_logged_in' ) && ink_foundation_is_member_logged_in()
 	? home_url( '/skryf/' )
-	: add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/teken-in/' ) );
+	: add_query_arg( 'redirect_to', rawurlencode( home_url( '/skryf/' ) ), home_url( '/meld-aan/' ) );
 ?>
 <!-- wp:html -->
 <section data-audit-id="hero" class="alignfull ink-hero ink-hero-texture ink-band ink-band--hero">

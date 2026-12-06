@@ -17,7 +17,7 @@
 		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block"><?php echo esc_html__( 'Skakel het verval', 'ink-foundation' ); ?></h1>
 		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Hierdie skakel kan nie meer gebruik word nie.', 'ink-foundation' ); ?></p>
 		<p class="ink-notice ink-notice--fout" role="alert"><?php echo esc_html__( 'Die skakel is ongeldig, reeds gebruik, of het verval. Vra asseblief ’n nuwe een.', 'ink-foundation' ); ?></p>
-		<a class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/teken-in/' ) ); ?>"><?php echo esc_html__( 'Meld aan', 'ink-foundation' ); ?></a>
+		<a class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/meld-aan/' ) ); ?>"><?php echo esc_html__( 'Meld aan', 'ink-foundation' ); ?></a>
 	</div>
 	<!-- /wp:html -->
 </section>

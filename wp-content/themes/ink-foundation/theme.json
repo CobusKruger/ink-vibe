@@ -245,7 +245,7 @@
   },
   "customTemplates": [
     {
-      "name": "page-teken-in",
+      "name": "page-meld-aan",
       "title": "Meld aan",
       "postTypes": [ "page" ]
     },

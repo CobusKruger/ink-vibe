@@ -109,7 +109,7 @@ test( 'a key matches its own record until it expires', function (): void {
 } );
 
 test( 'the link lands on Meld aan with the key and account', function (): void {
-	expect( EmailVerification::linkUrl( 7, 'abc' ) )->toBe( 'https://ink.test/teken-in/?bevestig=abc&lid=7' );
+	expect( EmailVerification::linkUrl( 7, 'abc' ) )->toBe( 'https://ink.test/meld-aan/?bevestig=abc&lid=7' );
 } );
 
 // --- state ---
@@ -144,7 +144,7 @@ test( 'sendLink stores a hashed, expiring key and mails the link to the account'
 	);
 	Functions\expect( 'wp_mail' )
 		->once()
-		->with( 'lid@ink.test', \Mockery::type( 'string' ), \Mockery::on( static fn ( string $html ): bool => str_contains( $html, 'https://ink.test/teken-in/?bevestig=SLEUTEL&lid=9' ) ), \Mockery::type( 'array' ) )
+		->with( 'lid@ink.test', \Mockery::type( 'string' ), \Mockery::on( static fn ( string $html ): bool => str_contains( $html, 'https://ink.test/meld-aan/?bevestig=SLEUTEL&lid=9' ) ), \Mockery::type( 'array' ) )
 		->andReturn( true );
 
 	$sut = ink_ev_testable( true );
@@ -211,7 +211,7 @@ test( 'a good link verifies the account once and lands on the success notice', f
 	ink_ev_meta( array( 5 => EmailVerification::tokenRecord( 'SLEUTEL', INK_EV_NOW + 60 ) ) );
 	Functions\when( 'get_userdata' )->justReturn( new WP_User( 5 ) );
 	Functions\expect( 'delete_user_meta' )->twice();
-	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/teken-in/?meld_aan=bevestig' );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/meld-aan/?meld_aan=bevestig' );
 
 	$sut = ink_ev_testable();
 	$sut->handleLink();
@@ -226,7 +226,7 @@ test( 'a wrong or expired key lands on the dead-link notice and verifies nothing
 	ink_ev_meta( array( 5 => EmailVerification::tokenRecord( 'SLEUTEL', INK_EV_NOW - 1 ) ) );
 	Functions\when( 'get_userdata' )->justReturn( new WP_User( 5 ) );
 	Functions\expect( 'delete_user_meta' )->never();
-	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/teken-in/?meld_aan=bevestig-ongeldig' );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/meld-aan/?meld_aan=bevestig-ongeldig' );
 
 	ink_ev_testable()->handleLink();
 } );
@@ -260,7 +260,7 @@ test( 'resend mails a new link to an unverified account, throttled, and always l
 	Functions\when( 'get_user_by' )->justReturn( new WP_User( 5 ) );
 	Functions\expect( 'get_transient' )->once()->andReturn( false );
 	Functions\expect( 'set_transient' )->once();
-	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/teken-in/?meld_aan=herstuur' );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/meld-aan/?meld_aan=herstuur' );
 
 	$sut = ink_ev_testable();
 	$sut->resendViaPost();
@@ -287,7 +287,7 @@ test( 'resend for an unknown or verified account sends nothing but answers the s
 
 	ink_ev_meta( array() );
 	Functions\when( 'get_user_by' )->justReturn( false );
-	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/teken-in/?meld_aan=herstuur' );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/meld-aan/?meld_aan=herstuur' );
 
 	$sut = ink_ev_testable();
 	$sut->resendViaPost();
@@ -302,13 +302,13 @@ test( 'a completed password reset verifies the account', function (): void {
 } );
 
 test( 'the verification e-mail is the board letter: greeting, button and the 48-hour note', function (): void {
-	$body = EmailVerification::linkBody( 'Fidelity', 'https://ink.test/teken-in/?bevestig=abc&lid=7' );
+	$body = EmailVerification::linkBody( 'Fidelity', 'https://ink.test/meld-aan/?bevestig=abc&lid=7' );
 
 	expect( $body )->toContain( 'Welkom by INK, Fidelity' )
 		->and( $body )->toContain( 'Dankie dat jy ’n gratis INK-profiel geskep het.' )
 		->and( $body )->toContain( 'Klik op die knoppie om jou e-posadres te bevestig. Daarna kan jy aanmeld.' )
 		->and( $body )->toContain( 'Bevestig my e-posadres' )
-		->and( $body )->toContain( 'href="https://ink.test/teken-in/?bevestig=abc&lid=7"' )
+		->and( $body )->toContain( 'href="https://ink.test/meld-aan/?bevestig=abc&lid=7"' )
 		->and( $body )->toContain( 'Die skakel werk 48 uur lank en net een keer.' )
 		->and( $body )->not->toContain( 'NEEDS HUMAN' );
 } );

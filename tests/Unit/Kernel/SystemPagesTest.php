@@ -131,7 +131,7 @@ test( 'ensure empties a legacy UPME login shortcode and republishes a trashed Pa
 	Functions\when( 'get_page_by_path' )->alias(
 		function ( string $slug ) {
 			return match ( $slug ) {
-				'teken-in' => ink_test_page( 510, 'publish', '[upme_login]', $slug ),
+				'meld-aan' => ink_test_page( 510, 'publish', '[upme_login]', $slug ),
 				'skryf'    => ink_test_page( 11, 'trash', '', $slug ),
 				default    => ink_test_page( 7, 'publish', '', $slug ),
 			};
@@ -149,7 +149,7 @@ test( 'ensure empties a legacy UPME login shortcode and republishes a trashed Pa
 
 	$r = SystemPages::ensure();
 
-	expect( $r['repaired'] )->toBe( array( 'teken-in', 'skryf' ) )
+	expect( $r['repaired'] )->toBe( array( 'meld-aan', 'skryf' ) )
 		->and( $updates[510] )->toBe( array( 'ID' => 510, 'post_content' => '' ) )
 		->and( $updates[11] )->toBe( array( 'ID' => 11, 'post_status' => 'publish' ) );
 } );
@@ -263,5 +263,5 @@ test( 'Herstel wagwoord and Staak kennisgewings are system Pages, and the old lo
 	expect( SystemPages::PAGES )->toHaveKey( 'herstel-wagwoord' )
 		->and( SystemPages::PAGES )->toHaveKey( 'staak-kennisgewings' )
 		->and( SystemPages::PAGES )->not->toHaveKey( 'wagwoord-herstel' )
-		->and( SystemPages::RENAMED )->toBe( array( 'wagwoord-herstel' => 'herstel-wagwoord' ) );
+		->and( SystemPages::RENAMED )->toBe( array( 'wagwoord-herstel' => 'herstel-wagwoord', 'teken-in' => 'meld-aan' ) );
 } );
