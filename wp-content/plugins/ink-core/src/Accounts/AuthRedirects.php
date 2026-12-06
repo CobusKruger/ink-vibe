@@ -209,13 +209,34 @@ class AuthRedirects {
 		}
 	}
 
+	/** The page a privacy-request confirmation ends on (board "Privaatheidsversoek · bevestig"). */
+	public const PRIVACY_CONFIRMED_PATH = '/privaatheid-bevestig/';
+
 	/**
-	 * A privacy-request confirmation link without its request goes home; a real one is core's.
+	 * A privacy-request confirmation link (`wp-login.php?action=confirmaction`): core would confirm it and
+	 * print its own bare "User action confirmed." screen. The confirmation is done here, with core's own
+	 * key check and its own `user_request_action_confirmed` action (which notifies the site admin), and the
+	 * visitor lands on the INK page; a link that is dead lands on the same page's "ongeldig" state.
+	 * A link without its request goes home.
 	 */
 	public function forwardConfirmAction(): void {
-		if ( '' === $this->query( 'request_id' ) || '' === $this->query( 'confirm_key' ) ) {
+		$request_id = absint( $this->query( 'request_id' ) );
+		$key        = $this->query( 'confirm_key' );
+
+		if ( $request_id <= 0 || '' === $key ) {
 			$this->redirect( home_url( '/' ) );
+			return;
 		}
+
+		$page = home_url( self::PRIVACY_CONFIRMED_PATH );
+
+		if ( ! function_exists( 'wp_validate_user_request_key' ) || is_wp_error( wp_validate_user_request_key( $request_id, $key ) ) ) {
+			$this->redirect( add_query_arg( 'status', 'ongeldig', $page ) );
+			return;
+		}
+
+		do_action( 'user_request_action_confirmed', $request_id );
+		$this->redirect( $page );
 	}
 
 	/**
@@ -428,6 +449,14 @@ class AuthRedirects {
 
 		$url = add_query_arg( self::LOGIN_NOTICE_ARG, $notice, home_url( self::LOGIN_URL_PATH ) );
 		$url = add_query_arg( 'log', rawurlencode( $username ), $url );
+
+		// A sign-in started from Betaal or an order's pay page keeps its way back after a wrong password.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WordPress core's own login POST; the value is validated as a local URL.
+		$back = isset( $_POST['redirect_to'] ) && is_scalar( $_POST['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_POST['redirect_to'] ) ), '' ) : '';
+
+		if ( '' !== $back ) {
+			$url = add_query_arg( 'redirect_to', rawurlencode( $back ), $url );
+		}
 
 		$this->redirect( $url );
 	}

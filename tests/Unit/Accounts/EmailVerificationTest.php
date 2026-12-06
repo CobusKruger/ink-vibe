@@ -300,3 +300,15 @@ test( 'a completed password reset verifies the account', function (): void {
 
 	ink_ev_testable()->verifyOnReset( new WP_User( 5 ) );
 } );
+
+test( 'the verification e-mail is the board letter: greeting, button and the 48-hour note', function (): void {
+	$body = EmailVerification::linkBody( 'Fidelity', 'https://ink.test/teken-in/?bevestig=abc&lid=7' );
+
+	expect( $body )->toContain( 'Welkom by INK, Fidelity' )
+		->and( $body )->toContain( 'Dankie dat jy ’n gratis INK-profiel geskep het.' )
+		->and( $body )->toContain( 'Klik op die knoppie om jou e-posadres te bevestig. Daarna kan jy aanmeld.' )
+		->and( $body )->toContain( 'Bevestig my e-posadres' )
+		->and( $body )->toContain( 'href="https://ink.test/teken-in/?bevestig=abc&lid=7"' )
+		->and( $body )->toContain( 'Die skakel werk 48 uur lank en net een keer.' )
+		->and( $body )->not->toContain( 'NEEDS HUMAN' );
+} );

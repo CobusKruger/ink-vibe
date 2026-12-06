@@ -41,3 +41,8 @@ test( 'anything else is left alone', function (): void {
 	expect( ArchiveRedirects::target( 'uitdaging', '', false, '', false, 'uitdaging' ) )->toBeNull()
 		->and( ArchiveRedirects::target( '', '', false, '', true, 'iets-anders' ) )->toBeNull();
 } );
+
+test( 'an attachment page goes to the work it belongs to, else home', function (): void {
+	expect( ArchiveRedirects::attachmentTarget( 'https://ink.test/gedig/lente/', 'https://ink.test/' ) )->toBe( 'https://ink.test/gedig/lente/' )
+		->and( ArchiveRedirects::attachmentTarget( '', 'https://ink.test/' ) )->toBe( 'https://ink.test/' );
+} );

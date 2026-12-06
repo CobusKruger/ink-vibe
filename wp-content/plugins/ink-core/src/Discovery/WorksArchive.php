@@ -148,6 +148,20 @@ final class WorksArchive {
 	 */
 	public function register(): void {
 		self::registerBlock();
+		// A date archive (`/2026/11/`) lists the works of that month, so its main query must be about works too:
+		// with the default `post` type it would find nothing and 404.
+		add_action( 'pre_get_posts', array( self::class, 'dateArchiveTypes' ) );
+	}
+
+	/**
+	 * Let the main query of a date archive look at the readable work types.
+	 *
+	 * @param mixed $query The query.
+	 */
+	public static function dateArchiveTypes( $query ): void {
+		if ( $query instanceof \WP_Query && $query->is_main_query() && $query->is_date() && ! is_admin() ) {
+			$query->set( 'post_type', self::readableTypes() );
+		}
 	}
 
 	/**
@@ -300,6 +314,13 @@ final class WorksArchive {
 		$paged    = ArchiveRender::requestInt( self::PAGED_VAR, 1 );
 		$year     = ArchiveRender::requestInt( self::YEAR_VAR, 0 );
 		$month    = ArchiveRender::requestInt( self::MONTH_VAR, 0 );
+
+		// On a date archive (the Argief template) the URL says which month to list.
+		if ( $year <= 0 && function_exists( 'is_date' ) && is_date() ) {
+			$year  = (int) get_query_var( 'year' );
+			$month = (int) get_query_var( 'monthnum' );
+		}
+
 		$type_raw = ArchiveRender::requestKey( self::TYPE_VAR );
 		$sort_raw = ArchiveRender::requestKey( self::SORT_VAR );
 

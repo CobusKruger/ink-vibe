@@ -258,15 +258,31 @@ class EmailVerification {
 		update_user_meta( $user_id, self::META_TOKEN, self::tokenRecord( $key, $this->now() + self::TTL_SECONDS ) );
 
 		$url  = self::linkUrl( $user_id, $key );
-		$body = '<p>' . esc_html__( '[NEEDS HUMAN AFRIKAANS] BEVESTIG-EPOS-INHOUD', 'ink-core' ) . '</p>'
-			. '<p><a href="' . esc_url( $url ) . '">' . esc_html( $url ) . '</a></p>';
+		$name = '' !== (string) $user->display_name ? (string) $user->display_name : (string) $user->user_login;
 
 		return (bool) wp_mail(
 			(string) $user->user_email,
-			__( '[NEEDS HUMAN AFRIKAANS] BEVESTIG-EPOS-ONDERWERP', 'ink-core' ),
-			Mailer::wrap( $body ),
+			__( 'Bevestig jou e-posadres', 'ink-core' ),
+			Mailer::wrap( self::linkBody( $name, $url ) ),
 			Mailer::HEADERS
 		);
+	}
+
+	/**
+	 * The body of the verification e-mail (board "Registreer · bevestigingse-pos"). Pure.
+	 *
+	 * @param string $name The greeting name.
+	 * @param string $url  The confirmation link.
+	 */
+	public static function linkBody( string $name, string $url ): string {
+		/* translators: %s: the new member's name. */
+		$heading = sprintf( __( 'Welkom by INK, %s', 'ink-core' ), $name );
+
+		return '<h1 style="font-size:24px;line-height:32px;margin:0 0 16px">' . esc_html( $heading ) . '</h1>'
+			. '<p style="margin:0 0 16px">' . esc_html__( 'Dankie dat jy ’n gratis INK-profiel geskep het.', 'ink-core' ) . '</p>'
+			. '<p style="margin:0 0 16px">' . esc_html__( 'Klik op die knoppie om jou e-posadres te bevestig. Daarna kan jy aanmeld.', 'ink-core' ) . '</p>'
+			. '<p style="margin:8px 0 24px"><a href="' . esc_url( $url ) . '" style="display:inline-block;background:#1f3a5f;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:9999px">' . esc_html__( 'Bevestig my e-posadres', 'ink-core' ) . '</a></p>'
+			. '<p style="margin:0;font-size:13px;color:#666666">' . esc_html__( 'Die skakel werk 48 uur lank en net een keer. Het jy nie by INK geregistreer nie? Dan kan jy hierdie e-pos ignoreer.', 'ink-core' ) . '</p>';
 	}
 
 	/**

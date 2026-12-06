@@ -213,9 +213,14 @@ test( 'the warning templates register Afrikaans-source, DISABLED, with the autho
 		}
 	}
 
-	// The 7-day letter keeps its human copy; the 14-day one (ruling D8) is copy-debt until a human writes it.
+	// The 7-day letter keeps its human copy; the 14-day one (ruling D8) is the board's letter 4 (automatic renewal off).
 	expect( $store->body( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY ) )->toContain( 'verval oor een week' );
-	expect( $store->body( LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY ) )->toContain( '[NEEDS HUMAN AFRIKAANS] EPOS-VERVAL-TWEE-WEKE' );
+	expect( $store->body( LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY ) )
+		->toContain( 'Jy het outomatiese hernuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke.' )
+		->toContain( '{datum}' )
+		->toContain( '{skakel}' )
+		->not->toContain( '[NEEDS HUMAN AFRIKAANS]' );
+	expect( $store->subject( LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY ) )->toBe( 'Jou lidmaatskap verval oor twee weke' );
 } );
 
 /**
@@ -404,6 +409,8 @@ test( 'sendWarning sends once when per-term + base toggles are ON and the live m
 	Functions\when( 'wc_memberships_get_user_membership' )->justReturn( $membership );
 
 	Functions\when( 'get_user_meta' )->justReturn( '' ); // No automatic-renewal record.
+	Functions\when( 'date_i18n' )->justReturn( '1 Desember 2026' );
+	Functions\when( 'home_url' )->alias( fn ( string $path = '' ): string => 'https://ink.test' . $path );
 	Functions\expect( 'wp_mail' )->once()->andReturn( true );
 
 	( new LifecycleEmails() )->sendWarning( 55, 7, $week_key );
@@ -431,6 +438,8 @@ test( 'sendWarning sends the renewal-upcoming letter, not the expiry warning, to
 	Functions\when( 'get_userdata' )->justReturn( ink_le_userdata( 'lid@ink.test' ) );
 	Functions\when( 'current_datetime' )->justReturn( new \DateTimeImmutable( '2026-11-25 12:00:00', new \DateTimeZone( 'UTC' ) ) );
 	Functions\when( 'date_i18n' )->justReturn( '1 Desember 2026' );
+	Functions\when( 'home_url' )->alias( fn ( string $path = '' ): string => 'https://ink.test' . $path );
+	Functions\when( '_n' )->alias( fn ( string $one, string $many, int $n ): string => 1 === $n ? $one : $many );
 
 	$end_ts = ( new \DateTimeImmutable( '2026-12-01 10:00:00', new \DateTimeZone( 'UTC' ) ) )->getTimestamp();
 	Functions\when( 'wc_memberships_get_user_membership' )->justReturn( ink_le_membership( 55, 7, 'active', $end_ts, array( 106 ) ) );

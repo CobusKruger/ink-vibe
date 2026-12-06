@@ -29,7 +29,7 @@ if ( ! function_exists( 'ink_foundation_membership_summary' ) ) {
 	 *
 	 * Degrades to `uit` (logged out) / `in` (logged in) when ink-core is inactive.
 	 *
-	 * @return array{state:string, months:int|null, start:string|null, end:string|null, lapsed_on:string|null, renewal:string, renewal_amount:string|null}
+	 * @return array{state:string, months:int|null, start:string|null, end:string|null, lapsed_on:string|null, renewal:string, renewal_amount:string|null, renewal_failed?:bool, renewal_off?:bool}
 	 */
 	function ink_foundation_membership_summary(): array {
 		$user_id = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
@@ -46,6 +46,8 @@ if ( ! function_exists( 'ink_foundation_membership_summary' ) ) {
 			'lapsed_on'      => null,
 			'renewal'        => 'handmatig',
 			'renewal_amount' => null,
+			'renewal_failed' => false,
+			'renewal_off'    => false,
 		);
 	}
 }
@@ -282,7 +284,7 @@ if ( ! function_exists( 'ink_foundation_lid_renewal_body' ) ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which board step to show; nothing changes on a GET.
 		$step     = 'profiel' === $where && isset( $_GET['ink-lid'] ) && is_scalar( $_GET['ink-lid'] ) ? sanitize_key( wp_unslash( (string) $_GET['ink-lid'] ) ) : '';
 		$step_url = static fn( string $value ): string => add_query_arg( 'ink-lid', $value, $profiel ) . '#lidmaatskap';
-		$notice   = ink_foundation_lid_renewal_notice();
+		$notice   = ''; // The renewal notices sit above the grid ({@see ink_foundation_lid_renewal_notice()}).
 
 		if ( 'gekanselleer' === $renewal ) {
 			$left  = ink_foundation_lid_status_kaart( $summary );
@@ -358,6 +360,14 @@ if ( ! function_exists( 'ink_foundation_lid_renewal_body' ) ) {
 			. $p( __( 'Jy kan enige tyd kanselleer. Jou lidmaatskap bly aktief tot die volgende hernuwingsdatum.', 'ink-foundation' ), 'ink-lid__hulp' )
 		) . $kaart( $h3( __( 'Jou voordele', 'ink-foundation' ) ) . ink_foundation_lid_voordele( 'lid' ) );
 
+		if ( ! empty( $summary['renewal_failed'] ) && function_exists( 'ink_foundation_renewal_plans' ) ) {
+			// The failed payment's "Betaal nou" lands here: the same renew picker the manual state shows.
+			$right .= '<div class="ink-card ink-lid__kaart" id="ink-hernieu-nou">'
+				. $h3( __( 'Hernieu lidmaatskap', 'ink-foundation' ) )
+				. ink_foundation_lid_kieser( ink_foundation_renewal_plans(), __( 'Hernieu nou', 'ink-foundation' ), true, '', 'ink-duur-' . $where . '-betaal' )
+				. '</div>';
+		}
+
 		return '<div class="ink-lid"><div class="ink-lid__kol">' . ink_foundation_lid_status_kaart( $summary, $step_url( 'kanselleer' ) ) . '</div><div class="ink-lid__kol">' . $right . '</div></div>';
 	}
 }
@@ -412,24 +422,51 @@ if ( ! function_exists( 'ink_foundation_lid_switch_card' ) ) {
 
 if ( ! function_exists( 'ink_foundation_lid_renewal_notice' ) ) {
 	/**
-	 * The notice after a renewal action that went wrong or switched term ('' otherwise; the
-	 * cancelled / revoked states speak for themselves). Copy-debt until human Afrikaans exists.
+	 * The notices above the Lidmaatskap state (boards ProfielLidmaatskapHernuwingMislukt, -Verskuif and
+	 * -Af; the board puts them above the grid, `margin-bottom: s-24`):
 	 *
-	 * @return string
+	 *  - the member's last automatic renewal payment failed (`renewal_failed`): red, with "Betaal nou"
+	 *    leading to the renew picker the failed state shows;
+	 *  - `?ink-lid-kennis=geskakel` after "Skakel oor": green, with the next renewal date;
+	 *  - `?ink-lid-kennis=fout` after a renewal action that did not go through at Payfast: red
+	 *    (no board wording yet: copy-debt LID-HERNUWING-FOUT);
+	 *  - automatic renewal is off while the membership is still active (`renewal_off`: Payfast ended the
+	 *    subscription): warning, with the date the membership ends.
+	 *
+	 * @param array<string, mixed> $summary From {@see ink_foundation_membership_summary()}.
+	 * @return string The markup ('' when there is nothing to say).
 	 */
-	function ink_foundation_lid_renewal_notice(): string {
+	function ink_foundation_lid_renewal_notice( array $summary = array() ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice key.
-		$key = isset( $_GET['ink-lid-kennis'] ) && is_scalar( $_GET['ink-lid-kennis'] ) ? sanitize_key( wp_unslash( (string) $_GET['ink-lid-kennis'] ) ) : '';
+		$key   = isset( $_GET['ink-lid-kennis'] ) && is_scalar( $_GET['ink-lid-kennis'] ) ? sanitize_key( wp_unslash( (string) $_GET['ink-lid-kennis'] ) ) : '';
+		$style = ' style="margin-bottom:var(--wp--preset--spacing--s-24)"';
+		$html  = '';
 
 		if ( 'fout' === $key ) {
-			return '<div class="ink-notice ink-notice--fout" role="alert">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] LID-HERNUWING-FOUT', 'ink-foundation' ) . '</div>';
+			$html .= '<div class="ink-notice ink-notice--fout" role="alert"' . $style . '>' . esc_html__( '[NEEDS HUMAN AFRIKAANS] LID-HERNUWING-FOUT', 'ink-foundation' ) . '</div>';
+		} elseif ( 'geskakel' === $key ) {
+			$next = (string) ( $summary['renewal_date'] ?? $summary['end'] ?? '' );
+			$text = __( 'Jou hernuwing is na jou nuwe termyn verskuif.', 'ink-foundation' );
+
+			if ( '' !== $next ) {
+				/* translators: %s: the date of the next renewal. */
+				$text .= ' ' . sprintf( __( 'Die volgende hernuwing is op %s.', 'ink-foundation' ), $next );
+			}
+
+			$html .= '<div class="ink-notice ink-notice--ok" role="status"' . $style . '>' . esc_html( $text ) . '</div>';
 		}
 
-		if ( 'geskakel' === $key ) {
-			return '<div class="ink-notice ink-notice--ok" role="status">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] LID-HERNUWING-GESKAKEL', 'ink-foundation' ) . '</div>';
+		if ( ! empty( $summary['renewal_failed'] ) ) {
+			$html .= '<div class="ink-notice ink-notice--fout" role="alert"' . $style . '>' . esc_html__( 'Die hernuwingsbetaling het nie deurgegaan nie.', 'ink-foundation' )
+				. ' <a href="#ink-hernieu-nou">' . esc_html__( 'Betaal nou', 'ink-foundation' ) . '</a> ' . esc_html__( 'om jou lidmaatskap aktief te hou.', 'ink-foundation' ) . '</div>';
+		} elseif ( ! empty( $summary['renewal_off'] ) && ! empty( $summary['end'] ) ) {
+			$html .= '<div class="ink-notice ink-notice--waarskuwing" role="status"' . $style . '>' . esc_html(
+				/* translators: %s: the date the membership ends. */
+				sprintf( __( 'Outomatiese hernuwing is afgeskakel. Jou lidmaatskap verval op %s.', 'ink-foundation' ), (string) $summary['end'] )
+			) . '</div>';
 		}
 
-		return '';
+		return $html;
 	}
 }
 
@@ -473,9 +510,12 @@ if ( ! function_exists( 'ink_foundation_lid_state_body' ) ) {
 
 			case 'aktief':
 			case 'binnekort':
+				// The notices above the grid (renewal payment failed / switched / automatic renewal off).
+				$top = ink_foundation_lid_renewal_notice( $summary );
+
 				// Automatic renewal (or cancelled out of it): the Aktief / cancel boards.
 				if ( 'handmatig' !== (string) ( $summary['renewal'] ?? 'handmatig' ) ) {
-					return ink_foundation_lid_renewal_body( $summary, $where );
+					return $top . ink_foundation_lid_renewal_body( $summary, $where );
 				}
 
 				$left  = ink_foundation_lid_status_kaart( $summary );
@@ -497,7 +537,7 @@ if ( ! function_exists( 'ink_foundation_lid_state_body' ) ) {
 					$right .= $kaart( $h3( __( 'Jou voordele', 'ink-foundation' ) ) . ink_foundation_lid_voordele( 'lid' ) );
 				}
 
-				return '<div class="ink-lid"><div class="ink-lid__kol">' . $left . '</div><div class="ink-lid__kol">' . $right . '</div></div>';
+				return $top . '<div class="ink-lid"><div class="ink-lid__kol">' . $left . '</div><div class="ink-lid__kol">' . $right . '</div></div>';
 
 			case 'verval':
 				$notice = '';

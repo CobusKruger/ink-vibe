@@ -315,12 +315,14 @@ final class Api {
 	 * `renewal_date` (formatted date of the next automatic charge; null unless
 	 * `outomaties`; Payfast's schedule, which runs ahead of the membership end when a
 	 * member switched to automatic renewal mid-term); `renewal_months` (the term the next
-	 * automatic charge buys, which a term switch can make differ from `months`).
+	 * automatic charge buys, which a term switch can make differ from `months`); `renewal_failed`
+	 * (the last automatic renewal payment failed); `renewal_off` (the membership is active but its
+	 * automatic renewal has ended, e.g. closed at Payfast).
 	 * Fail-safe: with WooCommerce Memberships absent a logged-in user is `in` and nothing
 	 * is fabricated.
 	 *
 	 * @param int|\WP_User|null $user The user id, WP_User, or null/logged-out.
-	 * @return array{state:string, months:int|null, start:string|null, end:string|null, lapsed_on:string|null, renewal:string, renewal_amount:string|null, renewal_date:string|null, renewal_months:int|null}
+	 * @return array{state:string, months:int|null, start:string|null, end:string|null, lapsed_on:string|null, renewal:string, renewal_amount:string|null, renewal_date:string|null, renewal_months:int|null, renewal_failed:bool, renewal_off:bool}
 	 */
 	public static function membershipSummary( int|\WP_User|null $user ): array {
 		$user_id = $user instanceof \WP_User ? (int) $user->ID : (int) $user;
@@ -337,6 +339,8 @@ final class Api {
 				'renewal_amount' => null,
 				'renewal_date'   => null,
 				'renewal_months' => null,
+				'renewal_failed' => false,
+				'renewal_off'    => false,
 			);
 		}
 
@@ -360,6 +364,8 @@ final class Api {
 			'renewal_amount' => self::RENEWAL_AUTO === $renewal && null !== $record ? PriceFormat::rand( (string) ( $record->amount / 100 ) ) : null,
 			'renewal_date'   => self::RENEWAL_AUTO === $renewal ? self::renewalDate( $record, $end ) : null,
 			'renewal_months' => self::RENEWAL_AUTO === $renewal && null !== $record ? $record->months : null,
+			'renewal_failed' => self::RENEWAL_AUTO === $renewal && null !== $record && $record->failedAt > 0,
+			'renewal_off'    => null !== $active && null !== $record && $record->isEnded(),
 		);
 	}
 

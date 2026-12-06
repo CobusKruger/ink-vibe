@@ -38,11 +38,18 @@
 	<!-- wp:group {"className":"ink-card ink-card--lg ink-auth-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained"}} -->
 	<div data-audit-id="auth-card" class="wp-block-group ink-card ink-card--lg ink-auth-card">
 		<!-- wp:heading {"level":1,"className":"ink-heading-h2-block"} -->
-		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></h1>
+		<?php
+		// Board MeldAanBevestigOngeldig: a dead confirmation link re-titles the card ("Skakel ongeldig") and
+		// shows the request-a-new-link form instead of the sign-in form.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice key.
+		$ink_meld_aan          = isset( $_GET['meld_aan'] ) && is_scalar( $_GET['meld_aan'] ) ? sanitize_key( wp_unslash( (string) $_GET['meld_aan'] ) ) : '';
+		$ink_meld_aan_ongeldig = 'bevestig-ongeldig' === $ink_meld_aan;
+		?>
+		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block"><?php echo $ink_meld_aan_ongeldig ? esc_html__( 'Skakel ongeldig', 'ink-foundation' ) : esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Meld aan by jou profiel met jou e-pos en wagwoord.', 'ink-foundation' ); ?></p>
+		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo $ink_meld_aan_ongeldig ? esc_html__( 'Ons kon nie jou e-posadres bevestig nie.', 'ink-foundation' ) : esc_html__( 'Meld aan by jou profiel met jou e-pos en wagwoord.', 'ink-foundation' ); ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:html -->
@@ -54,7 +61,6 @@
 		// core's raw, unbranded `wp-login.php` error screen.
 		$ink_meld_aan_gebruikersnaam = isset( $_GET['log'] ) && is_scalar( $_GET['log'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['log'] ) ) : '';
 		// `wag` / `afgekeur`: a login blocked by Ink\Accounts\Approval (manual approval on); same copy as Approval's WP_Error.
-		$ink_meld_aan = isset( $_GET['meld_aan'] ) && is_scalar( $_GET['meld_aan'] ) ? (string) $_GET['meld_aan'] : '';
 		$ink_meld_aan_boodskappe = array(
 			'fout'              => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
 			'wag'               => __( 'Jou profiel wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
@@ -63,34 +69,45 @@
 			'nuut'              => __( 'Jou wagwoord is verander. Meld nou aan.', 'ink-foundation' ),
 			// E-mail verification (owner ruling D1, 2026-12-05; Ink\Accounts\EmailVerification):
 			// the link worked / was dead, a correct login before verifying, and a resend.
-			'bevestig'          => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-BEVESTIG', 'ink-foundation' ),
-			'bevestig-ongeldig' => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-BEVESTIG-ONGELDIG', 'ink-foundation' ),
-			'onbevestig'        => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-ONBEVESTIG', 'ink-foundation' ),
-			'herstuur'          => __( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-HERSTUUR', 'ink-foundation' ),
+			'bevestig'          => __( 'Jou e-posadres is bevestig. Jy kan nou aanmeld.', 'ink-foundation' ),
+			'bevestig-ongeldig' => __( 'Hierdie skakel werk nie. Dit is ongeldig of het verval. Vra ’n nuwe een hieronder.', 'ink-foundation' ),
+			'onbevestig'        => __( 'Jy het nog nie jou e-posadres bevestig nie. Klik die skakel in die e-pos wat ons jou gestuur het.', 'ink-foundation' ),
+			'herstuur'          => __( 'Ons het ’n nuwe skakel gestuur. Dit is geldig vir 48 uur.', 'ink-foundation' ),
 		);
 		if ( isset( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ) ) :
-			$ink_meld_aan_ok = in_array( $ink_meld_aan, array( 'uit', 'nuut', 'bevestig', 'herstuur' ), true );
+			$ink_meld_aan_ok  = in_array( $ink_meld_aan, array( 'uit', 'nuut', 'bevestig', 'herstuur' ), true );
+			$ink_meld_aan_tag = $ink_meld_aan_ok ? 'ink-notice--ok' : ( 'onbevestig' === $ink_meld_aan ? 'ink-notice--waarskuwing' : 'ink-notice--fout' );
 			?>
-			<p data-audit-id="auth-notice" class="ink-notice <?php echo $ink_meld_aan_ok ? 'ink-notice--ok' : 'ink-notice--fout'; ?>" role="<?php echo $ink_meld_aan_ok ? 'status' : 'alert'; ?>"><?php echo esc_html( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ); ?></p>
-			<?php if ( in_array( $ink_meld_aan, array( 'onbevestig', 'bevestig-ongeldig' ), true ) ) : ?>
+			<p data-audit-id="auth-notice" class="ink-notice <?php echo esc_attr( $ink_meld_aan_tag ); ?>" role="<?php echo $ink_meld_aan_ok ? 'status' : 'alert'; ?>"><?php echo esc_html( $ink_meld_aan_boodskappe[ $ink_meld_aan ] ); ?></p>
+			<?php if ( 'onbevestig' === $ink_meld_aan ) : ?>
 				<?php
-				// Resend the verification link (POST). After a login attempt the username is known;
-				// after a dead link it is asked for.
+				// Board MeldAanOnbevestig: a correct login got us here, so the username is known; the outline
+				// "Stuur die e-pos weer" button sits above the form and posts the resend (admin-post.php).
 				?>
 				<form data-audit-id="auth-resend-form" class="ink-auth-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 					<input type="hidden" name="action" value="ink_herstuur_bevestiging" />
-					<?php if ( '' !== $ink_meld_aan_gebruikersnaam ) : ?>
-						<input type="hidden" name="log" value="<?php echo esc_attr( $ink_meld_aan_gebruikersnaam ); ?>" />
-					<?php else : ?>
-						<p class="ink-form-field">
-							<label class="ink-label" for="ink_herstuur_log"><?php echo esc_html__( 'Gebruikersnaam of e-posadres', 'ink-foundation' ); ?></label>
-							<input type="text" class="ink-field" name="log" id="ink_herstuur_log" autocapitalize="off" autocorrect="off" autocomplete="username" required="required" />
-						</p>
-					<?php endif; ?>
-					<button data-audit-id="auth-resend" type="submit" class="ink-btn ink-btn--outline ink-btn--block"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] MELD-AAN-HERSTUUR-KNOPPIE', 'ink-foundation' ); ?></button>
+					<input type="hidden" name="log" value="<?php echo esc_attr( $ink_meld_aan_gebruikersnaam ); ?>" />
+					<button data-audit-id="auth-resend" type="submit" class="ink-btn ink-btn--outline ink-btn--block"><?php echo esc_html__( 'Stuur die e-pos weer', 'ink-foundation' ); ?></button>
 				</form>
 			<?php endif; ?>
 		<?php endif; ?>
+		<?php if ( $ink_meld_aan_ongeldig ) : ?>
+			<?php
+			// The field is named `log`: the resend handler takes a username or an e-mail address there.
+			?>
+			<form data-audit-id="auth-resend-form" class="ink-auth-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+				<input type="hidden" name="action" value="ink_herstuur_bevestiging" />
+				<p class="ink-form-field">
+					<label class="ink-label" for="ink_herstuur_log"><?php echo esc_html__( 'E-posadres', 'ink-foundation' ); ?></label>
+					<input type="email" class="ink-field" name="log" id="ink_herstuur_log" aria-describedby="ink_herstuur_log-wenk" autocapitalize="off" autocorrect="off" autocomplete="email" required="required" />
+					<span class="ink-hint" id="ink_herstuur_log-wenk"><?php echo esc_html__( 'Gebruik die e-posadres waarmee jy geregistreer het.', 'ink-foundation' ); ?></span>
+				</p>
+				<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">
+					<button data-audit-id="auth-resend" type="submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html__( 'Stuur nuwe skakel', 'ink-foundation' ); ?></button>
+				</p>
+			</form>
+			<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size"><?php echo esc_html__( 'Reeds bevestig?', 'ink-foundation' ); ?> <a data-audit-id="auth-switch-link" href="<?php echo esc_url( home_url( '/teken-in/' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a></p>
+		<?php else : ?>
 		<form data-audit-id="auth-form" name="loginform" class="ink-auth-form" action="<?php echo esc_url( site_url( 'wp-login.php', 'login_post' ) ); ?>" method="post">
 			<p data-audit-id="auth-email-field" class="ink-form-field">
 				<label data-audit-id="auth-email-label" class="ink-label" for="user_login"><?php echo esc_html__( 'Gebruikersnaam of e-posadres', 'ink-foundation' ); ?></label>
@@ -114,8 +131,9 @@
 				<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></button>
 			</p>
 		</form>
+		<?php endif; ?>
 		<!-- /wp:html -->
-<?php if ( function_exists( 'ink_foundation_social_login_available' ) && ink_foundation_social_login_available() ) : ?>
+<?php if ( ! $ink_meld_aan_ongeldig && function_exists( 'ink_foundation_social_login_available' ) && ink_foundation_social_login_available() ) : ?>
 		<!-- wp:html -->
 		<div data-audit-id="auth-divider" class="ink-divider ink-divider--label"><span data-audit-id="auth-divider-text" class="ink-divider__label">
 			<?php
@@ -148,9 +166,11 @@
 		<!-- /wp:paragraph -->
 <?php endif; ?>
 
+<?php if ( ! $ink_meld_aan_ongeldig ) : ?>
 		<!-- wp:paragraph {"className":"ink-auth-switch","fontSize":"sm","textColor":"muted-text"} -->
 		<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">Nog nie &#8217;n profiel nie? <a data-audit-id="auth-switch-link" href="/registreer">Registreer</a></p>
 		<!-- /wp:paragraph -->
+<?php endif; ?>
 	</div>
 	<!-- /wp:group -->
 </section>

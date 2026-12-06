@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * - `/genre/` and a genre term          to `/ontdek/`
  * - `/uitdagingsrondte/` and a term     to Uitdagings (`/uitdaging/`)
  * - `/vaardigheid/` and a term          to Opleiding (`/opleiding/`)
+ * - an attachment page                  to the work the file belongs to, else home
  *
  * The decision is a pure static ({@see self::target()}); the `template_redirect` handler is a
  * thin shell. The bare taxonomy bases (`/genre/` ...) are not routes in WordPress, so they are
@@ -94,11 +95,30 @@ final class ArchiveRedirects {
 	}
 
 	/**
+	 * Where an attachment page goes (worklist section 8, attachment pages): the work the file belongs
+	 * to, or the home page when it belongs to nothing public. Pure.
+	 *
+	 * @param string $parent_url The parent's permalink ('' when it has none or is not public).
+	 * @param string $home_url   The home URL.
+	 */
+	public static function attachmentTarget( string $parent_url, string $home_url ): string {
+		return '' !== $parent_url ? $parent_url : $home_url;
+	}
+
+	/**
 	 * `template_redirect` shell: read the main query, redirect, end the request.
 	 */
 	public static function handle(): void {
 		if ( is_admin() || ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || is_feed() ) {
 			return;
+		}
+
+		if ( is_attachment() ) {
+			$parent = (int) wp_get_post_parent_id( (int) get_queried_object_id() );
+			$url    = $parent > 0 && function_exists( 'is_post_publicly_viewable' ) && is_post_publicly_viewable( $parent ) ? (string) get_permalink( $parent ) : '';
+
+			wp_safe_redirect( self::attachmentTarget( $url, home_url( '/' ) ), 301 );
+			exit;
 		}
 
 		$type = '';

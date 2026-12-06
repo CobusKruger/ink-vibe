@@ -825,7 +825,7 @@ test( 'the old-term membership waits for the charge after a switch (no gap)', fu
 	expect( $billing->filterExpire( true, ink_rb_membership( $end, 101 ) ) )->toBeFalse();
 } );
 
-test( 'the changed letter is registered with the owner subject, copy-debt body, and switched off', function (): void {
+test( 'the changed letter is registered with the owner subject, the board body, and switched off', function (): void {
 	$store = new \Ink\Notifications\TemplateStore();
 	\Ink\Notifications\Api::bootstrap( $store, new \Ink\Notifications\Notifier( $store ) );
 	Functions\when( 'get_option' )->justReturn( array() );
@@ -836,5 +836,35 @@ test( 'the changed letter is registered with the owner subject, copy-debt body, 
 		->and( $store->isRegistered( RenewalEmails::CHANGED_KEY ) )->toBeTrue()
 		->and( $store->isEnabled( RenewalEmails::CHANGED_KEY ) )->toBeFalse()
 		->and( $store->subject( RenewalEmails::CHANGED_KEY ) )->toBe( 'Jou lidmaatskap het verander' )
-		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->toContain( '[NEEDS HUMAN AFRIKAANS]' );
+		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->toContain( 'Jou lidmaatskap is verander na <strong>{duur}</strong>. Jou volgende hernuwing is op <strong>{datum}</strong>.' )
+		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->not->toContain( '[NEEDS HUMAN AFRIKAANS]' );
+} );
+
+test( 'the renewal letters carry the board copy (no copy-debt markers) and the tokens they use', function (): void {
+	// The notifications facade wires once per process (first wiring wins): start from a clean one.
+	foreach ( array( 'store', 'notifier' ) as $prop ) {
+		( new \ReflectionProperty( \Ink\Notifications\Api::class, $prop ) )->setValue( null, null );
+	}
+	$store = new \Ink\Notifications\TemplateStore();
+	\Ink\Notifications\Api::bootstrap( $store, new \Ink\Notifications\Notifier( $store ) );
+	Functions\when( 'get_option' )->justReturn( array() );
+	RenewalEmails::registerTemplates();
+
+	$keys = array( RenewalEmails::UPCOMING_KEY, RenewalEmails::RENEWED_KEY, RenewalEmails::CHANGED_KEY, RenewalEmails::FAILED_KEY );
+
+	foreach ( $keys as $key ) {
+		expect( $store->isEnabled( $key ) )->toBeFalse();
+		expect( $store->body( $key ) )->not->toContain( 'NEEDS HUMAN' );
+		expect( $store->subject( $key ) )->not->toContain( 'NEEDS HUMAN' );
+		expect( $store->body( $key ) )->toContain( 'Hallo {skrywer},' );
+		expect( $store->body( $key ) )->toContain( '<a href="{skakel}">' );
+		expect( $store->body( $key ) )->toContain( 'Jy kry hierdie e-pos omdat jy ’n INK-lid is.' );
+	}
+
+	expect( $store->subject( RenewalEmails::UPCOMING_KEY ) )->toBe( 'Jou lidmaatskap word binnekort hernieu' )
+		->and( $store->body( RenewalEmails::UPCOMING_KEY ) )->toContain( 'Jou lidmaatskap word oor {dae} dae hernieu' )
+		->and( $store->body( RenewalEmails::UPCOMING_KEY ) )->toContain( 'Jou {duur}-lidmaatskap word op <strong>{datum}</strong> outomaties hernieu vir <strong>{bedrag}</strong>. Jy hoef niks te doen nie.' )
+		->and( $store->subject( RenewalEmails::RENEWED_KEY ) )->toBe( 'Jou lidmaatskap is hernieu' )
+		->and( $store->subject( RenewalEmails::FAILED_KEY ) )->toBe( 'Ons kon nie jou lidmaatskap hernieu nie' )
+		->and( $store->body( RenewalEmails::FAILED_KEY ) )->toContain( 'Betaal nou' );
 } );

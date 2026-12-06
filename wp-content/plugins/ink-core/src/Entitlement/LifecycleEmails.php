@@ -523,10 +523,16 @@ class LifecycleEmails {
 		}
 
 		// (4) Dispatch on the BASE key — Notifications gates on the base (copy-ready) toggle.
+		$end_date = $this->endDate( $membership );
+
 		Notifications::send(
 			$base_key,
 			(string) $user->user_email,
-			array( 'skrywer' => $skrywer )
+			array(
+				'skrywer' => $skrywer,
+				'datum'   => $end_date instanceof \DateTimeImmutable ? date_i18n( (string) get_option( 'date_format' ), $end_date->getTimestamp() ) : '',
+				'skakel'  => RenewalEmails::membershipUrl(),
+			)
 		);
 
 		// (5) One schedule, two outputs: the in-app expiry kennisgewing (Story 9.9)
@@ -679,16 +685,24 @@ class LifecycleEmails {
 			)
 		);
 
+		// Ruling D8 moved this letter to 14 days before. Copy: board "Lidmaatskap · e-posse (hernuwing)", letter 4
+		// (automatic renewal off). It reaches every 6- and 12-month member without automatic renewal.
 		Notifications::registerTemplate(
 			new Template(
 				self::WARN_1MONTH_TEMPLATE_KEY,
-				__( 'Jou lidmaatskap verval binnekort', 'ink-core' ),
-				// Copy-debt (ruling D8 moved this letter to 14 days before; no human Afrikaans yet).
-				__( '[NEEDS HUMAN AFRIKAANS] EPOS-VERVAL-TWEE-WEKE ({skrywer})', 'ink-core' ),
+				__( 'Jou lidmaatskap verval oor twee weke', 'ink-core' ),
+				RenewalEmails::letterBody(
+					__( 'Jou lidmaatskap verval op {datum}', 'ink-core' ),
+					array(
+						__( 'Jy het outomatiese hernuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke. Hernieu om jou lidmaatskapvoordele te behou.', 'ink-core' ),
+					),
+					__( 'Hernieu my lidmaatskap', 'ink-core' )
+				),
 				false,
 				group: __( 'Lidmaatskap', 'ink-core' ),
-				label: __( '[NEEDS HUMAN AFRIKAANS] EPOS-VERVAL-TWEE-WEKE-ETIKET', 'ink-core' ),
-				terms: array( 6, 12 )
+				label: __( 'Twee weke voordat ’n lidmaatskap verval', 'ink-core' ),
+				terms: array( 6, 12 ),
+				tokens: array( 'skrywer', 'datum', 'skakel' )
 			)
 		);
 	}

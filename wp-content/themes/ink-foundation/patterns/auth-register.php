@@ -43,21 +43,24 @@
 	<div class="wp-block-group ink-reg">
 	<!-- wp:group {"className":"ink-card ink-card--lg ink-auth-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained"}} -->
 	<div data-audit-id="auth-card" class="wp-block-group ink-card ink-card--lg ink-auth-card">
+		<?php
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only status key.
+		$ink_registreer_status = isset( $_GET['registreer'] ) && is_scalar( $_GET['registreer'] ) ? sanitize_key( wp_unslash( (string) $_GET['registreer'] ) ) : '';
+		?>
 		<!-- wp:heading {"level":1,"className":"ink-heading-h2-block"} -->
-		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block">Skep jou profiel</h1>
+		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block"><?php echo 'voltooi' === $ink_registreer_status ? esc_html__( 'Kyk in jou e-pos', 'ink-foundation' ) : 'Skep jou profiel'; ?></h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size">Registreer om gratis te lees, te reageer en skrywers te volg.</p>
+		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo 'voltooi' === $ink_registreer_status ? esc_html__( 'Ons het ’n skakel gestuur na jou e-posadres.', 'ink-foundation' ) : 'Registreer om gratis te lees, te reageer en skrywers te volg.'; ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:html -->
 		<?php
-		$ink_registreer_status = isset( $_GET['registreer'] ) && is_scalar( $_GET['registreer'] ) ? sanitize_key( wp_unslash( (string) $_GET['registreer'] ) ) : '';
-
 		if ( 'voltooi' === $ink_registreer_status ) :
 			?>
-			<p data-audit-id="auth-notice" class="ink-notice ink-notice--ok" role="status"><?php echo esc_html__( 'Amper daar! Ons het ’n skakel na jou e-pos gestuur. Klik daarop om jou profiel te bevestig, dan kan jy aanmeld.', 'ink-foundation' ); ?></p>
+			<p data-audit-id="auth-notice" class="ink-notice ink-notice--ok" role="status"><?php echo esc_html__( 'Klik die skakel binne 48 uur om jou profiel te bevestig. Daarna kan jy aanmeld.', 'ink-foundation' ); ?></p>
+			<p data-audit-id="auth-hint" class="ink-hint" style="margin:0"><?php echo esc_html__( 'Nie ontvang nie? Kyk in jou gemorspos. Jy kan op die aanmeldbladsy ook ’n nuwe skakel vra.', 'ink-foundation' ); ?></p>
 			<a data-audit-id="auth-secondary-btn" class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/teken-in' ) ); ?>"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></a>
 		<?php else : ?>
 			<?php // Renders WordPress's OWN registration handler in-theme (Afrikaans, single-column) — auth is used, not rebuilt. ?>
@@ -78,7 +81,7 @@
 				'gebruiker-leeg'     => __( 'Spesifiseer asseblief ’n gebruikersnaam.', 'ink-foundation' ),
 				'epos-gebruik'       => __( 'Hierdie e-posadres is reeds in gebruik.', 'ink-foundation' ),
 				'epos-ongeldig'      => __( 'Die e-posadres is ongeldig.', 'ink-foundation' ),
-				'epos-leeg'          => __( '[NEEDS HUMAN AFRIKAANS] REG-EPOS-LEEG', 'ink-foundation' ),
+				'epos-leeg'          => __( 'Vul asseblief jou e-posadres in. Ons stuur ’n skakel daarheen om jou profiel te bevestig.', 'ink-foundation' ),
 				'wagwoord-swak'      => $ink_reg_pass_msgs['swak'],
 				'wagwoord-leeg'      => $ink_reg_pass_msgs['leeg'],
 			);

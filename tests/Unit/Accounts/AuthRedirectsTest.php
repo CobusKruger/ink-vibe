@@ -69,6 +69,19 @@ test( 'loginFailed redirects to teken-in with the failed notice and preserves th
 	expect( $sut->halted )->toBeTrue();
 } );
 
+test( 'loginFailed keeps the way back of a sign-in started from Betaal', function (): void {
+	Functions\when( 'wp_validate_redirect' )->returnArg( 1 );
+	$_POST['redirect_to'] = 'https://ink.test/betaal/order-pay/12/?key=wc_order_x';
+
+	Functions\expect( 'wp_safe_redirect' )
+		->once()
+		->with( 'https://ink.test/teken-in/?meld_aan=fout&log=toets&redirect_to=https%3A%2F%2Fink.test%2Fbetaal%2Forder-pay%2F12%2F%3Fkey%3Dwc_order_x' );
+
+	ink_auth_redirects_testable()->loginFailed( 'toets' );
+
+	unset( $_POST['redirect_to'] );
+} );
+
 test( 'loginFailed sends a pending-approval login to the wag notice', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
@@ -416,4 +429,41 @@ test( 'registrationFieldErrors puts the password codes after the username and e-
 	$empty = new WP_Error();
 	$empty->add( \Ink\Accounts\PasswordPolicy::ERROR_EMPTY, '' );
 	expect( AuthRedirects::registrationFieldErrors( $empty ) )->toBe( array( 'wagwoord-leeg' ) );
+} );
+
+test( 'a good privacy-request link is confirmed here and lands on the INK page', function (): void {
+	$_GET['request_id']  = '77';
+	$_GET['confirm_key'] = 'sleutel';
+	Functions\when( 'absint' )->alias( static fn ( $v ): int => abs( (int) $v ) );
+	Functions\when( 'wp_validate_user_request_key' )->justReturn( (object) array( 'ID' => 77 ) );
+	Functions\when( 'is_wp_error' )->justReturn( false );
+	Functions\expect( 'do_action' )->once()->with( 'user_request_action_confirmed', 77 );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/privaatheid-bevestig/' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->forwardConfirmAction();
+
+	expect( $sut->halted )->toBeTrue();
+	unset( $_GET['request_id'], $_GET['confirm_key'] );
+} );
+
+test( 'a dead privacy-request link lands on the ongeldig state and confirms nothing', function (): void {
+	$_GET['request_id']  = '77';
+	$_GET['confirm_key'] = 'sleutel';
+	Functions\when( 'absint' )->alias( static fn ( $v ): int => abs( (int) $v ) );
+	Functions\when( 'wp_validate_user_request_key' )->justReturn( new WP_Error( 'x' ) );
+	Functions\when( 'is_wp_error' )->justReturn( true );
+	Functions\expect( 'do_action' )->never();
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/privaatheid-bevestig/?status=ongeldig' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->forwardConfirmAction();
+	unset( $_GET['request_id'], $_GET['confirm_key'] );
+} );
+
+test( 'a privacy-request link without its request goes home', function (): void {
+	Functions\when( 'absint' )->alias( static fn ( $v ): int => abs( (int) $v ) );
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/' );
+
+	ink_auth_redirects_testable()->forwardConfirmAction();
 } );
