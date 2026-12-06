@@ -225,7 +225,7 @@ final class BasketReminders {
 			$earlier(
 				self::KEY_TWO_WEEKS,
 				__( 'Jou inskrywings wag nog vir betaling', 'ink-core' ),
-				__( 'Die Ink-kompetisie sluit oor twee weke', 'ink-core' ),
+				__( 'Die INK-kompetisie sluit oor twee weke', 'ink-core' ),
 				__( 'Herinnering: onbetaalde inskrywings (twee weke voor sluiting)', 'ink-core' )
 			)
 		);
@@ -234,7 +234,7 @@ final class BasketReminders {
 			$earlier(
 				self::KEY_WEEK,
 				__( 'Jou inskrywings wag nog vir betaling', 'ink-core' ),
-				__( 'Die Ink-kompetisie sluit oor ’n week', 'ink-core' ),
+				__( 'Die INK-kompetisie sluit oor ’n week', 'ink-core' ),
 				__( 'Herinnering: onbetaalde inskrywings (’n week voor sluiting)', 'ink-core' )
 			)
 		);
