@@ -70,7 +70,7 @@ All four recommendations approved: **build the response upvote**; **keep the "Se
 
 ## InkPols featured items (owner, 2026-11-03)
 
-The three featured items are no longer exactly one Gedig, one Storie and one Artikel: they are a variety of items from the magazine, called **glans-1, glans-2, glans-3**. Each takes `titel`, `skrywer` and a new free-text **`tipe`** that replaces the hardcoded Gedig/Storie/Artikel labels. Display order is glans-1, 2, 3. Still plain text, not linked; all nine fields required to publish. Supersedes the "Storie, Gedig, Artikel" order and the item rules in `inkpols.md`. (The owner typed "gland-3": read as glans-3.)
+The three featured items are no longer exactly one Gedig, one Storie and one Artikel: they are a variety of items from the magazine, called **glans-1, glans-2, glans-3**. Each takes `titel`, `skrywer` and a new free-text **`tipe`** that replaces the hardcoded Gedig/Storie/Artikel labels. Display order is glans-1, 2, 3. Still plain text, not linked; all nine fields required to publish. Supersedes the "Storie, Gedig, Artikel" order and the item rules in `04-inkpols.md`. (The owner typed "gland-3": read as glans-3.)
 
 ## Tuis (owner, 2026-11-06)
 

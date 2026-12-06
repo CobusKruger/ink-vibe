@@ -211,11 +211,11 @@ Note: subscription data does not need a separate import. WooCommerce Memberships
 
 **Volume:** low. One issue per month if published regularly; back catalogue is small enough to handle manually.
 
-**Current state (corrected 2026-10-29):** prod has no InkPols CPT. The `/inkpols/` index and the seven issues are root Pages holding a PDF block, with no structured metadata (`page-specs/inkpols.md` §1).
+**Current state (corrected 2026-10-29):** prod has no InkPols CPT. The `/inkpols/` index and the seven issues are root Pages holding a PDF block, with no structured metadata (`page-specs/04-inkpols.md` §1).
 
-**Target state:** the `inkpols_uitgawe` CPT: naam (the post title), titel, beskrywing, issue date, cover, PDF and three featured items (`inkpols.md` §2). There is no volume or issue number.
+**Target state:** the `inkpols_uitgawe` CPT: naam (the post title), titel, beskrywing, issue date, cover, PDF and three featured items (`04-inkpols.md` §2). There is no volume or issue number.
 
-**Approach:** scripted from `inkpols-uitgawes.csv` in the migration-data folder (`migration-data.md`) by `wp ink migrate-inkpols` (`inkpols.md` §3 "As built"), once, for the seven issues that exist before the cutover. The existing PDFs and covers stay in the media library and are linked by upload path; the old Pages 301 to the new issues (`/inkpols-2025-11/` and the six after it to `/inkpols/<naam-slug>/`) and are trashed, and the prod `/inkpols/` index Page is trashed because the CPT archive owns the URL. An issue whose required fields are all filled is **published**; one with a blank stays a draft and its old Page stays live. Today's CSV holds dummy `Toets…` values, so all seven publish with test text: replace it before launch. **After go-live an editor adds each issue in admin** (THE FIRST RULE); the migration is not run again.
+**Approach:** scripted from `inkpols-uitgawes.csv` in the migration-data folder (`migration-data.md`) by `wp ink migrate-inkpols` (`04-inkpols.md` §3 "As built"), once, for the seven issues that exist before the cutover. The existing PDFs and covers stay in the media library and are linked by upload path; the old Pages 301 to the new issues (`/inkpols-2025-11/` and the six after it to `/inkpols/<naam-slug>/`) and are trashed, and the prod `/inkpols/` index Page is trashed because the CPT archive owns the URL. An issue whose required fields are all filled is **published**; one with a blank stays a draft and its old Page stays live. Today's CSV holds dummy `Toets…` values, so all seven publish with test text: replace it before launch. **After go-live an editor adds each issue in admin** (THE FIRST RULE); the migration is not run again.
 
 **Manual vs scripted:** scripted from the CSV (above); nothing is typed on the dev site.
 

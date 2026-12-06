@@ -28,7 +28,7 @@
 
 1. `CLAUDE.md` in this repo and `../CLAUDE.md`: ground rules.
 2. `docs/page-specs/`: the page build specs (especially `03-tuis.md`).
-3. `docs/page-specs/inkpols.md`: for the InkPols section.
+3. `docs/page-specs/04-inkpols.md`: for the InkPols section.
 4. The `Main` board of the Claude Design canvas "INK Site Design": the design itself.
 
 **Handover docs have been wrong about the design, including this one.** Read the code and the rendered page before stating what either side does. If the owner's description disagrees with anything, the owner wins.
@@ -64,7 +64,7 @@
 3. **Afrikaans copy** in place of the design's English.
 4. **Real images only:** the design's placeholder magazine cover and `gala-*` photos don't ship.
 5. **Divergences already disclosed in code comments** (for example the CTA band's bottom padding).
-6. **InkPols** (`inkpols.md`): A4 covers instead of 3:4, no download buttons, naam instead of issue number and season.
+6. **InkPols** (`04-inkpols.md`): A4 covers instead of 3:4, no download buttons, naam instead of issue number and season.
 
 Anything else you think should differ goes to the owner first.
 
@@ -102,7 +102,7 @@ Scope (owner, 2026-11-01): **WP1 Uitslae (without the Gradering fix), WP2 readin
 1. **Write the build specs:** one per work package in `docs/page-specs/`: section spine, a data source per field, copy keys. **Give the owner all open design questions in one batch and wait for rulings before building.**
 2. **Build the results page (N1, D5):** `/uitdaging/<slug>/uitslae/`, a rewrite endpoint and `templates/single-uitdaging-uitslae.html`, per the canvas. The old winners post 301s to it. Includes the judges' letter and honourable mentions (D8). Citations show only if the author opted in (D6). Reuse `Placements`, `ModeratorFeedback`, `WinnersPost`, `ResultPostLinker`; read them first.
 3. **Build the homepage:** the section order in §4, new blocks `ink/uitslae-banier` and the InkPols section, four cards on real data, remove the old band. Pages are code: template + pattern + blocks, never `post_content`. Each new page stylesheet is layout only, with a load gate covering every consumer.
-4. **Build the rest:** InkPols archive and issue per `page-specs/inkpols.md` (N2, N3; the home section shares the current-issue renderer, so build these first), the reading-page aside (N7), Kompetisies (N4; rulings D2–D4), then the header and Biblioteek/Opleiding headings (E4, E6).
+4. **Build the rest:** InkPols archive and issue per `page-specs/04-inkpols.md` (N2, N3; the home section shares the current-issue renderer, so build these first), the reading-page aside (N7), Kompetisies (N4; rulings D2–D4), then the header and Biblioteek/Opleiding headings (E4, E6).
 5. **Accept** at 390, 768 and 1440: deploy, confirm with a cache-busted curl, and review against the canvas. Every difference is closed or recorded as an accepted divergence with a disclosure in code.
 6. **Prove it survives a refresh:** restore the prod snapshot, run `migrate-all`, curl every new URL, and repeat step 5 with the same result. A page that only works on hand-edited data is not done.
 

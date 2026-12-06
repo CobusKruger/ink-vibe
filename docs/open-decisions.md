@@ -9,16 +9,20 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 | # | What | Where it is used |
 |---|---|---|
+| D75 | Afrikaans for the Skryf competition hint when the open competitions have different fees (the code now prints a placeholder line "Elke inskrywing het sy eie fooi, hieronder." because no board draws this case). English: "Each entry has its own fee, shown below." | Skryf |
 | D15 | Payfast logo file. The owner will supply it later; the word "Payfast" stands in until then. | Mandjie and Betaal payment method |
 
 ## B. Choices (reply with the number, or "defaults")
 
 | # | Question | My default |
 |---|---|---|
+| D73 | When does the onboarding page (`/onboarding/`, board OnboardingIn) show? Nothing links to it today and no board or ruling says when. | Once, after a new member's first sign-in following e-mail verification, until they complete it (hook on the sign-in redirect, gated on the existing `ink_onboarding_complete` flag). |
+| D74 | The switch-term card: the board draws all three terms (including the member's current one) under the heading "Kies eerder ’n korter duur"; the code offers only shorter terms, matching its own heading. | Keep shorter-only (the board contradicts its own heading). |
 
 ## C. I will settle these myself (from the boards or data); I only come back if they conflict
 
-- D39 cover band height, D40 hero badges on `--tint-lg`, D44 user menu links, D45 "Begin skryf" header button style: read the boards and match them.
+- Done 2026-12-06: D44 user menu (board MenuGebruiker), the Gradering pill, the Biblioteek item page, the Tuis winner and In die kollig cards, the hero announced and partner states.
+- D39 cover band height, D40 hero badges on `--tint-lg`, D45 "Begin skryf" header button style: read the boards and match them.
 - D41 Gedigte podium 8 or 9: data check.
 - D42 `SectionHeader` adoption: adopt it where a board uses it.
 - **Still to build (mine, no decision needed):**

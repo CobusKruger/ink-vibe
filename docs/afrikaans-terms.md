@@ -147,7 +147,7 @@ Die reël is eenvoudig: **kies een term per konsep en hou by daardie term.**
 |---|---|---|---|
 | Die INK-tydskrif | **InkPols** | — | Die naam bly soos is — dit is 'n handelsmerk. |
 | 'n Spesifieke uitgawe | **uitgawe** | post_type: `inkpols_uitgawe` | Moenie "issue" gebruik nie. |
-| Die PDF van 'n uitgawe | **lees die uitgawe** | — | Knopieteks vir die PDF-skakel. Die ontwerp se aflaaiknoppies word nie gebou nie (`inkpols.md`). |
+| Die PDF van 'n uitgawe | **lees die uitgawe** | — | Knopieteks vir die PDF-skakel. Die ontwerp se aflaaiknoppies word nie gebou nie (`04-inkpols.md`). |
 | Die naam van 'n uitgawe (bv. "Julie/Augustus 2026") | **naam** | CSV-kolom `naam`; die plasing se titel | Vervang uitgawenommer en seisoen (D9): moenie "volume", "uitgawe nr." of "seisoen" gebruik nie. |
 | Die opskrif en beskrywing van 'n uitgawe | **titel**, **beskrywing** | `ink_inkpols_titel`, `ink_inkpols_teaser` | Verpligte velde om te publiseer. |
 | Alle uitgawes van 'n jaar wys | **Alles** (jaarfilter) | — | Reeds in kode (`Terms::label( 'alles' )`). |

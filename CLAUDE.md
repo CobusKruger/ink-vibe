@@ -22,7 +22,7 @@ Project instructions for Claude Code. These apply to all sessions in this repo.
 
 - Before stating what the design or the site does, read the code: the canvas boards for the design, this repo and the rendered page for the site.
 - Handover and planning docs are unverified leads, not facts. The owner's description outranks any inference.
-- **Tuis order** (owner, 2026-10-30; check against the canvas `Main` board): hero (intro left, active challenge right) → results banner → magazine (InkPols) → winner cards (five and a link tile) → featured writing (recent posts for now) → sponsors (hand-made Borge posts) → CTA → footer. Where the dev page differs, the dev page is wrong.
+- **Tuis order** (owner, 2026-10-30; check against the canvas `Main` board): hero (intro left, active challenge right) → notice banner (the results banner is on the challenge round page only) → magazine (InkPols) → winner cards (five and a link tile) → featured writing (recent posts for now) → sponsors (hand-made Borge posts) → CTA → footer. Where the dev page differs, the dev page is wrong.
 - The footer is known to be a mess and is deferred.
 
 ## Visual work
@@ -38,7 +38,7 @@ Project instructions for Claude Code. These apply to all sessions in this repo.
 ## Current work (Dec 2026)
 
 - **Worklist** (see Project): sections 1-10 are implemented on branch `worklist-2026-12` and deployed to nuwe-ink; section 11 (open decisions) is the owner's. Still open: `SectionHeader` adoption, hero badges on `--tint-lg`, and the Gedigte podium count (data).
-- Earlier page specs and owner rulings live in `docs/page-specs/` and `docs/rulings/` (written against the retired design; the canvas wins for visuals).
+- Page specs (current, rewritten from the canvas and the code, 2026-12-06: start at `docs/page-specs/README.md`) and owner rulings live in `docs/page-specs/` and `docs/rulings/`; the canvas still wins for visuals.
 - **Pages are code**, never `post_content`: template + pattern + blocks, registered via `SystemPages`, CPT or rewrite.
 - **Monthly rounds have no separate deadline:** a round runs from the first to the last day of its month (October: 1 to 31 October). Never treat this as missing data or ask for it. The month comes from the title; recent rounds all carry it. The post date verifies it: rounds are created in the first days of the month, normally the 1st, seldom after the 3rd, with a few outliers shortly before month-end. If there is no new challenge yet, the site keeps showing the last one.
 - **Post type follows the category map in `docs/migration-plan.md` §"Current state"** (`artikels`, `algemeengorrel`, `rubrieke`, `prosa`, `prosa-lede-bydraes` give `artikel`). Search the docs for a ruling before asking the owner.
