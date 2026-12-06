@@ -23,6 +23,19 @@
 	margin-bottom: var(--wp--preset--spacing--s-16);
 }
 
+/* Type badge and gradering pill side by side (board Gedig `ink-lees-merkies`: flex, gap 8, centred). */
+.ink-lees-intro > .ink-lees-merkies {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--wp--preset--spacing--s-8);
+	margin-bottom: var(--wp--preset--spacing--s-16);
+}
+
+.ink-lees-merkies > .ink-lees-tipe {
+	margin-bottom: 0;
+}
+
 .ink-lees-intro > h1 {
 	margin: 0 0 var(--wp--preset--spacing--s-16);
 }

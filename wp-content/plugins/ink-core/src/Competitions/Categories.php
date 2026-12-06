@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
+use Ink\Kernel\Sast;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -45,18 +47,24 @@ final class Categories {
 	 * @return string
 	 */
 	public static function render(): string {
-		return self::toHtml( Data::shown(), (string) home_url( '/skryf/' ) );
+		$editions = Data::editions();
+		$now      = Sast::now();
+		$shown    = Data::pickShown( $editions, $now );
+
+		return self::toHtml( $shown, (string) home_url( '/skryf/' ), Data::stateOf( $shown, $editions, $now ) );
 	}
 
 	/**
 	 * The categories, or '' when the edition has none. Pure.
 	 *
-	 * @param Edition $edition The edition to show: the current one, or the default announcement.
-	 * @param string  $enter   The Enter buttons' URL.
+	 * @param Edition           $edition The edition to show: the current one, or the default announcement.
+	 * @param string            $enter   The Enter buttons' URL.
+	 * @param EditionState|null $state The edition's state; null counts as open. An announced edition is not open yet, so no Enter buttons.
 	 * @return string
 	 */
-	public static function toHtml( Edition $edition, string $enter ): string {
+	public static function toHtml( Edition $edition, string $enter, ?EditionState $state = null ): string {
 		$cards = '';
+		$enter = EditionState::Announced === $state ? '' : $enter;
 
 		foreach ( $edition->categories() as $i => $category ) {
 			$cards .= self::card( $i, $category, $edition->acceptsEntries() ? $enter : '' );

@@ -856,6 +856,22 @@ a.ink-work-card__outeur:focus-visible {
 	color: var(--wp--preset--color--primary);
 }
 
+/* ink-datum-stapel (board Main, In die kollig): the author's name with the publishing date under
+   it. Column, line-height 1.25; the date is 12/16 regular muted. */
+.ink-datum-stapel {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.25;
+}
+
+.ink-datum-stapel > time {
+	color: var(--wp--preset--color--muted-text);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+}
+
 /* A row of the card's own actions (the writer's pin and edit buttons) under the footer. */
 .ink-work-card__aksies {
 	display: flex;
@@ -2815,6 +2831,14 @@ textarea.ink-field,
 	text-decoration: none;
 }
 
+/* Kennisgewings row: label left, unread chip (`.ink-pill--count`) right (board MenuGebruiker). */
+.ink-user-menu__item--teller {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
 .ink-user-menu__item:hover,
 .ink-user-menu__item:focus-visible {
 	background-color: var(--wp--preset--color--muted);
@@ -3937,7 +3961,10 @@ a.ink-link--ink:hover {
 
 /* silwer-caps (board KompetisieAankondigingNuut, hero facts): silver/15 pill, silver text, 6/16,
    14/20 600. The board names it caps but sets it in sentence case, as INK writes everywhere. */
-.ink-pill.ink-pill--caps-silwer {
+.ink-pill.ink-pill--caps-silwer,
+.ink-pill.ink-pill--caps-brons,
+.ink-pill.ink-pill--caps-goud {
+	--ink-caps: var(--wp--preset--color--silwer);
 	display: inline-flex;
 	align-items: center;
 	gap: var(--wp--preset--spacing--s-8);
@@ -3945,14 +3972,30 @@ a.ink-link--ink:hover {
 	margin: 0;
 	padding: var(--wp--preset--spacing--s-6) var(--wp--preset--spacing--s-16);
 	border: 0;
-	background-color: color-mix(in srgb, var(--wp--preset--color--silwer) 15%, transparent);
-	color: var(--wp--preset--color--silwer);
+	background-color: color-mix(in srgb, var(--ink-caps) 15%, transparent);
+	color: var(--ink-caps);
 	font-family: inherit;
 	font-size: var(--wp--preset--font-size--sm);
 	line-height: 1.25rem;
 	font-weight: 600;
 	text-transform: none;
 	letter-spacing: normal;
+}
+
+/* The gradering pill on a reading page (board Gedig, `gradering-pill`) is this pill in the work's
+   grade. The board shows only Silwer, so Brons and Goud follow it with the grade colours.
+   DIVERGENCE: their text uses the `-text` tokens, since the plain Brons/Goud tints fail contrast. */
+.ink-pill.ink-pill--caps-brons {
+	--ink-caps: var(--wp--preset--color--brons-text);
+}
+
+.ink-pill.ink-pill--caps-goud {
+	--ink-caps: var(--wp--preset--color--goud-text);
+}
+
+.ink-pill.ink-pill--gradering > svg {
+	width: 16px;
+	height: 16px;
 }
 
 /* header mandjie pill (board Mandjie): gold/24 over surface, goud text, 36px high, 14/600. Shown

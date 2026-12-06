@@ -148,7 +148,7 @@ final class Viewer {
 		}
 
 		// Real3D's subtree is plugin output, not measured (`04-inkpols` §6). DIVERGENCE (accepted,
-		// `inkpols.md` §2): the flipbook replaces the design's unconnected placeholder. The PDF link
+		// `04-inkpols.md` §2): the flipbook replaces the design's unconnected placeholder. The PDF link
 		// below is the plugin-off fallback (FR-57 a11y), a read link and not a download button.
 		$embed = $flipbook_available
 			? '<div class="ink-inkpols-leser" data-audit-id="magazine-issue-reader-embed">' . $shortcode_output . '</div>'

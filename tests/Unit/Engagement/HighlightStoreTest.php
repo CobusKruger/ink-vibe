@@ -41,3 +41,7 @@ test( 'only stories and articles carry text highlights; poems use line hearts', 
 		->and( HighlightController::isHighlightable( 'gedig' ) )->toBeFalse()
 		->and( HighlightController::isHighlightable( 'post' ) )->toBeFalse();
 } );
+
+test( 'a biblioteek item carries text highlights, as its board draws the Storie hint', function (): void {
+	expect( HighlightController::isHighlightable( 'biblioteek_item' ) )->toBeTrue();
+} );

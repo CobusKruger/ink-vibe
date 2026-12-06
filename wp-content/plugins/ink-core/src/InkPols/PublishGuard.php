@@ -1,6 +1,6 @@
 <?php
 /**
- * Publishing an issue on the site — WP4 (`04-inkpols` §4a, `inkpols.md` §2).
+ * Publishing an issue on the site — WP4 (`04-inkpols` §4a, `04-inkpols.md` §2).
  *
  * @package Ink\Core
  */

@@ -308,7 +308,7 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 					__( '’n Persoonlike leeslys', 'ink-foundation' ),
 					__( 'Inskrywing vir die INK-kompetisie, ook sonder lidmaatskap', 'ink-foundation' ),
 					__( 'Toegang tot al die skryfwerk, die biblioteek en die opleidingsmateriaal', 'ink-foundation' ),
-					__( 'Ondersteuning van Afrikaanse letterkunde', 'ink-foundation' ),
+					__( 'Ondersteun Afrikaanse letterkunde', 'ink-foundation' ),
 				) as $ink_item ) :
 					?>
 				<li><?php echo $ink_vink; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline SVG literal. ?><span><?php echo esc_html( $ink_item ); ?></span></li>
@@ -525,11 +525,30 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 				$ink_komp_pick = $ink_val_keuse; // What the member ticked before the refused save.
 			}
 			$ink_komp_trofee = '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.16 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>';
+			// The competition hint and the mandjie note follow the state (boards SkryfIn / SkryfAktief and the
+			// "kompetisie gekies" boards). Two hints print, one hidden; skryf-counter.js swaps them as a box
+			// is ticked. The fee is the real fee of the offered competitions; when they differ, no amount is
+			// promised (each card shows its own).
+			$ink_komp_chosen = ! empty( $ink_skryf_competitions ) && '' !== $ink_komp_pick;
+			$ink_komp_fooie  = array_values( array_unique( array_filter( array_map( static fn ( $c ) => is_array( $c ) ? (string) ( $c['fooi_teks'] ?? '' ) : '', $ink_skryf_competitions ) ) ) );
+			$ink_komp_fooi   = 1 === count( $ink_komp_fooie ) ? $ink_komp_fooie[0] : '';
 			if ( ! empty( $ink_skryf_competitions ) && ( ! $ink_skryf_editing || $ink_skryf_is_draft ) ) :
 				?>
 		<fieldset class="ink-card ink-card--panel-sm ink-skryf-bestemming" data-audit-id="skryf-kompetisie">
 			<legend class="ink-label"><?php echo ink_foundation_icon( $ink_komp_trofee ) . esc_html__( 'Wil jy vir die kompetisie inskryf? (opsioneel)', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__() (§0.9). ?></legend>
-			<p class="ink-hint"><?php echo esc_html__( 'Hierdie inskrywing gaan in jou mandjie. Jy kan nog inskrywings byvoeg voordat jy betaal.', 'ink-foundation' ); ?></p>
+				<?php
+				if ( '' !== $ink_komp_fooi ) {
+					/* translators: %s: the competition fee, e.g. R40. */
+					$ink_komp_hint_lid = sprintf( __( 'Elke inskrywing kos %s. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ), $ink_komp_fooi );
+					/* translators: %s: the competition fee, e.g. R40. */
+					$ink_komp_hint_vry = sprintf( __( 'Elke inskrywing kos %s. Jy hoef nie lid te wees nie. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ), $ink_komp_fooi );
+				} else {
+					$ink_komp_hint_lid = __( 'Elke inskrywing het sy eie fooi, hieronder. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ); // Copy debt: no board for competitions with different fees.
+					$ink_komp_hint_vry = __( 'Elke inskrywing het sy eie fooi, hieronder. Jy hoef nie lid te wees nie. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ); // Copy debt: no board for competitions with different fees.
+				}
+				?>
+			<p class="ink-hint" data-komp-hint="kies"<?php echo $ink_komp_chosen ? ' hidden' : ''; ?>><?php echo esc_html( $ink_skryf_beperk ? $ink_komp_hint_vry : $ink_komp_hint_lid ); ?></p>
+			<p class="ink-hint" data-komp-hint="gekies"<?php echo $ink_komp_chosen ? '' : ' hidden'; ?>><?php echo esc_html__( 'Hierdie inskrywing gaan in jou mandjie. Jy kan nog inskrywings byvoeg voordat jy betaal.', 'ink-foundation' ); ?></p>
 			<div class="ink-komp-opsies">
 				<?php
 				foreach ( $ink_skryf_competitions as $ink_komp ) :
@@ -619,11 +638,14 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 			}
 			?>
 
+			<?php if ( ! empty( $ink_skryf_competitions ) && ( ! $ink_skryf_editing || $ink_skryf_is_draft ) ) : // Boards SkryfInKompetisie / SkryfAktiefKompetisie: with a competition ticked, this note replaces the membership note. ?>
+		<p class="ink-notice ink-notice--waarskuwing" role="note" data-audit-id="skryf-mandjie-nota" data-komp-nota<?php echo $ink_komp_chosen ? '' : ' hidden'; ?>><?php echo esc_html( $ink_skryf_beperk ? __( 'Hierdie inskrywing gaan in jou mandjie en sal eers oorweeg word nadat jy vir jou mandjie betaal het. Jy hoef nie lid te wees om in die kompetisie in te skryf nie.', 'ink-foundation' ) : __( 'Hierdie inskrywing gaan in jou mandjie en sal eers oorweeg word nadat jy vir jou mandjie betaal het.', 'ink-foundation' ) ); ?></p>
+			<?php endif; ?>
 			<?php if ( $ink_skryf_editing && ! $ink_skryf_is_draft ) : // A published work or an entry in the basket needs no membership note. ?>
 		<?php elseif ( 'geen' === $ink_skryf_state ) : ?>
-		<p class="ink-notice ink-notice--waarskuwing ink-skryf-lidmaatskap-nota" role="note" data-audit-id="skryf-lidmaatskap-nota"><?php echo esc_html__( 'Jy kan jou werk nou al skryf en as konsep stoor. Om dit op INK te plaas of vir ’n uitdaging in te sluit, het jy ’n lidmaatskap nodig. Kompetisie-inskrywings is oop vir almal.', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/lidmaatskap/' ) ); ?>"><?php echo esc_html__( 'Sluit nou aan', 'ink-foundation' ); ?></a></p>
+		<p class="ink-notice ink-notice--waarskuwing ink-skryf-lidmaatskap-nota" role="note"<?php echo $ink_komp_chosen ? ' hidden' : ''; ?> data-audit-id="skryf-lidmaatskap-nota"><?php echo esc_html__( 'Jy kan jou werk nou al skryf en as konsep stoor. Om dit op INK te plaas of vir ’n uitdaging in te sluit, het jy ’n lidmaatskap nodig. Kompetisie-inskrywings is oop vir almal.', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/lidmaatskap/' ) ); ?>"><?php echo esc_html__( 'Sluit nou aan', 'ink-foundation' ); ?></a></p>
 		<?php elseif ( 'verval' === $ink_skryf_state ) : ?>
-		<p class="ink-notice ink-notice--waarskuwing ink-skryf-lidmaatskap-nota" role="note" data-audit-id="skryf-lidmaatskap-nota"><?php echo esc_html__( 'Jou lidmaatskap het verstryk. Jy kan jou werk as konsep stoor. Om dit op INK te plaas of vir ’n uitdaging in te sluit, moet jy eers', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/lidmaatskap/' ) ); ?>"><?php echo esc_html__( 'jou lidmaatskap hernieu', 'ink-foundation' ); ?></a>. <?php echo esc_html__( 'Kompetisie-inskrywings bly oop vir almal.', 'ink-foundation' ); ?></p>
+		<p class="ink-notice ink-notice--waarskuwing ink-skryf-lidmaatskap-nota" role="note"<?php echo $ink_komp_chosen ? ' hidden' : ''; ?> data-audit-id="skryf-lidmaatskap-nota"><?php echo esc_html__( 'Jou lidmaatskap het verstryk. Jy kan jou werk as konsep stoor. Om dit op INK te plaas of vir ’n uitdaging in te sluit, moet jy eers', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/lidmaatskap/' ) ); ?>"><?php echo esc_html__( 'jou lidmaatskap hernieu', 'ink-foundation' ); ?></a>. <?php echo esc_html__( 'Kompetisie-inskrywings bly oop vir almal.', 'ink-foundation' ); ?></p>
 		<?php endif; ?>
 
 			<?php

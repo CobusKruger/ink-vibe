@@ -21,8 +21,8 @@ if ( $ink_staak_klaar ) {
 	$ink_staak_kop  = __( 'Kennisgewings gestaak', 'ink-foundation' );
 	$ink_staak_teks = '' !== $ink_staak_label
 		/* translators: %s: notification category. */
-		? sprintf( __( 'Jy sal nie meer e-posse kry oor: %s nie. Jy kan dit enige tyd weer aanskakel op My profiel.', 'ink-foundation' ), $ink_staak_label )
-		: __( 'Jy sal nie meer hierdie e-posse kry nie. Jy kan dit enige tyd weer aanskakel op My profiel.', 'ink-foundation' );
+		? sprintf( __( 'Klaar. Jy sal nie meer e-posse kry oor: %s nie. Jy kan dit enige tyd weer aanskakel op My Profiel.', 'ink-foundation' ), $ink_staak_label )
+		: __( 'Klaar. Jy sal nie meer hierdie e-posse kry nie. Jy kan dit enige tyd weer aanskakel op My Profiel.', 'ink-foundation' );
 	$ink_staak_knoppie = __( 'Gaan na Tuis', 'ink-foundation' );
 	$ink_staak_href    = home_url( '/' );
 } else {

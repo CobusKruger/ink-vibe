@@ -383,7 +383,7 @@ class EntryLinking {
 	 * @param list<Edition>      $editions Every published edition.
 	 * @param mixed              $choice   The posted choice.
 	 * @param \DateTimeImmutable $now      Now, in the site's timezone.
-	 * @return array{rede:string, kompetisie:int} `gesluit` (the competition has closed) or '' when there is no reason to give. There is no cap on entries (owner, 2026-12-06), and a type mismatch only comes from a tampered request, so it gets no reason.
+	 * @return array{rede:string, kompetisie:int} `gesluit` (the competition has closed), `nog_nie_oop` (it is announced, not open yet) or '' when there is no reason to give. There is no cap on entries (owner, 2026-12-06), and a type mismatch only comes from a tampered request, so it gets no reason.
 	 */
 	public static function refusalReason( array $editions, mixed $choice, \DateTimeImmutable $now ): array {
 		$parsed = self::parseChoice( $choice );
@@ -397,7 +397,14 @@ class EntryLinking {
 				continue;
 			}
 
-			if ( ! in_array( Data::stateOf( $edition, $editions, $now ), array( EditionState::Announced, EditionState::Open ), true ) ) {
+			$state = Data::stateOf( $edition, $editions, $now );
+
+			// Entries open on `oopdatum`: an announced edition takes none yet (the form never offers it).
+			if ( EditionState::Announced === $state ) {
+				return self::reason( 'nog_nie_oop', $edition->postId );
+			}
+
+			if ( EditionState::Open !== $state ) {
 				return self::reason( 'gesluit', $edition->postId );
 			}
 
@@ -412,9 +419,10 @@ class EntryLinking {
 	 *
 	 * @param string $rede      The key of {@see self::refusalReason()}.
 	 * @param string $closeDate The competition's closing date, formatted, or ''.
+	 * @param string $openDate  The competition's opening date, formatted, or ''.
 	 * @return string '' when there is nothing to say.
 	 */
-	public static function refusalText( string $rede, string $closeDate ): string {
+	public static function refusalText( string $rede, string $closeDate, string $openDate = '' ): string {
 		return match ( $rede ) {
 			/* translators: %s: the closing date. */
 			'gesluit' => '' === $closeDate ? '' : sprintf( __( 'Die kompetisie het op %s gesluit.', 'ink-core' ), $closeDate ),
@@ -455,15 +463,18 @@ class EntryLinking {
 		unset( $text );
 
 		$close = '';
+		$open  = '';
 
 		foreach ( $this->editions() as $edition ) {
 			if ( $edition->postId === (int) $kompetisie ) {
 				$date  = $edition->field( 'sluitingsdatum' );
 				$close = '' === $date ? '' : Markup::date( $date );
+				$from  = $edition->field( 'oopdatum' );
+				$open  = '' === $from ? '' : Markup::date( $from );
 			}
 		}
 
-		return self::refusalText( is_scalar( $rede ) ? (string) $rede : '', $close );
+		return self::refusalText( is_scalar( $rede ) ? (string) $rede : '', $close, $open );
 	}
 
 	/**

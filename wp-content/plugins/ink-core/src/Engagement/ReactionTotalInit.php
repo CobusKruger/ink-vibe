@@ -46,7 +46,7 @@ final class ReactionTotalInit {
 
 		$post_id = (int) $post->ID;
 
-		if ( ! Readable::isBydrae( $post_id ) ) {
+		if ( ! Readable::isEngageable( $post_id ) ) {
 			return;
 		}
 

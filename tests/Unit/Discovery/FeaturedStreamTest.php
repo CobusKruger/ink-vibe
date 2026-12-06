@@ -220,3 +220,23 @@ test( 'toHtml omits the avatar gracefully when there is none (no empty img)', fu
 	expect( $html )->not->toContain( 'ink-work-card__foto' );
 	expect( $html )->not->toContain( 'src=""' );
 } );
+
+test( 'a card shows the post date under the author name (ink-datum-stapel), when the row has one', function (): void {
+	$with = FeaturedStream::toHtml(
+		array(
+			ink_featured_item(
+				array(
+					'author_url' => 'https://ink.test/lede/elena/',
+					'date_iso'   => '2026-11-14',
+					'date_label' => '14 Nov 2026',
+				)
+			),
+		)
+	);
+
+	expect( $with )->toContain( '<span class="ink-datum-stapel"><a class="ink-work-card__outeur"' )
+		->toContain( '<time datetime="2026-11-14"' )
+		->toContain( '>14 Nov 2026</time></span>' );
+
+	expect( FeaturedStream::toHtml( array( ink_featured_item() ) ) )->not->toContain( 'ink-datum-stapel' );
+} );

@@ -178,6 +178,8 @@ final class FeaturedWinners {
 				'quote'      => RoundResults::excerptFor( $post ),
 				'avatar_url' => (string) get_avatar_url( $user_id, array( 'size' => 96 ) ),
 				'win_label'  => self::winLabel( WinRecords::countThroughRound( $user_id, WinRecords::roundOfWin( $post_id, $user_id ) ) ),
+				'date_iso'   => self::publishedIso( $post ),
+				'date_label' => self::publishedLabel( $post ),
 			),
 			$slot
 		);
@@ -268,6 +270,27 @@ final class FeaturedWinners {
 	}
 
 	/**
+	 * The work's publishing date for the card's `<time datetime>` (the date it was published,
+	 * not the competition date; WinnerCard README). Impure (post read).
+	 *
+	 * @param \WP_Post $post The winning work.
+	 * @return string `Y-m-d`.
+	 */
+	public static function publishedIso( \WP_Post $post ): string {
+		return (string) get_post_time( 'Y-m-d', false, $post );
+	}
+
+	/**
+	 * The same date as shown: "14 Nov 2026". Impure (post read).
+	 *
+	 * @param \WP_Post $post The winning work.
+	 * @return string
+	 */
+	public static function publishedLabel( \WP_Post $post ): string {
+		return (string) get_the_date( 'j M Y', $post );
+	}
+
+	/**
 	 * The "Nth wen" label; '' for no count. `ui-copy-translations.md` gives "3de wen"; the
 	 * ordinal follows Afrikaans spelling: 1ste, 8ste and 20ste on, -de otherwise. Pure.
 	 *
@@ -288,7 +311,7 @@ final class FeaturedWinners {
 	/**
 	 * One winner card. Only the two slots with a design counterpart carry audit ids. Pure.
 	 *
-	 * @param array<string, mixed>                                                      $winner The slot's view.
+	 * @param array<string, mixed>                                                                                 $winner The slot's view.
 	 * @param array{prefix:string, poem:bool, icon:string, label:string, button:string, tier?:string, small?:bool} $slot   The slot's definition.
 	 * @return string
 	 */
@@ -300,18 +323,28 @@ final class FeaturedWinners {
 		$variant = in_array( $tier, array( 'silwer', 'brons' ), true ) ? $tier : '';
 		$card_cl = 'ink-card--winner' . ( '' === $variant ? '' : ' ink-card--winner-' . $variant ) . ( empty( $slot['small'] ) ? '' : ' ink-card--winner-compact' );
 		$pill_cl = 'ink-pill ' . ( '' === $variant ? 'ink-pill--tier-gold' : 'ink-pill--tier-' . $variant );
-		$aid    = static fn ( string $suffix ): string => self::aid( '' === $prefix ? '' : $prefix . $suffix );
-		$icon   = static fn ( string $suffix ): string => '' === $prefix ? '' : $prefix . $suffix;
+		$aid     = static fn ( string $suffix ): string => self::aid( '' === $prefix ? '' : $prefix . $suffix );
+		$icon    = static fn ( string $suffix ): string => '' === $prefix ? '' : $prefix . $suffix;
 
 		$url    = (string) ( $winner['url'] ?? '' );
 		$author = (string) ( $winner['author'] ?? '' );
 		$quote  = (string) ( $winner['quote'] ?? '' );
 		$avatar = (string) ( $winner['avatar_url'] ?? '' );
 		$wins   = (string) ( $winner['win_label'] ?? '' );
+		$date   = (string) ( $winner['date_label'] ?? '' );
+		$iso    = (string) ( $winner['date_iso'] ?? '' );
+		// The board's second line: `<time>14 Nov 2026</time> · 169ste wen`; either part may be missing.
+		$meta = array_filter(
+			array(
+				'' === $date ? '' : '<time' . ( '' === $iso ? '' : ' datetime="' . esc_attr( $iso ) . '"' ) . '>' . esc_html( $date ) . '</time>',
+				'' === $wins ? '' : esc_html( $wins ),
+			),
+			static fn ( string $part ): bool => '' !== $part
+		);
 
 		$quote_html = $slot['poem']
 			? '<p class="ink-accent-block ink-accent-block--poem ink-wenners__aanhaling"' . $aid( '-quote' ) . '>' . esc_html( $quote ) . '</p>'
-			: '<p class="ink-wenners__aanhaling ink-wenners__aanhaling--prosa"' . $aid( '-quote' ) . '>"' . esc_html( $quote ) . '"</p>';
+			: '<p class="ink-wenners__aanhaling ink-wenners__aanhaling--prosa"' . $aid( '-quote' ) . '>' . esc_html( $quote ) . '</p>';
 
 		$avatar_html = '' === $avatar ? '' : '<img class="ink-avatar ink-avatar--gold-ring"' . $aid( '-avatar' ) . ' src="' . esc_url( $avatar ) . '" alt="' . esc_attr( $author ) . '" width="48" height="48" loading="lazy" decoding="async" />';
 
@@ -323,14 +356,14 @@ final class FeaturedWinners {
 			. '<span class="' . $pill_cl . ' ink-wenners__kategorie"' . $aid( '-eyebrow' ) . '>'
 			. self::icon( $slot['icon'], $icon( '-eyebrow-icon' ) ) . esc_html( $slot['label'] )
 			. '</span>'
-			. '<h3 class="ink-heading-h2-block ink-wenners__werk"' . $aid( '-title' ) . '>"' . esc_html( (string) ( $winner['title'] ?? '' ) ) . '"</h3>'
+			. '<h3 class="ink-heading-h2-block ink-wenners__werk"' . $aid( '-title' ) . '>' . esc_html( (string) ( $winner['title'] ?? '' ) ) . '</h3>'
 			. $quote_html
 			. '<div class="ink-wenners__voet"' . $aid( '-footer' ) . '>'
 			. '<div class="ink-wenners__skrywer"' . $aid( '-author' ) . '>'
 			. $avatar_html
 			. '<div' . $aid( '-author-details' ) . '>'
 			. '<p class="ink-wenners__skrywer-naam"' . $aid( '-author-name' ) . '>' . esc_html( $author ) . '</p>'
-			. ( '' === $wins ? '' : '<p class="ink-wenners__wenne"' . $aid( '-author-wins' ) . '>' . esc_html( $wins ) . '</p>' )
+			. ( array() === $meta ? '' : '<p class="ink-wenners__wenne"' . $aid( '-author-wins' ) . '>' . implode( ' · ', $meta ) . '</p>' )
 			. '</div></div>'
 			. $button
 			. '</div></article>';

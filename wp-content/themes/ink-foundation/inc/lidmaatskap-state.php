@@ -73,7 +73,7 @@ if ( ! function_exists( 'ink_foundation_lid_voordele' ) ) {
 			: array(
 				__( '’n Persoonlike leeslys', 'ink-foundation' ),
 				__( 'Toegang tot al die skryfwerk, die biblioteek en die opleidingsmateriaal', 'ink-foundation' ),
-				__( 'Ondersteuning van Afrikaanse letterkunde', 'ink-foundation' ),
+				__( 'Ondersteun Afrikaanse letterkunde', 'ink-foundation' ),
 			);
 
 		$html = '<ul class="ink-lid__lys' . ( 'lid' === $kind ? ' ink-lid__lys--plus' : '' ) . '">';

@@ -293,6 +293,7 @@ class WinnersPost {
 	protected function slotView( array $row ): array {
 		$post_id = (int) ( $row['post_id'] ?? 0 );
 		$user_id = (int) ( $row['user_id'] ?? 0 );
+		$work    = $post_id > 0 ? get_post( $post_id ) : null;
 
 		return array(
 			'title'      => (string) ( $row['title'] ?? '' ),
@@ -306,6 +307,8 @@ class WinnersPost {
 					(int) ( $row['round_id'] ?? 0 ) > 0 ? (int) $row['round_id'] : WinRecords::roundOfWin( $post_id, $user_id )
 				)
 			),
+			'date_iso'   => $work instanceof \WP_Post ? FeaturedWinners::publishedIso( $work ) : '',
+			'date_label' => $work instanceof \WP_Post ? FeaturedWinners::publishedLabel( $work ) : '',
 		);
 	}
 

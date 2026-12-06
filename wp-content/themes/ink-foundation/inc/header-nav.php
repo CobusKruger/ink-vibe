@@ -111,13 +111,86 @@ function ink_foundation_header_nav_blocks(): string {
 }
 
 /**
- * The mandjie pill's text: "Mandjie · 7" (board Mandjie).
+ * The mandjie text: "Mandjie · 7" on the pill (board Mandjie), "Mandjie · 3 inskrywings" in the
+ * mobile panel (board MenuMobielIn; "1 inskrywing" for one).
  *
- * @param int $count Unpaid entries waiting in the mandjie.
+ * @param int  $count     Unpaid entries waiting in the mandjie.
+ * @param bool $with_noun Whether to name the entries (the mobile panel does, the pill does not).
  */
-function ink_foundation_header_mandjie_label( int $count ): string {
+function ink_foundation_header_mandjie_label( int $count, bool $with_noun = false ): string {
+	if ( $with_noun ) {
+		/* translators: %d: how many entries wait in the mandjie. */
+		return sprintf( _n( 'Mandjie · %d inskrywing', 'Mandjie · %d inskrywings', $count, 'ink-foundation' ), $count );
+	}
+
 	/* translators: %d: how many entries wait in the mandjie. */
 	return sprintf( __( 'Mandjie · %d', 'ink-foundation' ), $count );
+}
+
+/**
+ * The avatar menu's links (board MenuGebruiker, D44), in order. Each target is a tab of My profiel
+ * (`#<tab>`, read by `assets/js/profiel-tabs.js`). Teken uit is not here: it needs the logout token
+ * and sits after a separator.
+ *
+ * @return list<array{id: string, label: string, url: string}>
+ */
+function ink_foundation_user_menu_links(): array {
+	return array(
+		array(
+			'id'    => 'profile',
+			'label' => __( 'My profiel', 'ink-foundation' ),
+			'url'   => '/my-profiel/',
+		),
+		array(
+			'id'    => 'contributions',
+			'label' => __( 'My bydraes', 'ink-foundation' ),
+			'url'   => '/my-profiel/#bydraes',
+		),
+		array(
+			'id'    => 'reading-list',
+			'label' => __( 'Leeslys', 'ink-foundation' ),
+			'url'   => '/my-profiel/#leeslys',
+		),
+		array(
+			'id'    => 'notifications',
+			'label' => __( 'Kennisgewings', 'ink-foundation' ),
+			'url'   => '/my-profiel/#kennisgewings',
+		),
+		array(
+			'id'    => 'membership',
+			'label' => __( 'Lidmaatskap', 'ink-foundation' ),
+			'url'   => '/my-profiel/#lidmaatskap',
+		),
+	);
+}
+
+/**
+ * The avatar menu's link rows: the links above, then a separator and Teken uit. Kennisgewings
+ * carries the unread count as a chip (none at 0).
+ *
+ * @param int    $unread     Unread kennisgewings.
+ * @param string $logout_url Logout URL with its token (`wp_logout_url()`); escaped here.
+ */
+function ink_foundation_user_menu_items( int $unread, string $logout_url ): string {
+	$html = '';
+
+	foreach ( ink_foundation_user_menu_links() as $link ) {
+		$chip  = '';
+		$class = 'ink-user-menu__item';
+
+		if ( 'notifications' === $link['id'] && $unread > 0 ) {
+			/* translators: %d: unread kennisgewings. */
+			$aria  = sprintf( __( '%d ongelees', 'ink-foundation' ), $unread );
+			$chip  = '<span class="ink-pill ink-pill--count" aria-label="' . esc_attr( $aria ) . '">' . esc_html( (string) $unread ) . '</span>';
+			$class = 'ink-user-menu__item ink-user-menu__item--teller';
+		}
+
+		$html .= '<a class="' . $class . '" role="menuitem" href="' . esc_url( $link['url'] ) . '">' . esc_html( $link['label'] ) . $chip . '</a>';
+	}
+
+	return $html
+		. '<div class="ink-user-menu__separator" role="separator"></div>'
+		. '<a class="ink-user-menu__item" role="menuitem" href="' . esc_url( $logout_url ) . '">' . esc_html__( 'Teken uit', 'ink-foundation' ) . '</a>';
 }
 
 /**
@@ -161,7 +234,7 @@ function ink_foundation_header_mobile_menu( bool $logged_in, string $ghost_label
 	}
 
 	if ( $mandjie > 0 ) {
-		$links .= '<a data-audit-id="header-mobile-nav-mandjie" class="ink-nav-link--mobile" href="' . esc_url( '/mandjie/' ) . '">' . esc_html( ink_foundation_header_mandjie_label( $mandjie ) ) . '</a>';
+		$links .= '<a data-audit-id="header-mobile-nav-mandjie" class="ink-nav-link--mobile" href="' . esc_url( '/mandjie/' ) . '">' . esc_html( ink_foundation_header_mandjie_label( $mandjie, true ) ) . '</a>';
 	}
 
 	$ghost_id   = $logged_in ? '' : ' data-audit-id="header-mobile-btn-signin"';

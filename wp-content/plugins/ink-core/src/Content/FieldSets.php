@@ -53,7 +53,7 @@ final class FieldSets {
 	public const INKPOLS_PDF_ID     = 'ink_inkpols_pdf_id';
 	public const INKPOLS_TEASER     = 'ink_inkpols_teaser';
 
-	// InkPols issue heading + the three featured items (WP4, `inkpols.md` §2): plain text
+	// InkPols issue heading + the three featured items (WP4, `04-inkpols.md` §2): plain text
 	// describing something in the PDF, never linked. The post title holds the naam. Since the
 	// owner ruling of 2026-11-03 the items are glans-1 to glans-3 (a variety of items), each with
 	// a titel, a skrywer and a free-text tipe (what the item is) in place of the hardcoded

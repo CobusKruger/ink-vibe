@@ -105,3 +105,18 @@ test( 'toHtml with the enkel variant falls back to the plain non-interactive dis
 	expect( $html )->toStartWith( '<div' );
 	expect( $html )->not->toContain( 'data-ink-post' );
 } );
+
+test( 'the enkel heart on a biblioteek item anchors to its first paragraph', function (): void {
+	$post               = new \WP_Post();
+	$post->post_type    = 'biblioteek_item';
+	$post->post_content = "eerste paragraaf
+
+tweede paragraaf";
+
+	Functions\when( 'get_post' )->justReturn( $post );
+	Functions\when( 'is_user_logged_in' )->justReturn( true );
+
+	$html = ReactionTotals::toHtml( array( 'hartjie' => 2 ), 'enkel', 9 );
+
+	expect( $html )->toContain( 'data-ink-post="9"' )->toContain( 'data-ink-line="0"' );
+} );

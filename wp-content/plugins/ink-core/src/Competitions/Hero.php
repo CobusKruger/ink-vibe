@@ -55,32 +55,47 @@ final class Hero {
 	/**
 	 * The hero. Pure.
 	 *
-	 * @param Edition $edition The edition to show: the current one, or the default announcement.
-	 * @param string  $enter   The Enter button's URL.
-	 * @param string  $results The results route, when the latest edition has published results; else ''.
-	 * @param int     $year    That edition's year, for the "Nou bekend" line.
+	 * @param Edition           $edition The edition to show: the current one, or the default announcement.
+	 * @param string            $enter   The Enter button's URL.
+	 * @param string            $results The results route, when the latest edition has published results; else ''.
+	 * @param int               $year    That edition's year, for the "Nou bekend" line.
+	 * @param EditionState|null $state The edition's state; null counts as open.
 	 * @return string
 	 */
-	public static function toHtml( Edition $edition, string $enter, string $results = '', int $year = 0 ): string {
-		$badge = __( 'Ons flagskip-kompetisie', 'ink-core' );
-		$uit   = $edition->field( 'uitgawe' );
-		$close = $edition->field( 'sluitingsdatum' );
-		$note  = $edition->field( 'inskrywing_nota' );
+	public static function toHtml( Edition $edition, string $enter, string $results = '', int $year = 0, ?EditionState $state = null ): string {
+		$badge     = __( 'Ons flagskip-kompetisie', 'ink-core' );
+		$uit       = $edition->field( 'uitgawe' );
+		$close     = $edition->field( 'sluitingsdatum' );
+		$note      = $edition->field( 'inskrywing_nota' );
+		$partner   = $edition->partnerName();
+		$announced = EditionState::Announced === $state && '' !== $edition->field( 'oopdatum' );
 
 		$pills = '';
 
+		// Board KompetisieHeldeStaat state 1: before `oopdatum` the hero says when it opens, and offers no entry.
+		if ( $announced ) {
+			/* translators: %s: the opening date. */
+			$text   = sprintf( __( 'Open op %s', 'ink-core' ), Markup::date( $edition->field( 'oopdatum' ) ) );
+			$pills .= '<span class="ink-pill ink-pill--caps-silwer"' . Markup::aid( 'competitions-hero-meta-open' ) . '>' . esc_html( $text ) . '</span>';
+		}
+
 		if ( '' !== $close ) {
-			$pills .= '<span class="ink-pill ink-pill--on-ink"' . Markup::aid( 'competitions-hero-meta-close' ) . '>'
-				. Markup::icon( Markup::CALENDAR, 'competitions-hero-meta-close-icon' )
+			$pills .= '<span class="ink-pill ink-pill--caps-silwer"' . Markup::aid( 'competitions-hero-meta-close' ) . '>'
 				. esc_html( __( 'Sluit', 'ink-core' ) . ' ' . Markup::date( $close ) )
 				. '</span>';
 		}
 
 		if ( '' !== $note ) {
-			$pills .= '<span class="ink-pill ink-pill--on-ink"' . Markup::aid( 'competitions-hero-meta-entry' ) . '>'
-				. Markup::icon( Markup::FEATHER, 'competitions-hero-meta-entry-icon' )
+			$pills .= '<span class="ink-pill ink-pill--caps-silwer"' . Markup::aid( 'competitions-hero-meta-entry' ) . '>'
 				. esc_html( $note )
 				. '</span>';
+		}
+
+		// Board state 5: a partner edition names the partner in the badge, not the flagship line.
+		if ( '' !== $partner ) {
+			/* translators: %s: the partner's name. */
+			$badge = sprintf( __( 'Vennootkompetisie · in vennootskap met %s', 'ink-core' ), $partner );
+			$uit   = '';
 		}
 
 		// DIVERGENCE (owner, 2026-11-08): the design's badge is all caps; INK writes sentence case
@@ -90,8 +105,9 @@ final class Hero {
 			. esc_html( ( '' === $uit ? '' : $uit . ' · ' ) . $badge )
 			. '</span>';
 
-		// The default announcement has no rules and no way to enter yet: no buttons.
-		$actions = ! $edition->acceptsEntries() ? '' : '<div class="ink-komp-held__aksies"' . Markup::aid( 'competitions-hero-actions' ) . '>'
+		// The default announcement has no rules and no way to enter yet, and an announced edition
+		// is not open (board state 1): no buttons.
+		$actions = ! $edition->acceptsEntries() || $announced ? '' : '<div class="ink-komp-held__aksies"' . Markup::aid( 'competitions-hero-actions' ) . '>'
 			. '<a class="ink-btn ink-btn--lg ink-btn--primary"' . Markup::aid( 'competitions-hero-btn-primary' ) . ' href="' . esc_url( $enter ) . '">'
 			. esc_html__( 'Skryf nou in', 'ink-core' )
 			. Markup::icon( Markup::ARROW_RIGHT, 'competitions-hero-btn-primary-icon', 'ink-btn__icon--end' )
@@ -114,10 +130,10 @@ final class Hero {
 		}
 
 		$rest = '<p class="ink-komp-held__teks ink-text--on-ink"' . Markup::aid( 'competitions-hero-text' ) . '>' . esc_html( $edition->field( 'beskrywing' ) ) . '</p>'
-			. ( '' === $pills ? '' : '<div class="ink-komp-held__meta"' . Markup::aid( 'competitions-hero-meta' ) . '>' . $pills . '</div>' )
+			. ( '' === $pills ? '' : '<div class="ink-komp-spelde"' . Markup::aid( 'competitions-hero-meta' ) . '>' . $pills . '</div>' )
 			. $actions;
 
-		return self::band( esc_html( $edition->title ), $badge_html, $rest );
+		return self::band( esc_html( $edition->heroTitle() ), $badge_html, $rest );
 	}
 
 	/**

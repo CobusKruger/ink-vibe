@@ -31,7 +31,8 @@ final class WorkCard {
 	 * Keys: `title` (required); `permalink` (without one the title is plain text and there is no
 	 * "Lees" link); `genre` (the pill label), `type` (the bydrae post type, for the genre tone) or `tone` (a tone class that wins over it, e.g. `ink-tone-accent`),
 	 * `read_minutes` (whole minutes, shown as "3 min"; 0 or absent shows none), `date` (a ready label),
-	 * `excerpt`, `author`, `author_url`, `avatar_url`, `actions_html` (trusted markup for a row of
+	 * `excerpt`, `author`, `author_url`, `avatar_url`, `author_date` (a ready label shown under the author's name, in a
+	 * `<time>`; with `author_date_iso` for its `datetime`; needs an author), `actions_html` (trusted markup for a row of
 	 * actions under the footer, e.g. the writer's own pin and edit buttons), `extra_class`,
 	 * `audit` (fidelity-audit prefix, first card only). The card is text only: it never shows an image.
 	 *
@@ -39,19 +40,21 @@ final class WorkCard {
 	 * @return string
 	 */
 	public static function html( array $card ): string {
-		$title     = (string) ( $card['title'] ?? '' );
-		$permalink = (string) ( $card['permalink'] ?? '' );
-		$genre     = (string) ( $card['genre'] ?? '' );
-		$tone      = '' !== (string) ( $card['tone'] ?? '' ) ? (string) $card['tone'] : GenreTone::forType( (string) ( $card['type'] ?? '' ) );
-		$read      = self::readLabel( (int) ( $card['read_minutes'] ?? 0 ) );
-		$date      = (string) ( $card['date'] ?? '' );
-		$excerpt   = (string) ( $card['excerpt'] ?? '' );
-		$author    = (string) ( $card['author'] ?? '' );
-		$avatar    = (string) ( $card['avatar_url'] ?? '' );
-		$author_url = (string) ( $card['author_url'] ?? '' );
-		$actions   = (string) ( $card['actions_html'] ?? '' );
-		$extra     = (string) ( $card['extra_class'] ?? '' );
-		$audit     = (string) ( $card['audit'] ?? '' );
+		$title       = (string) ( $card['title'] ?? '' );
+		$permalink   = (string) ( $card['permalink'] ?? '' );
+		$genre       = (string) ( $card['genre'] ?? '' );
+		$tone        = '' !== (string) ( $card['tone'] ?? '' ) ? (string) $card['tone'] : GenreTone::forType( (string) ( $card['type'] ?? '' ) );
+		$read        = self::readLabel( (int) ( $card['read_minutes'] ?? 0 ) );
+		$date        = (string) ( $card['date'] ?? '' );
+		$excerpt     = (string) ( $card['excerpt'] ?? '' );
+		$author      = (string) ( $card['author'] ?? '' );
+		$avatar      = (string) ( $card['avatar_url'] ?? '' );
+		$author_url  = (string) ( $card['author_url'] ?? '' );
+		$author_date = (string) ( $card['author_date'] ?? '' );
+		$author_iso  = (string) ( $card['author_date_iso'] ?? '' );
+		$actions     = (string) ( $card['actions_html'] ?? '' );
+		$extra       = (string) ( $card['extra_class'] ?? '' );
+		$audit       = (string) ( $card['audit'] ?? '' );
 
 		$aid = static fn ( string $suffix ): string => '' !== $audit ? ' data-audit-id="' . esc_attr( $audit . $suffix ) . '"' : '';
 
@@ -87,9 +90,15 @@ final class WorkCard {
 		}
 
 		if ( '' !== $author ) {
-			$author_html .= '' !== $author_url
+			$name_html = '' !== $author_url
 				? '<a class="ink-work-card__outeur"' . $aid( '-author' ) . ' href="' . esc_url( $author_url ) . '">' . esc_html( $author ) . '</a>'
 				: '<span class="ink-work-card__outeur"' . $aid( '-author' ) . '>' . esc_html( $author ) . '</span>';
+
+			// The board's `ink-datum-stapel`: the name with the publishing date stacked under it.
+			$author_html .= '' === $author_date
+				? $name_html
+				: '<span class="ink-datum-stapel">' . $name_html
+					. '<time' . ( '' === $author_iso ? '' : ' datetime="' . esc_attr( $author_iso ) . '"' ) . $aid( '-author-date' ) . '>' . esc_html( $author_date ) . '</time></span>';
 		}
 
 		$title_html = '' !== $permalink

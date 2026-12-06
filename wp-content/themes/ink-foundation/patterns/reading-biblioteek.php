@@ -4,72 +4,67 @@
  * Slug: ink-foundation/reading-biblioteek
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n biblioteekitem — tipe-etiket, titel, byskrif en inhoud (Storie 10.1, FR-52).
+ * Description: Leessjabloon vir 'n biblioteekitem — tipe-etiket, titel, avatar-byskrif met datum, inhoud en die handelingsbalk (Storie 10.1, FR-52).
  *
- * Presentation only (three-layer separation). The reading header is core blocks
- * resolved per-post at render time; the eyebrow type label comes from the ink-core
- * terminology registry via the `ink_foundation_term()` bridge (single-source). The
- * body renders through core `post-content`. No WP comments UI — comments are
- * disabled site-wide (Ink\Engagement\Comments).
- *
- * Post-Epic-19 fidelity pass (biblioteek workstream): brought the header up to the
- * same reading-page baseline already established by reading-storie.php/
- * reading-gedig.php/reading-opleiding.php (the design has no dedicated
- * single-article reading route to mirror 1:1, so this follows the site's own
- * established reading-page convention instead — pill type badge via the shared
- * `ink-pill` primitive, centered larger title, centered avatar byline). Uses the
- * same accent/sage tint as reading-opleiding.php — biblioteek is the other
- * "informational/resource" genre (a curated reference shelf), not a creative-work
- * reading experience, so it deliberately skips the drop-cap serif prose treatment
- * too.
+ * Presentation only (three-layer separation). Follows the design board BiblioteekItem, which is
+ * the Storie page: the same header column, byline, 672px body column and sticky bar, from
+ * inc/reading-parts.php and reading.css. Differences from Storie, all by what the existing
+ * mechanisms support:
+ * - The byline shows the post date, not a read time (board).
+ * - The bar carries the heart, Leeslys and share (board; owner, 2026-12-06). Hearts, Leeslys and
+ *   text marks are admitted for a biblioteek item by `Ink\Engagement\Readable::isEngageable()`.
+ *   The hint is members-only, as on Storie.
+ * - No winner aside, author card or responses (the board has none).
+ * The challenge link block (`ink/biblioteek-uitdaging-skakel`) stays under the byline. Comments
+ * are disabled site-wide (Ink\Engagement\Comments).
  *
  * @package Ink\Foundation
  */
 
-$ink_type_label = function_exists( 'ink_foundation_term' )
-	? ink_foundation_term( 'biblioteek_item', 'Biblioteek' )
-	: 'Biblioteek';
+$ink_type = 'biblioteek';
+
+require_once get_theme_file_path( 'inc/reading-parts.php' );
 ?>
-<!-- wp:group {"tagName":"section","align":"full","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-64","bottom":"var:preset|spacing|s-48","left":"var:preset|spacing|s-24","right":"var:preset|spacing|s-24"}}},"layout":{"type":"constrained"}} -->
-<section class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--s-64);padding-right:var(--wp--preset--spacing--s-24);padding-bottom:var(--wp--preset--spacing--s-48);padding-left:var(--wp--preset--spacing--s-24)">
-	<!-- wp:group {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-12"}},"layout":{"type":"constrained","contentSize":"768px"}} -->
-	<div class="wp-block-group">
-		<!-- wp:paragraph {"className":"ink-pill ink-tone-accent","textAlign":"center"} -->
-		<p class="ink-pill ink-tone-accent has-text-align-center"><?php echo esc_html( $ink_type_label ); ?></p>
-		<!-- /wp:paragraph -->
+<!-- wp:html -->
+<div data-audit-id="reading-header" class="alignfull ink-band ink-band--sm ink-band--stone ink-band--border-b ink-lees-kop">
+	<div class="ink-container"><div data-audit-id="reading-header-inner" class="ink-lees-intro">
+		<?php echo ink_foundation_reading_badge( $ink_type ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. Label: ink_foundation_term( 'biblioteek_item' ). ?>
+<!-- /wp:html -->
 
-		<!-- wp:post-title {"level":1,"textAlign":"center","className":"ink-heading-h1-reading"} /-->
+<!-- wp:post-title {"level":1,"className":"ink-heading-h1-reading"} /-->
 
-		<!-- wp:group {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-8"}},"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"center"}} -->
-		<div class="wp-block-group">
-			<!-- wp:avatar {"size":40,"style":{"border":{"radius":"9999px"}}} /-->
+<!-- wp:html -->
+		<?php echo ink_foundation_reading_byline( true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. Avatar and name, a bullet, the post date. ?>
+<!-- /wp:html -->
 
-			<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-			<p class="has-muted-text-color has-text-color has-sm-font-size"><?php esc_html_e( 'deur', 'ink-foundation' ); ?></p>
-			<!-- /wp:paragraph -->
+<!-- wp:ink/biblioteek-uitdaging-skakel /-->
 
-			<!-- wp:post-author-name {"fontSize":"sm","textColor":"muted-text"} /-->
+<!-- wp:html -->
+<?php if ( is_user_logged_in() ) : // Members only, as on Storie (owner ruling 2026-11-02). ?>
+		<?php echo ink_foundation_reading_hint( $ink_type ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. ?>
+<?php endif; ?>
+	</div></div>
+</div>
+<article data-audit-id="reading-body" class="alignfull ink-band ink-band--sm"><div class="ink-container"><div class="ink-lees-kolom">
+<?php echo ink_foundation_reading_image(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. Main image under the title block; nothing when absent. ?>
+<!-- /wp:html -->
 
-			<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-			<p class="has-muted-text-color has-text-color has-sm-font-size">·</p>
-			<!-- /wp:paragraph -->
+<!-- wp:post-content {"className":"ink-lees-storie__prose","fontSize":"lg","layout":{"type":"default"}} /-->
 
-			<!-- wp:post-date {"fontSize":"sm","textColor":"muted-text"} /-->
-		</div>
-		<!-- /wp:group -->
+<!-- wp:html -->
+	</div></div>
+</article>
 
-		<!-- wp:ink/biblioteek-uitdaging-skakel /-->
+<div data-audit-id="reading-engagement-bar" class="alignfull ink-reaksie-bar"><div class="ink-container">
+	<div data-audit-id="reading-engagement-pill" class="ink-toolbar ink-reaksie-bar__pil">
+<!-- /wp:html -->
+
+<!-- wp:ink/reaksie-tellers {"variant":"enkel"} /-->
+
+<!-- wp:ink/leeslys-knoppie /-->
+
+<!-- wp:html -->
+		<?php echo ink_foundation_reading_share_button(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. ?>
 	</div>
-	<!-- /wp:group -->
-</section>
-<!-- /wp:group -->
-
-<!-- wp:group {"tagName":"section","align":"full","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-24","bottom":"var:preset|spacing|s-64","left":"var:preset|spacing|s-24","right":"var:preset|spacing|s-24"}}},"layout":{"type":"constrained"}} -->
-<section class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--s-24);padding-right:var(--wp--preset--spacing--s-24);padding-bottom:var(--wp--preset--spacing--s-64);padding-left:var(--wp--preset--spacing--s-24)">
-	<!-- wp:group {"lock":{"move":true,"remove":true},"layout":{"type":"constrained","contentSize":"768px"}} -->
-	<div class="wp-block-group">
-		<!-- wp:post-content {"lock":{"move":true,"remove":true}} /-->
-	</div>
-	<!-- /wp:group -->
-</section>
-<!-- /wp:group -->
+</div></div>
+<!-- /wp:html -->

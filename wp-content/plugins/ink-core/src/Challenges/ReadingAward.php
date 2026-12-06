@@ -86,6 +86,38 @@ final class ReadingAward {
 	}
 
 	/**
+	 * The gradering pill beside the type badge (board Gedig, `gradering-pill`): the grade the work
+	 * entered under (the entry-time snapshot), Meester showing as Goud (D11). Impure (post meta).
+	 *
+	 * @param int $post_id The work.
+	 * @return string The pill, or '' when the work carries no grade.
+	 */
+	public static function graderingPillFor( int $post_id ): string {
+		return self::graderingPill( Scalar::asString( get_post_meta( $post_id, Entry::GRADERING_META_KEY, true ) ) );
+	}
+
+	/**
+	 * The gradering pill. Pure (Terms).
+	 *
+	 * @param string $gradering The entry-time Gradering, or ''.
+	 * @return string The pill, or '' for no or an unknown grade.
+	 */
+	public static function graderingPill( string $gradering ): string {
+		$tier = Tier::tryFrom( $gradering );
+
+		if ( null === $tier ) {
+			return '';
+		}
+
+		$shown = $tier->competitionTier();
+
+		return '<span class="ink-pill ink-pill--gradering ink-pill--caps-' . esc_attr( $shown->value ) . '" data-audit-id="gradering-pill">'
+			. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink-icon" aria-hidden="true" focusable="false">' . self::ICON_AWARD . '</svg>'
+			. esc_html( Terms::label( $shown->value ) )
+			. '</span>';
+	}
+
+	/**
 	 * The round a work entered, from its `uitdagingsrondte` term; 0 with none.
 	 *
 	 * @param int $post_id The work.

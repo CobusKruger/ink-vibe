@@ -190,6 +190,25 @@ test( 'the aside label: placement, type with the Gedig grade, Meester as Goud, a
 	expect( ReadingAward::label( 3, 'artikel', '', '' ) )->toBe( 'Wenner · Artikels' );
 } );
 
+test( 'the gradering pill names the grade, Meester as Goud, and is absent without a known grade', function (): void {
+	expect( ReadingAward::graderingPill( 'silwer' ) )
+		->toContain( 'data-audit-id="gradering-pill"' )
+		->toContain( 'ink-pill ink-pill--gradering ink-pill--caps-silwer' )
+		->toContain( '</svg>Silwer</span>' );
+	expect( ReadingAward::graderingPill( 'meester' ) )->toContain( 'ink-pill--caps-goud' )->toContain( '</svg>Goud</span>' );
+	expect( ReadingAward::graderingPill( 'brons' ) )->toContain( 'ink-pill--caps-brons' );
+	expect( ReadingAward::graderingPill( '' ) )->toBe( '' );
+	expect( ReadingAward::graderingPill( 'onbekend' ) )->toBe( '' );
+} );
+
+test( 'the gradering pill reads the entry-time grade of the work', function (): void {
+	Functions\when( 'get_post_meta' )->justReturn( 'goud' );
+	expect( ReadingAward::graderingPillFor( 5 ) )->toContain( 'ink-pill--caps-goud' );
+
+	Functions\when( 'get_post_meta' )->justReturn( '' );
+	expect( ReadingAward::graderingPillFor( 5 ) )->toBe( '' );
+} );
+
 test( 'production path: render gives nothing for a work with no placement', function (): void {
 	Functions\when( 'get_the_ID' )->justReturn( 77 );
 	Functions\when( 'get_post_meta' )->justReturn( '' );

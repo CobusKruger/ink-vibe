@@ -24,7 +24,7 @@ require_once get_theme_file_path( 'inc/reading-parts.php' );
 <!-- wp:html -->
 <div data-audit-id="reading-header" class="alignfull ink-band ink-band--sm ink-band--cream-soft ink-band--border-b ink-lees-kop">
 	<div class="ink-container"><div data-audit-id="reading-header-inner" class="ink-lees-intro">
-		<?php echo ink_foundation_reading_badge( $ink_type ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. Label: ink_foundation_term( 'gedig' ). ?>
+		<?php echo ink_foundation_reading_badge( $ink_type, (int) get_queried_object_id() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped. Label: ink_foundation_term( 'gedig' ). ?>
 <!-- /wp:html -->
 
 <!-- wp:post-title {"level":1,"className":"ink-heading-h1-reading-poem"} /-->

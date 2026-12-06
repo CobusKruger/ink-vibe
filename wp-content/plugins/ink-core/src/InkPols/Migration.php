@@ -1,6 +1,6 @@
 <?php
 /**
- * InkPols back-catalogue migration from the CSV — WP4 (`inkpols.md` §3).
+ * InkPols back-catalogue migration from the CSV — WP4 (`04-inkpols.md` §3).
  *
  * @package Ink\Core
  */
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Creates one `inkpols_uitgawe` per row of `inkpols-uitgawes.csv` (`docs/migration-data.md`)
- * (`inkpols.md` §3).
+ * (`04-inkpols.md` §3).
  *
  * Prod keeps its issues as root Pages with an embedded PDF, plus one `/inkpols/` index
  * Page, and carries no structured metadata, so every field comes from the CSV
@@ -130,7 +130,7 @@ class Migration {
 	);
 
 	/**
-	 * The fields required to publish (`inkpols.md` §2), in report order.
+	 * The fields required to publish (`04-inkpols.md` §2), in report order.
 	 *
 	 * @var list<string>
 	 */

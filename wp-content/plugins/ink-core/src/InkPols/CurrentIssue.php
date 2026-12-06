@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * band. Other modules and the theme reach it through {@see Api}'s facade and this class's
  * `toHtml()` contract (`04-inkpols` §3). Pure: Terms and escaping only.
  *
- * DIVERGENCE (accepted, `inkpols.md` §2, permitted #6): covers keep the A4 ratio of the real
+ * DIVERGENCE (accepted, `04-inkpols.md` §2, permitted #6): covers keep the A4 ratio of the real
  * issues (recipe `ink-cover`, disclosed in `primitives.css`), where the design uses 3:4; and no
  * download button is ever emitted (`magazine-btn-pdf`, `magazine-current-btn-pdf`).
  *

@@ -196,6 +196,8 @@ final class FeaturedStream {
 				'excerpt'        => self::excerptFor( $post ),
 				'author'         => (string) get_the_author_meta( 'display_name', $author_id ),
 				'author_url'     => (string) get_author_posts_url( $author_id ),
+				'date_iso'       => (string) get_post_time( 'Y-m-d', false, $post ),
+				'date_label'     => (string) get_the_date( 'j M Y', $post ),
 				'avatar_url'     => (string) get_avatar_url( $author_id, array( 'size' => 64 ) ),
 				'hart_count'     => EngagementApi::hartjieCountForPost( $post_id ),
 				'response_count' => EngagementApi::responseCountForPost( $post_id ),
@@ -338,16 +340,18 @@ final class FeaturedStream {
 	private static function cardHtml( array $item, string $aid = '' ): string {
 		return WorkCard::html(
 			array(
-				'title'        => (string) ( $item['title'] ?? '' ),
-				'permalink'    => (string) ( $item['url'] ?? '' ),
-				'genre'        => (string) ( $item['category'] ?? '' ),
-				'type'         => (string) ( $item['category_slug'] ?? '' ),
-				'read_minutes' => (int) ( $item['read_minutes'] ?? 0 ),
-				'excerpt'      => (string) ( $item['excerpt'] ?? '' ),
-				'author'       => (string) ( $item['author'] ?? '' ),
-				'author_url'   => (string) ( $item['author_url'] ?? '' ),
-				'avatar_url'   => (string) ( $item['avatar_url'] ?? '' ),
-				'audit'        => $aid,
+				'title'           => (string) ( $item['title'] ?? '' ),
+				'permalink'       => (string) ( $item['url'] ?? '' ),
+				'genre'           => (string) ( $item['category'] ?? '' ),
+				'type'            => (string) ( $item['category_slug'] ?? '' ),
+				'read_minutes'    => (int) ( $item['read_minutes'] ?? 0 ),
+				'excerpt'         => (string) ( $item['excerpt'] ?? '' ),
+				'author'          => (string) ( $item['author'] ?? '' ),
+				'author_url'      => (string) ( $item['author_url'] ?? '' ),
+				'author_date'     => (string) ( $item['date_label'] ?? '' ),
+				'author_date_iso' => (string) ( $item['date_iso'] ?? '' ),
+				'avatar_url'      => (string) ( $item['avatar_url'] ?? '' ),
+				'audit'           => $aid,
 			)
 		);
 	}

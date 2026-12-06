@@ -98,3 +98,13 @@ test( 'a non-empty profile list is unaffected by the empty-state copy', function
 	expect( $html )->not->toContain( 'Nog niks gestoor nie.' );
 	expect( $html )->not->toContain( '[NEEDS HUMAN AFRIKAANS]' );
 } );
+
+test( 'a saved biblioteek item shows in the profile list with its type and link, and no author needed', function (): void {
+	$html = ReadingList::toHtml(
+		array(
+			array( 'title' => 'Johann Lodewyk Marais', 'permalink' => '/biblioteek/marais/', 'type' => 'biblioteek_item', 'author' => '', 'author_url' => '' ),
+		)
+	);
+
+	expect( $html )->toContain( 'href="/biblioteek/marais/"' )->toContain( 'Biblioteek' )->not->toContain( 'ink-work-card__outeur' );
+} );

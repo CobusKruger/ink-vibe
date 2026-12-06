@@ -126,7 +126,7 @@ final class ReactionController {
 		$reaction = sanitize_key( (string) $request->get_param( 'reaction' ) );
 		$user_id  = get_current_user_id();
 
-		$error = self::validate( $line, $reaction, Readable::isBydrae( $post_id ), self::bodyOf( $post_id ), self::postTypeOf( $post_id ) );
+		$error = self::validate( $line, $reaction, Readable::isEngageable( $post_id ), self::bodyOf( $post_id ), self::postTypeOf( $post_id ) );
 		if ( $error instanceof WP_Error ) {
 			return $error;
 		}

@@ -491,7 +491,8 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_wagwoord_reel' );
  * had to move to a top-level block for `sticky` to actually have room to float.
  */
 function ink_foundation_enqueue_reading_engagement_assets(): void {
-	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'gedig', 'storie', 'artikel' ) ) ) {
+	// A biblioteek item shares the page layout and the share button (board BiblioteekItem).
+	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'gedig', 'storie', 'artikel', 'biblioteek_item' ) ) ) {
 		return;
 	}
 
@@ -947,7 +948,7 @@ function ink_foundation_enqueue_line_reactions(): void {
 	// floating heart (`reading-artikel.php`) and `ReactionTotals::firstAnchorFor()`
 	// resolves its paragraph anchor, but this client was scoped to gedig/storie
 	// only — the button was clickable and did nothing. Same scope as the heart.
-	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'gedig', 'storie', 'artikel' ) ) ) {
+	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'gedig', 'storie', 'artikel', 'biblioteek_item' ) ) ) {
 		return;
 	}
 
@@ -1009,7 +1010,7 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_line_reactions' );
  * logged elsewhere in `docs/theme-fidelity-rework-plan.md`.
  */
 function ink_foundation_enqueue_highlightable_text(): void {
-	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'storie', 'artikel' ) ) ) {
+	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'storie', 'artikel', 'biblioteek_item' ) ) ) {
 		return;
 	}
 
@@ -1101,7 +1102,7 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_gemeenskapsreaksie' );
  * `docs/theme-fidelity-rework-plan.md`.
  */
 function ink_foundation_enqueue_leeslys(): void {
-	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'gedig', 'storie', 'artikel' ) ) ) {
+	if ( ! function_exists( 'is_singular' ) || ! is_singular( array( 'gedig', 'storie', 'artikel', 'biblioteek_item' ) ) ) {
 		return;
 	}
 

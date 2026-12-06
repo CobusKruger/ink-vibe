@@ -71,9 +71,9 @@ test( 'toHtml shows the four cards in D10 order, whatever order the payload hold
 	);
 
 	expect( substr_count( $html, '<article' ) )->toBe( 4 );
-	expect( strpos( $html, '"G"' ) )->toBeLessThan( strpos( $html, '"P"' ) );
-	expect( strpos( $html, '"P"' ) )->toBeLessThan( strpos( $html, '"S"' ) );
-	expect( strpos( $html, '"S"' ) )->toBeLessThan( strpos( $html, '"A"' ) );
+	expect( strpos( $html, '>G</h3>' ) )->toBeLessThan( strpos( $html, '>P</h3>' ) );
+	expect( strpos( $html, '>P</h3>' ) )->toBeLessThan( strpos( $html, '>S</h3>' ) );
+	expect( strpos( $html, '>S</h3>' ) )->toBeLessThan( strpos( $html, '>A</h3>' ) );
 	expect( $html )->toContain( 'Oktober-uitdaging · "Tema"' );
 	expect( $html )->toContain( 'data-audit-id="challenge-grid"' );
 } );
@@ -99,7 +99,7 @@ test( 'audit ids pair by type: the poem takes winner-gedig-*, the prose winner-*
 	// The poem's markup holds the G card, not the P card.
 	$gedig = substr( $html, (int) strpos( $html, 'winner-gedig-card' ), (int) strpos( $html, 'data-audit-id="winner-card"' ) - (int) strpos( $html, 'winner-gedig-card' ) );
 
-	expect( $gedig )->toContain( '"G"' )->toContain( 'ink-accent-block--poem' )->toContain( 'Lees gedig' );
+	expect( $gedig )->toContain( '>G</h3>' )->toContain( 'ink-accent-block--poem' )->toContain( 'Lees gedig' );
 } );
 
 test( 'primitive classes: card, caps-gold pill, gold button, gold-ring avatar', function (): void {
@@ -123,12 +123,12 @@ test( 'the Brons Gedig card follows the four, and the grid ends with the link to
 	);
 
 	expect( substr_count( $html, '<article' ) )->toBe( 2 );
-	expect( strpos( $html, '"P"' ) )->toBeLessThan( strpos( $html, '"B"' ) );
+	expect( strpos( $html, '>P</h3>' ) )->toBeLessThan( strpos( $html, '>B</h3>' ) );
 	expect( $html )->toContain( 'ink-card--winner-brons' )
 		->not->toContain( 'Brons Gedig' )
 		->toContain( 'Lees vorige wenners' )
 		->toContain( '/ontdek/?werke_sorteer=wenners' );
-	expect( strpos( $html, 'Lees vorige wenners' ) )->toBeGreaterThan( strpos( $html, '"B"' ) );
+	expect( strpos( $html, 'Lees vorige wenners' ) )->toBeGreaterThan( strpos( $html, '>B</h3>' ) );
 } );
 
 test( 'slotFor: the pill names the category only, never the Gradering, others have none', function (): void {
@@ -145,6 +145,31 @@ test( 'a slot with no post, count or avatar drops the button, wins and image', f
 	expect( $html )->not->toContain( 'class="ink-btn' )
 		->and( $html )->not->toContain( '<img' )
 		->and( $html )->not->toContain( 'winner-author-wins' );
+} );
+
+test( 'the card matches the board: no quotes on the title, date before the count, upright clamped quote', function (): void {
+	$view = ink_winner_view( 'Titel' ) + array(
+		'date_iso'   => '2026-11-14',
+		'date_label' => '14 Nov 2026',
+	);
+	$html = FeaturedWinners::cardHtml( $view, FeaturedWinners::slotFor( 'storie', '' ) ?? array() );
+
+	expect( $html )
+		->toContain( '>Titel</h3>' )
+		->not->toContain( '"Titel"' )
+		->toContain( '<time datetime="2026-11-14">14 Nov 2026</time> · 3de wen' )
+		->toContain( 'class="ink-wenners__aanhaling ink-wenners__aanhaling--prosa"' )
+		->not->toContain( '>"reel' );
+} );
+
+test( 'the win line shows whichever of date and count exists', function (): void {
+	$slot = FeaturedWinners::slotFor( 'storie', '' ) ?? array();
+	$base = ink_winner_view( 'T' );
+
+	expect( FeaturedWinners::cardHtml( $base + array( 'date_label' => '2 Nov 2026' ), array_merge( $slot, array() ) ) )->toContain( '<time>2 Nov 2026</time> · 3de wen' );
+	expect( FeaturedWinners::cardHtml( array_merge( $base, array( 'win_label' => '', 'date_label' => '2 Nov 2026', 'date_iso' => '2026-11-02' ) ), $slot ) )
+		->toContain( '<p class="ink-wenners__wenne"><time datetime="2026-11-02">2 Nov 2026</time></p>' );
+	expect( FeaturedWinners::cardHtml( $base, $slot ) )->toContain( '>3de wen</p>' )->not->toContain( '<time' );
 } );
 
 test( 'winLabel: 3de wen, 1ste, 8ste, 20ste; nothing for no wins', function (): void {

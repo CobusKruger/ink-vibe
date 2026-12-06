@@ -74,4 +74,10 @@
 	}
 
 	activate( initialTabKey(), false );
+
+	// The avatar menu links to `/my-profiel/#<tab>`; on this page that is a hash-only change,
+	// so it must switch the tab without a reload.
+	window.addEventListener( 'hashchange', function () {
+		activate( initialTabKey(), false );
+	} );
 } )();

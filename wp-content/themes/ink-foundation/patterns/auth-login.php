@@ -62,7 +62,7 @@
 		$ink_meld_aan_gebruikersnaam = isset( $_GET['gebruikersnaam'] ) && is_scalar( $_GET['gebruikersnaam'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['gebruikersnaam'] ) ) : '';
 		// `wag` / `afgekeur`: a login blocked by Ink\Accounts\Approval (manual approval on); same copy as Approval's WP_Error.
 		$ink_meld_aan_boodskappe = array(
-			'fout'              => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
+			'fout'              => __( 'Dit het ongelukkig nie gewerk nie. Maak asseblief seker dat die gebruikersnaam of e-posadres wat jy gebruik het wel korrek is. Onthou ook dat jou wagwoord presies dieselfde ingetik moet word, insluitend die gebruik van hoof- en kleinletters.', 'ink-foundation' ),
 			'wag'               => __( 'Jou profiel wag vir goedkeuring. Ons kyk binnekort daarna.', 'ink-foundation' ),
 			'afgekeur'          => __( 'Jou profiel is ongelukkig afgekeur.', 'ink-foundation' ),
 			'uit'               => __( 'Jy is uitgeteken.', 'ink-foundation' ),

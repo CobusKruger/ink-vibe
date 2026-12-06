@@ -86,7 +86,7 @@ final class ReadingListController {
 	public function handleSave( WP_REST_Request $request ) {
 		$post_id = absint( $request->get_param( 'post_id' ) );
 
-		$error = self::validate( Readable::isBydrae( $post_id ) );
+		$error = self::validate( Readable::isEngageable( $post_id ) );
 		if ( $error instanceof WP_Error ) {
 			return $error;
 		}
@@ -110,7 +110,7 @@ final class ReadingListController {
 	public function handleRemove( WP_REST_Request $request ) {
 		$post_id = absint( $request->get_param( 'post_id' ) );
 
-		$error = self::validate( Readable::isBydrae( $post_id ) );
+		$error = self::validate( Readable::isEngageable( $post_id ) );
 		if ( $error instanceof WP_Error ) {
 			return $error;
 		}

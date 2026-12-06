@@ -212,7 +212,7 @@ final class ReactionTotals {
 			return GedigBody::firstContentLineIndex( (string) $post->post_content );
 		}
 
-		if ( in_array( $post->post_type, array( PostTypes::STORIE, PostTypes::ARTIKEL ), true ) ) {
+		if ( in_array( $post->post_type, array( PostTypes::STORIE, PostTypes::ARTIKEL, PostTypes::BIBLIOTEEK_ITEM ), true ) ) {
 			return ProseBody::firstParagraphIndex( (string) $post->post_content );
 		}
 
@@ -238,7 +238,7 @@ final class ReactionTotals {
 		}
 
 		// Artikel is the design's prose branch (its ternary has no third id).
-		if ( is_singular( array( 'storie', 'artikel' ) ) ) {
+		if ( is_singular( array( 'storie', 'artikel', 'biblioteek_item' ) ) ) {
 			return 'storie-reaksie-tellers';
 		}
 

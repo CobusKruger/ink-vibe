@@ -126,7 +126,7 @@ final class Archive {
 	}
 
 	/**
-	 * The past-issues band; '' with none (hidden with one issue, `inkpols.md`). Pure.
+	 * The past-issues band; '' with none (hidden with one issue, `04-inkpols.md`). Pure.
 	 *
 	 * @param list<Issue> $past The past issues, newest first.
 	 * @return string

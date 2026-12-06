@@ -82,3 +82,18 @@ test( 'reading time is words at 200 a minute, rounded up, 0 for an empty body', 
 		->and( WorkCard::minutesFromText( 'een twee' ) )->toBe( 1 )
 		->and( WorkCard::minutesFromText( implode( ' ', array_fill( 0, 201, 'woord' ) ) ) )->toBe( 2 );
 } );
+
+test( 'author_date stacks a time under the author name; without an author it shows nothing', function (): void {
+	$html = WorkCard::html(
+		array(
+			'title'           => 'Reën',
+			'author'          => 'Anna',
+			'author_date'     => '6 Feb 2021',
+			'author_date_iso' => '2021-02-06',
+		)
+	);
+
+	expect( $html )->toContain( '<span class="ink-datum-stapel"><span class="ink-work-card__outeur">Anna</span><time datetime="2021-02-06">6 Feb 2021</time></span>' );
+	expect( WorkCard::html( array( 'title' => 'Reën', 'author_date' => '6 Feb 2021' ) ) )->not->toContain( 'ink-datum-stapel' );
+	expect( WorkCard::html( array( 'title' => 'Reën', 'author' => 'Anna' ) ) )->not->toContain( '<time' );
+} );

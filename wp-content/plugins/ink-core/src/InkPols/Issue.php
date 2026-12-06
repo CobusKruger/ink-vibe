@@ -46,7 +46,7 @@ final class Issue {
 	 * @param int                                                         $coverId   The cover-image attachment id, or 0 when unset.
 	 * @param int                                                         $pdfId     The PDF attachment id, or 0 when unset.
 	 * @param string                                                      $teaser    The teaser / voorskou text, or '' when unset.
-	 * @param string                                                      $titel     The issue's heading (`inkpols.md` §2), or '' when unset.
+	 * @param string                                                      $titel     The issue's heading (`04-inkpols.md` §2), or '' when unset.
 	 * @param array<int, array{title:string, writer:string, tipe:string}> $featured The featured items, glans-1 to glans-3, keyed 1 to 3.
 	 */
 	public function __construct(

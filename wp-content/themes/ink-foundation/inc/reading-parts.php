@@ -21,9 +21,10 @@ if ( ! function_exists( 'ink_foundation_reading_byline' ) ) {
 	 * The byline row: one author link (avatar + name), a bullet, and the read time
 	 * (the design shows read time, not the date; spec 02 section 8). Impure (post reads).
 	 *
+	 * @param bool $with_date Show the post date instead of the read time (Biblioteek, board BiblioteekItem).
 	 * @return string
 	 */
-	function ink_foundation_reading_byline(): string {
+	function ink_foundation_reading_byline( bool $with_date = false ): string {
 		$post_id   = (int) get_queried_object_id();
 		$author_id = (int) get_post_field( 'post_author', $post_id );
 		$name      = (string) get_the_author_meta( 'display_name', $author_id );
@@ -32,6 +33,8 @@ if ( ! function_exists( 'ink_foundation_reading_byline' ) ) {
 			? \Ink\Discovery\ReadingTime::minutesFromText( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ) )
 			: 0;
 		$read_time = class_exists( '\Ink\Discovery\ReadingTime' ) ? \Ink\Discovery\ReadingTime::label( $minutes ) : '';
+
+		$date = $with_date ? (string) get_the_date( 'j M Y', $post_id ) : '';
 
 		$html  = '<div data-audit-id="reading-byline" class="ink-lees-byline">';
 		$html .= '<a data-audit-id="reading-byline-author" class="ink-lees-byline__skrywer" href="' . esc_url( (string) get_author_posts_url( $author_id ) ) . '">';
@@ -42,7 +45,10 @@ if ( ! function_exists( 'ink_foundation_reading_byline' ) ) {
 
 		$html .= '<span data-audit-id="reading-byline-name" class="ink-lees-byline__naam">' . esc_html( $name ) . '</span></a>';
 
-		if ( '' !== $read_time ) {
+		if ( $with_date && '' !== $date ) {
+			$html .= '<span data-audit-id="reading-byline-sep">•</span>'
+				. '<span data-audit-id="reading-byline-readtime" class="ink-lees-byline__leestyd">' . esc_html( $date ) . '</span>';
+		} elseif ( ! $with_date && '' !== $read_time ) {
 			$html .= '<span data-audit-id="reading-byline-sep">•</span>'
 				. '<span data-audit-id="reading-byline-readtime" class="ink-lees-byline__leestyd">'
 				. '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
@@ -72,22 +78,34 @@ if ( ! function_exists( 'ink_foundation_reading_badge' ) ) {
 	 * The type badge (`storie-badge` / `gedig-badge`). Gedig carries the feather; the badge is the
 	 * single filled pill in the genre tone (Gedig sage, Storie slate blue, Artikel dusty plum). Pure.
 	 *
-	 * @param string $type The post type: `gedig`, `storie` or `artikel`.
+	 * A Gedig with an entry-time grade also gets the gradering pill beside it (board Gedig,
+	 * `gradering-pill`); the pair sits in the `.ink-lees-merkies` row. A `biblioteek` item gets the
+	 * muted badge (board BiblioteekItem). Impure for a Gedig (post meta).
+	 *
+	 * @param string $type    The type: `gedig`, `storie`, `artikel` or `biblioteek`.
+	 * @param int    $post_id The work, for the gradering pill; 0 for none.
 	 * @return string
 	 */
-	function ink_foundation_reading_badge( string $type ): string {
-		$label  = function_exists( 'ink_foundation_term' ) ? ink_foundation_term( $type, ucfirst( $type ) ) : ucfirst( $type );
+	function ink_foundation_reading_badge( string $type, int $post_id = 0 ): string {
+		$term   = 'biblioteek' === $type ? 'biblioteek_item' : $type;
+		$label  = function_exists( 'ink_foundation_term' ) ? ink_foundation_term( $term, ucfirst( $type ) ) : ucfirst( $type );
 		$tone   = array(
-			'gedig'   => 'ink-tone-gedigte',
-			'storie'  => 'ink-tone-stories',
-			'artikel' => 'ink-tone-artikels',
+			'gedig'      => 'ink-tone-gedigte',
+			'storie'     => 'ink-tone-stories',
+			'artikel'    => 'ink-tone-artikels',
+			'biblioteek' => 'ink-tone-muted',
 		)[ $type ] ?? 'ink-tone-stories';
 		$prefix = 'gedig' === $type ? 'gedig' : 'storie';
 		$icon   = 'gedig' === $type
 			? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" x2="2" y1="8" y2="22"/><line x1="17.5" x2="9" y1="15" y2="15"/></svg>'
 			: '';
 
-		return '<span data-audit-id="' . esc_attr( $prefix ) . '-badge" class="ink-lees-tipe ink-pill ' . esc_attr( $tone ) . '">' . $icon . esc_html( $label ) . '</span>';
+		$badge = '<span data-audit-id="' . esc_attr( $prefix ) . '-badge" class="ink-lees-tipe ink-pill ' . esc_attr( $tone ) . '">' . $icon . esc_html( $label ) . '</span>';
+		$pill  = 'gedig' === $type && $post_id > 0 && class_exists( '\Ink\Challenges\ReadingAward' )
+			? \Ink\Challenges\ReadingAward::graderingPillFor( $post_id )
+			: '';
+
+		return '' === $pill ? $badge : '<div class="ink-lees-merkies">' . $badge . $pill . '</div>';
 	}
 }
 

@@ -87,14 +87,17 @@ final class ReadingList {
 				continue;
 			}
 
+			// A migrated Biblioteek item may have no member author: no name, no link.
+			$author = (string) get_the_author_meta( 'display_name', (int) $post->post_author );
+
 			$cards[] = array(
-				'title'     => $title,
-				'permalink' => (string) get_permalink( $post ),
-				'type'      => $post->post_type,
-				'excerpt'   => has_excerpt( $post ) ? (string) get_the_excerpt( $post ) : (string) wp_trim_words( wp_strip_all_tags( (string) $post->post_content ), 24, '…' ),
+				'title'        => $title,
+				'permalink'    => (string) get_permalink( $post ),
+				'type'         => $post->post_type,
+				'excerpt'      => has_excerpt( $post ) ? (string) get_the_excerpt( $post ) : (string) wp_trim_words( wp_strip_all_tags( (string) $post->post_content ), 24, '…' ),
 				'read_minutes' => WorkCard::minutesFromText( wp_strip_all_tags( (string) $post->post_content ) ),
-				'author'    => (string) get_the_author_meta( 'display_name', (int) $post->post_author ),
-				'author_url' => (string) get_author_posts_url( (int) $post->post_author ),
+				'author'       => $author,
+				'author_url'   => '' === $author ? '' : (string) get_author_posts_url( (int) $post->post_author ),
 			);
 		}
 

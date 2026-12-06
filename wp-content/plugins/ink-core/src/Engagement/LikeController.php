@@ -81,7 +81,7 @@ final class LikeController {
 	public function handleLike( WP_REST_Request $request ) {
 		$post_id = absint( $request->get_param( 'post_id' ) );
 
-		if ( ! Readable::isBydrae( $post_id ) ) {
+		if ( ! Readable::isEngageable( $post_id ) ) {
 			return new WP_Error( 'ink_hartjie_invalid_post', 'Hierdie werk is nie beskikbaar vir hartjies nie.', array( 'status' => 400 ) );
 		}
 
@@ -99,7 +99,7 @@ final class LikeController {
 	public function handleUnlike( WP_REST_Request $request ) {
 		$post_id = absint( $request->get_param( 'post_id' ) );
 
-		if ( ! Readable::isBydrae( $post_id ) ) {
+		if ( ! Readable::isEngageable( $post_id ) ) {
 			return new WP_Error( 'ink_hartjie_invalid_post', 'Hierdie werk is nie beskikbaar vir hartjies nie.', array( 'status' => 400 ) );
 		}
 

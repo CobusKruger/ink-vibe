@@ -102,7 +102,7 @@ final class HighlightController {
 	 * @param string $post_type The post type.
 	 */
 	public static function isHighlightable( string $post_type ): bool {
-		return in_array( $post_type, array( PostTypes::STORIE, PostTypes::ARTIKEL ), true );
+		return in_array( $post_type, array( PostTypes::STORIE, PostTypes::ARTIKEL, PostTypes::BIBLIOTEEK_ITEM ), true );
 	}
 
 	/**

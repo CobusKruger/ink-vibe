@@ -91,9 +91,10 @@ $ink_header_mandjie = $ink_header_logged_in ? max( 0, (int) apply_filters( 'ink_
 	// initials from the display name (first letters of the first two words), the
 	// account email as the menu's muted heading, and the logout URL — all WordPress
 	// core reads, no business logic.
-	$ink_menu_user  = wp_get_current_user();
-	$ink_menu_words = preg_split( '/\s+/u', trim( (string) $ink_menu_user->display_name ), -1, PREG_SPLIT_NO_EMPTY );
-	$ink_menu_init  = '';
+	$ink_menu_user   = wp_get_current_user();
+	$ink_menu_unread = class_exists( '\Ink\Notifications\KennisgewingsSurface' ) ? \Ink\Notifications\KennisgewingsSurface::unreadCount( (int) $ink_menu_user->ID ) : 0;
+	$ink_menu_words  = preg_split( '/\s+/u', trim( (string) $ink_menu_user->display_name ), -1, PREG_SPLIT_NO_EMPTY );
+	$ink_menu_init   = '';
 	foreach ( array_slice( (array) $ink_menu_words, 0, 2 ) as $ink_menu_word ) {
 		$ink_menu_init .= mb_strtoupper( mb_substr( $ink_menu_word, 0, 1 ) );
 	}
@@ -110,10 +111,7 @@ $ink_header_mandjie = $ink_header_logged_in ? max( 0, (int) apply_filters( 'ink_
 					<div class="ink-user-menu__panel" id="ink-user-menu-panel" role="menu" hidden data-ink-user-menu-panel>
 						<div class="ink-user-menu__email"><?php echo esc_html( $ink_menu_user->user_email ); ?></div>
 						<div class="ink-user-menu__separator" role="separator"></div>
-						<a class="ink-user-menu__item" role="menuitem" href="/my-profiel"><?php esc_html_e( 'My profiel', 'ink-foundation' ); ?></a>
-						<a class="ink-user-menu__item" role="menuitem" href="/opleiding"><?php esc_html_e( 'Opleiding', 'ink-foundation' ); ?></a>
-						<div class="ink-user-menu__separator" role="separator"></div>
-						<a class="ink-user-menu__item" role="menuitem" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Teken uit', 'ink-foundation' ); ?></a>
+						<?php echo ink_foundation_user_menu_items( $ink_menu_unread, wp_logout_url( home_url( '/' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes each value; the logout URL keeps its token. ?>
 					</div>
 				</div>
 			</div>

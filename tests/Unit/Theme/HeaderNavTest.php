@@ -23,6 +23,8 @@ beforeEach(
 	function (): void {
 		Monkey\setUp();
 		Functions\stubEscapeFunctions();
+		Functions\stubTranslationFunctions();
+		Functions\when( '_n' )->alias( static fn ( string $one, string $many, int $n ): string => 1 === $n ? $one : $many );
 		Functions\when( 'esc_url' )->returnArg(); // Brain Monkey's stub prefixes http://; core keeps a root-relative URL.
 	}
 );
@@ -72,7 +74,8 @@ test( 'the desktop row has one link per entry and no My profiel, which the avata
 	expect( substr_count( $blocks, '<!-- wp:navigation-link ' ) )->toBe( 7 );
 	expect( $blocks )->toContain( '{"label":"Kompetisies","url":"/kompetisies/"}' );
 	expect( $blocks )->not->toContain( 'my-profiel' );
-	expect( $ink_theme_file( 'patterns/header-main.php' ) )->toContain( 'role="menuitem" href="/my-profiel"' );
+	expect( $ink_theme_file( 'patterns/header-main.php' ) )->toContain( 'ink_foundation_user_menu_items(' );
+	expect( ink_foundation_user_menu_links()[0]['url'] )->toBe( '/my-profiel/' );
 } );
 
 test( 'the header collapses below 1024, not 768, in the style, the primitives and the script', function () use ( $ink_theme_file ): void {
@@ -165,4 +168,43 @@ test( 'the Opleiding shelf heading uses the section role; Biblioteek stays as it
 
 	expect( (string) file_get_contents( $src . 'Training/Hub.php' ) )->toContain( 'ink-opleiding__rak-titel ink-heading-h2-section' );
 	expect( (string) file_get_contents( $src . 'Library/Archive.php' ) )->toContain( 'ink-biblioteek__uitgelig-titel ink-heading-h2-sub' );
+} );
+
+test( 'the avatar menu follows board MenuGebruiker and keeps the logout token', function (): void {
+	$html = ink_foundation_user_menu_items( 3, 'https://x.test/wp-login.php?action=logout&_wpnonce=abc' );
+
+	expect( array_column( ink_foundation_user_menu_links(), 'label' ) )->toBe(
+		array( 'My profiel', 'My bydraes', 'Leeslys', 'Kennisgewings', 'Lidmaatskap' )
+	);
+	expect( array_column( ink_foundation_user_menu_links(), 'url' ) )->toBe(
+		array( '/my-profiel/', '/my-profiel/#bydraes', '/my-profiel/#leeslys', '/my-profiel/#kennisgewings', '/my-profiel/#lidmaatskap' )
+	);
+	expect( $html )->toContain( 'aria-label="3 ongelees"' )->toContain( 'ink-pill ink-pill--count' )
+		->toContain( '_wpnonce=abc' )->not->toContain( 'Opleiding' );
+	expect( strpos( $html, 'Lidmaatskap' ) )->toBeLessThan( (int) strpos( $html, 'role="separator"' ) );
+	expect( ink_foundation_user_menu_items( 0, '/uit' ) )->not->toContain( 'ongelees' );
+} );
+
+test( 'the panel names the mandjie entries, singular for one', function (): void {
+	expect( ink_foundation_header_mobile_menu( true, 'Teken uit', '/uit', 'Begin skryf', '/skryf', 3 ) )->toContain( 'Mandjie · 3 inskrywings' );
+	expect( ink_foundation_header_mobile_menu( true, 'Teken uit', '/uit', 'Begin skryf', '/skryf', 1 ) )->toContain( 'Mandjie · 1 inskrywing<' );
+} );
+
+test( 'the benefit line, the Registreer label and the sign-in error follow the owner rulings and boards', function () use ( $ink_theme_file ): void {
+	foreach ( array( 'inc/lidmaatskap-state.php', 'patterns/skryf.php', 'patterns/auth-register.php' ) as $file ) {
+		$src = $ink_theme_file( $file );
+		expect( $src )->toContain( 'Ondersteun Afrikaanse letterkunde' )->not->toContain( 'Ondersteuning van' );
+	}
+	expect( $ink_theme_file( 'patterns/auth-register.php' ) )->toContain( "esc_html__( 'E-posadres', 'ink-foundation' )" );
+	expect( $ink_theme_file( 'patterns/auth-login.php' ) )->toContain( 'Dit het ongelukkig nie gewerk nie.' )->toContain( 'e-posadres wat jy gebruik het' );
+	expect( $ink_theme_file( 'patterns/staak-kennisgewings.php' ) )->toContain( 'Klaar. Jy sal nie meer' )->toContain( 'My Profiel' );
+} );
+
+test( 'Skryf prints the board wording per state for the competition hint and the mandjie note', function () use ( $ink_theme_file ): void {
+	$src = $ink_theme_file( 'patterns/skryf.php' );
+
+	expect( $src )->toContain( 'Elke inskrywing kos %s. Jy hoef nie lid te wees nie. Jy kry dit eers in jou mandjie en betaal later vir almal saam.' )
+		->toContain( 'Elke inskrywing kos %s. Jy kry dit eers in jou mandjie en betaal later vir almal saam.' )
+		->toContain( 'Hierdie inskrywing gaan in jou mandjie en sal eers oorweeg word nadat jy vir jou mandjie betaal het. Jy hoef nie lid te wees om in die kompetisie in te skryf nie.' )
+		->toContain( 'data-audit-id="skryf-mandjie-nota"' );
 } );

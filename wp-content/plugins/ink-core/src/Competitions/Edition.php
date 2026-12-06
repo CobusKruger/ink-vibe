@@ -74,6 +74,34 @@ final class Edition {
 	}
 
 	/**
+	 * The partner's name of a `vennoot` edition; '' for an annual edition or a blank name.
+	 *
+	 * @return string
+	 */
+	public function partnerName(): string {
+		return CompetitionType::Vennoot === $this->type() ? $this->field( 'vennoot_naam' ) : '';
+	}
+
+	/**
+	 * The hero title (board KompetisieHeldeStaat state 5): a partner edition reads "<naam>
+	 * Skryfkompetisie <jaar>"; any other edition keeps its own title.
+	 *
+	 * @return string
+	 */
+	public function heroTitle(): string {
+		$partner = $this->partnerName();
+
+		if ( '' === $partner ) {
+			return $this->title;
+		}
+
+		/* translators: %s: the partner's name. */
+		$title = sprintf( __( '%s Skryfkompetisie', 'ink-core' ), $partner );
+
+		return $this->year() > 0 ? $title . ' ' . $this->year() : $title;
+	}
+
+	/**
 	 * Whether results are published for this edition: the editor set `uitslae_gepubliseer` to
 	 * `ja` on the post (K4). The flag alone decides; an old year may publish just an intro.
 	 *

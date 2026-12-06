@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * the design: `ink/inkpols-besonderhede` (the top bar) and `ink/inkpols-inhoud`
  * (contents and the older/newer links).
  *
- * DIVERGENCE (accepted, `inkpols.md` §2, permitted #6): no download button
+ * DIVERGENCE (accepted, `04-inkpols.md` §2, permitted #6): no download button
  * (`magazine-issue-btn-pdf`), and the naam stands in for issue number and season.
  *
  * Conflation-clean: reading a published issue is open.

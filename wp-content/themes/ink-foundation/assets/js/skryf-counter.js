@@ -156,6 +156,24 @@
 		if ( challengeNote ) {
 			challengeNote.hidden = ! chosen;
 		}
+		// The hint under the picker and the note above the buttons follow the choice (boards
+		// SkryfIn / SkryfInKompetisie); the mandjie note replaces the membership note.
+		var hintPick = form.querySelector( '[data-komp-hint="kies"]' );
+		var hintChosen = form.querySelector( '[data-komp-hint="gekies"]' );
+		var mandjieNote = form.querySelector( '[data-komp-nota]' );
+		var memberNote = form.querySelector( '.ink-skryf-lidmaatskap-nota' );
+		if ( hintPick ) {
+			hintPick.hidden = chosen;
+		}
+		if ( hintChosen ) {
+			hintChosen.hidden = ! chosen;
+		}
+		if ( mandjieNote ) {
+			mandjieNote.hidden = ! chosen;
+		}
+		if ( memberNote ) {
+			memberNote.hidden = chosen;
+		}
 	}
 
 	// A konsep's "Sit in mandjie (R40)" (board SkryfWysigKonsep): only live once a competition is

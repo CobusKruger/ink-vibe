@@ -179,7 +179,7 @@ final class Terms {
 			'inkpols_uitgawe_plural'        => __( 'Uitgawes', 'ink-core' ),
 			// Story 13.3: the direct-PDF fallback button (glossary "lees die uitgawe").
 			'inkpols_lees_uitgawe'          => __( 'Lees die uitgawe', 'ink-core' ),
-			// N2/N3: owner-supplied, final (`inkpols.md` §2).
+			// N2/N3: owner-supplied, final (`04-inkpols.md` §2).
 			'inkpols_argief'                => __( 'Die Argief', 'ink-core' ),
 			'inkpols_argief_teks'           => __( 'Al ons uitgawes, gratis beskikbaar om aanlyn te lees', 'ink-core' ),
 			'lees_aanlyn'                   => __( 'Lees aanlyn', 'ink-core' ),

@@ -159,8 +159,9 @@ final class BasketReminders {
 	}
 
 	/**
-	 * Register the two templates. Copy is the board's (MandjieHerinnering); the send toggles stay OFF
-	 * until staff enable them (D13), and the admin labels are copy debt.
+	 * Register the two templates. Copy is the board's (MandjieHerinnering); the send toggles are
+	 * registered ON by default (owner D72, 2026-12-06; staff can switch them off), and the admin
+	 * labels are copy debt.
 	 */
 	public static function registerTemplates(): void {
 		$tokens = array( 'skrywer', 'kompetisie', 'aantal', 'inskrywings', 'werke', 'sluitdatum', 'skakel' );

@@ -114,7 +114,7 @@
 					<span data-audit-id="auth-field-hint" class="ink-hint<?php echo '' !== $ink_reg_user_err ? ' ink-hint--fout' : ''; ?>" id="user_login-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_reg_user_hint ); ?>" data-fout-gebruik="<?php echo esc_attr( $ink_reg_messages['gebruiker-gebruik'] ); ?>" data-fout-ongeldig="<?php echo esc_attr( $ink_reg_messages['gebruiker-ongeldig'] ); ?>"><?php echo esc_html( '' !== $ink_reg_user_err ? $ink_reg_user_err : $ink_reg_user_hint ); ?></span>
 				</p>
 				<p data-audit-id="auth-email-field" class="ink-form-field">
-					<label data-audit-id="auth-email-label" class="ink-label" for="user_email"><?php echo esc_html__( 'E-pos', 'ink-foundation' ); ?></label>
+					<label data-audit-id="auth-email-label" class="ink-label" for="user_email"><?php echo esc_html__( 'E-posadres', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-email-input" type="email" class="ink-field" name="user_email" id="user_email" autocomplete="email" aria-describedby="user_email-wenk" required="required"<?php echo '' !== $ink_reg_mail_err ? ' aria-invalid="true"' : ''; ?> />
 					<span class="ink-hint<?php echo '' !== $ink_reg_mail_err ? ' ink-hint--fout' : ''; ?>" id="user_email-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_reg_mail_hint ); ?>" data-fout-gebruik="<?php echo esc_attr( $ink_reg_messages['epos-gebruik'] ); ?>" data-fout-ongeldig="<?php echo esc_attr( $ink_reg_messages['epos-ongeldig'] ); ?>"><?php echo esc_html( '' !== $ink_reg_mail_err ? $ink_reg_mail_err : $ink_reg_mail_hint ); ?></span>
 				</p>
@@ -179,7 +179,7 @@
 		<ul class="ink-lys-vink">
 			<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>&#8217;n Persoonlike leeslys</span></li>
 			<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Toegang tot al die skryfwerk, die biblioteek en die opleidingsmateriaal</span></li>
-			<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Ondersteuning van Afrikaanse letterkunde</span></li>
+			<li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg><span>Ondersteun Afrikaanse letterkunde</span></li>
 		</ul>
 		<p class="has-muted-text-color has-sm-font-size">Wil jy ook jou eie werk plaas? Jy kan enige tyd later lid word.</p>
 	</aside>
