@@ -40,6 +40,10 @@ function ce_form(): SubmissionForm {
 
 		public bool $canPublishReturn = false;
 
+		protected function atDailyLimit( int $user_id ): bool {
+			throw new \RuntimeException( 'A competition entry is never counted against the daily limit.' );
+		}
+
 		protected function canPublish( int $user_id ): bool {
 			return $this->canPublishReturn;
 		}

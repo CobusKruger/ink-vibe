@@ -255,8 +255,8 @@ test( 'a posted choice must be offered and fit the work type', function (): void
  * @param string        $type     The work's type.
  * @param int           $count    Existing entries.
  */
-function e5_linker( array $editions, string $type, int $count = 0 ): EntryLinking {
-	return new class( $editions, $type, $count ) extends EntryLinking {
+function e5_linker( array $editions, string $type ): EntryLinking {
+	return new class( $editions, $type ) extends EntryLinking {
 		/** @var list<array{0:int,1:int,2:int}> */
 		public array $recorded = array();
 		/** @var list<int> */
@@ -265,9 +265,8 @@ function e5_linker( array $editions, string $type, int $count = 0 ): EntryLinkin
 		/**
 		 * @param list<Edition> $eds  Editions.
 		 * @param string        $type Type.
-		 * @param int           $cnt  Count.
 		 */
-		public function __construct( private array $eds, private string $type, private int $cnt ) {
+		public function __construct( private array $eds, private string $type ) {
 		}
 
 		protected function editions(): array {
@@ -280,10 +279,6 @@ function e5_linker( array $editions, string $type, int $count = 0 ): EntryLinkin
 
 		protected function typeOf( int $post_id ): string {
 			return $this->type;
-		}
-
-		protected function entryCountFor( int $post_id, int $kompetisie_id ): int {
-			return $this->cnt;
 		}
 
 		protected function resolveEntryTerm( int $kompetisie_id ): int {
@@ -300,7 +295,7 @@ function e5_linker( array $editions, string $type, int $count = 0 ): EntryLinkin
 	};
 }
 
-test( 'entering links the work and records its edition and category; a misfit or a full cap is refused', function (): void {
+test( 'entering links the work and records its edition and category; a misfit is refused; there is no cap', function (): void {
 	$linker = e5_linker( array( e5_open() ), 'storie' );
 
 	expect( $linker->enter( 77, '10:3' ) )->toBeTrue()
@@ -308,7 +303,6 @@ test( 'entering links the work and records its edition and category; a misfit or
 		->and( $linker->assigned )->toBe( array( 510 ) );
 
 	expect( e5_linker( array( e5_open() ), 'gedig' )->enter( 77, '10:3' ) )->toBeFalse()
-		->and( e5_linker( array( e5_open() ), 'storie', EntryLinking::MAX_ENTRIES_PER_TYPE )->enter( 77, '10:3' ) )->toBeFalse()
 		->and( e5_linker( array( e5_open() ), 'storie' )->enter( 0, '10:3' ) )->toBeFalse();
 } );
 
@@ -425,19 +419,20 @@ test( 'the thank-you list names the competition with its closing date and each e
 		->and( $view['rows'][1]['total'] )->toBe( 'R60' );
 } );
 
-test( 'why a competition entry was refused: closed, wrong type, over the cap', function (): void {
+test( 'why a competition entry was refused: closed only; no type or limit reason', function (): void {
 	$open   = e5_open();
 	$closed = e5_edition( 20, array( 'beskrywing' => 'x', 'sluitingsdatum' => '2027-01-31', 'jaar' => '2026' ) );
 	$all    = array( $open, $closed );
 
-	expect( EntryLinking::refusalReason( $all, '20:0', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => 'gesluit', 'kompetisie' => 20 ) )
-		->and( EntryLinking::refusalReason( $all, '10:3', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => 'tipe', 'kompetisie' => 10 ) )
-		->and( EntryLinking::refusalReason( $all, '10:1', 'gedig', EntryLinking::MAX_ENTRIES_PER_TYPE, e5_now() ) )->toBe( array( 'rede' => 'limiet', 'kompetisie' => 10 ) )
-		->and( EntryLinking::refusalReason( $all, '99:1', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => '', 'kompetisie' => 0 ) )
-		->and( EntryLinking::refusalReason( $all, 'junk', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => '', 'kompetisie' => 0 ) );
+	expect( EntryLinking::refusalReason( $all, '20:0', e5_now() ) )->toBe( array( 'rede' => 'gesluit', 'kompetisie' => 20 ) )
+		->and( EntryLinking::refusalReason( $all, '10:3', e5_now() ) )->toBe( array( 'rede' => '', 'kompetisie' => 0 ) )
+		->and( EntryLinking::refusalReason( $all, '99:1', e5_now() ) )->toBe( array( 'rede' => '', 'kompetisie' => 0 ) )
+		->and( EntryLinking::refusalReason( $all, 'junk', e5_now() ) )->toBe( array( 'rede' => '', 'kompetisie' => 0 ) );
 
 	expect( EntryLinking::refusalText( 'gesluit', '31 Mei 2027' ) )->toBe( 'Die kompetisie het op 31 Mei 2027 gesluit.' )
 		->and( EntryLinking::refusalText( 'gesluit', '' ) )->toBe( '' )
+		->and( EntryLinking::refusalText( 'tipe', '31 Mei 2027' ) )->toBe( '' )
+		->and( EntryLinking::refusalText( 'limiet', '31 Mei 2027' ) )->toBe( '' )
 		->and( EntryLinking::refusalText( 'iets', '31 Mei 2027' ) )->toBe( '' );
 } );
 

@@ -45,6 +45,12 @@ function ink_skryf_form(): SubmissionForm {
 
 		public bool $canPublishReturn = true;
 
+		public bool $atLimit = false;
+
+		protected function atDailyLimit( int $user_id ): bool {
+			return $this->atLimit;
+		}
+
 		protected function canPublish( int $user_id ): bool {
 			return $this->canPublishReturn;
 		}
@@ -332,6 +338,12 @@ function ink_skryf_edit_form( ?array $state, bool $nonceOk = true ): SubmissionF
 
 		public bool $canPublishReturn = true;
 
+		public bool $atLimit = false;
+
+		protected function atDailyLimit( int $user_id ): bool {
+			return $this->atLimit;
+		}
+
 		public function __construct( private ?array $state, private bool $nonceOk ) {}
 
 		protected function canPublish( int $user_id ): bool {
@@ -530,4 +542,67 @@ test( '"Sit in mandjie" on a konsep without a competition saves the konsep and n
 	expect( SubmissionForm::INTENT_BASKET )->toBe( 'mandjie' )
 		->and( $form->updated[0]['post_status'] )->toBe( 'draft' )
 		->and( $form->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=55&ink_skryf=gewysig' ) );
+} );
+
+function ink_skryf_new_stub( string $intent ): void {
+	$_POST = array(
+		SubmissionForm::NONCE_NAME   => 'nonce123',
+		SubmissionForm::FIELD_TYPE   => 'gedig',
+		SubmissionForm::FIELD_TITLE  => 'My Gedig',
+		SubmissionForm::FIELD_BODY   => 'Reël een',
+		SubmissionForm::INTENT_FIELD => $intent,
+	);
+
+	Functions\when( 'get_current_user_id' )->justReturn( 7 );
+	Functions\when( 'wp_unslash' )->returnArg( 1 );
+	Functions\when( 'sanitize_text_field' )->returnArg( 1 );
+	Functions\when( 'sanitize_key' )->returnArg( 1 );
+	Functions\when( 'wp_kses' )->returnArg( 1 );
+	Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+	Functions\when( 'is_wp_error' )->alias( static fn( $thing ): bool => $thing instanceof \WP_Error );
+}
+
+test( 'at the daily limit a plaas is kept as a konsep with its text, and the writer sees the daglimiet notice', function (): void {
+	ink_skryf_new_stub( 'plaas' );
+
+	Functions\expect( 'wp_insert_post' )
+		->once()
+		->with( \Mockery::on( static fn( $arr ): bool => 'draft' === $arr['post_status'] && 'Reël een' === $arr['post_content'] ), true )
+		->andReturn( 123 );
+
+	$form          = ink_skryf_form();
+	$form->atLimit = true;
+	$form->handlePost();
+
+	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=daglimiet' ) );
+} );
+
+test( 'a konsep save is never blocked by the daily limit', function (): void {
+	ink_skryf_new_stub( 'konsep' );
+	Functions\when( 'wp_insert_post' )->justReturn( 124 );
+
+	$form          = ink_skryf_form();
+	$form->atLimit = true;
+	$form->handlePost();
+
+	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=konsep-gestoor' ) );
+} );
+
+test( 'at the daily limit an edit does not publish a konsep, but a published work stays published', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'plaas' ) );
+	$form          = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$form->atLimit = true;
+	$form->handlePost();
+
+	expect( $form->updated[0]['post_status'] )->toBe( 'draft' )
+		->and( $form->updated[0]['post_content'] )->toBe( 'Nuwe reël' )
+		->and( $form->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=55&ink_skryf=daglimiet' ) );
+
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'konsep' ) );
+	$published          = ink_skryf_edit_form( ink_skryf_state( 'publish' ) );
+	$published->atLimit = true;
+	$published->handlePost();
+
+	expect( $published->updated[0]['post_status'] )->toBe( 'publish' )
+		->and( $published->redirected )->toBe( array( '/werk/55' ) );
 } );

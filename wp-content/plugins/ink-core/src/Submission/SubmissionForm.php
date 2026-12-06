@@ -325,6 +325,15 @@ class SubmissionForm {
 			$denied = true;
 		}
 
+		// The daily limit (owner, 2026-12-06): a member publishes at most DailyLimit::MAX_PER_DAY
+		// non-competition works per SAST day. Past it the work is kept as a konsep, never lost.
+		$limited = false;
+
+		if ( 'publish' === $status && $this->atDailyLimit( $user_id ) ) {
+			$status  = 'draft';
+			$limited = true;
+		}
+
 		$postarr = $this->buildPost( $type, $title, $body, $user_id, $status, $dedication );
 
 		if ( is_wp_error( $postarr ) ) {
@@ -358,6 +367,11 @@ class SubmissionForm {
 		}
 
 		$this->linkChallenges( (int) $post_id );
+
+		if ( $limited ) {
+			$this->redirect( $this->formUrl( DailyLimit::NOTICE ) );
+			return;
+		}
 
 		if ( 'publish' === $status ) {
 			$this->redirect( $this->successUrl( (int) $post_id ) );
@@ -515,6 +529,15 @@ class SubmissionForm {
 		$status = $entering ? self::ENTRY_STATUS : self::statusAfterEdit( $state['status'], $basket ? self::INTENT_DRAFT : $intent, $placing && ! $basket && $this->canPublish( $user_id ) );
 		$denied = $placing && ! $basket && ! $entering && 'draft' === $status;
 
+		// The daily limit applies when a konsep is being published for the first time; an edit of a
+		// published work, a konsep save and an entry are never blocked or counted.
+		$limited = false;
+
+		if ( 'publish' === $status && 'publish' !== $state['status'] && $this->atDailyLimit( $user_id ) ) {
+			$status  = 'draft';
+			$limited = true;
+		}
+
 		$postarr = $this->buildPost( $type, $title, $body, $user_id, $status, '' );
 
 		if ( is_wp_error( $postarr ) ) {
@@ -553,6 +576,11 @@ class SubmissionForm {
 
 		if ( $denied ) {
 			$this->redirect( SkryfEdit::url( $post_id, 'geen-toegang' ) );
+			return;
+		}
+
+		if ( $limited ) {
+			$this->redirect( SkryfEdit::url( $post_id, DailyLimit::NOTICE ) );
 			return;
 		}
 
@@ -673,6 +701,17 @@ class SubmissionForm {
 	 */
 	protected function canPublish( int $user_id ): bool {
 		return EntitlementApi::can_submit( $user_id );
+	}
+
+	/**
+	 * Whether the writer has used today's publishing allowance ({@see DailyLimit}). Moderators are
+	 * exempt. Overridable seam for tests.
+	 *
+	 * @param int $user_id The submitting skrywer.
+	 * @return bool
+	 */
+	protected function atDailyLimit( int $user_id ): bool {
+		return DailyLimit::reached( $user_id );
 	}
 
 	/**

@@ -2,7 +2,7 @@
 /**
  * Unit tests for competition entries on Skryf (K2, `05-kompetisies` §14.3).
  *
- * Target: {@see \Ink\Competitions\EntryLinking}: the offer list, the window, the per-writer cap,
+ * Target: {@see \Ink\Competitions\EntryLinking}: the offer list, the window, no entry cap,
  * the get-or-create term at the first submission, and that none of it touches the challenge round.
  *
  * @package Ink\Tests
@@ -52,10 +52,9 @@ function k2_now( string $day = '2026-03-10' ): \DateTimeImmutable {
  * A linker over fixed editions with recorded writes.
  *
  * @param list<Edition> $editions The published editions.
- * @param int           $count    Existing entries of the type.
  */
-function k2_linker( array $editions, int $count = 0 ): EntryLinking {
-	return new class( $editions, $count ) extends EntryLinking {
+function k2_linker( array $editions ): EntryLinking {
+	return new class( $editions ) extends EntryLinking {
 		/** @var list<array{0:int,1:int}> */
 		public array $assigned = array();
 		/** @var list<int> */
@@ -63,9 +62,8 @@ function k2_linker( array $editions, int $count = 0 ): EntryLinking {
 
 		/**
 		 * @param list<Edition> $eds Editions.
-		 * @param int           $cnt Existing entries.
 		 */
-		public function __construct( private array $eds, private int $cnt ) {
+		public function __construct( private array $eds ) {
 		}
 
 		protected function editions(): array {
@@ -74,10 +72,6 @@ function k2_linker( array $editions, int $count = 0 ): EntryLinking {
 
 		protected function now(): \DateTimeImmutable {
 			return k2_now();
-		}
-
-		protected function entryCountFor( int $post_id, int $kompetisie_id ): int {
-			return $this->cnt;
 		}
 
 		protected function resolveEntryTerm( int $kompetisie_id ): int {
@@ -189,9 +183,9 @@ test( 'acceptable keeps only offered ids, once each, in the order ticked', funct
 	expect( EntryLinking::acceptable( array( 10 ), array() ) )->toBe( array() );
 } );
 
-test( 'the cap allows three entries of a type per competition and refuses the fourth', function (): void {
-	expect( EntryLinking::withinCap( 2 ) )->toBeTrue();
-	expect( EntryLinking::withinCap( 3 ) )->toBeFalse();
+test( 'there is no cap on competition entries (owner, 2026-12-06)', function (): void {
+	expect( defined( EntryLinking::class . '::MAX_ENTRIES_PER_TYPE' ) )->toBeFalse()
+		->and( method_exists( EntryLinking::class, 'withinCap' ) )->toBeFalse();
 } );
 
 test( 'link re-checks the window itself: a closed or unknown id posted by the form is ignored', function (): void {
@@ -204,12 +198,10 @@ test( 'link re-checks the window itself: a closed or unknown id posted by the fo
 	expect( $linker->resolved )->toBe( array( 10 ) ); // No term is made for a refused one.
 } );
 
-test( 'link does not link (and makes no term) when the writer is at the cap', function (): void {
-	$linker = k2_linker( array( k2_edition( 10, 2026, array( 'sluitingsdatum' => '2026-05-31' ) ) ), 3 );
+test( 'link links the tenth entry of a type to the same competition', function (): void {
+	$linker = k2_linker( array( k2_edition( 10, 2026, array( 'sluitingsdatum' => '2026-05-31' ) ) ) );
 
-	expect( $linker->link( 5, array( 10 ) ) )->toBe( array() );
-	expect( $linker->assigned )->toBe( array() );
-	expect( $linker->resolved )->toBe( array() );
+	expect( $linker->link( 5, array( 10 ) ) )->toBe( array( 10 ) );
 } );
 
 test( 'the entry term is keyed to the kompetisie post and reused when it exists', function (): void {

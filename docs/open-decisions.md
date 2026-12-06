@@ -10,7 +10,8 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D20 | Afrikaans for 3 reasons a competition entry is refused: work type not accepted (`SKRYF-KOMP-FOUT-TIPE`), entry cap reached (`SKRYF-KOMP-FOUT-LIMIET`, follows D11), and the checkout last-name error (`BETAAL-FOUT-VAN`, `BETAAL-FOUT-VAN-HINT`) | Skryf, Betaal |
+| D20 | Afrikaans for the checkout surname error (`BETAAL-FOUT-VAN`, `BETAAL-FOUT-VAN-HINT`). Proposal: make surname optional at checkout (pre-filled from the profile) so the error goes away; say yes and I build it. | Betaal |
+| D66 | Afrikaans for the red notice above Skryf when the daily limit of 3 non-competition posts is reached (`SKRYF-DAGLIMIET`; no board has it). The refused post is kept as a draft. | Skryf |
 | D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`), the two whole-rand admin errors (`ADMIN-PRYS-HEEL-RAND`, `ADMIN-FOOI-HEEL-RAND`), and the admin labels of the two mandjie reminder e-mails (`EPOS-MANDJIE-NA-INSKRYWING-ETIKET`, `EPOS-MANDJIE-LAASTE-DAG-ETIKET`) | wp-admin |
 | D59 | Text for the notice when cancelling, un-cancelling or switching term fails at Payfast (`LID-HERNUWING-FOUT`; the board of that name shows a different message, "renewal payment failed", which is built). | Membership |
 | D60 | Text for a wrong password on a protected work (no board state). | Protected work |
@@ -19,7 +20,6 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 
 | # | Question | My default |
 |---|---|---|
-| D11 | Competition entry limit: 3 per type was inherited from the old page spec (copied from the challenge rule), not from a board or from you. | Optional per-competition limit set in the admin; empty means no limit. |
 | D43 | Does the Gala results link stay? | Keep it. |
 | D46 | Rewrite `docs/page-specs/` from the canvas? | No. They stay marked as history. |
 | D47 | If a renewal payment lands but the plan move fails, the member has paid and isn't extended until staff fix it. | Keep, and e-mail the admin address when it happens. |
@@ -48,7 +48,7 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
   - The thank-you entry line shows "storie · Kortverhale"; the board says "kortverhaal".
   - The Betaal board's "E-pos" label becomes "E-posadres".
   - Profile Bydraes tab: show drafts and entries as the ProfielBydraes board does.
-  - The "Onbeperkte inskrywings" hero pill and the "Inskrywings" overview row follow D11.
+  -
 - **Built as, settled by me (2026-12-06 board round):**
   - Plain `.ink-notice` is green in code but the "wag vir Payfast" board wants neutral, so `ink-notice--neutraal` is used on that screen only.
   - The boards' sender addresses (`profiel@`, `lidmaatskap@`, `kompetisie@`) are ignored in favour of the single `ink_mail_sender` setting. Set a real one before go-live (for example `no-reply@ink.org.za`).
@@ -57,7 +57,7 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
   - The renewal letters keep our real schedule (7 days before the end; 14 days for 6- and 12-month terms) instead of the board's fixed "7".
   - Competition reminder e-mails list titles in one line; the closing sweep is hourly; the closed announcement keeps the old board view.
   - Edit mode: lapsed members may edit their own published work; an edit always keeps the work's type (shown as fixed text); basket entries keep type, competition and category; a draft can be entered into the mandjie.
-- **Done 2026-12-06:** the sign-in page moved from `/teken-in/` to `/meld-aan/` (old address redirects). Date archives and attachment pages are built (attachments redirect to their work).
+- **Done 2026-12-06:** competition entries have no limit (D11 closed; the 3-per-type cap and its messages are gone; the challenge cap of 3 per type stays). A daily limit of 3 non-competition posts per member per day is built (`Submission/DailyLimit.php`; competition entries, drafts, edits and moderators never count). A refused publish is kept as a draft. Type mismatch gets the general refusal, no reason (`SKRYF-KOMP-FOUT-TIPE` dropped). The sign-in page moved from `/teken-in/` to `/meld-aan/` (old address redirects). Date archives and attachment pages are built (attachments redirect to their work).
 - **To verify on nuwe-ink (not decisions):**
   - One real cancel at Payfast (the Payfast plugin is not in the repo, so the cancel-link rewrite is untested).
   - The new screens in a browser.
@@ -65,4 +65,4 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 
 ## Closed (for reference)
 
-D1–D10, D12–D14, D16–D19, D21, D22–D36, D38, D56–D58. D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D20, D37 and D43–D65 stay open above.
+D1–D14, D16–D19, D21–D36, D38, D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D20, D37, D43–D55 and D59–D66 stay open above.

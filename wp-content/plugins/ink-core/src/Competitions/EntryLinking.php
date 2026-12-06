@@ -32,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
  * re-checks the window on every submission. A closed competition is not offered, and an entry
  * already linked stays linked (nothing here unlinks).
  *
- * Not `final`: `editions`, `now`, `entryCountFor`, `resolveEntryTerm` and `assign` are overridable
+ * Not `final`: `editions`, `now`, `resolveEntryTerm` and `assign` are overridable
  * seams, as in `ChallengeLinking`, so the orchestration is unit-testable without WordPress.
  *
  * @package Ink\Core
@@ -82,16 +82,6 @@ class EntryLinking {
 	 * @var string
 	 */
 	public const LINK_ACTION = 'ink/skryf_link_competitions';
-
-	/**
-	 * The most entries of a given content type, per author, per competition. The spec (§14.3) says
-	 * to follow the challenge rule (FR-48: 3 per type), so this mirrors
-	 * `ChallengeLinking::MAX_ENTRIES_PER_TYPE` without referencing it. The owner may set a
-	 * different number for competitions; it is one constant.
-	 *
-	 * @var int
-	 */
-	public const MAX_ENTRIES_PER_TYPE = 3;
 
 	/**
 	 * Filter: `( bool $entered, int $post_id, string $choice )`, applied by Skryf when a writer places
@@ -300,17 +290,6 @@ class EntryLinking {
 	}
 
 	/**
-	 * Whether another entry of a type is allowed given the author's existing count of that type
-	 * in this competition. Pure.
-	 *
-	 * @param int $existing The author's existing entries of this type in this competition.
-	 * @return bool
-	 */
-	public static function withinCap( int $existing ): bool {
-		return $existing < self::MAX_ENTRIES_PER_TYPE;
-	}
-
-	/**
 	 * The competitions to offer among these editions. Pure.
 	 *
 	 * Every published real edition whose derived state is `open`, partner competitions included;
@@ -403,12 +382,10 @@ class EntryLinking {
 	 *
 	 * @param list<Edition>      $editions Every published edition.
 	 * @param mixed              $choice   The posted choice.
-	 * @param string             $type     The work's bydrae type.
-	 * @param int                $existing The author's other entries of this type in the competition.
 	 * @param \DateTimeImmutable $now      Now, in the site's timezone.
-	 * @return array{rede:string, kompetisie:int} `gesluit` (the competition has closed), `tipe` (it takes no work of this type), `limiet` (the cap is reached) or '' when unknown.
+	 * @return array{rede:string, kompetisie:int} `gesluit` (the competition has closed) or '' when there is no reason to give. There is no cap on entries (owner, 2026-12-06), and a type mismatch only comes from a tampered request, so it gets no reason.
 	 */
-	public static function refusalReason( array $editions, mixed $choice, string $type, int $existing, \DateTimeImmutable $now ): array {
+	public static function refusalReason( array $editions, mixed $choice, \DateTimeImmutable $now ): array {
 		$parsed = self::parseChoice( $choice );
 
 		if ( null === $parsed ) {
@@ -424,11 +401,7 @@ class EntryLinking {
 				return self::reason( 'gesluit', $edition->postId );
 			}
 
-			if ( null === self::acceptableChoice( self::choices( $editions, $now ), $choice, $type ) ) {
-				return self::reason( 'tipe', $edition->postId );
-			}
-
-			return self::withinCap( $existing ) ? self::reason( '', 0 ) : self::reason( 'limiet', $edition->postId );
+			return self::reason( '', 0 );
 		}
 
 		return self::reason( '', 0 );
@@ -445,8 +418,6 @@ class EntryLinking {
 		return match ( $rede ) {
 			/* translators: %s: the closing date. */
 			'gesluit' => '' === $closeDate ? '' : sprintf( __( 'Die kompetisie het op %s gesluit.', 'ink-core' ), $closeDate ),
-			'tipe'    => __( '[NEEDS HUMAN AFRIKAANS] SKRYF-KOMP-FOUT-TIPE', 'ink-core' ),
-			'limiet'  => __( '[NEEDS HUMAN AFRIKAANS] SKRYF-KOMP-FOUT-LIMIET', 'ink-core' ),
 			default   => '',
 		};
 	}
@@ -469,7 +440,7 @@ class EntryLinking {
 			return self::reason( '', 0 );
 		}
 
-		return self::refusalReason( $this->editions(), $choice, $this->typeOf( $post_id ), $this->entryCountFor( $post_id, $parsed['id'] ), $this->now() );
+		return self::refusalReason( $this->editions(), $choice, $this->now() );
 	}
 
 	/**
@@ -511,7 +482,7 @@ class EntryLinking {
 
 	/**
 	 * Put a bydrae in a competition: the choice must be offered right now (re-read here, never
-	 * taken from the form), fit the work's type and stay within the cap. On success the entry is
+	 * taken from the form), fit the work's type. There is no cap on entries (owner, 2026-12-06). On success the entry is
 	 * linked to the competition's term and carries its edition and category, unpaid
 	 * ({@see Entries}). Nothing is linked otherwise.
 	 *
@@ -527,7 +498,7 @@ class EntryLinking {
 
 		$offer = self::acceptableChoice( self::choices( $this->editions(), $now ?? $this->now() ), $choice, $this->typeOf( $post_id ) );
 
-		if ( null === $offer || ! self::withinCap( $this->entryCountFor( $post_id, (int) $offer['id'] ) ) ) {
+		if ( null === $offer ) {
 			return false;
 		}
 
@@ -596,11 +567,6 @@ class EntryLinking {
 		$linked   = array();
 
 		foreach ( $accepted as $kompetisie_id ) {
-			// A 4th entry of the type is not linked; the bydrae itself still saves.
-			if ( ! self::withinCap( $this->entryCountFor( $post_id, $kompetisie_id ) ) ) {
-				continue;
-			}
-
 			$term_id = $this->resolveEntryTerm( $kompetisie_id );
 
 			if ( $term_id > 0 ) {
@@ -628,45 +594,6 @@ class EntryLinking {
 	 */
 	protected function now(): \DateTimeImmutable {
 		return Sast::now();
-	}
-
-	/**
-	 * The author's EXISTING entries of the same content type already in this competition
-	 * (excludes the post being linked now). Overridable seam for tests.
-	 *
-	 * @param int $post_id       The bydrae being linked.
-	 * @param int $kompetisie_id The competition.
-	 * @return int
-	 */
-	protected function entryCountFor( int $post_id, int $kompetisie_id ): int {
-		$type   = (string) get_post_type( $post_id );
-		$author = (int) get_post_field( 'post_author', $post_id );
-
-		if ( '' === $type || $author <= 0 ) {
-			return 0;
-		}
-
-		$existing = get_posts(
-			array(
-				'post_type'        => $type,
-				'author'           => $author,
-				'post_status'      => array( 'publish', 'pending', 'draft', 'future' ),
-				'fields'           => 'ids',
-				'numberposts'      => self::MAX_ENTRIES_PER_TYPE + 1,
-				'post__not_in'     => array( $post_id ),
-				'suppress_filters' => false,
-				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- a single bounded competition-slug facet to enforce the per-type entry cap; not a listing query.
-				'tax_query'        => array(
-					array(
-						'taxonomy' => self::TAXONOMY,
-						'field'    => 'slug',
-						'terms'    => self::slugFor( $kompetisie_id ),
-					),
-				),
-			)
-		);
-
-		return is_array( $existing ) ? count( $existing ) : 0;
 	}
 
 	/**
