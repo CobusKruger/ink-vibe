@@ -10,7 +10,6 @@ Copy and files still needed (everything supplied so far is built and listed unde
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D37 | Afrikaans for the two whole-rand admin notices: the price error on a membership product (`ADMIN-PRYS-HEEL-RAND`, English: "Prices are in whole rand. The previous price was kept.") and the fee error on a competition (`ADMIN-FOOI-HEEL-RAND`, "Fees are in whole rand. The previous fee was kept."). The unverified-users link ("Onbevestigde e-posadres") and renewal-failed texts are supplied and built. | wp-admin |
 
 ## B. Choices (reply with the number, or "defaults")
 
@@ -61,4 +60,4 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 ## Closed (for reference)
 
-D1–D14, D16–D19, D21–D36, D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D37, D43–D55 and D61–D65 stay open above.
+D1–D14, D16–D19, D21–D36, D37 (admin texts supplied; the two whole-rand admin notices and the product-price refusal were dropped, a competition fee with cents is rounded to the nearest rand), D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D43–D55 and D61–D65 stay open above.

@@ -139,10 +139,6 @@ final class FieldSets {
 	public const PHOTO_CHOICES_MAX  = 500;
 	public const REJECTED_TRANSIENT = 'ink_repeater_verwerp_';
 
-	// The transient that carries "a fee with cents was refused" from the save to the next
-	// screen (per user; owner ruling D10, 2026-12-05: whole rands only).
-	public const CENTS_TRANSIENT = 'ink_fooi_sente_';
-
 	// The longest a winner record's text cells may be (characters).
 	public const WINNER_AWARD_MAX = 200;
 	public const WINNER_NAME_MAX  = 120;
@@ -672,17 +668,6 @@ final class FieldSets {
 	 * Tell the editor that records were left out on the last save (once).
 	 */
 	public function rejectedNotice(): void {
-		$cents_key = self::CENTS_TRANSIENT . get_current_user_id();
-
-		if ( get_transient( $cents_key ) ) {
-			delete_transient( $cents_key );
-			printf(
-				'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
-				// Copy-debt: no human Afrikaans yet for "fees are whole rands; the old fee was kept".
-				esc_html__( '[NEEDS HUMAN AFRIKAANS] ADMIN-FOOI-HEEL-RAND', 'ink-core' )
-			);
-		}
-
 		$key  = self::REJECTED_TRANSIENT . get_current_user_id();
 		$left = (int) get_transient( $key );
 
@@ -765,14 +750,6 @@ final class FieldSets {
 			// sanitize_text_field). WPCS cannot trace the dynamic callable, so the
 			// access is annotated; nonce + capability are verified above.
 			$raw = wp_unslash( $_POST[ $key ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized on the next line via $field['sanitize'].
-
-			// Whole rands only (owner ruling D10): a fee typed with cents is refused and the
-			// stored fee kept, never silently emptied (an empty category fee would fall back
-			// to the competition's fee).
-			if ( ! empty( $field['whole_rand'] ) && \Ink\Kernel\WholeRand::hasCents( $raw ) ) {
-				set_transient( self::CENTS_TRANSIENT . get_current_user_id(), 1, MINUTE_IN_SECONDS );
-				continue;
-			}
 
 			$sanitized = call_user_func( $field['sanitize'], $raw );
 
@@ -1504,9 +1481,8 @@ final class FieldSets {
 	}
 
 	/**
-	 * Sanitise a fee to whole rands ("40"); '' when it is not an amount or carries cents
-	 * (owner ruling D10: whole rands only). The meta-box save refuses cents before this runs
-	 * ({@see self::save()}), so '' here only reaches the REST path.
+	 * Sanitise a fee to whole rands ("40"); '' when it is not an amount. Cents are rounded to
+	 * the nearest rand (owner ruling D10: whole rands only).
 	 *
 	 * @param mixed $value Incoming value.
 	 * @return string
@@ -1514,7 +1490,13 @@ final class FieldSets {
 	public static function sanitizeWholeRand( $value ): string {
 		$rands = \Ink\Kernel\WholeRand::rands( $value );
 
-		return null === $rands ? '' : (string) $rands;
+		if ( null !== $rands ) {
+			return (string) $rands;
+		}
+
+		$plain = str_replace( array( ' ', ',' ), array( '', '.' ), is_scalar( $value ) ? (string) $value : '' );
+
+		return is_numeric( $plain ) ? (string) (int) round( (float) $plain ) : '';
 	}
 
 	/**

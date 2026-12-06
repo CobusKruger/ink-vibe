@@ -88,8 +88,7 @@ defined( 'ABSPATH' ) || exit;
  * automatic renewal through Payfast recurring billing: {@see RecurringBilling} (checkout
  * choice, Payfast hand-off, renewal ITNs, end-of-term handling), {@see RenewalActions}
  * (cancel / revoke / switch term), {@see RenewalEmails} (renewal upcoming / renewed /
- * payment failed), {@see RenewalAdmin} (staff visibility). {@see WholeRandPrices} refuses
- * product prices with cents (ruling D10). No recurring discount (4.11): confirmed by the owner, ruling D35, 2026-12-05.
+ * payment failed), {@see RenewalAdmin} (staff visibility). No recurring discount (4.11): confirmed by the owner, ruling D35, 2026-12-05.
  *
  * THE conflation rule (AD-1, FR-13): Entitlement controls submission entitlement
  * and is kept strictly independent of writer Gradering — `Ink\Entitlement` ⟂
@@ -160,7 +159,6 @@ final class Module implements ModuleContract {
 		// Whole-rand price display on WooCommerce surfaces (owner, 2026-12-05).
 		( new PriceFormat() )->register();
 		// Whole-rand prices on the product screen (ruling D10).
-		( new WholeRandPrices() )->register();
 		// Automatic renewal (Stories 4.9 / 4.10, owner ruling 2026-12-05).
 		( new RecurringBilling() )->register();
 		( new RenewalActions() )->register();
