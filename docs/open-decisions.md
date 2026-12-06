@@ -1,7 +1,7 @@
 # Open decisions (owner)
 
 Maintained in this one file. Numbers are stable. Each item has the default I will apply if you just say "defaults".
-Last updated 2026-12-06 (after the design-board round).
+Last updated 2026-12-06 (after the design-board round and the /meld-aan/ move).
 
 ## A. Needs something from you (copy, files, designs)
 
@@ -42,11 +42,27 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 - D39 cover band height, D40 hero badges on `--tint-lg`, D44 user menu links, D45 "Begin skryf" header button style: read the boards and match them.
 - D41 Gedigte podium 8 or 9: data check.
 - D42 `SectionHeader` adoption: adopt it where a board uses it.
-- Competition reminder e-mails and closing (built as: e-mail lists titles in one line; sender comes from the site-wide setting; the closing sweep is hourly; the closed announcement keeps the old board view). To fix on my side: singular wording ("1 inskrywing" not "1 inskrywings"); clear the competition link on an entry that was turned back into a draft so it can be entered elsewhere. The "Onbeperkte inskrywings" hero pill and the "Inskrywings" overview row follow D11.
-- Board round, settled by me: plain `.ink-notice` renders green in code but the "wag vir Payfast" board wants neutral, so a neutral variant is added for that screen only; the thank-you entry line uses the board's word ("kortverhaal", not "storie · Kortverhale"); the Betaal board's "E-pos" label becomes "E-posadres"; boards' sender addresses (`profiel@`, `lidmaatskap@`, `kompetisie@`) are ignored in favour of the single `ink_mail_sender` setting; the TekenInFout board's "e-posadress" typo is not copied.
-- To verify on nuwe-ink (not decisions): one real cancel at Payfast (the Payfast plugin is not in the repo, so the cancel-link rewrite is untested); the new screens in a browser.
-- Edit mode (built as: lapsed members may edit their own published work; type changeable among gedig/storie/artikel; basket entries keep type, competition and category; a draft can be entered into the mandjie). Whether drafts and entries show on the profile Bydraes tab: follow the ProfielBydraes board.
+- **Still to build (mine, no decision needed):**
+  - Singular wording in the reminder e-mails ("1 inskrywing", not "1 inskrywings"); check the e-mail text against the MandjieHerinnering board.
+  - Clear the competition link on an entry that closing turned back into a draft (D17: unpaid entries become drafts when the competition closes, already built), so it can be entered elsewhere.
+  - The thank-you entry line shows "storie · Kortverhale"; the board says "kortverhaal".
+  - The Betaal board's "E-pos" label becomes "E-posadres".
+  - Profile Bydraes tab: show drafts and entries as the ProfielBydraes board does.
+  - The "Onbeperkte inskrywings" hero pill and the "Inskrywings" overview row follow D11.
+- **Built as, settled by me (2026-12-06 board round):**
+  - Plain `.ink-notice` is green in code but the "wag vir Payfast" board wants neutral, so `ink-notice--neutraal` is used on that screen only.
+  - The boards' sender addresses (`profiel@`, `lidmaatskap@`, `kompetisie@`) are ignored in favour of the single `ink_mail_sender` setting. Set a real one before go-live (for example `no-reply@ink.org.za`).
+  - The TekenInFout board's "e-posadress" typo is not copied.
+  - Skryf entry edit hides the "Aktiewe uitdagings" box (an entry cannot also be a challenge entry).
+  - The renewal letters keep our real schedule (7 days before the end; 14 days for 6- and 12-month terms) instead of the board's fixed "7".
+  - Competition reminder e-mails list titles in one line; the closing sweep is hourly; the closed announcement keeps the old board view.
+  - Edit mode: lapsed members may edit their own published work; an edit always keeps the work's type (shown as fixed text); basket entries keep type, competition and category; a draft can be entered into the mandjie.
+- **Done 2026-12-06:** the sign-in page moved from `/teken-in/` to `/meld-aan/` (old address redirects). Date archives and attachment pages are built (attachments redirect to their work).
+- **To verify on nuwe-ink (not decisions):**
+  - One real cancel at Payfast (the Payfast plugin is not in the repo, so the cancel-link rewrite is untested).
+  - The new screens in a browser.
+  - A real membership purchase (needs the product map `ink_membership_plan_products` and the WooCommerce pages).
 
 ## Closed (for reference)
 
-D1–D10, D12–D14, D16–D19, D21, D22–D36, D38, D56–D58. D14 is folded into D56. D15 and D43–D55 stay open above.
+D1–D10, D12–D14, D16–D19, D21, D22–D36, D38, D56–D58. D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D20, D37 and D43–D65 stay open above.
