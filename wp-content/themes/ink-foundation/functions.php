@@ -19,6 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/inc/header-nav.php';
 require_once __DIR__ . '/inc/lidmaatskap-state.php';
 require_once __DIR__ . '/inc/kompetisie-inskrywings.php';
+require_once __DIR__ . '/inc/stelsel-skerms.php';
 
 /**
  * The QA/component-gallery page slug (Phase 2, Theme Visual-Fidelity rework —
@@ -371,7 +372,7 @@ add_action( 'wp_enqueue_scripts', 'ink_foundation_enqueue_uitdagings_assets' );
  * session).
  */
 function ink_foundation_enqueue_auth_assets(): void {
-	if ( ! function_exists( 'is_page' ) || ! is_page( array( 'teken-in', 'registreer', 'herstel-wagwoord', 'staak-kennisgewings' ) ) ) {
+	if ( ! function_exists( 'is_page' ) || ! is_page( array( 'teken-in', 'registreer', 'herstel-wagwoord', 'staak-kennisgewings', 'privaatheid-bevestig', 'geen-toegang', 'skakel-verval', 'betaal' ) ) ) {
 		return;
 	}
 
@@ -2259,6 +2260,26 @@ if ( ! function_exists( 'ink_foundation_skryf_edit_model' ) ) {
 		$model = \Ink\Submission\Api::editModel( $post_id );
 
 		return is_array( $model ) ? $model : array();
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_skryf_denied_type' ) ) {
+	/**
+	 * The type word source for the "you cannot edit this" screen (board SkryfWysigGeenToegang).
+	 *
+	 * Presentation glue: a read-through to {@see \Ink\Submission\Api::deniedType()}. The type slug
+	 * of a published gedig, storie or artikel; '' for anything else (the screen then says "bydrae"),
+	 * so the refusal never reveals what a draft or missing work is.
+	 *
+	 * @param int $post_id The work from `/skryf/?wysig=<id>`.
+	 * @return string The type slug, or ''.
+	 */
+	function ink_foundation_skryf_denied_type( int $post_id ): string {
+		if ( ! class_exists( 'Ink\\Submission\\Api' ) ) {
+			return '';
+		}
+
+		return \Ink\Submission\Api::deniedType( $post_id );
 	}
 }
 

@@ -52,6 +52,7 @@ final class SystemPages {
 		'teken-in'         => 'Meld aan',
 		'herstel-wagwoord' => 'Herstel wagwoord',
 		'staak-kennisgewings' => 'Staak kennisgewings',
+		'privaatheid-bevestig' => 'Versoek bevestig',
 		'skryf'            => 'Skryf',
 		'ontdek'           => 'Ontdek',
 		'gemeenskap'       => 'Gemeenskap',
@@ -64,6 +65,8 @@ final class SystemPages {
 		'kompetisies'      => 'Kompetisies',
 		'mandjie'          => 'Mandjie',
 		'betaal'           => 'Betaal',
+		'geen-toegang'     => 'Jy het nie toegang nie',
+		'skakel-verval'    => 'Skakel het verval',
 	);
 
 	/**
@@ -115,6 +118,7 @@ final class SystemPages {
 		'front-page' => 'Core: the static front page.',
 		'page'       => 'Core: any Page without its own template.',
 		'author'     => 'Core: the author archive, the public writer profile.',
+		'date'       => 'Core: a month or year archive; the Ontdek list for that period.',
 	);
 
 	/**

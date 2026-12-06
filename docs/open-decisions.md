@@ -1,21 +1,19 @@
 # Open decisions (owner)
 
 Maintained in this one file. Numbers are stable. Each item has the default I will apply if you just say "defaults".
-Last updated 2026-12-06.
+Last updated 2026-12-06 (after the design-board round).
 
 ## A. Needs something from you (copy, files, designs)
+
+The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D56, D57 and D58; those are now built from the boards. What is left:
 
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D20 | Afrikaans for 6 competition/mandjie messages (`MANDJIE-UITGETEKEN`, `MANDJIE-LEEG`, `MANDJIE-VERWYDER-GEDOEN`, `MANDJIE-BETAAL-FOUT`, `UITSLAE-OP-DIE-WEBWERF-TEKS`, `SKRYF-KOMP-FOUT`) | Mandjie, Skryf, results page |
-| D21 | Afrikaans for the verification e-mail (subject, body); 5 Meld aan messages (verified, link invalid, not yet verified, resend text, resend button); the empty-e-mail error on Registreer | Registreer, Meld aan, e-mail |
-| D36 | Afrikaans for ~12 renewal texts (renewal e-mails, a few membership notices, two whole-rand admin errors, "Jou lidmaatskap het verander" body); list in `docs/afrikaans-translation-sheet.md` | Membership |
-| D37 | Name of the Users-page link that lists unverified accounts (placeholder `ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`) | wp-admin |
-| D56 | Designs for 15 screens that have no board: (1) Betaal empty cart, (2) Betaal and pay page when signed out, (3) invalid or someone else's order link, (4) pay page for an already-paid order, (5) thank-you while Payfast hasn't confirmed, (6) thank-you after failed or cancelled payment, (7) thank-you for competition-entry orders, (8) checkout error messages, (9) return or cancel from Payfast, (10) privacy-request confirmation, (11) password-protected post form, (12) generic error screens (expired token, not allowed), (13) date archives, (14) attachment pages, (15) Memberships "restricted content" and members area. Items 1–9 and 12 are the ones members actually hit. | Checkout and misc |
-| D57 | Afrikaans for 6 checkout messages (`BETAAL-LEEG`, `BETAAL-UITGETEKEN`, `BESTELLING-ONGELDIG`, `BESTELLING-BETAAL-KLAAR`, `BESTELLING-WAG`, `BESTELLING-MISLUK`) | Betaal, order pages |
-
-| D58 | Afrikaans for 7 Skryf edit-mode texts (`SKRYF-WYSIG-TITEL`, `-STOOR`, `-GESTOOR`, `-FOUT`, `-GEEN-TOEGANG`, `-HUIDIG-LEER`, and a "saved" notice after editing a published work) | Skryf edit mode |
+| D20 | Afrikaans for 3 reasons a competition entry is refused: work type not accepted (`SKRYF-KOMP-FOUT-TIPE`), entry cap reached (`SKRYF-KOMP-FOUT-LIMIET`, follows D11), and the checkout last-name error (`BETAAL-FOUT-VAN`, `BETAAL-FOUT-VAN-HINT`) | Skryf, Betaal |
+| D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), and the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`) | wp-admin |
+| D59 | Text for the notice when cancelling, un-cancelling or switching term fails at Payfast (`LID-HERNUWING-FOUT`; the board of that name shows a different message, "renewal payment failed", which is built). | Membership |
+| D60 | Text for a wrong password on a protected work (no board state). | Protected work |
 
 ## B. Choices (reply with the number, or "defaults")
 
@@ -33,6 +31,11 @@ Last updated 2026-12-06.
 | D53 | Can a signed-out visitor buy a membership? | They are sent to Meld aan and back. |
 | D54 | Adding the same membership twice raises the quantity and breaks auto-renew. | Sell each membership product one per order. |
 | D55 | BuddyPress Activity, Groups, Messages and Friends are now really off. | Confirm off. |
+| D61 | A failed edit-save in Skryf: keep the member's unsaved text? (Board says "Jou teks is nog hier"; today the form reloads the stored text.) | No: show stored text, use the board copy. |
+| D62 | A draft opened in edit mode keeps a "Plaas" button for active members (not on the boards). | Keep. |
+| D63 | A failed or cancelled payment for competition entries goes back to the mandjie with the red notice (membership orders get the order boards). | As built. |
+| D64 | Verwyder in the mandjie moves the entry to the WordPress trash (staff can restore it); it does not become a draft. | Keep. |
+| D65 | "Net vir lede" for signed-in non-members shows only "Kyk na lidmaatskap" (no "Meld aan"). | Keep. |
 
 ## C. I will settle these myself (from the boards or data); I only come back if they conflict
 
@@ -40,8 +43,10 @@ Last updated 2026-12-06.
 - D41 Gedigte podium 8 or 9: data check.
 - D42 `SectionHeader` adoption: adopt it where a board uses it.
 - Competition reminder e-mails and closing (built as: e-mail lists titles in one line; sender comes from the site-wide setting; the closing sweep is hourly; the closed announcement keeps the old board view). To fix on my side: singular wording ("1 inskrywing" not "1 inskrywings"); clear the competition link on an entry that was turned back into a draft so it can be entered elsewhere. The "Onbeperkte inskrywings" hero pill and the "Inskrywings" overview row follow D11.
+- Board round, settled by me: plain `.ink-notice` renders green in code but the "wag vir Payfast" board wants neutral, so a neutral variant is added for that screen only; the thank-you entry line uses the board's word ("kortverhaal", not "storie · Kortverhale"); the Betaal board's "E-pos" label becomes "E-posadres"; boards' sender addresses (`profiel@`, `lidmaatskap@`, `kompetisie@`) are ignored in favour of the single `ink_mail_sender` setting; the TekenInFout board's "e-posadress" typo is not copied.
+- To verify on nuwe-ink (not decisions): one real cancel at Payfast (the Payfast plugin is not in the repo, so the cancel-link rewrite is untested); the new screens in a browser.
 - Edit mode (built as: lapsed members may edit their own published work; type changeable among gedig/storie/artikel; basket entries keep type, competition and category; a draft can be entered into the mandjie). Whether drafts and entries show on the profile Bydraes tab: follow the ProfielBydraes board.
 
 ## Closed (for reference)
 
-D1–D10, D12–D14, D16–D19, D22–D35, D38. D14 is folded into D56.
+D1–D10, D12–D14, D16–D19, D21, D22–D36, D38, D56–D58. D14 is folded into D56. D15 and D43–D55 stay open above.

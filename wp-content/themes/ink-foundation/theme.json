@@ -265,6 +265,16 @@
       "postTypes": [ "page" ]
     },
     {
+      "name": "page-geen-toegang",
+      "title": "Jy het nie toegang nie",
+      "postTypes": [ "page" ]
+    },
+    {
+      "name": "page-skakel-verval",
+      "title": "Skakel het verval",
+      "postTypes": [ "page" ]
+    },
+    {
       "name": "page-onboarding",
       "title": "Onboarding",
       "postTypes": [ "page" ]

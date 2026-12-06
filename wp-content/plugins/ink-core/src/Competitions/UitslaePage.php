@@ -457,7 +457,7 @@ final class UitslaePage {
 		return '<section class="ink-band ink-band--flush ink-band--strip"><div class="ink-container ink-band--step">'
 			. '<div class="ink-uitslae-seksie">'
 			. '<header class="ink-uitslae-kop"><h3 class="ink-heading-h2-sub">' . esc_html__( 'Op die webwerf', 'ink-core' ) . '</h3>'
-			. '<p class="has-muted-text-color">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] UITSLAE-OP-DIE-WEBWERF-TEKS', 'ink-core' ) . '</p></header>'
+			. '<p class="has-muted-text-color">' . esc_html__( 'Die uitblinkers wat regdeur die jaar op INK geplaas het. Elke werk skakel na die plasing.', 'ink-core' ) . '</p></header>'
 			. '<div class="ink-rang-rooster ink-rang-rooster--drie">' . $cards . '</div>'
 			. '</div></div></section>';
 	}

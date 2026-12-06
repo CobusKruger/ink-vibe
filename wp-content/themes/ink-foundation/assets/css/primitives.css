@@ -1548,6 +1548,13 @@ img.ink-avatar {
 .ink-notice--fout { --ink-tone: var(--wp--preset--color--danger); }
 .ink-notice--info { --ink-tone: var(--wp--preset--color--accent); }
 .ink-notice--waarskuwing { --ink-tone: var(--wp--preset--color--warning); }
+.ink-notice--neutraal { --ink-tone: var(--wp--preset--color--muted-text); }
+
+/* A list of things to fix inside a notice (board BetaalFoute): the lead line in <strong>, then the items. */
+.ink-notice__lys {
+	margin: var(--wp--preset--spacing--s-8) 0 0;
+	padding-left: 20px;
+}
 
 /* --- Photo lightbox and share menu (board KompetisieGalaLightbox; assets/js/gala-lightbox.js).
    The board's values as given: a near-black scrim and translucent white round controls. --- */
