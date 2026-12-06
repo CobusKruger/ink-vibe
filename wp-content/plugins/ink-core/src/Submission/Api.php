@@ -30,6 +30,15 @@ defined( 'ABSPATH' ) || exit;
 final class Api {
 
 	/**
+	 * Filter: `( array $facts, int $post_id )`: what the edit screen of an unpaid competition entry
+	 * shows read-only (board SkryfWysigInskrywing): `kompetisie` (name), `afdeling` (category) and
+	 * `fooi` (e.g. "R40"). Answered by the Competitions module; empty when nobody answers.
+	 *
+	 * @var string
+	 */
+	public const ENTRY_FACTS_FILTER = 'ink/skryf_entry_facts';
+
+	/**
 	 * The Skryf form view-model for the page pattern (Story 6.1).
 	 *
 	 * Supplies only what is DYNAMIC: the submittable bydrae types (slug + the
@@ -42,7 +51,7 @@ final class Api {
 	 * show lines+words for a gedig and words-only for prose without re-defining the
 	 * rule — {@see Counters} / {@see ContentType} remain the single source.
 	 *
-	 * @return array{post_action:string, nonce_action:string, nonce_name:string, field_type:string, field_title:string, field_body:string, field_dedication:string, field_image:string, field_media:string, field_challenges:string, open_challenges:list<array{id:int, title:string}>, field_competitions:string, field_edit:string, open_competitions:list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>, intent_field:string, intent_draft:string, intent_publish:string, types:list<array{slug:string, label:string, counter_mode:string}>}
+	 * @return array{post_action:string, nonce_action:string, nonce_name:string, field_type:string, field_title:string, field_body:string, field_dedication:string, field_image:string, field_media:string, field_challenges:string, open_challenges:list<array{id:int, title:string}>, field_competitions:string, field_edit:string, open_competitions:list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>, intent_field:string, intent_draft:string, intent_publish:string, intent_basket:string, types:list<array{slug:string, label:string, counter_mode:string}>}
 	 */
 	public static function formModel(): array {
 		$types = array();
@@ -74,6 +83,7 @@ final class Api {
 			'intent_field'       => SubmissionForm::INTENT_FIELD,
 			'intent_draft'       => SubmissionForm::INTENT_DRAFT,
 			'intent_publish'     => SubmissionForm::INTENT_PUBLISH,
+			'intent_basket'      => SubmissionForm::INTENT_BASKET,
 			'types'              => $types,
 		);
 	}
@@ -144,7 +154,7 @@ final class Api {
 	 * no form.
 	 *
 	 * @param int $post_id The work (from `/skryf/?wysig=<id>`).
-	 * @return array{id:int, type:string, status:string, entry:bool, title:string, body:string, dedication:string, image_url:string, image_alt:string, media_name:string, challenges:list<int>, permalink:string}|null
+	 * @return array{id:int, type:string, status:string, entry:bool, title:string, body:string, dedication:string, image_url:string, image_alt:string, media_name:string, challenges:list<int>, permalink:string, published_text:string, modified_text:string, entry_facts:array{kompetisie:string, afdeling:string, fooi:string}}|null
 	 */
 	public static function editModel( int $post_id ): ?array {
 		$user_id = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
@@ -168,21 +178,67 @@ final class Api {
 
 		$thumb = (int) get_post_thumbnail_id( $post_id );
 		$media = (int) get_post_meta( $post_id, MediaAttachment::META_KEY, true );
+		$facts = $state['entry'] ? apply_filters( self::ENTRY_FACTS_FILTER, array(), $post_id ) : array(); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD).
+		$facts = is_array( $facts ) ? $facts : array();
 
 		return array(
-			'id'         => $post_id,
-			'type'       => $state['type'],
-			'status'     => $state['status'],
-			'entry'      => $state['entry'],
-			'title'      => (string) $post->post_title,
-			'body'       => (string) $post->post_content,
-			'dedication' => Scalar::asString( get_post_meta( $post_id, FieldSets::GEDIG_TOEWYDING, true ) ),
-			'image_url'  => $thumb > 0 ? (string) wp_get_attachment_image_url( $thumb, 'thumbnail' ) : '',
-			'image_alt'  => Scalar::asString( get_post_meta( $post_id, FeaturedImage::META_ALT, true ) ),
-			'media_name' => $media > 0 ? wp_basename( (string) get_attached_file( $media ) ) : '',
-			'challenges' => ( new ChallengeLinking() )->linkedIds( $post_id ),
-			'permalink'  => (string) get_permalink( $post_id ),
+			'id'             => $post_id,
+			'type'           => $state['type'],
+			'status'         => $state['status'],
+			'entry'          => $state['entry'],
+			'title'          => (string) $post->post_title,
+			'body'           => (string) $post->post_content,
+			'dedication'     => Scalar::asString( get_post_meta( $post_id, FieldSets::GEDIG_TOEWYDING, true ) ),
+			'image_url'      => $thumb > 0 ? (string) wp_get_attachment_image_url( $thumb, 'thumbnail' ) : '',
+			'image_alt'      => Scalar::asString( get_post_meta( $post_id, FeaturedImage::META_ALT, true ) ),
+			'media_name'     => $media > 0 ? wp_basename( (string) get_attached_file( $media ) ) : '',
+			'challenges'     => ( new ChallengeLinking() )->linkedIds( $post_id ),
+			'permalink'      => (string) get_permalink( $post_id ),
+			'published_text' => self::dayText( (string) $post->post_date ),
+			'modified_text'  => self::dayText( (string) $post->post_modified ),
+			'entry_facts'    => array(
+				'kompetisie' => Scalar::asString( $facts['kompetisie'] ?? '' ),
+				'afdeling'   => Scalar::asString( $facts['afdeling'] ?? '' ),
+				'fooi'       => Scalar::asString( $facts['fooi'] ?? '' ),
+			),
 		);
+	}
+
+	/**
+	 * The type of a work a writer was refused editing, but only when the work is public anyway (a
+	 * published gedig, storie or artikel); '' otherwise, so the refusal never reveals what a draft,
+	 * a private or a missing work is (board SkryfWysigGeenToegang: same message for "not yours" and
+	 * "gone").
+	 *
+	 * @param int $post_id The work (from `/skryf/?wysig=<id>`).
+	 * @return string The type slug, or ''.
+	 */
+	public static function deniedType( int $post_id ): string {
+		$post = $post_id > 0 ? get_post( $post_id ) : null;
+
+		if ( ! $post instanceof \WP_Post || 'publish' !== $post->post_status || ! in_array( (string) $post->post_type, SubmissionForm::submittableTypes(), true ) ) {
+			return '';
+		}
+
+		return (string) $post->post_type;
+	}
+
+	/**
+	 * A stored date-time as the day, e.g. "14 Nov 2026" (board SkryfWysig). Pure apart from `wp_date`.
+	 *
+	 * @param string $stored A `post_date` value.
+	 * @return string '' when it is not a date.
+	 */
+	private static function dayText( string $stored ): string {
+		$timestamp = strtotime( $stored );
+
+		if ( false === $timestamp || $timestamp <= 0 ) {
+			return '';
+		}
+
+		$text = function_exists( 'wp_date' ) ? wp_date( 'j M Y', $timestamp ) : false;
+
+		return is_string( $text ) ? $text : gmdate( 'j M Y', $timestamp );
 	}
 
 	/**

@@ -75,6 +75,7 @@ class SubmissionForm {
 	public const INTENT_FIELD   = 'ink_submission_intent';
 	public const INTENT_DRAFT   = 'konsep';
 	public const INTENT_PUBLISH = 'plaas';
+	public const INTENT_BASKET  = 'mandjie';
 
 	/**
 	 * The Skryf field naming the competition (and category) a work is entered in: one choice,
@@ -89,6 +90,16 @@ class SubmissionForm {
 	 * (`Ink\Competitions\EntryLinking::ENTER_FILTER`, the same literal).
 	 */
 	public const ENTER_FILTER = 'ink/skryf_enter_competition';
+
+	/**
+	 * Why an entry was refused, and the sentence for it (the same literals as
+	 * `Ink\Competitions\EntryLinking::REFUSAL_FILTER` and `::REFUSAL_TEXT_FILTER`; board SkryfKompetisieFout).
+	 * The redirect carries only the reason key and the competition id.
+	 */
+	public const REFUSAL_FILTER      = 'ink/skryf_enter_refusal';
+	public const REFUSAL_TEXT_FILTER = 'ink/skryf_enter_refusal_text';
+	public const REFUSAL_ARG         = 'ink_rede';
+	public const REFUSAL_COMP_ARG    = 'ink_komp';
 
 	/**
 	 * The status of a competition entry (owner, 2026-12-05): never published, since the rules
@@ -487,20 +498,22 @@ class SubmissionForm {
 
 		$was_entry = 'pending' === $state['status'];
 
-		// An entry keeps its type: the competition category it sits in was chosen for it.
-		if ( $was_entry ) {
-			$type = $state['type'];
-		}
+		// A work keeps its type (boards SkryfWysig*: "Die tipe kan nie verander word nie"); an entry's
+		// competition category was chosen for it.
+		$type = $state['type'];
 
-		$placing = self::INTENT_PUBLISH === $intent && 'draft' === $state['status'];
+		// "Sit in mandjie" (board SkryfWysigKonsep) only ever enters a competition: without a valid
+		// choice it saves the konsep and publishes nothing.
+		$basket  = self::INTENT_BASKET === $intent;
+		$placing = ( self::INTENT_PUBLISH === $intent || $basket ) && 'draft' === $state['status'];
 
 		// A konsep placed with a competition chosen goes into the basket, as a new work would: a free
 		// profile is enough, and it is never published.
 		$choice   = $placing ? $this->competitionChoice() : '';
 		$entering = $placing && '' !== $choice && self::isOfferedChoice( $choice, $type, Api::competitionChoices() );
 
-		$status = $entering ? self::ENTRY_STATUS : self::statusAfterEdit( $state['status'], $intent, $placing && $this->canPublish( $user_id ) );
-		$denied = $placing && ! $entering && 'draft' === $status;
+		$status = $entering ? self::ENTRY_STATUS : self::statusAfterEdit( $state['status'], $basket ? self::INTENT_DRAFT : $intent, $placing && ! $basket && $this->canPublish( $user_id ) );
+		$denied = $placing && ! $basket && ! $entering && 'draft' === $status;
 
 		$postarr = $this->buildPost( $type, $title, $body, $user_id, $status, '' );
 
@@ -765,7 +778,21 @@ class SubmissionForm {
 
 		if ( ! $entered ) {
 			$this->keepAsDraft( $post_id );
-			$this->redirect( $this->formUrl( self::NOTICE_ENTRY_FAILED ) );
+
+			$reason = apply_filters( self::REFUSAL_FILTER, array(), $post_id, $choice ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD).
+			$url    = $this->formUrl( self::NOTICE_ENTRY_FAILED );
+
+			if ( is_array( $reason ) && isset( $reason['rede'], $reason['kompetisie'] ) && is_scalar( $reason['rede'] ) && '' !== (string) $reason['rede'] ) {
+				$url = add_query_arg(
+					array(
+						self::REFUSAL_ARG      => sanitize_key( (string) $reason['rede'] ),
+						self::REFUSAL_COMP_ARG => (int) $reason['kompetisie'],
+					),
+					$url
+				);
+			}
+
+			$this->redirect( $url );
 			return;
 		}
 

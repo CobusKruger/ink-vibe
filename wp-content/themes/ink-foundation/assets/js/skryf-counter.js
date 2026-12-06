@@ -81,6 +81,27 @@
 		}
 	}
 
+	// The body label, the title placeholder and the challenge hint name the selected type
+	// ("Skryf jou storie", "Gee jou storie ’n titel...", "... hierdie storie wil inskryf.").
+	// The words come from the data-* strings the server rendered on each type radio, never from here.
+	var bodyLabel = form.querySelector( '.ink-skryf-field--body > label' );
+	var challengeHint = form.querySelector( '.ink-skryf-challenges__hint[data-typed]' );
+
+	function syncTypeWords( input ) {
+		var text = input.getAttribute( 'data-body-label' );
+		if ( bodyLabel && text ) {
+			bodyLabel.textContent = text;
+		}
+		text = input.getAttribute( 'data-title-placeholder' );
+		if ( title && text ) {
+			title.setAttribute( 'placeholder', text );
+		}
+		text = input.getAttribute( 'data-challenge-hint' );
+		if ( challengeHint && text ) {
+			challengeHint.textContent = text;
+		}
+	}
+
 	function onTypeChange() {
 		var input = selectedInput();
 		syncDedication();
@@ -88,6 +109,7 @@
 		if ( placeholder !== null ) {
 			body.setAttribute( 'placeholder', placeholder );
 		}
+		syncTypeWords( input );
 		render();
 	}
 
@@ -136,6 +158,27 @@
 		}
 	}
 
+	// A konsep's "Sit in mandjie (R40)" (board SkryfWysigKonsep): only live once a competition is
+	// ticked, and it names that competition's fee.
+	var basketBtn = form.querySelector( '.ink-skryf-mandjie' );
+
+	function syncBasketButton() {
+		if ( ! basketBtn ) {
+			return;
+		}
+		var fee = '';
+		var ticked = false;
+		for ( var b = 0; b < kompInputs.length; b++ ) {
+			if ( kompInputs[ b ].checked ) {
+				ticked = true;
+				fee = kompInputs[ b ].getAttribute( 'data-fooi' ) || '';
+			}
+		}
+		var label = basketBtn.getAttribute( 'data-label' ) || basketBtn.textContent;
+		basketBtn.textContent = fee !== '' ? label + ' (' + fee + ')' : label;
+		basketBtn.disabled = ! ticked;
+	}
+
 	function onCompetitionChange( event ) {
 		if ( event.target.checked ) {
 			for ( var k = 0; k < kompInputs.length; k++ ) {
@@ -145,6 +188,7 @@
 			}
 		}
 		syncCompetitions();
+		syncBasketButton();
 	}
 
 	for ( var k2 = 0; k2 < kompInputs.length; k2++ ) {
@@ -156,6 +200,10 @@
 		typeInputs[ i ].addEventListener( 'change', syncCompetitions );
 	}
 	syncCompetitions();
+	syncBasketButton();
+	for ( var t2 = 0; t2 < typeInputs.length; t2++ ) {
+		typeInputs[ t2 ].addEventListener( 'change', syncBasketButton );
+	}
 	body.addEventListener( 'input', render );
 	body.addEventListener( 'input', updatePublishState );
 	if ( title ) {

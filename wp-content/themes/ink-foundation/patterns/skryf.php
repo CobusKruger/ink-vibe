@@ -32,6 +32,32 @@ $ink_skryf_ph         = array(
 	'storie'  => __( "Begin jou storie hier...\n\nWenk: Kortverhale is gewoonlik tussen 1 000 en 7 500 woorde.", 'ink-foundation' ),
 	'artikel' => __( "Begin met &#8217;n sterk openingsreël...\n\nWenk: Begin met die idee, grond dit dan in &#8217;n storie.", 'ink-foundation' ),
 );
+// The type word wherever the type is known (owner, 2026-12-06: gedig / storie / artikel, never "werk"):
+// the body label, the title placeholder and the challenge hint follow the selected type live
+// (skryf-counter.js reads the data-* strings on each type radio); edit mode shows the fixed type's.
+$ink_skryf_woord = array(
+	'gedig'   => __( 'gedig', 'ink-foundation' ),
+	'storie'  => __( 'storie', 'ink-foundation' ),
+	'artikel' => __( 'artikel', 'ink-foundation' ),
+);
+/**
+ * The three type-following strings for one type.
+ *
+ * @param string $slug The type slug.
+ * @return array{body:string, title:string, hint:string}
+ */
+$ink_skryf_per_type = static function ( string $slug ) use ( $ink_skryf_woord ): array {
+	$word = $ink_skryf_woord[ $slug ] ?? __( 'bydrae', 'ink-foundation' );
+
+	return array(
+		/* translators: %s: the type word (gedig, storie or artikel). */
+		'body'  => sprintf( __( 'Skryf jou %s', 'ink-foundation' ), $word ),
+		/* translators: %s: the type word (gedig, storie or artikel). */
+		'title' => sprintf( __( 'Gee jou %s ’n titel...', 'ink-foundation' ), $word ),
+		/* translators: %s: the type word (gedig, storie or artikel). */
+		'hint'  => sprintf( __( 'Merk enige uitdagings waarvoor jy hierdie %s wil inskryf.', 'ink-foundation' ), $word ),
+	);
+};
 // Per-type icon (Lucide glyphs, matching the design's type-card
 // icons exactly — feather/book-open/newspaper): theme presentation only, via
 // the shared ink_foundation_icon() convention (§0.9).
@@ -71,6 +97,12 @@ $ink_skryf_is_draft = $ink_skryf_editing && 'draft' === (string) $ink_skryf_edit
 if ( $ink_skryf_editing ) {
 	$ink_skryf_first_slug = (string) $ink_skryf_edit['type'];
 }
+
+// Board SkryfWysigGeenToegang: not yours and gone look the same. The type word is only used when the
+// work is public anyway (a published gedig, storie or artikel); otherwise "bydrae".
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only state from our own redirect.
+$ink_skryf_denied = $ink_skryf_in && ( $ink_skryf_edit_no || ( isset( $_GET['ink_skryf'] ) && 'wysig-geen-toegang' === $_GET['ink_skryf'] ) );
+$ink_denied_type  = $ink_skryf_denied && $ink_skryf_wysig_id > 0 && function_exists( 'ink_foundation_skryf_denied_type' ) ? ink_foundation_skryf_denied_type( $ink_skryf_wysig_id ) : '';
 
 // Post-plaas success state (display-only; the marker comes from our own redirect).
 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only state from our own wp_safe_redirect; values are allowlisted/absint'd and drive no write.
@@ -173,16 +205,49 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 	 * recent? excluding the author's own work?) before it's built.
 	 */
 	?>
+<?php elseif ( $ink_skryf_denied ) : ?>
+	<?php
+	$ink_denied_word = $ink_skryf_woord[ $ink_denied_type ] ?? __( 'bydrae', 'ink-foundation' );
+	?>
+	<!-- wp:html -->
+	<div class="ink-card ink-card--lg ink-auth-card ink-skryf-geen-toegang" data-audit-id="skryf-wysig-geen-toegang">
+		<h1 class="ink-heading-h2-block"><?php /* translators: %s: the type word (gedig, storie, artikel or bydrae). */ echo esc_html( sprintf( __( 'Jy kan nie hierdie %s wysig nie', 'ink-foundation' ), $ink_denied_word ) ); ?></h1>
+		<p class="ink-notice ink-notice--fout" role="alert"><?php /* translators: %s: the type word (gedig, storie, artikel or bydrae). */ echo esc_html( sprintf( __( 'Ons kan nie hierdie %s vir jou oopmaak nie.', 'ink-foundation' ), $ink_denied_word ) ); ?></p>
+		<a class="ink-btn ink-btn--primary ink-btn--block" href="<?php echo esc_url( home_url( '/my-profiel/#bydraes' ) ); ?>"><?php echo esc_html__( 'Gaan na my bydraes', 'ink-foundation' ); ?></a>
+	</div>
+	<!-- /wp:html -->
 <?php else : ?>
 	<!-- wp:group {"align":"wide","className":"ink-skryf-hero","layout":{"type":"default"}} -->
 	<div class="wp-block-group alignwide ink-skryf-hero">
 		<!-- wp:heading {"level":1,"className":"ink-heading-h2-section ink-skryf-title"} -->
-		<h1 class="wp-block-heading ink-heading-h2-section ink-skryf-title" data-audit-id="skryf-intro-h1"><?php echo $ink_skryf_editing ? esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-WYSIG-TITEL', 'ink-foundation' ) : esc_html__( 'Deel jou woorde', 'ink-foundation' ); ?></h1>
+		<h1 class="wp-block-heading ink-heading-h2-section ink-skryf-title" data-audit-id="skryf-intro-h1"><?php
+		if ( ! $ink_skryf_editing ) {
+			echo esc_html__( 'Deel jou woorde', 'ink-foundation' );
+		} elseif ( $ink_skryf_is_entry ) {
+			echo esc_html__( 'Wysig inskrywing', 'ink-foundation' );
+		} elseif ( $ink_skryf_is_draft ) {
+			echo esc_html__( 'Wysig konsep', 'ink-foundation' );
+		} else {
+			/* translators: %s: the type word (gedig, storie or artikel). */
+			echo esc_html( sprintf( __( 'Wysig jou %s', 'ink-foundation' ), $ink_skryf_woord[ $ink_skryf_first_slug ] ?? __( 'bydrae', 'ink-foundation' ) ) );
+		}
+		?></h1>
 		<!-- /wp:heading -->
 
+		<?php if ( ! $ink_skryf_editing || $ink_skryf_is_draft || $ink_skryf_is_entry ) : // A published work's edit screen has no intro line (board SkryfWysig). ?>
 		<!-- wp:paragraph {"className":"ink-skryf-lede","fontSize":"md","textColor":"muted-text"} -->
-		<p class="has-muted-text-color has-text-color has-md-font-size ink-skryf-lede" data-audit-id="skryf-intro-lede"><?php esc_html_e( 'Elke storie begin met ’n enkele woord. Begin joune hier.', 'ink-foundation' ); ?></p>
+		<p class="has-muted-text-color has-text-color has-md-font-size ink-skryf-lede" data-audit-id="skryf-intro-lede"><?php
+		if ( $ink_skryf_is_entry ) {
+			echo esc_html__( 'Hierdie inskrywing is nog nie ingedien nie. Veranderinge word in jou mandjie gestoor.', 'ink-foundation' );
+		} elseif ( $ink_skryf_is_draft ) {
+			/* translators: %s: the type word (gedig, storie or artikel). */
+			echo esc_html( sprintf( __( 'Hierdie %s is nog ’n konsep.', 'ink-foundation' ), $ink_skryf_woord[ $ink_skryf_first_slug ] ?? __( 'bydrae', 'ink-foundation' ) ) );
+		} else {
+			esc_html_e( 'Elke storie begin met ’n enkele woord. Begin joune hier.', 'ink-foundation' );
+		}
+		?></p>
 		<!-- /wp:paragraph -->
+		<?php endif; ?>
 	</div>
 	<!-- /wp:group -->
 
@@ -236,17 +301,44 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 	</div>
 	<!-- /wp:html -->
 	<?php else : ?>
-		<?php if ( $ink_skryf_edit_no || 'wysig-geen-toegang' === $ink_skryf_notice ) : ?>
-	<p class="ink-notice ink-notice--waarskuwing ink-skryf-denial" role="status"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-WYSIG-GEEN-TOEGANG', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/skryf/' ) ); ?>"><?php echo esc_html__( 'Begin skryf', 'ink-foundation' ); ?></a></p>
-		<?php endif; ?>
-		<?php if ( $ink_skryf_editing && 'gewysig' === $ink_skryf_notice ) : ?>
-	<p class="ink-notice" role="status"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-WYSIG-GESTOOR', 'ink-foundation' ); ?></p>
-		<?php endif; ?>
-		<?php if ( $ink_skryf_editing && 'fout' === $ink_skryf_notice ) : ?>
-	<p class="ink-notice ink-notice--waarskuwing" role="status"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-WYSIG-FOUT', 'ink-foundation' ); ?></p>
+		<?php if ( $ink_skryf_editing ) : ?>
+			<?php
+			// Board SkryfWysig: the line under the heading says where the work stands.
+			if ( $ink_skryf_is_entry ) {
+				/* translators: %s: the entry's fee, e.g. R40. */
+				$ink_edit_stand = sprintf( __( 'In jou mandjie · %s', 'ink-foundation' ), (string) ( $ink_skryf_edit['entry_facts']['fooi'] ?? '' ) );
+			} elseif ( $ink_skryf_is_draft ) {
+				/* translators: %s: the date, e.g. 14 Nov 2026. */
+				$ink_edit_stand = sprintf( __( 'Konsep, laas gestoor %s', 'ink-foundation' ), (string) ( $ink_skryf_edit['modified_text'] ?? '' ) );
+			} else {
+				/* translators: %s: the date, e.g. 14 Nov 2026. */
+				$ink_edit_stand = sprintf( __( 'Gepubliseer op %s. Jou veranderinge verskyn dadelik.', 'ink-foundation' ), (string) ( $ink_skryf_edit['published_text'] ?? '' ) );
+			}
+			$ink_edit_leeg       = '' === trim( (string) $ink_skryf_edit['body'] );
+			$ink_skryf_edit_word = $ink_skryf_woord[ $ink_skryf_first_slug ] ?? __( 'bydrae', 'ink-foundation' );
+			?>
+		<p class="ink-hint" style="margin:0 0 16px"><?php echo esc_html( (string) preg_replace( '/\s*·\s*$/u', '', $ink_edit_stand ) ); ?></p>
+			<?php if ( 'gewysig' === $ink_skryf_notice ) : ?>
+		<p class="ink-notice ink-notice--ok" role="status" style="margin-bottom:var(--wp--preset--spacing--s-16)"><?php echo esc_html__( 'Jou veranderinge is gestoor.', 'ink-foundation' ); ?><?php if ( 'publish' === (string) $ink_skryf_edit['status'] && '' !== (string) $ink_skryf_edit['permalink'] ) : ?> <a href="<?php echo esc_url( (string) $ink_skryf_edit['permalink'] ); ?>"><?php /* translators: %s: the type word (gedig, storie or artikel). */ echo esc_html( sprintf( __( 'Sien jou %s', 'ink-foundation' ), $ink_skryf_edit_word ) ); ?></a><?php endif; ?></p>
+			<?php endif; ?>
+			<?php if ( 'fout' === $ink_skryf_notice ) : ?>
+		<p class="ink-notice ink-notice--fout" role="alert" style="margin-bottom:var(--wp--preset--spacing--s-16)"><?php echo esc_html__( 'Ons kon nie jou veranderinge stoor nie. Probeer weer; jou teks is nog hier.', 'ink-foundation' ); ?></p>
+			<?php endif; ?>
+			<?php if ( $ink_edit_leeg ) : ?>
+		<p class="ink-notice ink-notice--waarskuwing" role="status" style="margin-bottom:var(--wp--preset--spacing--s-16)"><?php /* translators: %s: the type word (gedig, storie or artikel). */ echo esc_html( sprintf( __( 'Ons kon nie die teks van hierdie %s laai nie. Die titel is wel gelaai. Plak jou teks weer in en stoor.', 'ink-foundation' ), $ink_skryf_edit_word ) ); ?></p>
+			<?php endif; ?>
+			<?php if ( $ink_skryf_is_draft && ! empty( $ink_skryf['open_competitions'] ) ) : ?>
+		<p class="ink-notice" role="status" style="margin-bottom:var(--wp--preset--spacing--s-16)"><?php echo esc_html__( 'Kies ’n kompetisie om hierdie konsep as ’n inskrywing in jou mandjie te sit. Dit word eers ingedien nadat jy betaal het.', 'ink-foundation' ); ?></p>
+			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( 'kompetisie-fout' === $ink_skryf_notice ) : ?>
-	<p class="ink-notice ink-notice--waarskuwing ink-skryf-denial" role="status"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-KOMP-FOUT', 'ink-foundation' ); ?></p>
+		<?php
+		// Board SkryfKompetisieFout: the reason is a key in the URL; the Competitions module words it.
+		$ink_skryf_rede = isset( $_GET['ink_rede'] ) && is_scalar( $_GET['ink_rede'] ) ? sanitize_key( wp_unslash( $_GET['ink_rede'] ) ) : '';
+		$ink_skryf_komp = isset( $_GET['ink_komp'] ) && is_scalar( $_GET['ink_komp'] ) ? absint( wp_unslash( $_GET['ink_komp'] ) ) : 0;
+		$ink_skryf_why  = '' === $ink_skryf_rede ? '' : (string) apply_filters( 'ink/skryf_enter_refusal_text', '', $ink_skryf_rede, $ink_skryf_komp ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention.
+		?>
+	<p class="ink-notice ink-notice--fout ink-skryf-denial" role="alert"><?php echo esc_html__( 'Hierdie inskrywing kon nie gestoor word nie.', 'ink-foundation' ); ?><?php echo '' === $ink_skryf_why ? '' : ' ' . esc_html( $ink_skryf_why ); ?></p>
 		<?php endif; ?>
 		<?php if ( 'geen-toegang' === $ink_skryf_notice && function_exists( 'ink_foundation_skryf_denial' ) ) : ?>
 	<!-- wp:paragraph {"className":"ink-notice ink-notice--waarskuwing ink-skryf-denial"} -->
@@ -255,6 +347,42 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		<?php endif; ?>
 	<!-- wp:html -->
 	<?php if ( ! $ink_skryf_edit_no ) : ?><form class="ink-skryf-form" data-audit-id="skryf-form" method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php if ( $ink_skryf_editing ) : ?>
+			<?php
+			// Edit mode: the type is fixed (boards SkryfWysig / SkryfWysigKonsep / SkryfWysigInskrywing).
+			// A hidden radio keeps the counter and the type-following strings working and posts the type.
+			$ink_edit_type_label = $ink_skryf_first_slug;
+			$ink_edit_counter    = 'words';
+			foreach ( $ink_skryf_types as $ink_edit_type ) {
+				if ( isset( $ink_edit_type['slug'] ) && (string) $ink_edit_type['slug'] === $ink_skryf_first_slug ) {
+					$ink_edit_type_label = isset( $ink_edit_type['label'] ) ? (string) $ink_edit_type['label'] : $ink_skryf_first_slug;
+					$ink_edit_counter    = isset( $ink_edit_type['counter_mode'] ) ? (string) $ink_edit_type['counter_mode'] : 'words';
+				}
+			}
+			$ink_edit_per = $ink_skryf_per_type( $ink_skryf_first_slug );
+			?>
+			<?php if ( $ink_skryf_is_entry ) : ?>
+			<div class="ink-card ink-card--panel-sm ink-skryf-inskrywing">
+				<span class="ink-label"><?php echo esc_html__( 'Hierdie inskrywing', 'ink-foundation' ); ?></span>
+				<dl class="ink-skryf-inskrywing__opsomming">
+					<div><dt><?php echo esc_html__( 'Kompetisie', 'ink-foundation' ); ?></dt><dd><?php echo esc_html( (string) ( $ink_skryf_edit['entry_facts']['kompetisie'] ?? '' ) ); ?></dd></div>
+					<?php if ( '' !== (string) ( $ink_skryf_edit['entry_facts']['afdeling'] ?? '' ) ) : ?>
+					<div><dt><?php echo esc_html__( 'Afdeling', 'ink-foundation' ); ?></dt><dd><?php echo esc_html( (string) $ink_skryf_edit['entry_facts']['afdeling'] ); ?></dd></div>
+					<?php endif; ?>
+					<div><dt><?php echo esc_html__( 'Tipe', 'ink-foundation' ); ?></dt><dd><?php echo esc_html( $ink_edit_type_label ); ?></dd></div>
+				</dl>
+				<span class="ink-hint"><?php echo esc_html__( 'Kompetisie, afdeling en tipe kan nie verander word nie. Wil jy dit verander? Verwyder die inskrywing uit jou mandjie en skryf ’n nuwe een.', 'ink-foundation' ); ?></span>
+				<input type="radio" name="<?php echo esc_attr( $ink_skryf['field_type'] ); ?>" value="<?php echo esc_attr( $ink_skryf_first_slug ); ?>" checked hidden data-counter-mode="<?php echo esc_attr( $ink_edit_counter ); ?>" data-placeholder="<?php echo esc_attr( $ink_skryf_ph[ $ink_skryf_first_slug ] ?? '' ); ?>" data-body-label="<?php echo esc_attr( $ink_edit_per['body'] ); ?>" data-title-placeholder="<?php echo esc_attr( $ink_edit_per['title'] ); ?>" data-challenge-hint="<?php echo esc_attr( $ink_edit_per['hint'] ); ?>" />
+			</div>
+			<?php else : ?>
+			<p class="ink-skryf-field">
+				<span class="ink-label"><?php echo esc_html__( 'Tipe', 'ink-foundation' ); ?></span>
+				<span style="font-weight:600"><?php echo esc_html( $ink_edit_type_label ); ?></span>
+				<span class="ink-hint"><?php echo $ink_skryf_is_draft ? esc_html__( 'Die tipe kan nie meer verander word nie.', 'ink-foundation' ) : esc_html__( 'Die tipe kan nie verander word nie.', 'ink-foundation' ); ?></span>
+				<input type="radio" name="<?php echo esc_attr( $ink_skryf['field_type'] ); ?>" value="<?php echo esc_attr( $ink_skryf_first_slug ); ?>" checked hidden data-counter-mode="<?php echo esc_attr( $ink_edit_counter ); ?>" data-placeholder="<?php echo esc_attr( $ink_skryf_ph[ $ink_skryf_first_slug ] ?? '' ); ?>" data-body-label="<?php echo esc_attr( $ink_edit_per['body'] ); ?>" data-title-placeholder="<?php echo esc_attr( $ink_edit_per['title'] ); ?>" data-challenge-hint="<?php echo esc_attr( $ink_edit_per['hint'] ); ?>" />
+			</p>
+			<?php endif; ?>
+		<?php else : ?>
 		<fieldset class="ink-skryf-types" data-audit-id="skryf-types">
 			<legend class="ink-label" data-audit-id="skryf-types-legend"><?php echo esc_html__( 'Kies ’n tipe', 'ink-foundation' ); ?></legend>
 			<?php
@@ -265,9 +393,10 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 				if ( '' === $ink_slug ) {
 					continue;
 				}
+				$ink_per = $ink_skryf_per_type( $ink_slug );
 				?>
 				<label class="ink-card ink-card--selectable-lg ink-skryf-type ink-skryf-type--<?php echo esc_attr( $ink_slug ); ?>"<?php echo $ink_first ? ' data-audit-id="skryf-type-card"' : ''; ?>>
-					<input type="radio" name="<?php echo esc_attr( $ink_skryf['field_type'] ); ?>" value="<?php echo esc_attr( $ink_slug ); ?>"<?php echo $ink_slug === $ink_skryf_first_slug ? ' checked' : ''; ?><?php echo $ink_skryf_is_entry && $ink_slug !== $ink_skryf_first_slug ? ' disabled' : ''; ?><?php echo $ink_first ? ' data-audit-id="skryf-type-card-radio"' : ''; ?> data-counter-mode="<?php echo esc_attr( isset( $ink_type['counter_mode'] ) ? (string) $ink_type['counter_mode'] : 'words' ); ?>" data-placeholder="<?php echo esc_attr( $ink_skryf_ph[ $ink_slug ] ?? '' ); ?>" />
+					<input type="radio" name="<?php echo esc_attr( $ink_skryf['field_type'] ); ?>" value="<?php echo esc_attr( $ink_slug ); ?>"<?php echo $ink_slug === $ink_skryf_first_slug ? ' checked' : ''; ?><?php echo $ink_first ? ' data-audit-id="skryf-type-card-radio"' : ''; ?> data-counter-mode="<?php echo esc_attr( isset( $ink_type['counter_mode'] ) ? (string) $ink_type['counter_mode'] : 'words' ); ?>" data-placeholder="<?php echo esc_attr( $ink_skryf_ph[ $ink_slug ] ?? '' ); ?>" data-body-label="<?php echo esc_attr( $ink_per['body'] ); ?>" data-title-placeholder="<?php echo esc_attr( $ink_per['title'] ); ?>" data-challenge-hint="<?php echo esc_attr( $ink_per['hint'] ); ?>" />
 					<?php if ( isset( $ink_skryf_icons[ $ink_slug ] ) ) : ?>
 						<span class="ink-icon-tile ink-icon-tile--circle-lg <?php echo esc_attr( $ink_skryf_tones[ $ink_slug ] ?? 'ink-tone-primary' ); ?> ink-skryf-type__icon" aria-hidden="true"<?php echo $ink_first ? ' data-audit-id="skryf-type-card-icon"' : ''; ?>><?php echo ink_foundation_icon( $ink_skryf_icons[ $ink_slug ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG (§0.9). ?></span>
 					<?php endif; ?>
@@ -281,6 +410,7 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 			endforeach;
 			?>
 		</fieldset>
+		<?php endif; ?>
 
 		<?php
 		// Field order matches the design's exactly: type picker -> challenges
@@ -293,13 +423,13 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 			?>
 		<fieldset class="ink-card ink-card--panel-sm ink-skryf-challenges<?php echo $ink_skryf_beperk ? ' ink-skryf-challenges--af' : ''; ?>" data-audit-id="skryf-challenges">
 			<legend class="ink-label" data-audit-id="skryf-challenges-title"><?php echo ink_foundation_icon( '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.937A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>' ) . esc_html__( 'Aktiewe uitdagings (opsioneel)', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__() (§0.9). ?></legend>
-			<p class="ink-hint ink-skryf-challenges__hint" data-audit-id="skryf-challenges-hint"><?php
+			<p class="ink-hint ink-skryf-challenges__hint" data-audit-id="skryf-challenges-hint"<?php echo ! $ink_skryf_beperk ? ' data-typed' : ''; ?>><?php
 			if ( 'verval' === $ink_skryf_state ) {
 				echo esc_html__( 'Uitdagings is net vir lede met ’n aktiewe lidmaatskap.', 'ink-foundation' );
 			} elseif ( 'geen' === $ink_skryf_state ) {
 				echo esc_html__( 'Uitdagings is net vir lede.', 'ink-foundation' );
 			} else {
-				echo esc_html__( 'Merk enige uitdagings waarop hierdie stuk reageer.', 'ink-foundation' );
+				echo esc_html( $ink_skryf_per_type( $ink_skryf_first_slug )['hint'] );
 			}
 			?></p>
 			<p class="ink-hint ink-skryf-challenges__komp" hidden><?php echo esc_html__( '’n Kompetisie-inskrywing kan nie ook vir ’n uitdaging geplaas word nie.', 'ink-foundation' ); ?></p>
@@ -371,7 +501,7 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 				$ink_komp_past = '' === $ink_komp_tipe || $ink_komp_tipe === $ink_skryf_first_slug;
 				?>
 				<label class="ink-komp-opsie" data-audit-id="skryf-komp-opsie"<?php echo $ink_komp_past ? '' : ' hidden'; ?>>
-					<input type="checkbox" class="ink-checkbox" name="<?php echo esc_attr( $ink_skryf['field_competitions'] ?? 'ink_submission_kompetisies' ); ?>[]" value="<?php echo esc_attr( $ink_komp_waarde ); ?>" data-tipe="<?php echo esc_attr( $ink_komp_tipe ); ?>"<?php echo $ink_komp_waarde === $ink_komp_pick ? ' checked' : ''; ?> />
+					<input type="checkbox" class="ink-checkbox" name="<?php echo esc_attr( $ink_skryf['field_competitions'] ?? 'ink_submission_kompetisies' ); ?>[]" value="<?php echo esc_attr( $ink_komp_waarde ); ?>" data-tipe="<?php echo esc_attr( $ink_komp_tipe ); ?>"<?php echo ! empty( $ink_komp['fooi_teks'] ) ? ' data-fooi="' . esc_attr( (string) $ink_komp['fooi_teks'] ) . '"' : ''; ?><?php echo $ink_komp_waarde === $ink_komp_pick ? ' checked' : ''; ?> />
 					<span class="ink-komp-opsie__ikoon" aria-hidden="true"><?php echo ink_foundation_icon( $ink_komp_trofee ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted inline SVG (§0.9). ?></span>
 					<span class="ink-komp-opsie__inhoud">
 						<span class="ink-komp-opsie__naam"><?php echo esc_html( $ink_komp_naam ); ?></span>
@@ -392,11 +522,11 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 
 		<p class="ink-skryf-field" data-audit-id="skryf-title-field">
 			<label class="ink-label" for="ink-skryf-title" data-audit-id="skryf-title-label"><?php echo esc_html__( 'Titel', 'ink-foundation' ); ?></label>
-			<input type="text" class="ink-field" id="ink-skryf-title" name="<?php echo esc_attr( $ink_skryf['field_title'] ); ?>" placeholder="<?php echo esc_attr__( 'Gee jou werk ’n titel...', 'ink-foundation' ); ?>" data-audit-id="skryf-title-input"<?php echo $ink_skryf_editing ? ' value="' . esc_attr( (string) $ink_skryf_edit['title'] ) . '"' : ''; ?> required />
+			<input type="text" class="ink-field" id="ink-skryf-title" name="<?php echo esc_attr( $ink_skryf['field_title'] ); ?>" placeholder="<?php echo esc_attr( $ink_skryf_per_type( $ink_skryf_first_slug )['title'] ); ?>" data-audit-id="skryf-title-input"<?php echo $ink_skryf_editing ? ' value="' . esc_attr( (string) $ink_skryf_edit['title'] ) . '"' : ''; ?> required />
 		</p>
 
 		<div class="ink-skryf-field ink-skryf-field--body" data-audit-id="skryf-body-field">
-			<label class="ink-label" for="ink-skryf-body" data-audit-id="skryf-body-label"><?php echo esc_html__( 'Jou werk', 'ink-foundation' ); ?></label>
+			<label class="ink-label" for="ink-skryf-body" data-audit-id="skryf-body-label"><?php echo esc_html( $ink_skryf_per_type( $ink_skryf_first_slug )['body'] ); ?></label>
 			<span class="ink-hint ink-skryf-counter" data-audit-id="skryf-body-counter" data-words-label="<?php echo esc_attr__( 'woorde', 'ink-foundation' ); ?>" data-lines-label="<?php echo esc_attr__( 'reëls', 'ink-foundation' ); ?>" aria-live="polite"></span>
 			<textarea class="ink-field ink-field--textarea" id="ink-skryf-body" name="<?php echo esc_attr( $ink_skryf['field_body'] ); ?>" rows="16" placeholder="<?php echo esc_attr( $ink_skryf_ph[ $ink_skryf_first_slug ] ?? '' ); ?>" data-audit-id="skryf-body-textarea" required><?php echo $ink_skryf_editing ? esc_textarea( (string) $ink_skryf_edit['body'] ) : ''; ?></textarea>
 		</div>
@@ -416,8 +546,7 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 			<input type="file" class="ink-field" id="ink-skryf-image" data-audit-id="skryf-image-input" name="<?php echo esc_attr( $ink_skryf['field_image'] ?? 'ink_submission_featured_image' ); ?>" accept="image/*" aria-describedby="ink-skryf-image-hint" />
 			<?php if ( $ink_skryf_editing && '' !== (string) $ink_skryf_edit['image_url'] ) : ?>
 			<img class="ink-skryf-huidig" src="<?php echo esc_url( (string) $ink_skryf_edit['image_url'] ); ?>" alt="" width="96" height="64" />
-			<span class="ink-hint"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-WYSIG-HUIDIG-LEER', 'ink-foundation' ); ?></span>
-			<?php endif; ?>
+						<?php endif; ?>
 			<span class="ink-hint" id="ink-skryf-image-hint" data-audit-id="skryf-image-hint"><?php echo esc_html__( 'Minstens 1200 × 800 px. Ons sny dit na 3:2 en wys dit onder jou titel.', 'ink-foundation' ); ?></span>
 		</p>
 
@@ -431,7 +560,7 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 			<label class="ink-label" for="ink-skryf-media"><?php echo esc_html__( 'Klank/video (opsioneel)', 'ink-foundation' ); ?></label>
 			<input type="file" class="ink-field" id="ink-skryf-media" data-audit-id="skryf-media-input" name="<?php echo esc_attr( $ink_skryf['field_media'] ?? 'ink_submission_media' ); ?>" accept="audio/*,video/*" />
 			<?php if ( $ink_skryf_editing && '' !== (string) $ink_skryf_edit['media_name'] ) : ?>
-			<span class="ink-hint"><?php echo esc_html( (string) $ink_skryf_edit['media_name'] ); ?> &middot; <?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-WYSIG-HUIDIG-LEER', 'ink-foundation' ); ?></span>
+			<span class="ink-hint"><?php echo esc_html( (string) $ink_skryf_edit['media_name'] ); ?></span>
 			<?php endif; ?>
 		</p>
 
@@ -448,11 +577,25 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		<p class="ink-notice ink-notice--waarskuwing ink-skryf-lidmaatskap-nota" role="note" data-audit-id="skryf-lidmaatskap-nota"><?php echo esc_html__( 'Jou lidmaatskap het verstryk. Jy kan jou werk as konsep stoor. Om dit op INK te plaas of vir ’n uitdaging in te sluit, moet jy eers', 'ink-foundation' ); ?> <a href="<?php echo esc_url( home_url( '/lidmaatskap/' ) ); ?>"><?php echo esc_html__( 'jou lidmaatskap hernieu', 'ink-foundation' ); ?></a>. <?php echo esc_html__( 'Kompetisie-inskrywings bly oop vir almal.', 'ink-foundation' ); ?></p>
 		<?php endif; ?>
 
+		<?php
+		$ink_skryf_intent_field = (string) ( $ink_skryf['intent_field'] ?? 'ink_submission_intent' );
+		$ink_skryf_intent_draft = (string) ( $ink_skryf['intent_draft'] ?? 'konsep' );
+		$ink_skryf_has_komp     = ! empty( $ink_skryf_competitions );
+		?>
 		<p class="ink-skryf-actions" data-audit-id="skryf-actions">
-			<?php if ( $ink_skryf_editing && ! $ink_skryf_is_draft ) : // A published work stays published and an entry stays in the basket: one save button, never "plaas" again. ?>
-			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_draft'] ?? 'konsep' ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-submit" data-audit-id="skryf-save-btn"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-WYSIG-STOOR', 'ink-foundation' ); ?></button>
+			<?php if ( $ink_skryf_editing && ! $ink_skryf_is_draft ) : // A published work stays published and an entry stays in the basket: one save button, never "plaas" again (boards SkryfWysig / SkryfWysigInskrywing). ?>
+			<a class="ink-btn ink-btn--lg ink-btn--subtle" href="<?php echo esc_url( $ink_skryf_is_entry ? home_url( '/mandjie/' ) : home_url( '/my-profiel/#bydraes' ) ); ?>"><?php echo esc_html__( 'Kanselleer', 'ink-foundation' ); ?></a>
+			<button type="submit" name="<?php echo esc_attr( $ink_skryf_intent_field ); ?>" value="<?php echo esc_attr( $ink_skryf_intent_draft ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-submit" data-audit-id="skryf-save-btn"><?php echo $ink_skryf_is_entry ? esc_html__( 'Stoor en terug na mandjie', 'ink-foundation' ) : esc_html__( 'Stoor veranderinge', 'ink-foundation' ); ?></button>
+			<?php elseif ( $ink_skryf_editing && $ink_skryf_beperk ) : // A konsep of a member who cannot publish: save, or put it in the basket (board SkryfWysigKonsep). ?>
+			<button type="submit" name="<?php echo esc_attr( $ink_skryf_intent_field ); ?>" value="<?php echo esc_attr( $ink_skryf_intent_draft ); ?>" class="ink-btn ink-btn--lg ink-btn--neutral" data-audit-id="skryf-draft-btn"><?php echo esc_html__( 'Stoor konsep', 'ink-foundation' ); ?></button>
+			<?php if ( $ink_skryf_has_komp ) : ?>
+			<button type="submit" name="<?php echo esc_attr( $ink_skryf_intent_field ); ?>" value="<?php echo esc_attr( (string) ( $ink_skryf['intent_basket'] ?? 'mandjie' ) ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-mandjie" data-label="<?php echo esc_attr__( 'Sit in mandjie', 'ink-foundation' ); ?>" disabled><?php echo esc_html__( 'Sit in mandjie', 'ink-foundation' ); ?></button>
+			<?php endif; ?>
 			<?php else : ?>
-			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_draft'] ?? 'konsep' ); ?>" class="ink-btn ink-btn--lg ink-btn--outline ink-skryf-draft" data-audit-id="skryf-draft-btn"><?php echo esc_html__( 'Stoor konsep', 'ink-foundation' ); ?></button>
+			<button type="submit" name="<?php echo esc_attr( $ink_skryf_intent_field ); ?>" value="<?php echo esc_attr( $ink_skryf_intent_draft ); ?>" class="ink-btn ink-btn--lg ink-btn--neutral ink-skryf-draft" data-audit-id="skryf-draft-btn"><?php echo esc_html__( 'Stoor konsep', 'ink-foundation' ); ?></button>
+			<?php if ( $ink_skryf_is_draft && $ink_skryf_has_komp ) : // Board SkryfWysigKonsep: "Sit in mandjie (R40)" puts the konsep in the mandjie of the competition ticked above. ?>
+			<button type="submit" name="<?php echo esc_attr( $ink_skryf_intent_field ); ?>" value="<?php echo esc_attr( (string) ( $ink_skryf['intent_basket'] ?? 'mandjie' ) ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-mandjie" data-label="<?php echo esc_attr__( 'Sit in mandjie', 'ink-foundation' ); ?>" disabled><?php echo esc_html__( 'Sit in mandjie', 'ink-foundation' ); ?></button>
+			<?php endif; ?>
 			<button type="submit" name="<?php echo esc_attr( $ink_skryf['intent_field'] ?? 'ink_submission_intent' ); ?>" value="<?php echo esc_attr( $ink_skryf['intent_publish'] ?? 'plaas' ); ?>" class="ink-btn ink-btn--lg ink-btn--primary ink-skryf-submit" data-audit-id="skryf-publish-btn"<?php echo $ink_skryf_beperk ? ' disabled' : ''; ?>><?php echo esc_html__( 'Plaas', 'ink-foundation' ); ?></button>
 			<?php endif; ?>
 		</p>

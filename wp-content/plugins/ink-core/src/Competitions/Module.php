@@ -51,6 +51,7 @@ final class Module implements ModuleContract {
 		( new UitslaePage() )->register();
 		( new AankondigingPage() )->register();
 		( new EntryLinking() )->register();
+		( new EntryFacts() )->register();
 		( new Basket() )->register();
 		( new BasketReminders() )->register();
 		( new EntryClosing() )->register();

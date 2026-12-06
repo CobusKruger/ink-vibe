@@ -530,3 +530,49 @@
 	font-size: var(--wp--preset--font-size--sm);
 	color: var(--wp--preset--color--muted-text);
 }
+
+/* Edit mode, an entry in the mandjie (board SkryfWysigInskrywing): the competition, the category and
+   the type as read-only facts in a panel card. Same look as the order summary (`ink-bestelling-opsomming`,
+   betaal.css, not loaded here), three columns. */
+.ink-skryf-inskrywing {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-8);
+}
+
+.ink-skryf-inskrywing__opsomming {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--s-16);
+	margin: 0;
+}
+
+.ink-skryf-inskrywing__opsomming dt {
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}
+
+.ink-skryf-inskrywing__opsomming dd {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+	.ink-skryf-inskrywing__opsomming {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Board SkryfWysigGeenToegang: the "cannot edit this" card, the sign-in card's width and rhythm. */
+.ink-skryf-geen-toegang {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-24);
+	max-width: 448px;
+	margin: var(--wp--preset--spacing--s-48) auto;
+}
+
+.ink-skryf-geen-toegang > * {
+	margin: 0;
+}

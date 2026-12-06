@@ -511,3 +511,23 @@ test( 'an edit of someone else\'s work, a paid entry or without the per-work non
 	expect( $no_nonce->updated )->toBe( array() )
 		->and( $no_nonce->redirected )->toBe( array( '/skryf/' ) );
 } );
+
+test( 'an edit never changes the work\'s type (boards SkryfWysig: "Die tipe kan nie verander word nie")', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'konsep', SubmissionForm::FIELD_TYPE => 'storie' ) );
+
+	$form = ink_skryf_edit_form( ink_skryf_state( 'publish' ) );
+	$form->handlePost();
+
+	expect( $form->updated[0]['post_type'] )->toBe( 'gedig' );
+} );
+
+test( '"Sit in mandjie" on a konsep without a competition saves the konsep and never publishes it', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => SubmissionForm::INTENT_BASKET ) );
+
+	$form = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$form->handlePost();
+
+	expect( SubmissionForm::INTENT_BASKET )->toBe( 'mandjie' )
+		->and( $form->updated[0]['post_status'] )->toBe( 'draft' )
+		->and( $form->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=55&ink_skryf=gewysig' ) );
+} );

@@ -42,6 +42,7 @@ test( 'formModel exposes the handler wiring', function (): void {
 	expect( $model['field_type'] )->toBe( SubmissionForm::FIELD_TYPE );
 	expect( $model['field_title'] )->toBe( SubmissionForm::FIELD_TITLE );
 	expect( $model['field_body'] )->toBe( SubmissionForm::FIELD_BODY );
+	expect( $model['intent_basket'] )->toBe( SubmissionForm::INTENT_BASKET );
 } );
 
 /**
