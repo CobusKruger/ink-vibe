@@ -81,7 +81,7 @@ final class RenewalAdmin {
 		$label  = esc_html( self::statusLabel( $record ) );
 
 		if ( null !== $record && $record->failedAt > 0 && ! $record->isEnded() ) {
-			$label .= ' · ' . esc_html__( '[NEEDS HUMAN AFRIKAANS] ADMIN-HERNUWING-BETALING-MISLUK', 'ink-core' );
+			$label .= ' · ' . esc_html__( 'betaling het misluk', 'ink-core' );
 		}
 
 		return $label;
@@ -112,7 +112,7 @@ final class RenewalAdmin {
 			}
 
 			if ( $record->failedAt > 0 ) {
-				$rows[] = array( __( '[NEEDS HUMAN AFRIKAANS] ADMIN-HERNUWING-BETALING-MISLUK', 'ink-core' ), date_i18n( (string) get_option( 'date_format' ), $record->failedAt ) );
+				$rows[] = array( __( 'Betaling het misluk', 'ink-core' ), date_i18n( (string) get_option( 'date_format' ), $record->failedAt ) );
 			}
 
 			if ( $record->orderId > 0 ) {

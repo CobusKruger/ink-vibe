@@ -10,7 +10,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`), the two whole-rand admin errors (`ADMIN-PRYS-HEEL-RAND`, `ADMIN-FOOI-HEEL-RAND`) | wp-admin |
+| D37 | Afrikaans for the two whole-rand admin notices: the price error on a membership product (`ADMIN-PRYS-HEEL-RAND`, English: "Prices are in whole rand. The previous price was kept.") and the fee error on a competition (`ADMIN-FOOI-HEEL-RAND`, "Fees are in whole rand. The previous fee was kept."). The unverified-users link ("Onbevestigde e-posadres") and renewal-failed texts are supplied and built. | wp-admin |
 
 ## B. Choices (reply with the number, or "defaults")
 

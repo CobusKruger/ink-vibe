@@ -91,7 +91,7 @@ final class VerificationAdmin {
 			'<a href="%1$s"%2$s>%3$s <span class="count">(%4$s)</span></a>',
 			esc_url( $url ),
 			$current ? ' class="current" aria-current="page"' : '',
-			esc_html__( '[NEEDS HUMAN AFRIKAANS] ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG', 'ink-core' ),
+			esc_html__( 'Onbevestigde e-posadres', 'ink-core' ),
 			esc_html( number_format_i18n( $count ) )
 		);
 
