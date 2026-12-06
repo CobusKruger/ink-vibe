@@ -38,11 +38,11 @@
 	<!-- wp:group {"className":"ink-card ink-card--lg ink-auth-card","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained"}} -->
 	<div data-audit-id="auth-card" class="wp-block-group ink-card ink-card--lg ink-auth-card">
 		<!-- wp:heading {"level":1,"className":"ink-heading-h2-block"} -->
-		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block">Herstel wagwoord</h1>
+		<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block"><?php echo ( isset( $_GET['stap'] ) && 'nuut' === $_GET['stap'] ) ? esc_html__( 'Kies ’n nuwe wagwoord', 'ink-foundation' ) : esc_html__( 'Herstel wagwoord', 'ink-foundation' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?></h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"fontSize":"sm","textColor":"muted-text"} -->
-		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo ( isset( $_GET['stap'] ) && 'nuut' === $_GET['stap'] ) ? esc_html__( 'Kies ’n nuwe wagwoord vir jou profiel.', 'ink-foundation' ) : esc_html__( 'Voer jou e-pos in en ons stuur ’n skakel om jou wagwoord te herstel.', 'ink-foundation' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?></p>
+		<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size"><?php echo ( isset( $_GET['stap'] ) && 'nuut' === $_GET['stap'] ) ? esc_html__( 'Kies ’n nuwe wagwoord vir jou INK-profiel.', 'ink-foundation' ) : esc_html__( 'Voer jou e-pos in en ons stuur ’n skakel om jou wagwoord te herstel.', 'ink-foundation' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?></p>
 		<!-- /wp:paragraph -->
 
 		<!-- wp:html -->
@@ -77,12 +77,12 @@
 					<span class="ink-hint<?php echo '' !== $ink_wagwoord_err1 ? ' ink-hint--fout' : ''; ?>" id="pass1-wenk" aria-live="polite" data-wenk="<?php echo esc_attr( $ink_wagwoord_hint1 ); ?>" data-fout-swak="<?php echo esc_attr( $ink_wagwoord_fouten['swak'] ); ?>"><?php echo esc_html( '' !== $ink_wagwoord_err1 ? $ink_wagwoord_err1 : $ink_wagwoord_hint1 ); ?></span>
 				</p>
 				<p data-audit-id="auth-password-field" class="ink-form-field">
-					<label data-audit-id="auth-password-label" class="ink-label" for="pass2"><?php echo esc_html__( 'Bevestig nuwe wagwoord', 'ink-foundation' ); ?></label>
+					<label data-audit-id="auth-password-label" class="ink-label" for="pass2"><?php echo esc_html__( 'Bevestig wagwoord', 'ink-foundation' ); ?></label>
 					<input data-audit-id="auth-password-input" type="password" class="ink-field" name="pass2" id="pass2" autocomplete="new-password" aria-describedby="pass2-wenk" required="required"<?php echo '' !== $ink_wagwoord_err2 ? ' aria-invalid="true"' : ''; ?> />
 					<span class="ink-hint<?php echo '' !== $ink_wagwoord_err2 ? ' ink-hint--fout' : ''; ?>" id="pass2-wenk"><?php echo esc_html( '' !== $ink_wagwoord_err2 ? $ink_wagwoord_err2 : $ink_wagwoord_hint2 ); ?></span>
 				</p>
 				<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">
-					<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html__( 'Stel nuwe wagwoord', 'ink-foundation' ); ?></button>
+					<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html__( 'Stoor wagwoord', 'ink-foundation' ); ?></button>
 				</p>
 			</form>
 		<?php else : ?>

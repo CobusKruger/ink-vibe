@@ -60,7 +60,9 @@ final class Module implements ModuleContract {
 		// signed unsubscribe link), and the admin screen that edits every event's copy.
 		add_action( Notifier::DELIVER_HOOK, array( Api::class, 'deliver' ), 10, 3 );
 		( new Preferences( $store ) )->register();
-		( new AdminPage( $store, $notifier, $log ) )->register();
+		$sender = new SenderSettings();
+		$sender->register();
+		( new AdminPage( $store, $notifier, $log, $sender ) )->register();
 
 		// Story 9.9: in-app kennisgewings (BP notifications store). The source
 		// subscriptions route reaksie/@mention, followed-writer new work and the

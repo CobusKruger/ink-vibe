@@ -38,6 +38,7 @@ final class AdminPage {
 		private readonly TemplateStore $store,
 		private readonly Notifier $notifier,
 		private readonly SendLog $log,
+		private readonly SenderSettings $sender = new SenderSettings(),
 	) {}
 
 	/**
@@ -79,13 +80,15 @@ final class AdminPage {
 		echo '<p>' . esc_html__( 'Hierdie e-posse word deur die webwerf gestuur. Jy kan die teks verander; nuwe e-posse word deur die ontwikkelaar bygevoeg. Gebruik die kodes tussen krulhakies (soos {skrywer}) waar die lid se besonderhede ingevul moet word.', 'ink-core' ) . '</p>';
 
 		if ( '' !== $notice ) {
-			echo '<div class="notice notice-success"><p>' . esc_html( $notice ) . '</p></div>';
+			echo '<div class="notice ' . ( 1 === preg_match( '/ongeldig/', $notice ) ? 'notice-error' : 'notice-success' ) . '"><p>' . esc_html( $notice ) . '</p></div>';
 		}
 
 		echo '<form method="post">';
 		wp_nonce_field( self::NONCE );
 		// First submit button in the form = the Enter-key default, so Enter saves rather than test-sends.
 		echo '<p><button type="submit" class="button button-primary" name="ink_action" value="save">' . esc_html__( 'Stoor alles', 'ink-core' ) . '</button></p>';
+
+		$this->sender->renderFields();
 
 		$groups = array();
 
@@ -165,6 +168,13 @@ final class AdminPage {
 		$target = $parts[1] ?? '';
 
 		$posted = isset( $_POST['ev'] ) && is_array( $_POST['ev'] ) ? wp_unslash( $_POST['ev'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified in render(); each field sanitised in saveEvent().
+
+		$sender = isset( $_POST['sender'] ) && is_array( $_POST['sender'] ) ? wp_unslash( $_POST['sender'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified in render(); sanitised in SenderSettings::save().
+		$error  = array() !== $sender ? $this->sender->save( $sender ) : '';
+
+		if ( '' !== $error ) {
+			return $error;
+		}
 
 		foreach ( $this->store->all() as $key => $template ) {
 			if ( 'reset' === $verb && $key === $target ) {
