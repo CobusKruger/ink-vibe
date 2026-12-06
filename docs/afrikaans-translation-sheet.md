@@ -765,3 +765,40 @@ AF:
 ADMIN-PRYS-HEEL-RAND
 EN: (admin only: error on the WooCommerce product screen: "Prices are whole rands only. The price with cents was not saved; the previous price was kept.")
 AF:
+
+## Default texts written by the agent (owner-authorised, D47)
+
+Admin alert when a Payfast renewal payment lands but the membership is not extended (`RecurringBilling::adminAlert()`, plain `wp_mail` to `admin_email`, once per payment id). Written by the agent, owner-authorised 2026-12-06; owner to review.
+
+| Where | Text |
+|---|---|
+| Subject | INK: hernuwingsbetaling ontvang, maar lidmaatskap nie verleng nie (bestelling {nommer}) |
+| Body | ’n Lid se hernuwingsbetaling het by Payfast deurgegaan, maar die lidmaatskap is nie verleng nie. Dit moet met die hand nagegaan word. Bestelling / Lid / Payfast-betaling / Wat het skeef geloop. Die betaling is onthou en word nie weer verwerk nie. Maak asseblief die lidmaatskap reg, of betaal die geld terug. |
+| Reason: amount | Die bedrag wat Payfast gehef het ({bedrag}) stem nie ooreen met die verwagte bedrag ({bedrag}) nie. |
+| Reason: term unknown | Die lidmaatskaptermyn van die hernuwing kon nie bepaal word nie. |
+| Reason: switch | Die lidmaatskap kon nie na die nuwe termyn geskuif word nie (termynwissel). |
+| Reason: order | Die hernuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie. |
+
+## Default texts written by the agent (owner-authorised, D50)
+
+WooCommerce's English customer e-mails are replaced by INK form letters (Notifications screen, group "Bestellings"; the note letter under "Lidmaatskap", the welcome letter under "Rekeninge"). All are ON by default and staff can edit the copy or switch each off. Written by the agent; for the owner to review. Tokens: {skrywer} name, {bestelnommer}, {datum}, {totaal} (R600), {reels} the lines ("Naam (R600)"), {boodskap} a sentence that differs per order (see below), {skakel} the order's INK page (/betaal/...). Each letter ends with "Jy kry hierdie e-pos omdat jy ’n bestelling op INK geplaas het."
+
+| Letter (admin name) | Subject | Heading and body |
+|---|---|---|
+| Bestelling: betaling ontvang | Ons het jou betaling ontvang | **Dankie vir jou bestelling.** Hallo {skrywer}, Ons het jou betaling vir bestelling {bestelnommer} van {datum} ontvang. {boodskap} Jy het betaal vir: {reels}. Totaal: {totaal}. Link: Sien my bestelling |
+| Bestelling: voltooi | Jou bestelling is voltooi | **Jou bestelling is voltooi.** Hallo {skrywer}, Bestelling {bestelnommer} van {datum} is betaal en voltooi. {boodskap} Jy het betaal vir: {reels}. Totaal: {totaal}. Link: Sien my bestelling |
+| Bestelling: betaling het nie deurgegaan nie | Jou betaling het nie deurgegaan nie | **Jou betaling het nie deurgegaan nie.** Hallo {skrywer}, Die betaling vir bestelling {bestelnommer} van {datum} het nie deurgegaan nie. Jy kan dit weer probeer by die skakel hieronder. Die bestelling is vir: {reels}. Totaal: {totaal}. Link: Betaal nou (the order's pay page) |
+| Bestelling: wag vir betaling | Ons wag vir jou betaling | **Jou bestelling wag vir betaling.** Hallo {skrywer}, Bestelling {bestelnommer} van {datum} wag vir bevestiging van jou betaling. Ons stuur vir jou ’n e-pos sodra dit bevestig is. Die bestelling is vir: {reels}. Totaal: {totaal}. Link: Sien my bestelling |
+| Bestelling: nota van ons | ’n Nota oor jou bestelling | **Daar is ’n nota by jou bestelling.** Hallo {skrywer}, Ons het ’n nota by bestelling {bestelnommer} gevoeg: {nota}. Link: Sien my bestelling |
+| Welkom (nuwe profiel) (existing letter, now ON and sent when WooCommerce creates an account) | Welkom by INK | **Welkom by INK.** Hallo {skrywer}, en welkom by INK! Jou profiel is pas geskep. {wagwoord} Link: Gaan na my profiel. ({wagwoord} is empty, or "Stel eers jou wagwoord by hierdie skakel: <INK address>" when WooCommerce made the password.) |
+| Nota oor jou lidmaatskap (Lidmaatskap; D49, staff note with "notify" ticked) | ’n Nota oor jou INK-lidmaatskap | **Daar is ’n nota by jou lidmaatskap.** Hallo {skrywer}, Ons het ’n nota by jou {plan}-lidmaatskap gevoeg: {nota}. Link: Sien my lidmaatskap (/my-profiel/). Footer: Jy kry hierdie e-pos omdat jy ’n INK-lid is. |
+
+{boodskap} (the one sentence that makes a letter read for both kinds of order):
+
+| Order | Text |
+|---|---|
+| Lidmaatskap | Jou lidmaatskap is nou aktief. |
+| Kompetisie-inskrywings (mandjie) | Jou inskrywings is ingedien en tel nou vir die kompetisie. |
+| Anything else | Dankie dat jy by INK bestel het. |
+
+Password reset: the mailed text is the existing Afrikaans reset letter (subject "Wagwoord-herstel vir jou INK-profiel"); only the link changed, from wp-login.php to INK's Herstel wagwoord address.
