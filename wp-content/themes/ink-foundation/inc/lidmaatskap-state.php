@@ -429,7 +429,7 @@ if ( ! function_exists( 'ink_foundation_lid_renewal_notice' ) ) {
 	 *    leading to the renew picker the failed state shows;
 	 *  - `?ink-lid-kennis=geskakel` after "Skakel oor": green, with the next renewal date;
 	 *  - `?ink-lid-kennis=fout` after a renewal action that did not go through at Payfast: red
-	 *    (no board wording yet: copy-debt LID-HERNUWING-FOUT);
+	 *    (wording from the owner, D59);
 	 *  - automatic renewal is off while the membership is still active (`renewal_off`: Payfast ended the
 	 *    subscription): warning, with the date the membership ends.
 	 *
@@ -443,7 +443,7 @@ if ( ! function_exists( 'ink_foundation_lid_renewal_notice' ) ) {
 		$html  = '';
 
 		if ( 'fout' === $key ) {
-			$html .= '<div class="ink-notice ink-notice--fout" role="alert"' . $style . '>' . esc_html__( '[NEEDS HUMAN AFRIKAANS] LID-HERNUWING-FOUT', 'ink-foundation' ) . '</div>';
+			$html .= '<div class="ink-notice ink-notice--fout" role="alert"' . $style . '>' . esc_html__( 'Dit het nie gewerk nie. Jou lidmaatskap het nie verander nie. Probeer asseblief weer of kontak ons indien dit weer gebeur.', 'ink-foundation' ) . '</div>';
 		} elseif ( 'geskakel' === $key ) {
 			$next = (string) ( $summary['renewal_date'] ?? $summary['end'] ?? '' );
 			$text = __( 'Jou hernuwing is na jou nuwe termyn verskuif.', 'ink-foundation' );

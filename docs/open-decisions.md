@@ -5,13 +5,12 @@ Last updated 2026-12-06 (after the design-board round and the /meld-aan/ move).
 
 ## A. Needs something from you (copy, files, designs)
 
-The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D56, D57 and D58; those are now built from the boards. What is left:
+Copy and files still needed (everything supplied so far is built and listed under Closed):
 
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
 | D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`), the two whole-rand admin errors (`ADMIN-PRYS-HEEL-RAND`, `ADMIN-FOOI-HEEL-RAND`), and the admin labels of the two mandjie reminder e-mails (`EPOS-MANDJIE-NA-INSKRYWING-ETIKET`, `EPOS-MANDJIE-LAASTE-DAG-ETIKET`) | wp-admin |
-| D59 | Text for the notice when cancelling, un-cancelling or switching term fails at Payfast (`LID-HERNUWING-FOUT`; the board of that name shows a different message, "renewal payment failed", which is built). | Membership |
 
 ## B. Choices (reply with the number, or "defaults")
 
@@ -62,4 +61,4 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 
 ## Closed (for reference)
 
-D1–D14, D16–D19, D21–D36, D38, D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D37, D43–D55 and D59 stays open above.
+D1–D14, D16–D19, D21–D36, D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D37, D43–D55 and D61–D65 stay open above.
