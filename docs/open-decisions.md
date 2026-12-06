@@ -10,6 +10,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
+| D67 | Names of the two mandjie reminder e-mails in the admin list of automated e-mails (`EPOS-MANDJIE-NA-INSKRYWING-ETIKET`, `EPOS-MANDJIE-LAASTE-DAG-ETIKET`). Staff see them as the heading of each e-mail's editing box (with its on/off tick, subject and body). Placeholders now: the MandjieHerinnering board's timing captions, which read badly as names. English: "Reminder: entries are waiting in the mandjie (sent the day after the last entry was added)" and "Last-day reminder: entries are still unpaid (sent the day before the competition closes)". | wp-admin |
 
 ## B. Choices (reply with the number, or "defaults")
 
