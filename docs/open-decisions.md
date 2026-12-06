@@ -39,6 +39,7 @@ Last updated 2026-12-06.
 - D39 cover band height, D40 hero badges on `--tint-lg`, D44 user menu links, D45 "Begin skryf" header button style: read the boards and match them.
 - D41 Gedigte podium 8 or 9: data check.
 - D42 `SectionHeader` adoption: adopt it where a board uses it.
+- Competition reminder e-mails and closing (built as: e-mail lists titles in one line; sender comes from the site-wide setting; the closing sweep is hourly; the closed announcement keeps the old board view). To fix on my side: singular wording ("1 inskrywing" not "1 inskrywings"); clear the competition link on an entry that was turned back into a draft so it can be entered elsewhere. The "Onbeperkte inskrywings" hero pill and the "Inskrywings" overview row follow D11.
 - Edit mode (built as: lapsed members may edit their own published work; type changeable among gedig/storie/artikel; basket entries keep type, competition and category; a draft can be entered into the mandjie). Whether drafts and entries show on the profile Bydraes tab: follow the ProfielBydraes board.
 
 ## Closed (for reference)
