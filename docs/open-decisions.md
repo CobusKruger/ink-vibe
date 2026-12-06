@@ -10,7 +10,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D67 | Names of the two mandjie reminder e-mails in the admin list of automated e-mails (`EPOS-MANDJIE-NA-INSKRYWING-ETIKET`, `EPOS-MANDJIE-LAASTE-DAG-ETIKET`). Staff see them as the heading of each e-mail's editing box (with its on/off tick, subject and body). Placeholders now: the MandjieHerinnering board's timing captions, which read badly as names. English: "Reminder: entries are waiting in the mandjie (sent the day after the last entry was added)" and "Last-day reminder: entries are still unpaid (sent the day before the competition closes)". | wp-admin |
+| D68 | Afrikaans for the two new unpaid-entry reminder e-mails, "a week before" and "two weeks before" the competition closes (owner, 2026-12-06). Each needs a subject, a bold heading line and an admin name: `EPOS-MANDJIE-WEEK-ONDERWERP`, `-KOP`, `-ETIKET`; `EPOS-MANDJIE-TWEE-WEKE-ONDERWERP`, `-KOP`, `-ETIKET`. The rest of the body is the first reminder's. English: subject "Your entries are waiting for payment: the competition closes in a week" / "...in two weeks"; heading "The competition closes in a week" / "in two weeks"; admin name "Reminder: entries are still unpaid (a week before closing)" / "(two weeks before closing)". Like the other reminders, the send tick stays OFF until staff enable it. | wp-admin, e-mail |
 
 ## B. Choices (reply with the number, or "defaults")
 
@@ -51,7 +51,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
   - The TekenInFout board's "e-posadress" typo is not copied.
   - Skryf entry edit hides the "Aktiewe uitdagings" box (an entry cannot also be a challenge entry).
   - The renewal letters keep our real schedule (7 days before the end; 14 days for 6- and 12-month terms) instead of the board's fixed "7".
-  - Competition reminder e-mails list titles in one line; the closing sweep is hourly; the closed announcement keeps the old board view.
+  - Competition reminder e-mails list titles in one line; four unpaid-entry reminders: a day after the last entry, then 14, 7 and 1 day before closing; the closing sweep is hourly; the closed announcement keeps the old board view.
   - Edit mode: lapsed members may edit their own published work; an edit always keeps the work's type (shown as fixed text); basket entries keep type, competition and category; a draft can be entered into the mandjie.
 - **Done 2026-12-06:** competition entries have no limit (D11 closed; the 3-per-type cap and its messages are gone; the challenge cap of 3 per type stays). A daily limit of 3 non-competition posts per member per day is built (`Submission/DailyLimit.php`; competition entries, drafts, edits and moderators never count). A refused publish is kept as a draft. Type mismatch gets the general refusal, no reason (`SKRYF-KOMP-FOUT-TIPE` dropped). The sign-in page moved from `/teken-in/` to `/meld-aan/` (old address redirects). Date archives and attachment pages are built (attachments redirect to their work).
 - **To verify on nuwe-ink (not decisions):**
@@ -61,4 +61,4 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 ## Closed (for reference)
 
-D1–D14, D16–D19, D21–D36, D37 (admin texts supplied; the two whole-rand admin notices and the product-price refusal were dropped, a competition fee with cents is rounded to the nearest rand), D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D43–D55 and D61–D65 stay open above.
+D1–D14, D16–D19, D21–D36, D67 (mandjie reminder admin names supplied), D37 (admin texts supplied; the two whole-rand admin notices and the product-price refusal were dropped, a competition fee with cents is rounded to the nearest rand), D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D43–D55 and D61–D65 stay open above.

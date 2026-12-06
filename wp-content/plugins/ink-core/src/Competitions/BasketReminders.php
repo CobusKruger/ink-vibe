@@ -16,12 +16,14 @@ use Ink\Notifications\Template;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Two reminders to a writer who has entries waiting, unpaid, in the mandjie of an open competition:
+ * Four reminders to a writer who has entries waiting, unpaid, in the mandjie of an open competition:
  *
  *  - **{@see self::KIND_AFTER}** a day after the LAST entry was added;
- *  - **{@see self::KIND_LAST_DAY}** the day before the competition closes.
+ *  - **{@see self::KIND_TWO_WEEKS}** two weeks before the competition closes (owner, 2026-12-06);
+ *  - **{@see self::KIND_WEEK}** a week before it closes (owner, 2026-12-06);
+ *  - **{@see self::KIND_LAST_DAY}** the day before it closes.
  *
- * Both go through the Notifications mechanism ({@see Notifications::send()}): two templates whose
+ * All go through the Notifications mechanism ({@see Notifications::send()}): four templates whose
  * send toggle stays OFF until staff enable them, so nothing is mailed before the copy is
  * confirmed. The sender is not set here: the site-wide sender address applies through the
  * `wp_mail_from` filters.
@@ -54,6 +56,45 @@ final class BasketReminders {
 	 * @var string
 	 */
 	public const KEY_LAST_DAY = 'ink_mandjie_laaste_dag_email';
+
+	/**
+	 * Template/event key: a week before the competition closes.
+	 *
+	 * @var string
+	 */
+	public const KEY_WEEK = 'ink_mandjie_week_voor_email';
+
+	/**
+	 * Template/event key: two weeks before the competition closes.
+	 *
+	 * @var string
+	 */
+	public const KEY_TWO_WEEKS = 'ink_mandjie_twee_weke_voor_email';
+
+	/**
+	 * Kind: a week before closing.
+	 *
+	 * @var string
+	 */
+	public const KIND_WEEK = 'week';
+
+	/**
+	 * Kind: two weeks before closing.
+	 *
+	 * @var string
+	 */
+	public const KIND_TWO_WEEKS = 'twee_weke';
+
+	/**
+	 * How many days before closing each "before closing" kind goes.
+	 *
+	 * @var array<string, int>
+	 */
+	public const DAYS_BEFORE = array(
+		self::KIND_TWO_WEEKS => 14,
+		self::KIND_WEEK      => 7,
+		self::KIND_LAST_DAY  => 1,
+	);
 
 	/**
 	 * Kind: a day after the last entry was added.
@@ -137,7 +178,7 @@ final class BasketReminders {
 				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
 				false,
 				group: __( 'Kompetisies', 'ink-core' ),
-				label: __( 'Dag ná die laaste inskrywing in die mandjie is gevoeg', 'ink-core' ),
+				label: __( 'Herinnering: Inskrywing wag nog in die mandjie', 'ink-core' ),
 				tokens: $tokens
 			)
 		);
@@ -155,8 +196,46 @@ final class BasketReminders {
 				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
 				false,
 				group: __( 'Kompetisies', 'ink-core' ),
-				label: __( 'Die dag voor die kompetisie sluit', 'ink-core' ),
+				label: __( 'Herinnering: Inskrywings is nog nie betaal nie', 'ink-core' ),
 				tokens: $tokens
+			)
+		);
+
+		// A week and two weeks before closing (owner, 2026-12-06). Subject, heading and admin name are copy debt;
+		// the body is the first reminder's, which already says when the competition closes.
+		$earlier = static function ( string $key, string $subject, string $heading, string $label ) use ( $tokens ): Template {
+			return new Template(
+				$key,
+				$subject,
+				'<p><strong>' . $heading . '</strong></p>'
+				. '<p>' . __( 'Hallo {skrywer},', 'ink-core' ) . '</p>'
+				. '<p>' . __( 'Jy het begin inskryf vir die {kompetisie}, maar jou mandjie is nog nie betaal nie:', 'ink-core' ) . '</p>'
+				. '<p>{werke}</p>'
+				. '<p>' . __( 'Hulle sal eers oorweeg word nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
+				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
+				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
+				false,
+				group: __( 'Kompetisies', 'ink-core' ),
+				label: $label,
+				tokens: $tokens
+			);
+		};
+
+		Notifications::registerTemplate(
+			$earlier(
+				self::KEY_TWO_WEEKS,
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-TWEE-WEKE-ONDERWERP', 'ink-core' ),
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-TWEE-WEKE-KOP', 'ink-core' ),
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-TWEE-WEKE-ETIKET', 'ink-core' )
+			)
+		);
+
+		Notifications::registerTemplate(
+			$earlier(
+				self::KEY_WEEK,
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-WEEK-ONDERWERP', 'ink-core' ),
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-WEEK-KOP', 'ink-core' ),
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-WEEK-ETIKET', 'ink-core' )
 			)
 		);
 	}
@@ -168,7 +247,12 @@ final class BasketReminders {
 	 * @return string
 	 */
 	public static function keyFor( string $kind ): string {
-		return self::KIND_LAST_DAY === $kind ? self::KEY_LAST_DAY : self::KEY_AFTER;
+		return match ( $kind ) {
+			self::KIND_LAST_DAY  => self::KEY_LAST_DAY,
+			self::KIND_WEEK      => self::KEY_WEEK,
+			self::KIND_TWO_WEEKS => self::KEY_TWO_WEEKS,
+			default              => self::KEY_AFTER,
+		};
 	}
 
 	/**
@@ -179,13 +263,25 @@ final class BasketReminders {
 	 * @return \DateTimeImmutable|null
 	 */
 	public static function lastDayAt( string $closeDay ): ?\DateTimeImmutable {
+		return self::beforeClosingAt( $closeDay, 1 );
+	}
+
+	/**
+	 * The instant a "before closing" reminder goes: {@see self::LAST_DAY_HOUR}:00, the given number of days
+	 * before the closing date; null when the closing date is blank or not a date. Pure.
+	 *
+	 * @param string $closeDay The closing date, `Y-m-d`.
+	 * @param int    $days     Days before closing.
+	 * @return \DateTimeImmutable|null
+	 */
+	public static function beforeClosingAt( string $closeDay, int $days ): ?\DateTimeImmutable {
 		if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $closeDay ) ) {
 			return null;
 		}
 
 		$day = \DateTimeImmutable::createFromFormat( '!Y-m-d', $closeDay, new \DateTimeZone( Sast::TIMEZONE ) );
 
-		return false === $day ? null : $day->modify( '-1 day' )->setTime( self::LAST_DAY_HOUR, 0, 0 );
+		return false === $day ? null : $day->modify( '-' . $days . ' day' )->setTime( self::LAST_DAY_HOUR, 0, 0 );
 	}
 
 	/**
@@ -204,8 +300,8 @@ final class BasketReminders {
 			return false;
 		}
 
-		if ( self::KIND_LAST_DAY === $kind ) {
-			$at = self::lastDayAt( $closeDay );
+		if ( isset( self::DAYS_BEFORE[ $kind ] ) ) {
+			$at = self::beforeClosingAt( $closeDay, self::DAYS_BEFORE[ $kind ] );
 
 			return null !== $at && $now->format( 'Y-m-d' ) === $at->format( 'Y-m-d' );
 		}
@@ -268,10 +364,12 @@ final class BasketReminders {
 				continue;
 			}
 
-			$at = self::lastDayAt( $edition->field( 'sluitingsdatum' ) );
+			foreach ( self::DAYS_BEFORE as $kind => $days ) {
+				$at = self::beforeClosingAt( $edition->field( 'sluitingsdatum' ), $days );
 
-			if ( null !== $at && $at > $now ) {
-				as_schedule_single_action( $at->getTimestamp(), self::HOOK_SEND, self::identity( $user_id, $kompetisie, self::KIND_LAST_DAY ), self::AS_GROUP );
+				if ( null !== $at && $at > $now ) {
+					as_schedule_single_action( $at->getTimestamp(), self::HOOK_SEND, self::identity( $user_id, $kompetisie, $kind ), self::AS_GROUP );
+				}
 			}
 		}
 	}
@@ -306,7 +404,7 @@ final class BasketReminders {
 	public static function send( mixed $user_id, mixed $kompetisie_id, mixed $kind ): void {
 		$user       = get_userdata( (int) $user_id );
 		$kompetisie = (int) $kompetisie_id;
-		$kind       = self::KIND_LAST_DAY === $kind ? self::KIND_LAST_DAY : self::KIND_AFTER;
+		$kind       = is_string( $kind ) && isset( self::DAYS_BEFORE[ $kind ] ) ? $kind : self::KIND_AFTER;
 
 		if ( ! ( $user instanceof \WP_User ) || '' === (string) $user->user_email ) {
 			return;
@@ -389,7 +487,7 @@ final class BasketReminders {
 			return;
 		}
 
-		foreach ( array( self::KIND_AFTER, self::KIND_LAST_DAY ) as $kind ) {
+		foreach ( array( self::KIND_AFTER, self::KIND_TWO_WEEKS, self::KIND_WEEK, self::KIND_LAST_DAY ) as $kind ) {
 			as_unschedule_all_actions( self::HOOK_SEND, self::identity( $user_id, $kompetisie, $kind ), self::AS_GROUP );
 		}
 	}

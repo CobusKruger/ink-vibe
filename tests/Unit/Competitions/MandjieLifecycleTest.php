@@ -143,6 +143,20 @@ test( 'the last-day reminder goes at 08:00 on the day before closing', function 
 		->and( BasketReminders::lastDayAt( 'nie ’n datum' ) )->toBeNull();
 } );
 
+test( 'unpaid entries are also reminded a week and two weeks before closing (owner, 2026-12-06)', function (): void {
+	$tz = new \DateTimeZone( 'Africa/Johannesburg' );
+
+	expect( BasketReminders::DAYS_BEFORE )->toBe( array( 'twee_weke' => 14, 'week' => 7, 'laaste' => 1 ) )
+		->and( BasketReminders::beforeClosingAt( '2027-05-31', 7 )?->format( 'Y-m-d H:i' ) )->toBe( '2027-05-24 08:00' )
+		->and( BasketReminders::beforeClosingAt( '2027-05-31', 14 )?->format( 'Y-m-d H:i' ) )->toBe( '2027-05-17 08:00' )
+		->and( BasketReminders::keyFor( 'week' ) )->toBe( BasketReminders::KEY_WEEK )
+		->and( BasketReminders::keyFor( 'twee_weke' ) )->toBe( BasketReminders::KEY_TWO_WEEKS )
+		->and( BasketReminders::due( 'week', true, 2, '', '2027-05-31', new \DateTimeImmutable( '2027-05-24 09:00:00', $tz ) ) )->toBeTrue()
+		->and( BasketReminders::due( 'week', true, 2, '', '2027-05-31', new \DateTimeImmutable( '2027-05-25 09:00:00', $tz ) ) )->toBeFalse()
+		->and( BasketReminders::due( 'twee_weke', true, 2, '', '2027-05-31', new \DateTimeImmutable( '2027-05-17 09:00:00', $tz ) ) )->toBeTrue()
+		->and( BasketReminders::due( 'twee_weke', true, 0, '', '2027-05-31', new \DateTimeImmutable( '2027-05-17 09:00:00', $tz ) ) )->toBeFalse();
+} );
+
 test( 'a reminder is due only while the edition is open and entries wait', function (): void {
 	$tz  = new \DateTimeZone( 'Africa/Johannesburg' );
 	$now = new \DateTimeImmutable( '2027-05-02 10:00:00', $tz );
