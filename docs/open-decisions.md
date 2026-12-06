@@ -10,7 +10,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`), the two whole-rand admin errors (`ADMIN-PRYS-HEEL-RAND`, `ADMIN-FOOI-HEEL-RAND`), and the admin labels of the two mandjie reminder e-mails (`EPOS-MANDJIE-NA-INSKRYWING-ETIKET`, `EPOS-MANDJIE-LAASTE-DAG-ETIKET`) | wp-admin |
+| D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`), the two whole-rand admin errors (`ADMIN-PRYS-HEEL-RAND`, `ADMIN-FOOI-HEEL-RAND`) | wp-admin |
 
 ## B. Choices (reply with the number, or "defaults")
 

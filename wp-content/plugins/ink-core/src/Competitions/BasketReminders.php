@@ -137,7 +137,7 @@ final class BasketReminders {
 				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
 				false,
 				group: __( 'Kompetisies', 'ink-core' ),
-				label: __( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-NA-INSKRYWING-ETIKET', 'ink-core' ),
+				label: __( 'Dag ná die laaste inskrywing in die mandjie is gevoeg', 'ink-core' ),
 				tokens: $tokens
 			)
 		);
@@ -155,7 +155,7 @@ final class BasketReminders {
 				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
 				false,
 				group: __( 'Kompetisies', 'ink-core' ),
-				label: __( '[NEEDS HUMAN AFRIKAANS] EPOS-MANDJIE-LAASTE-DAG-ETIKET', 'ink-core' ),
+				label: __( 'Die dag voor die kompetisie sluit', 'ink-core' ),
 				tokens: $tokens
 			)
 		);
