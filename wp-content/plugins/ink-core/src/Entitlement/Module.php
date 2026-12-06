@@ -168,7 +168,6 @@ final class Module implements ModuleContract {
 		// WC Memberships' own English member e-mails are off; INK sends its own (ruling D32).
 		( new MembershipsEmails() )->register();
 		// The staff note to a member, in Afrikaans (ruling D49).
-		( new MembershipNoteEmail() )->register();
 	}
 
 	/**

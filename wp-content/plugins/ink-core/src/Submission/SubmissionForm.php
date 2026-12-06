@@ -388,7 +388,8 @@ class SubmissionForm {
 		$this->linkChallenges( (int) $post_id );
 
 		if ( $limited ) {
-			$this->redirectKeepingTyped( $user_id, $this->formUrl( DailyLimit::NOTICE ) );
+			// The work is already saved as a konsep: send the member to it, so a resubmit edits it and never duplicates it.
+			$this->redirect( SkryfEdit::url( (int) $post_id, DailyLimit::NOTICE ) );
 			return;
 		}
 
@@ -838,7 +839,7 @@ class SubmissionForm {
 			$this->keepAsDraft( $post_id );
 
 			$reason = apply_filters( self::REFUSAL_FILTER, array(), $post_id, $choice ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD).
-			$url    = $this->formUrl( self::NOTICE_ENTRY_FAILED );
+			$url    = SkryfEdit::url( $post_id, self::NOTICE_ENTRY_FAILED ); // The refused work is a saved konsep: the edit screen shows its stored text.
 
 			if ( is_array( $reason ) && isset( $reason['rede'], $reason['kompetisie'] ) && is_scalar( $reason['rede'] ) && '' !== (string) $reason['rede'] ) {
 				$url = add_query_arg(
@@ -850,7 +851,7 @@ class SubmissionForm {
 				);
 			}
 
-			$this->redirectKeepingTyped( $this->typedUser(), $url );
+			$this->redirect( $url );
 			return;
 		}
 
@@ -1055,15 +1056,6 @@ class SubmissionForm {
 	 */
 	protected function stashTyped( int $user_id, array $typed ): void {
 		TypedText::stash( $user_id, $typed );
-	}
-
-	/**
-	 * The member whose request is being handled. Overridable seam for tests.
-	 *
-	 * @return int
-	 */
-	protected function typedUser(): int {
-		return get_current_user_id();
 	}
 
 	/**

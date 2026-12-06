@@ -791,7 +791,6 @@ WooCommerce's English customer e-mails are replaced by INK form letters (Notific
 | Bestelling: wag vir betaling | Ons wag vir jou betaling | **Jou bestelling wag vir betaling.** Hallo {skrywer}, Bestelling {bestelnommer} van {datum} wag vir bevestiging van jou betaling. Ons stuur vir jou ’n e-pos sodra dit bevestig is. Die bestelling is vir: {reels}. Totaal: {totaal}. Link: Sien my bestelling |
 | Bestelling: nota van ons | ’n Nota oor jou bestelling | **Daar is ’n nota by jou bestelling.** Hallo {skrywer}, Ons het ’n nota by bestelling {bestelnommer} gevoeg: {nota}. Link: Sien my bestelling |
 | Welkom (nuwe profiel) (existing letter, now ON and sent when WooCommerce creates an account) | Welkom by INK | **Welkom by INK.** Hallo {skrywer}, en welkom by INK! Jou profiel is pas geskep. {wagwoord} Link: Gaan na my profiel. ({wagwoord} is empty, or "Stel eers jou wagwoord by hierdie skakel: <INK address>" when WooCommerce made the password.) |
-| Nota oor jou lidmaatskap (Lidmaatskap; D49, staff note with "notify" ticked) | ’n Nota oor jou INK-lidmaatskap | **Daar is ’n nota by jou lidmaatskap.** Hallo {skrywer}, Ons het ’n nota by jou {plan}-lidmaatskap gevoeg: {nota}. Link: Sien my lidmaatskap (/my-profiel/). Footer: Jy kry hierdie e-pos omdat jy ’n INK-lid is. |
 
 {boodskap} (the one sentence that makes a letter read for both kinds of order):
 

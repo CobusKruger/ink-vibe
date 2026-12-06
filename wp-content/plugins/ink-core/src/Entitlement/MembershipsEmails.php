@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  *  - "membership ended"      -> {@see PurchaseActivation::DEACTIVATED_TEMPLATE_KEY}
  *  - "ending soon"           -> {@see LifecycleEmails} (7 / 14 days before)
  *  - "renewal reminder"      -> {@see RenewalEmails::UPCOMING_KEY}
- *  - "membership note"       -> {@see MembershipNoteEmail} (ruling D49: staff can still notify a member)
+ *  - "membership note"       -> off, and no INK letter replaces it (owner ruling D49: staff send manual e-mails)
  *
  * The mechanism is WooCommerce's own `woocommerce_email_enabled_{id}` filter (the id of a
  * WC Memberships e-mail is its class name), applied by `WC_Email::is_enabled()`.

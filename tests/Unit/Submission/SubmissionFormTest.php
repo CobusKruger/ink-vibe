@@ -569,6 +569,8 @@ function ink_skryf_new_stub( string $intent ): void {
 
 test( 'at the daily limit a plaas is kept as a konsep with its text, and the writer sees the daglimiet notice', function (): void {
 	ink_skryf_new_stub( 'plaas' );
+	Functions\when( 'home_url' )->alias( static fn ( $path = '' ) => 'https://ink.test' . $path );
+	Functions\when( 'add_query_arg' )->alias( static fn ( $args, $url ) => $url . '?' . http_build_query( $args ) );
 
 	Functions\expect( 'wp_insert_post' )
 		->once()
@@ -579,7 +581,7 @@ test( 'at the daily limit a plaas is kept as a konsep with its text, and the wri
 	$form->atLimit = true;
 	$form->handlePost();
 
-	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=daglimiet' ) );
+	expect( $form->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=123&ink_skryf=daglimiet' ) );
 } );
 
 test( 'a konsep save is never blocked by the daily limit', function (): void {
@@ -670,18 +672,18 @@ test( 'the daily-limit refusal of an edit keeps the typed text', function (): vo
 		->and( $store[ TypedText::key( 7 ) ]['edit'] )->toBe( 55 );
 } );
 
-test( 'the daily-limit refusal of a new work keeps the typed text for the blank form', function (): void {
+test( 'the daily-limit refusal of a new work sends the writer to the saved konsep and stashes nothing', function (): void {
 	ink_skryf_new_stub( 'plaas' );
+	Functions\when( 'home_url' )->alias( static fn ( $path = '' ) => 'https://ink.test' . $path );
+	Functions\when( 'add_query_arg' )->alias( static fn ( $args, $url ) => $url . '?' . http_build_query( $args ) );
 	Functions\when( 'wp_insert_post' )->justReturn( 123 );
-	$store        = ink_skryf_stash_spy();
+	$store         = ink_skryf_stash_spy();
 	$form          = ink_skryf_form();
 	$form->atLimit = true;
 	$form->handlePost();
 
-	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=daglimiet' ) )
-		->and( $store[ TypedText::key( 7 ) ]['title'] )->toBe( 'My Gedig' )
-		->and( $store[ TypedText::key( 7 ) ]['body'] )->toBe( 'Reël een' )
-		->and( $store[ TypedText::key( 7 ) ]['edit'] )->toBe( 0 );
+	expect( $form->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=123&ink_skryf=daglimiet' ) )
+		->and( $store->count() )->toBe( 0 );
 } );
 
 test( 'a successful save stashes nothing', function (): void {

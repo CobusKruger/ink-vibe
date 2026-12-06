@@ -157,7 +157,7 @@ test( 'a refused entry is kept as a konsep and the writer is told', function ():
 	$form = ce_form();
 	$form->handlePost();
 
-	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=' . SubmissionForm::NOTICE_ENTRY_FAILED ) )
+	expect( $form->redirected )->toBe( array( '/skryf/?wysig=124&ink_skryf=' . SubmissionForm::NOTICE_ENTRY_FAILED ) )
 		->and( $form->drafted )->toBe( array( 124 ) );
 } );
 
@@ -166,14 +166,14 @@ test( 'a refused entry carries the reason key and the competition to the form', 
 
 	Functions\when( 'wp_insert_post' )->justReturn( 126 );
 	Functions\when( 'sanitize_key' )->alias( static fn ( $v ): string => strtolower( (string) $v ) );
-	Functions\when( 'add_query_arg' )->alias( static fn ( array $args, string $url ): string => $url . '&' . http_build_query( $args ) );
+	Functions\when( 'add_query_arg' )->alias( static fn ( array $args, string $url ): string => $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . http_build_query( $args ) );
 	Filters\expectApplied( SubmissionForm::ENTER_FILTER )->once()->andReturn( false );
 	Filters\expectApplied( SubmissionForm::REFUSAL_FILTER )->once()->with( array(), 126, '10:1' )->andReturn( array( 'rede' => 'gesluit', 'kompetisie' => 10 ) );
 
 	$form = ce_form();
 	$form->handlePost();
 
-	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=kompetisie-fout&ink_rede=gesluit&ink_komp=10' ) )
+	expect( $form->redirected )->toBe( array( '/skryf/?wysig=126&ink_skryf=kompetisie-fout&ink_rede=gesluit&ink_komp=10' ) )
 		->and( $form->drafted )->toBe( array( 126 ) );
 } );
 
@@ -191,27 +191,16 @@ test( 'a choice that does not fit the type is not an entry: a non-member plaas i
 	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=geen-toegang' ) );
 } );
 
-test( 'a refused entry keeps the typed text and the choice for the form it returns to (D61)', function (): void {
+test( 'a refused entry sends the writer to the saved konsep, so a resubmit edits it and nothing is stashed (D61)', function (): void {
 	ce_request( '10:1' );
 
-	$store = new \ArrayObject();
-	Functions\when( 'set_transient' )->alias(
-		static function ( string $key, $value ) use ( $store ): bool {
-			$store[ $key ] = $value;
-
-			return true;
-		}
-	);
+	Functions\expect( 'set_transient' )->never();
 	Functions\when( 'wp_insert_post' )->justReturn( 127 );
 	Filters\expectApplied( SubmissionForm::ENTER_FILTER )->once()->andReturn( false );
 
 	$form = ce_form();
 	$form->handlePost();
-	$typed = $store[ \Ink\Submission\TypedText::key( 7 ) ] ?? array();
 
-	expect( $typed['title'] )->toBe( 'Wolke oor die Karoo' )
-		->and( $typed['body'] )->toBe( 'Die wind lees die Karoo' )
-		->and( $typed['choice'] )->toBe( '10:1' )
-		->and( $typed['challenges'] )->toBe( array( 5 ) )
-		->and( $typed['edit'] )->toBe( 0 );
+	expect( $form->redirected )->toBe( array( '/skryf/?wysig=127&ink_skryf=kompetisie-fout' ) )
+		->and( $form->drafted )->toBe( array( 127 ) );
 } );
