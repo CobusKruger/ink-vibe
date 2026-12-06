@@ -1,12 +1,11 @@
 <?php
 /**
- * The themed versions of three screens WordPress and WooCommerce Memberships would otherwise print
- * themselves (worklist section "Other stock screens", boards "Beskermde werk · wagwoordvorm" and "Net vir lede";
- * the third, "Privaatheidsversoek · bevestig", is the page pattern `privaatheid-bevestig`).
+ * The themed version of the screen WooCommerce Memberships would otherwise print itself (board "Net vir lede";
+ * "Privaatheidsversoek · bevestig" is the page pattern `privaatheid-bevestig`). Password-protected posts do not
+ * exist on INK, so there is no password form.
  *
  * Presentation only: the same centred card as Meld aan (`.ink-auth`, `.ink-card`, primitives from
- * primitives.css, `auth.css`). The mechanisms stay WordPress's and Memberships': the password form still posts
- * to core's own `wp-login.php?action=postpass`, and Memberships still decides who may read what.
+ * primitives.css, `auth.css`). Memberships still decides who may read what.
  *
  * @package Ink\Foundation
  */
@@ -29,37 +28,23 @@ if ( ! function_exists( 'ink_foundation_auth_card_assets' ) ) {
 	}
 }
 
-if ( ! function_exists( 'ink_foundation_beskermde_werk_vorm' ) ) {
+if ( ! function_exists( 'ink_foundation_geen_post_wagwoord' ) ) {
 	/**
-	 * Board "Beskermde werk · wagwoordvorm": the form of a password-protected post.
+	 * INK does not use WordPress's per-post passwords (owner, 2026-12-06), so no post can carry one and
+	 * core's password form is never shown. WooCommerce's own records (`wc_*`, `shop_*`) are left alone:
+	 * Memberships stores an internal key in `post_password` of every user membership.
 	 *
-	 * @param mixed $form Core's form (replaced).
-	 * @return string
+	 * @param array<string, mixed> $data The post data about to be saved.
+	 * @return array<string, mixed>
 	 */
-	function ink_foundation_beskermde_werk_vorm( $form ): string {
-		unset( $form );
-		ink_foundation_auth_card_assets();
+	function ink_foundation_geen_post_wagwoord( $data ) {
+		if ( is_array( $data ) && 0 !== strpos( (string) ( $data['post_type'] ?? '' ), 'wc_' ) && 0 !== strpos( (string) ( $data['post_type'] ?? '' ), 'shop_' ) ) {
+			$data['post_password'] = '';
+		}
 
-		$post  = get_post();
-		$id    = 'post_password_' . ( $post instanceof WP_Post ? (int) $post->ID : 0 );
-		$route = site_url( 'wp-login.php?action=postpass', 'login_post' );
-
-		return '<section data-audit-id="beskerm" class="wp-block-group alignfull ink-auth" style="padding-top:var(--wp--preset--spacing--s-48);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-48);padding-left:var(--wp--preset--spacing--s-16)">'
-			. '<div data-audit-id="auth-card" class="wp-block-group ink-card ink-card--lg ink-auth-card">'
-			. '<h1 data-audit-id="auth-heading" class="wp-block-heading ink-heading-h2-block">' . esc_html__( 'Hierdie bydrae is beskerm', 'ink-foundation' ) . '</h1>'
-			. '<p data-audit-id="auth-intro" class="has-muted-text-color has-text-color has-sm-font-size">' . esc_html__( 'Tik die wagwoord om dit te lees.', 'ink-foundation' ) . '</p>'
-			. '<form data-audit-id="auth-form" class="ink-auth-form" action="' . esc_url( $route ) . '" method="post">'
-			. '<p class="ink-form-field"><label class="ink-label" for="' . esc_attr( $id ) . '">' . esc_html__( 'Wagwoord', 'ink-foundation' ) . '</label>'
-			. '<input type="password" class="ink-field" name="post_password" id="' . esc_attr( $id ) . '" required="required" /></p>'
-			. '<p data-audit-id="auth-submit-wrap" class="ink-auth-submit"><button data-audit-id="auth-submit" type="submit" class="ink-btn ink-btn--primary ink-btn--block">' . esc_html__( 'Maak oop', 'ink-foundation' ) . '</button></p>'
-			. '</form>'
-			. '<p data-audit-id="auth-switch" class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">' . esc_html__( 'Het jy nie die wagwoord nie?', 'ink-foundation' )
-			. ' <a data-audit-id="auth-switch-link" href="' . esc_url( home_url( '/kontak/' ) ) . '">' . esc_html__( 'Kontak ons', 'ink-foundation' ) . '</a></p>'
-			. '</div></section>';
+		return $data;
 	}
-	add_filter( 'the_password_form', 'ink_foundation_beskermde_werk_vorm', 10, 1 );
-	// A protected work's title is shown as it is, without core's "Protected:" prefix.
-	add_filter( 'protected_title_format', static fn(): string => '%s' );
+	add_filter( 'wp_insert_post_data', 'ink_foundation_geen_post_wagwoord', 10, 1 );
 }
 
 if ( ! function_exists( 'ink_foundation_slegs_lede_html' ) ) {
