@@ -133,7 +133,8 @@ final class Page {
 			return '';
 		}
 
-		$notices = self::takeNotices();
+		$model   = self::errorModel( self::takeErrors() );
+		$notices = self::errorsHtml( $model['items'] );
 		$view    = self::view( self::endpoint( 'order-pay' ), self::endpoint( 'order-received' ) );
 
 		if ( 'pay' === $view ) {
@@ -144,7 +145,7 @@ final class Page {
 			return self::renderReceived( self::endpoint( 'order-received' ), $notices );
 		}
 
-		return self::renderCheckout( $notices );
+		return self::renderCheckout( $notices, $model );
 	}
 
 	/**
@@ -160,26 +161,94 @@ final class Page {
 	}
 
 	/**
-	 * WooCommerce's pending notices as INK notices. Only errors are shown; the "added to cart"
-	 * style messages are dropped. Clears them all.
+	 * WooCommerce's pending errors, with the field each belongs to (its `id` data). Only errors are
+	 * shown; the "added to cart" style messages are dropped. Clears them all.
 	 *
-	 * @return string
+	 * @return list<array{text:string, id:string}>
 	 */
-	private static function takeNotices(): string {
+	private static function takeErrors(): array {
 		if ( ! function_exists( 'wc_get_notices' ) ) {
-			return '';
+			return array();
 		}
 
-		$out = '';
+		$out = array();
 
 		foreach ( (array) wc_get_notices( 'error' ) as $notice ) {
-			$text = is_array( $notice ) ? (string) ( $notice['notice'] ?? '' ) : (string) $notice;
-			$out .= '<div class="ink-notice ink-notice--fout" role="alert">' . wp_kses( $text, array( 'strong' => array(), 'a' => array( 'href' => array() ) ) ) . '</div>';
+			$data  = is_array( $notice ) && isset( $notice['data'] ) && is_array( $notice['data'] ) ? $notice['data'] : array();
+			$out[] = array(
+				'text' => is_array( $notice ) ? (string) ( $notice['notice'] ?? '' ) : (string) $notice,
+				'id'   => isset( $data['id'] ) && is_scalar( $data['id'] ) ? (string) $data['id'] : '',
+			);
 		}
 
 		wc_clear_notices();
 
 		return $out;
+	}
+
+	/**
+	 * What the checkout's errors become (board BetaalFoute): a line in the list at the top, a hint
+	 * under the field that failed, and a red border on the payment row for a payment-method error.
+	 * Errors WooCommerce raises about something else (stock, the gateway) stay in the list as it
+	 * worded them. Pure.
+	 *
+	 * @param list<array{text:string, id:string}> $errors The errors.
+	 * @return array{items:list<string>, fields:array<string, string>, payment:bool} Items are HTML.
+	 */
+	public static function errorModel( array $errors ): array {
+		$items   = array();
+		$fields  = array();
+		$payment = false;
+
+		foreach ( $errors as $error ) {
+			switch ( $error['id'] ) {
+				case 'billing_first_name':
+					$fields['billing_first_name'] = __( 'Voornaam is nodig.', 'ink-core' );
+					$items[]                      = esc_html__( 'Vul asseblief jou voornaam in.', 'ink-core' );
+					break;
+				case 'billing_last_name':
+					$fields['billing_last_name'] = __( '[NEEDS HUMAN AFRIKAANS] BETAAL-FOUT-VAN-HINT', 'ink-core' );
+					$items[]                     = esc_html__( '[NEEDS HUMAN AFRIKAANS] BETAAL-FOUT-VAN', 'ink-core' );
+					break;
+				case 'billing_email':
+					$fields['billing_email'] = __( 'Dit lyk nie soos ’n geldige e-posadres nie.', 'ink-core' );
+					$items[]                 = esc_html__( 'Gee ’n geldige e-posadres.', 'ink-core' );
+					break;
+				case 'payment_method':
+					$payment = true;
+					$items[] = esc_html__( 'Payfast is tans nie beskikbaar nie. Probeer weer oor ’n paar minute.', 'ink-core' );
+					break;
+				default:
+					$items[] = wp_kses(
+						$error['text'],
+						array(
+							'strong' => array(),
+							'a'      => array( 'href' => array() ),
+						)
+					);
+			}
+		}
+
+		return array(
+			'items'   => array_values( array_unique( $items ) ),
+			'fields'  => $fields,
+			'payment' => $payment,
+		);
+	}
+
+	/**
+	 * The red list at the top of a page with errors (board BetaalFoute). Pure.
+	 *
+	 * @param list<string> $items The items, as HTML.
+	 * @return string
+	 */
+	public static function errorsHtml( array $items ): string {
+		if ( array() === $items ) {
+			return '';
+		}
+
+		return '<div class="ink-notice ink-notice--fout" role="alert"><strong>' . esc_html__( 'Daar is iets om reg te stel voordat jy kan betaal:', 'ink-core' ) . '</strong>'
+			. '<ul class="ink-notice__lys"><li>' . implode( '</li><li>', $items ) . '</li></ul></div>';
 	}
 
 	/**
@@ -242,25 +311,19 @@ final class Page {
 	/**
 	 * The checkout (board Betaal).
 	 *
-	 * @param string $notices The notices, as HTML.
+	 * @param string                                                                $notices The notices, as HTML.
+	 * @param array{items:list<string>, fields:array<string, string>, payment:bool} $model   {@see self::errorModel()}.
 	 * @return string
 	 */
-	private static function renderCheckout( string $notices ): string {
+	private static function renderCheckout( string $notices, array $model ): string {
 		$cart = WC()->cart;
 
 		if ( ! is_object( $cart ) || $cart->is_empty() ) {
-			return self::messageHtml( self::t( 'Betaal' ), '', $notices, self::t( '[NEEDS HUMAN AFRIKAANS] BETAAL-LEEG' ), self::t( 'Lidmaatskap' ), (string) home_url( '/lidmaatskap/' ) );
+			return self::emptyHtml();
 		}
 
 		if ( ! is_user_logged_in() ) {
-			return self::messageHtml(
-				self::t( 'Betaal' ),
-				'',
-				$notices,
-				self::t( '[NEEDS HUMAN AFRIKAANS] BETAAL-UITGETEKEN' ),
-				self::t( 'Meld aan' ),
-				(string) add_query_arg( 'redirect_to', rawurlencode( self::url() ), home_url( '/teken-in/' ) )
-			);
+			return self::signedOutHtml( self::url() );
 		}
 
 		$checkout = WC()->checkout();
@@ -294,6 +357,8 @@ final class Page {
 				'lines'   => $lines,
 				'total'   => (string) PriceFormat::rand( (string) $cart->get_total( 'edit' ) ),
 				'renew'   => ( new RecurringBilling() )->checkoutChoiceHtml(),
+				'fields'  => $model['fields'],
+				'payment' => $model['payment'],
 			)
 		);
 	}
@@ -306,30 +371,30 @@ final class Page {
 	 * @return string
 	 */
 	private static function renderPay( int $order_id, string $notices ): string {
-		$title = self::t( 'Betaal jou bestelling' );
 		$order = self::accessibleOrder( $order_id );
 
+		// A wrong order and somebody else's get the same screen: it never says whether the order exists.
 		if ( null === $order ) {
-			return self::messageHtml( $title, '', $notices, self::t( '[NEEDS HUMAN AFRIKAANS] BESTELLING-ONGELDIG' ), self::t( 'Gaan na my profiel' ), (string) home_url( '/my-profiel/' ) );
+			return self::notFoundHtml( $notices );
 		}
 
 		if ( ! is_user_logged_in() ) {
-			return self::messageHtml(
-				$title,
-				'',
-				$notices,
-				self::t( '[NEEDS HUMAN AFRIKAANS] BETAAL-UITGETEKEN' ),
-				self::t( 'Meld aan' ),
-				(string) add_query_arg( 'redirect_to', rawurlencode( $order->get_checkout_payment_url() ), home_url( '/teken-in/' ) )
-			);
+			return self::signedOutHtml( $order->get_checkout_payment_url() );
 		}
 
 		if ( ! current_user_can( 'pay_for_order', $order_id ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability.
-			return self::messageHtml( $title, '', $notices, self::t( '[NEEDS HUMAN AFRIKAANS] BESTELLING-ONGELDIG' ), self::t( 'Gaan na my profiel' ), (string) home_url( '/my-profiel/' ) );
+			return self::notFoundHtml( $notices );
 		}
 
 		if ( ! $order->needs_payment() ) {
-			return self::messageHtml( $title, '', $notices, self::t( '[NEEDS HUMAN AFRIKAANS] BESTELLING-BETAAL-KLAAR' ), self::t( 'Gaan na my profiel' ), (string) home_url( '/my-profiel/' ) );
+			$state = self::payState( (string) $order->get_status() );
+
+			return self::statusHtml( self::statusModel( $order, 'betaal' === $state ? 'klaar' : $state, $notices ) );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- selects the view; nothing is changed.
+		if ( isset( $_GET['gekanselleer'] ) ) {
+			return self::statusHtml( self::statusModel( $order, 'gekanselleer', $notices ) );
 		}
 
 		$number = (string) $order->get_order_number();
@@ -400,47 +465,75 @@ final class Page {
 	 * @return string
 	 */
 	private static function renderReceived( int $order_id, string $notices ): string {
-		$title = self::t( 'Bestelling ontvang' );
 		$order = self::accessibleOrder( $order_id );
 
 		if ( null === $order ) {
-			return self::messageHtml( $title, '', $notices, self::t( '[NEEDS HUMAN AFRIKAANS] BESTELLING-ONGELDIG' ), self::t( 'Gaan na my profiel' ), (string) home_url( '/my-profiel/' ) );
+			return self::notFoundHtml( $notices );
 		}
 
-		$state      = self::payState( (string) $order->get_status() );
-		$membership = self::isMembershipOrder( $order );
-		$date       = $order->get_date_created();
+		$state = self::payState( (string) $order->get_status() );
+
+		if ( 'betaal' !== $state ) {
+			return self::statusHtml( self::statusModel( $order, $state, $notices ) );
+		}
 
 		return self::receivedHtml(
 			array(
 				'notices'    => $notices,
 				'state'      => $state,
-				'membership' => $membership,
+				'membership' => self::isMembershipOrder( $order ),
 				'number'     => (string) $order->get_order_number(),
-				'date'       => is_object( $date ) ? (string) date_i18n( 'j M Y', $date->getTimestamp() ) : '',
+				'date'       => self::orderDate( $order ),
 				'total'      => (string) PriceFormat::rand( (string) $order->get_total() ),
 				'email'      => (string) $order->get_billing_email(),
 				'lines'      => self::orderLines( $order ),
-				'renewal'    => 'betaal' === $state ? ( new RecurringBilling() )->thankYouLine( $order->get_id() ) : '',
+				'renewal'    => ( new RecurringBilling() )->thankYouLine( $order->get_id() ),
 				'profile'    => (string) home_url( '/my-profiel/' ),
 				'write'      => (string) home_url( '/skryf/' ),
+				'entries'    => EntryPayment::receivedSummary( (string) $order->get_meta( EntryPayment::ORDER_META ), (int) $order->get_meta( EntryPayment::ORDER_EDITION_META ) ),
 			)
+		);
+	}
+
+	/**
+	 * The order's date as the boards write it ("17 Nov 2026").
+	 *
+	 * @param \WC_Order $order The order.
+	 * @return string
+	 */
+	private static function orderDate( \WC_Order $order ): string {
+		$date = $order->get_date_created();
+
+		return is_object( $date ) ? (string) date_i18n( 'j M Y', $date->getTimestamp() ) : '';
+	}
+
+	/**
+	 * What a status screen (waiting, failed, cancelled, already paid) needs from an order.
+	 *
+	 * @param \WC_Order $order   The order.
+	 * @param string    $state   `klaar`, `wag`, `misluk` or `gekanselleer`.
+	 * @param string    $notices The error list, as HTML.
+	 * @return array{state:string, notices:string, number:string, date:string, total:string, pay:string, received:string, self:string, profile:string, contact:string}
+	 */
+	private static function statusModel( \WC_Order $order, string $state, string $notices ): array {
+		return array(
+			'state'    => $state,
+			'notices'  => $notices,
+			'number'   => (string) $order->get_order_number(),
+			'date'     => self::orderDate( $order ),
+			'total'    => (string) PriceFormat::rand( (string) $order->get_total() ),
+			// A cancelled order cannot be paid again; a failed or waiting one can.
+			'pay'      => $order->needs_payment() ? (string) $order->get_checkout_payment_url() : '',
+			'received' => (string) $order->get_checkout_order_received_url(),
+			'self'     => (string) $order->get_checkout_order_received_url(),
+			'profile'  => (string) home_url( '/my-profiel/' ),
+			'contact'  => (string) home_url( '/kontak/' ),
 		);
 	}
 
 	// ---------------------------------------------------------------------------------------
 	// Markup (pure).
 	// ---------------------------------------------------------------------------------------
-
-	/**
-	 * A translatable literal of the boards.
-	 *
-	 * @param string $text The text.
-	 * @return string
-	 */
-	private static function t( string $text ): string {
-		return __( $text, 'ink-core' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- literals of the boards, passed through one helper.
-	}
 
 	/**
 	 * The page's hero (the Mandjie / Lidmaatskap hero).
@@ -467,18 +560,20 @@ final class Page {
 	}
 
 	/**
-	 * The order table (board `.ink-bestelling`). Pure.
+	 * The order table (board `.ink-bestelling`). A line may carry a `detail` ("gedig · Volwassenes")
+	 * in place of its quantity. Pure.
 	 *
-	 * @param list<array{name:string, qty:int, total:string}> $lines    The lines.
-	 * @param bool                                            $subtotal Whether to show the Subtotaal row.
-	 * @param string                                          $total    The total.
+	 * @param list<array{name:string, qty:int, total:string, detail?:string}> $lines    The lines.
+	 * @param bool                                                            $subtotal Whether to show the Subtotaal row.
+	 * @param string                                                          $total    The total.
 	 * @return string
 	 */
 	public static function tableHtml( array $lines, bool $subtotal, string $total ): string {
 		$rows = '';
 
 		foreach ( $lines as $line ) {
-			$rows .= '<tr><td>' . esc_html( $line['name'] ) . ' <span class="ink-lid__hulp">× ' . (int) $line['qty'] . '</span></td><td>' . esc_html( $line['total'] ) . '</td></tr>';
+			$note  = isset( $line['detail'] ) ? $line['detail'] : '× ' . (int) $line['qty'];
+			$rows .= '<tr><td>' . esc_html( $line['name'] ) . ' <span class="ink-lid__hulp">' . esc_html( $note ) . '</span></td><td>' . esc_html( $line['total'] ) . '</td></tr>';
 		}
 
 		return '<table class="ink-bestelling"><thead><tr><th>' . esc_html__( 'Produk', 'ink-core' ) . '</th><th>' . esc_html__( 'Totaal', 'ink-core' ) . '</th></tr></thead>'
@@ -491,37 +586,44 @@ final class Page {
 	 * The payment method and its note (board). Pure.
 	 *
 	 * @param bool $sawCards Whether to add "Ons sien nooit jou kaartbesonderhede nie." (the checkout board only).
+	 * @param bool $error    Whether the payment method failed: the row gets a red border (board BetaalFoute).
 	 * @return string
 	 */
-	private static function methodHtml( bool $sawCards ): string {
-		return '<div class="ink-betaal-metode"><span class="ink-lid__duur-naam">' . esc_html__( 'Betaalmetode', 'ink-core' ) . '</span><span>Payfast</span></div>'
+	private static function methodHtml( bool $sawCards, bool $error = false ): string {
+		return '<div class="ink-betaal-metode' . ( $error ? ' ink-betaal-metode--fout' : '' ) . '"><span class="ink-lid__duur-naam">' . esc_html__( 'Betaalmetode', 'ink-core' ) . '</span><span>Payfast</span></div>'
 			. '<p class="ink-lid__hulp">' . esc_html__( 'Jy word na Payfast gestuur om veilig te betaal.', 'ink-core' )
 			. ( $sawCards ? ' ' . esc_html__( 'Ons sien nooit jou kaartbesonderhede nie.', 'ink-core' ) : '' ) . '</p>';
 	}
 
 	/**
-	 * A text input of the checkout.
+	 * A text input of the checkout, with its error hint when the field failed (board BetaalFoute).
 	 *
 	 * @param string $name  The field.
 	 * @param string $label The label.
 	 * @param string $value The value.
 	 * @param string $type  The input type.
 	 * @param bool   $wide  Whether it spans both columns.
+	 * @param string $error The hint under the field, '' when it is fine.
 	 * @return string
 	 */
-	private static function inputHtml( string $name, string $label, string $value, string $type, bool $wide ): string {
-		return '<p class="ink-auth-field' . ( $wide ? ' ink-auth-field--breed' : '' ) . '"><label class="ink-label" for="' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>'
-			. '<input type="' . esc_attr( $type ) . '" class="ink-field" name="' . esc_attr( $name ) . '" id="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '" required></p>';
+	private static function inputHtml( string $name, string $label, string $value, string $type, bool $wide, string $error = '' ): string {
+		$hint = $name . '-wenk';
+
+		return '<p class="ink-form-field' . ( $wide ? ' ink-auth-field--breed' : '' ) . '"><label class="ink-label" for="' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>'
+			. '<input type="' . esc_attr( $type ) . '" class="ink-field" name="' . esc_attr( $name ) . '" id="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"'
+			. ( '' === $error ? '' : ' aria-invalid="true" aria-describedby="' . esc_attr( $hint ) . '"' ) . ' required>'
+			. ( '' === $error ? '' : '<span class="ink-hint ink-hint--fout" id="' . esc_attr( $hint ) . '">' . esc_html( $error ) . '</span>' ) . '</p>';
 	}
 
 	/**
-	 * The checkout (board Betaal). Pure.
+	 * The checkout (board Betaal, and BetaalFoute with errors). Pure.
 	 *
-	 * @param array{notices:string, action:string, hidden:string, first:string, last:string, country:string, email:string, lines:list<array{name:string, qty:int, total:string}>, total:string, renew:string} $vm The view model.
+	 * @param array{notices:string, action:string, hidden:string, first:string, last:string, country:string, email:string, lines:list<array{name:string, qty:int, total:string}>, total:string, renew:string, fields?:array<string, string>, payment?:bool} $vm The view model.
 	 * @return string
 	 */
 	public static function checkoutHtml( array $vm ): string {
 		$options = '';
+		$fields  = $vm['fields'] ?? array();
 
 		foreach ( self::COUNTRIES as $code => $label ) {
 			$options .= '<option value="' . esc_attr( (string) $code ) . '"' . ( (string) $code === $vm['country'] || ( '' === $vm['country'] && 'ZA' === $code ) ? ' selected' : '' ) . '>' . esc_html( $label ) . '</option>';
@@ -530,17 +632,17 @@ final class Page {
 		return self::hero( __( 'Betaal', 'ink-core' ), __( 'Net een laaste stap. Maak jou betaling om jou lidmaatskap te aktiveer.', 'ink-core' ) )
 			. self::band(
 				$vm['notices']
-				. '<form class="ink-betaal-rooster" action="' . esc_url( $vm['action'] ) . '" method="post">' . $vm['hidden']
+				. '<form class="ink-betaal-rooster" action="' . esc_url( $vm['action'] ) . '" method="post" novalidate>' . $vm['hidden']
 				. '<div class="ink-card ink-betaal-kaart"><h2 class="ink-heading-h3">' . esc_html__( 'Jou besonderhede', 'ink-core' ) . '</h2><div class="ink-betaal-velde">'
-				. self::inputHtml( 'billing_first_name', __( 'Voornaam', 'ink-core' ), $vm['first'], 'text', false )
-				. self::inputHtml( 'billing_last_name', __( 'Van', 'ink-core' ), $vm['last'], 'text', false )
-				. '<p class="ink-auth-field ink-auth-field--breed"><label class="ink-label" for="billing_country">' . esc_html__( 'Land of streek', 'ink-core' ) . '</label><select class="ink-field" name="billing_country" id="billing_country">' . $options . '</select></p>'
-				. self::inputHtml( 'billing_email', __( 'E-pos', 'ink-core' ), $vm['email'], 'email', true )
+				. self::inputHtml( 'billing_first_name', __( 'Voornaam', 'ink-core' ), $vm['first'], 'text', false, $fields['billing_first_name'] ?? '' )
+				. self::inputHtml( 'billing_last_name', __( 'Van', 'ink-core' ), $vm['last'], 'text', false, $fields['billing_last_name'] ?? '' )
+				. '<p class="ink-form-field ink-auth-field--breed"><label class="ink-label" for="billing_country">' . esc_html__( 'Land of streek', 'ink-core' ) . '</label><select class="ink-field" name="billing_country" id="billing_country">' . $options . '</select></p>'
+				. self::inputHtml( 'billing_email', __( 'E-posadres', 'ink-core' ), $vm['email'], 'email', true, $fields['billing_email'] ?? '' )
 				. '</div></div>'
 				. '<div class="ink-card ink-betaal-kaart"><h2 class="ink-heading-h3">' . esc_html__( 'Jou bestelling', 'ink-core' ) . '</h2>'
 				. self::tableHtml( $vm['lines'], true, $vm['total'] )
 				. $vm['renew']
-				. self::methodHtml( true )
+				. self::methodHtml( true, ! empty( $vm['payment'] ) )
 				/* translators: %s: the total. */
 				. '<button type="submit" class="ink-btn ink-btn--lg ink-btn--primary ink-btn--block">' . esc_html( sprintf( __( 'Betaal %s', 'ink-core' ), $vm['total'] ) ) . '</button></div>'
 				. '</form>'
@@ -588,39 +690,61 @@ final class Page {
 	}
 
 	/**
-	 * The thank-you page (board BestellingOntvang). Pure.
+	 * The order summary (Bestelnommer, Datum, Totaal and one more term). Pure.
 	 *
-	 * @param array{notices:string, state:string, membership:bool, number:string, date:string, total:string, email:string, lines:list<array{name:string, qty:int, total:string}>, renewal:string, profile:string, write:string} $vm The view model.
+	 * @param array<string, string> $terms Term to value.
+	 * @return string
+	 */
+	private static function summaryHtml( array $terms ): string {
+		$summary = '';
+
+		foreach ( $terms as $term => $value ) {
+			$summary .= '<div><dt>' . esc_html( (string) $term ) . '</dt><dd>' . esc_html( $value ) . '</dd></div>';
+		}
+
+		return '<dl class="ink-bestelling-opsomming">' . $summary . '</dl>';
+	}
+
+	/**
+	 * The thank-you page for a paid order (board BestellingOntvang; BestellingKompetisie when the
+	 * order paid competition entries). An order that is not paid is {@see self::statusHtml()}. Pure.
+	 *
+	 * @param array{notices:string, state:string, membership:bool, number:string, date:string, total:string, email:string, lines:list<array{name:string, qty:int, total:string}>, renewal:string, profile:string, write:string, entries?:array{competition:string, rows:list<array{name:string, detail:string, total:string}>}|null} $vm The view model.
 	 * @return string
 	 */
 	public static function receivedHtml( array $vm ): string {
-		$lede = 'betaal' === $vm['state'] && $vm['membership'] ? __( 'Jou lidmaatskap is nou aktief.', 'ink-core' ) : '';
-
-		if ( 'betaal' === $vm['state'] ) {
-			$notice = '<div class="ink-notice ink-notice--ok" role="status">' . esc_html__( 'Dankie! Jou bestelling is ontvang.', 'ink-core' ) . '</div>';
-		} elseif ( 'misluk' === $vm['state'] ) {
-			$notice = '<div class="ink-notice ink-notice--fout" role="alert">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] BESTELLING-MISLUK', 'ink-core' ) . '</div>';
-		} else {
-			$notice = '<div class="ink-notice ink-notice--info" role="status">' . esc_html__( '[NEEDS HUMAN AFRIKAANS] BESTELLING-WAG', 'ink-core' ) . '</div>';
-		}
-
-		$summary = '';
-
-		foreach (
+		$entries = $vm['entries'] ?? null;
+		$summary = self::summaryHtml(
 			array(
 				__( 'Bestelnommer', 'ink-core' ) => $vm['number'],
 				__( 'Datum', 'ink-core' )        => $vm['date'],
 				__( 'Totaal', 'ink-core' )       => $vm['total'],
-				__( 'E-pos', 'ink-core' )        => $vm['email'],
-			) as $term => $value
-		) {
-			$summary .= '<div><dt>' . esc_html( (string) $term ) . '</dt><dd>' . esc_html( $value ) . '</dd></div>';
+				__( 'E-posadres', 'ink-core' )   => $vm['email'],
+			)
+		);
+
+		if ( null !== $entries && array() !== $entries['rows'] ) {
+			return self::hero( __( 'Bestelling ontvang', 'ink-core' ), __( 'Jou inskrywings is ingedien.', 'ink-core' ) )
+				. self::band(
+					$vm['notices'] . '<div class="ink-betaal-rooster ink-betaal-rooster--een">'
+					. '<p class="ink-notice ink-notice--ok" role="status">' . esc_html__( 'Dankie! Jou inskrywings is betaal en tel nou vir die kompetisie.', 'ink-core' ) . '</p>'
+					. '<div class="ink-card ink-betaal-kaart">' . $summary . '</div>'
+					. '<div class="ink-card ink-betaal-kaart"><h2 class="ink-heading-h3">' . esc_html__( 'Ingediende inskrywings', 'ink-core' ) . '</h2>'
+					. ( '' === $entries['competition'] ? '' : '<p class="ink-lid__hulp">' . esc_html( $entries['competition'] ) . '</p>' )
+					. self::tableHtml( $entries['rows'], false, $vm['total'] )
+					. '<p class="ink-lid__hulp">' . esc_html__( 'Jy kan jou inskrywings enige tyd onder My profiel, Bydraes sien.', 'ink-core' ) . '</p>'
+					. '<div class="ink-lid__aksies"><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $vm['profile'] ) . '">' . esc_html__( 'Gaan na my profiel', 'ink-core' ) . '</a>'
+					. '<a class="ink-btn ink-btn--lg ink-btn--outline" href="' . esc_url( $vm['write'] ) . '">' . esc_html__( 'Skryf nog ’n inskrywing', 'ink-core' ) . '</a></div></div></div>'
+				);
 		}
+
+		$lede = $vm['membership'] ? __( 'Jou lidmaatskap is nou aktief.', 'ink-core' ) : '';
 
 		return self::hero( __( 'Bestelling ontvang', 'ink-core' ), $lede )
 			. self::band(
-				$vm['notices'] . '<div class="ink-betaal-rooster ink-betaal-rooster--een">' . $notice
-				. '<div class="ink-card ink-betaal-kaart"><dl class="ink-bestelling-opsomming">' . $summary . '</dl></div>'
+				$vm['notices'] . '<div class="ink-betaal-rooster ink-betaal-rooster--een">'
+				. '<div class="ink-notice ink-notice--ok" role="status">' . esc_html__( 'Dankie! Jou bestelling is ontvang.', 'ink-core' ) . '</div>'
+				. '<div class="ink-card ink-betaal-kaart">' . $summary . '</div>'
 				. '<div class="ink-card ink-betaal-kaart"><h2 class="ink-heading-h3">' . esc_html__( 'Bestellingsbesonderhede', 'ink-core' ) . '</h2>'
 				. self::tableHtml( $vm['lines'], false, $vm['total'] )
 				. $vm['renewal']
@@ -630,21 +754,124 @@ final class Page {
 	}
 
 	/**
-	 * A holding card for a state no board designs (empty basket, signed out, invalid order). Pure.
+	 * A screen for an order that is not payable right now: already paid (BestellingReedsBetaal),
+	 * waiting for Payfast (BestellingWag), failed (BestellingMislukt) or cancelled at Payfast
+	 * (BetaalGekanselleer). The waiting screen reloads itself until Payfast has confirmed. Pure.
 	 *
-	 * @param string $title   The hero heading.
-	 * @param string $lede    The hero line.
-	 * @param string $notices Notices, as HTML.
-	 * @param string $text    The message.
-	 * @param string $label   The button label.
-	 * @param string $href    The button target.
+	 * @param array{state:string, notices:string, number:string, date:string, total:string, pay:string, received:string, self:string, profile:string, contact:string} $vm The view model; `pay` is '' when the order cannot be paid again.
 	 * @return string
 	 */
-	public static function messageHtml( string $title, string $lede, string $notices, string $text, string $label, string $href ): string {
+	public static function statusHtml( array $vm ): string {
+		$labels = array(
+			'klaar'        => __( 'Betaal', 'ink-core' ),
+			'wag'          => __( 'Wag vir bevestiging', 'ink-core' ),
+			'misluk'       => __( 'Nie betaal nie', 'ink-core' ),
+			'gekanselleer' => __( 'Nie betaal nie', 'ink-core' ),
+		);
+		$state  = isset( $labels[ $vm['state'] ] ) ? $vm['state'] : 'wag';
+		$btn    = 'ink-btn ink-btn--lg ';
+		$link   = static fn ( string $tone, string $href, string $label ): string => '<a class="' . $btn . $tone . '" href="' . esc_url( $href ) . '">' . esc_html( $label ) . '</a>';
+		$extra  = '';
+
+		if ( 'klaar' === $state ) {
+			$title   = sprintf( /* translators: %s: the order number. */ __( 'Bestelling %s', 'ink-core' ), $vm['number'] );
+			$lede    = __( 'Hierdie bestelling is reeds betaal.', 'ink-core' );
+			$notice  = '<p class="ink-notice ink-notice--ok" role="status">' . esc_html__( 'Jou betaling is ontvang. Daar is niks meer om te doen nie.', 'ink-core' ) . '</p>';
+			$actions = $link( 'ink-btn--primary', $vm['received'], __( 'Sien bestelling', 'ink-core' ) ) . $link( 'ink-btn--outline', $vm['profile'], __( 'Gaan na my profiel', 'ink-core' ) );
+		} elseif ( 'wag' === $state ) {
+			$title   = __( 'Ons wag vir Payfast', 'ink-core' );
+			$lede    = __( 'Jou betaling is nog nie bevestig nie. Dit neem gewoonlik net ’n minuut of twee.', 'ink-core' );
+			$notice  = '<p class="ink-notice ink-notice--neutraal" role="status">' . esc_html__( 'Jy hoef niks te doen nie. Hierdie bladsy herlaai vanself sodra Payfast jou betaling bevestig.', 'ink-core' ) . '</p>';
+			$extra   = '<p class="ink-lid__hulp">' . esc_html__( 'Het dit langer as 15 minute geneem? Kontak ons met jou bestelnommer.', 'ink-core' ) . '</p>';
+			$actions = $link( 'ink-btn--outline', $vm['self'], __( 'Herlaai nou', 'ink-core' ) ) . $link( 'ink-btn--ghost', $vm['profile'], __( 'Gaan na my profiel', 'ink-core' ) );
+		} elseif ( 'misluk' === $state ) {
+			$title   = __( 'Betaling misluk', 'ink-core' );
+			$lede    = __( 'Jou betaling het nie deurgegaan nie.', 'ink-core' );
+			$notice  = '<p class="ink-notice ink-notice--fout" role="alert">' . esc_html__( 'Payfast het nie jou betaling aanvaar nie. Probeer asseblief weer.', 'ink-core' ) . '</p>';
+			$extra   = '<p class="ink-lid__hulp">' . esc_html__( 'Dink jy ons het jou reeds gehef? Kontak ons met jou bestelnommer.', 'ink-core' ) . '</p>';
+			$actions = ( '' === $vm['pay'] ? '' : $link( 'ink-btn--primary', $vm['pay'], __( 'Probeer weer', 'ink-core' ) ) ) . $link( 'ink-btn--ghost', $vm['profile'], __( 'Gaan na my profiel', 'ink-core' ) );
+		} else {
+			$title   = __( 'Betaling gekanselleer', 'ink-core' );
+			$lede    = __( 'Jy het die betaling by Payfast gekanselleer. Niks is gehef nie.', 'ink-core' );
+			$notice  = '<p class="ink-notice ink-notice--waarskuwing" role="status">' . esc_html__( 'Jou bestelling wag nog. Jy kan enige tyd terugkom om te betaal.', 'ink-core' ) . '</p>';
+			$actions = $link( 'ink-btn--primary', $vm['pay'], __( 'Betaal nou', 'ink-core' ) ) . $link( 'ink-btn--ghost', $vm['profile'], __( 'Gaan na my profiel', 'ink-core' ) );
+		}
+
+		$refresh = 'wag' === $state
+			? '<script>(function(){var k="ink-wag-"+location.pathname,n=0;try{n=+sessionStorage.getItem(k)||0}catch(e){}if(n>=90){return}setTimeout(function(){try{sessionStorage.setItem(k,n+1)}catch(e){}location.reload()},10000)})();</script>'
+			: '';
+
 		return self::hero( $title, $lede )
 			. self::band(
-				$notices . '<div class="ink-card ink-card--lg"><p>' . esc_html( $text ) . '</p>'
-				. '<p><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $href ) . '">' . esc_html( $label ) . '</a></p></div>'
+				$vm['notices'] . '<div class="ink-betaal-rooster ink-betaal-rooster--een"><div class="ink-card ink-betaal-kaart">' . $notice
+				. self::summaryHtml(
+					array(
+						__( 'Bestelnommer', 'ink-core' ) => $vm['number'],
+						__( 'Datum', 'ink-core' )        => $vm['date'],
+						__( 'Totaal', 'ink-core' )       => $vm['total'],
+						__( 'Status', 'ink-core' )       => $labels[ $state ],
+					)
+				)
+				. $extra . '<div class="ink-lid__aksies">' . $actions . '</div></div></div>' . $refresh
 			);
+	}
+
+	/**
+	 * Betaal with nothing to pay (board BetaalLeeg). Pure.
+	 *
+	 * @return string
+	 */
+	public static function emptyHtml(): string {
+		return self::hero( __( 'Betaal', 'ink-core' ), __( 'Daar is niks om te betaal nie.', 'ink-core' ) )
+			. self::band(
+				'<div class="ink-betaal-rooster ink-betaal-rooster--een"><div class="ink-card ink-betaal-kaart">'
+				. '<h2 class="ink-heading-h3">' . esc_html__( 'Jou bestelling is leeg', 'ink-core' ) . '</h2>'
+				. '<p>' . esc_html__( 'Kies ’n lidmaatskap of skryf in vir ’n kompetisie. Dan kom jy hierheen terug om te betaal.', 'ink-core' ) . '</p>'
+				. '<div class="ink-lid__aksies"><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( (string) home_url( '/lidmaatskap/' ) ) . '">' . esc_html__( 'Kyk na lidmaatskap', 'ink-core' ) . '</a>'
+				. '<a class="ink-btn ink-btn--lg ink-btn--outline" href="' . esc_url( (string) home_url( '/kompetisies/' ) ) . '">' . esc_html__( 'Sien kompetisies', 'ink-core' ) . '</a></div></div></div>'
+			);
+	}
+
+	/**
+	 * A wrong order link, or somebody else's order (board BestellingOngeldig): one screen for both,
+	 * which never says whether the order exists. Pure.
+	 *
+	 * @param string $notices The error list, as HTML.
+	 * @return string
+	 */
+	public static function notFoundHtml( string $notices = '' ): string {
+		return self::hero( __( 'Bestelling nie gevind nie', 'ink-core' ), __( 'Ons kon nie hierdie bestelling vind nie.', 'ink-core' ) )
+			. self::band(
+				$notices . '<div class="ink-betaal-rooster ink-betaal-rooster--een"><div class="ink-card ink-betaal-kaart">'
+				. '<p class="ink-notice ink-notice--fout" role="alert">' . esc_html__( 'Hierdie skakel is ongeldig of het verval.', 'ink-core' ) . '</p>'
+				. '<p>' . esc_html__( 'Maak seker dat jy aangemeld is met die profiel waarmee jy bestel het, en dat jy die volledige skakel gebruik.', 'ink-core' ) . '</p>'
+				. '<div class="ink-lid__aksies"><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( (string) home_url( '/my-profiel/' ) ) . '">' . esc_html__( 'Gaan na my profiel', 'ink-core' ) . '</a>'
+				. '<a class="ink-btn ink-btn--lg ink-btn--outline" href="' . esc_url( (string) home_url( '/kontak/' ) ) . '">' . esc_html__( 'Kontak ons', 'ink-core' ) . '</a></div></div></div>'
+			);
+	}
+
+	/**
+	 * What a signed-out visitor sees on Betaal and on an order's pay page (board MeldAanBetaal): the
+	 * sign-in form, which brings them straight back to `$back` afterwards. Pure.
+	 *
+	 * @param string $back The page to return to after signing in.
+	 * @return string
+	 */
+	public static function signedOutHtml( string $back ): string {
+		return '<section class="wp-block-group alignfull ink-auth" style="padding-top:var(--wp--preset--spacing--s-48);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-48);padding-left:var(--wp--preset--spacing--s-16)">'
+			. '<div class="wp-block-group ink-card ink-card--lg ink-auth-card"><h1 class="wp-block-heading ink-heading-h2-block">' . esc_html__( 'Meld aan', 'ink-core' ) . '</h1>'
+			. '<p class="has-muted-text-color has-text-color has-sm-font-size">' . esc_html__( 'Meld aan om jou betaling te voltooi.', 'ink-core' ) . '</p>'
+			. '<p class="ink-notice ink-notice--ok" role="status">' . esc_html__( 'Meld eers aan om jou bestelling te betaal. Daarna bring ons jou reguit terug.', 'ink-core' ) . '</p>'
+			. '<form name="loginform" class="ink-auth-form" action="' . esc_url( (string) site_url( 'wp-login.php', 'login_post' ) ) . '" method="post">'
+			. '<p class="ink-form-field"><label class="ink-label" for="user_login">' . esc_html__( 'Gebruikersnaam of e-posadres', 'ink-core' ) . '</label>'
+			. '<input type="text" class="ink-field" name="log" id="user_login" autocapitalize="off" autocorrect="off" autocomplete="username" required="required"></p>'
+			. '<p class="ink-form-field"><span class="ink-form-field__row"><label class="ink-label" for="user_pass">' . esc_html__( 'Wagwoord', 'ink-core' ) . '</label>'
+			. '<a class="ink-link has-xs-font-size" href="' . esc_url( (string) home_url( '/herstel-wagwoord/' ) ) . '">' . esc_html__( 'Wagwoord vergeet?', 'ink-core' ) . '</a></span>'
+			. '<input type="password" class="ink-field" name="pwd" id="user_pass" autocomplete="current-password" required="required"></p>'
+			. '<p class="ink-auth-remember"><label><input class="ink-checkbox" name="rememberme" type="checkbox" id="rememberme" value="forever"> ' . esc_html__( 'Onthou my', 'ink-core' ) . '</label></p>'
+			. '<input type="hidden" name="redirect_to" value="' . esc_url( $back ) . '">'
+			. '<p class="ink-auth-submit"><button type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block">' . esc_html__( 'Meld aan', 'ink-core' ) . '</button></p></form>'
+			. '<p class="ink-auth-switch has-muted-text-color has-text-color has-sm-font-size">' . esc_html__( 'Nog nie ’n profiel nie?', 'ink-core' ) . ' <a href="' . esc_url( (string) home_url( '/registreer/' ) ) . '">' . esc_html__( 'Registreer', 'ink-core' ) . '</a></p>'
+			. '</div></section>';
 	}
 }

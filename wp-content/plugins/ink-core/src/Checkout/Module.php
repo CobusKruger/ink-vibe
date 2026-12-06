@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Ink\Checkout;
 
+use Ink\Competitions\Basket;
+use Ink\Competitions\EntryPayment;
 use Ink\Kernel\Module as ModuleContract;
 
 defined( 'ABSPATH' ) || exit;
@@ -41,7 +43,10 @@ final class Module implements ModuleContract {
 		add_filter( 'woocommerce_get_myaccount_page_permalink', array( StockScreens::class, 'profileUrl' ) );
 		add_filter( 'woocommerce_get_view_order_url', array( StockScreens::class, 'viewOrderUrl' ), 10, 2 );
 		add_filter( 'lostpassword_url', array( StockScreens::class, 'lostPasswordUrl' ), 99 );
+		// Pressing "cancel" at Payfast lands on INK's own cancelled screen; WooCommerce would cancel the order and show the cart.
+		add_filter( 'woocommerce_get_cancel_order_url', array( self::class, 'cancelUrl' ) );
 		add_action( 'template_redirect', array( self::class, 'cleanAddToCart' ), 5 );
+		add_action( 'template_redirect', array( self::class, 'entriesBackToBasket' ), 6 );
 		add_filter( 'page_template_hierarchy', array( self::class, 'templateHierarchy' ), 99 );
 	}
 
@@ -118,6 +123,87 @@ final class Module implements ModuleContract {
 	 */
 	public static function keepFields(): array {
 		return array( 'billing_first_name', 'billing_last_name', 'billing_country', 'billing_email' );
+	}
+
+	/**
+	 * Payfast's "cancel" link: the order's own pay page in its cancelled state (board BetaalGekanselleer).
+	 * The order stays payable. Anything that is not a valid cancel link of an order is left alone.
+	 *
+	 * @param mixed $url WooCommerce's cancel-order URL.
+	 * @return mixed
+	 */
+	public static function cancelUrl( mixed $url ): mixed {
+		if ( ! is_string( $url ) || ! function_exists( 'wc_get_order' ) ) {
+			return $url;
+		}
+
+		$id = self::cancelOrderId( $url );
+
+		if ( $id <= 0 ) {
+			return $url;
+		}
+
+		$order = wc_get_order( $id );
+
+		if ( ! is_object( $order ) || ! method_exists( $order, 'get_checkout_payment_url' ) ) {
+			return $url;
+		}
+
+		return (string) add_query_arg( 'gekanselleer', '1', $order->get_checkout_payment_url( true ) );
+	}
+
+	/**
+	 * The order a WooCommerce cancel-order URL is for, 0 when it is not one. Pure.
+	 *
+	 * @param string $url The URL (may carry `&#038;`).
+	 * @return int
+	 */
+	public static function cancelOrderId( string $url ): int {
+		$query = (string) wp_parse_url( html_entity_decode( $url ), PHP_URL_QUERY );
+		$args  = array();
+
+		parse_str( $query, $args );
+
+		return isset( $args['cancel_order'], $args['order_id'] ) && is_scalar( $args['order_id'] ) ? absint( $args['order_id'] ) : 0;
+	}
+
+	/**
+	 * Whether a failed or cancelled payment sends the writer back to the mandjie (board Mandjie ·
+	 * betaling misluk of gekanselleer): the order paid competition entries, which are still in the
+	 * mandjie. Pure.
+	 *
+	 * @param string $state     {@see Page::payState()}, or `gekanselleer` for the cancelled return.
+	 * @param bool   $entries   Whether the order is an order of competition entries.
+	 * @param bool   $isOwner   Whether the viewer is the order's customer.
+	 * @return bool
+	 */
+	public static function returnsToBasket( string $state, bool $entries, bool $isOwner ): bool {
+		return $entries && $isOwner && in_array( $state, array( 'misluk', 'gekanselleer' ), true );
+	}
+
+	/**
+	 * A failed or cancelled payment for competition entries goes back to the mandjie, which says so.
+	 */
+	public static function entriesBackToBasket(): void {
+		if ( ! function_exists( 'is_page' ) || ! function_exists( 'wc_get_order' ) || ! is_page( Page::PAGE_SLUG ) ) {
+			return;
+		}
+
+		$pay      = absint( get_query_var( 'order-pay' ) );
+		$received = absint( get_query_var( 'order-received' ) );
+		$order    = wc_get_order( $pay > 0 ? $pay : $received );
+
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- selects the view; nothing is changed.
+		$state = $pay > 0 ? ( isset( $_GET['gekanselleer'] ) && $order->needs_payment() ? 'gekanselleer' : '' ) : Page::payState( (string) $order->get_status() );
+
+		if ( self::returnsToBasket( $state, '' !== (string) $order->get_meta( EntryPayment::ORDER_META ), get_current_user_id() > 0 && (int) $order->get_customer_id() === get_current_user_id() ) ) {
+			wp_safe_redirect( Basket::url( 'fout' ) );
+			exit;
+		}
 	}
 
 	/**

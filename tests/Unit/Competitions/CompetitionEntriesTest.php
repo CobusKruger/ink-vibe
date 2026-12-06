@@ -383,7 +383,62 @@ test( 'the basket page lists entries, a remove form per entry, the total and the
 		->and( substr_count( $html, 'wysig=' ) )->toBe( 2 )
 		->and( $html )->not->toContain( 'wp-admin/post.php' );
 
-	expect( Basket::toHtml( array(), '/p', 'n' ) )->toContain( '[NEEDS HUMAN AFRIKAANS] MANDJIE-LEEG' );
+	$empty = Basket::toHtml( array(), '/p', 'n', '', '', 'INK Dig- en Skryfkompetisie 2027', '/kompetisies/2027/' );
+
+	expect( $empty )->toContain( 'Jou mandjie is leeg' )
+		->and( $empty )->toContain( 'Wanneer jy vir ’n kompetisie inskryf, wag jou inskrywings hier totdat jy betaal het.' )
+		->and( $empty )->toContain( 'Skryf ’n inskrywing' )
+		->and( $empty )->toContain( 'Meer oor die kompetisie' )
+		->and( $empty )->toContain( 'INK Dig- en Skryfkompetisie 2027' )
+		->and( $empty )->not->toContain( 'NEEDS HUMAN' );
+} );
+
+test( 'the mandjie states: signed out, entry removed (green, titled) and payment failed (red)', function (): void {
+	$out = Basket::signedOutHtml( '/teken-in/', 'INK Dig- en Skryfkompetisie 2027', '/registreer/' );
+
+	expect( $out )->toContain( 'Meld aan om jou mandjie te sien' )
+		->and( $out )->toContain( 'Jou inskrywings word aan jou profiel gekoppel. Meld aan om te sien wat vir betaling wag.' )
+		->and( $out )->toContain( 'Registreer gratis' )
+		->and( $out )->not->toContain( 'NEEDS HUMAN' );
+
+	$basket = Basket::build( array( e5_open() ), array( e5_row( 1, 1 ) ), e5_now() );
+	$done   = Basket::toHtml( $basket, '/p', 'n', 'verwyder', 'Wolke oor die Karoo' );
+
+	expect( $done )->toContain( 'ink-notice ink-notice--ok' )
+		->and( $done )->toContain( '“Wolke oor die Karoo” is uit jou mandjie verwyder.' )
+		->and( Basket::toHtml( $basket, '/p', 'n', 'verwyder', '' ) )->not->toContain( 'is uit jou mandjie verwyder' );
+
+	$failed = Basket::toHtml( $basket, '/p', 'n', 'fout' );
+
+	expect( $failed )->toContain( 'ink-notice ink-notice--fout' )
+		->and( $failed )->toContain( 'Jou betaling het nie deurgegaan nie. Jou inskrywings is nog in die mandjie; probeer weer wanneer jy gereed is.' )
+		->and( $failed )->not->toContain( 'NEEDS HUMAN' );
+} );
+
+test( 'the thank-you list names the competition with its closing date and each entry with type, category and fee', function (): void {
+	Functions\when( 'wp_date' )->justReturn( '31 Mei 2027' );
+	$view = EntryPayment::receivedView( e5_open(), array( e5_row( 1, 1 ), e5_row( 2, 3 ) ) );
+
+	expect( $view['competition'] )->toBe( 'INK Dig- en Skryfkompetisie 2027 · sluit 31 Mei 2027' )
+		->and( $view['rows'][0] )->toBe( array( 'name' => 'Werk 1', 'qty' => 1, 'total' => 'R40', 'detail' => 'gedig · Volwassenes' ) )
+		->and( $view['rows'][1]['detail'] )->toBe( 'storie · Kortverhale' )
+		->and( $view['rows'][1]['total'] )->toBe( 'R60' );
+} );
+
+test( 'why a competition entry was refused: closed, wrong type, over the cap', function (): void {
+	$open   = e5_open();
+	$closed = e5_edition( 20, array( 'beskrywing' => 'x', 'sluitingsdatum' => '2027-01-31', 'jaar' => '2026' ) );
+	$all    = array( $open, $closed );
+
+	expect( EntryLinking::refusalReason( $all, '20:0', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => 'gesluit', 'kompetisie' => 20 ) )
+		->and( EntryLinking::refusalReason( $all, '10:3', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => 'tipe', 'kompetisie' => 10 ) )
+		->and( EntryLinking::refusalReason( $all, '10:1', 'gedig', EntryLinking::MAX_ENTRIES_PER_TYPE, e5_now() ) )->toBe( array( 'rede' => 'limiet', 'kompetisie' => 10 ) )
+		->and( EntryLinking::refusalReason( $all, '99:1', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => '', 'kompetisie' => 0 ) )
+		->and( EntryLinking::refusalReason( $all, 'junk', 'gedig', 0, e5_now() ) )->toBe( array( 'rede' => '', 'kompetisie' => 0 ) );
+
+	expect( EntryLinking::refusalText( 'gesluit', '31 Mei 2027' ) )->toBe( 'Die kompetisie het op 31 Mei 2027 gesluit.' )
+		->and( EntryLinking::refusalText( 'gesluit', '' ) )->toBe( '' )
+		->and( EntryLinking::refusalText( 'iets', '31 Mei 2027' ) )->toBe( '' );
 } );
 
 test( 'only the writer may remove an entry, and only before it is paid', function (): void {
@@ -590,4 +645,24 @@ test( 'the winner record carries the website flag', function (): void {
 		->and( Winner::fromRow( array( 'toekenning' => 'Prosa', 'wenner_naam' => 'X' ) )->onSite )->toBeFalse()
 		->and( Winner::fromRow( $row )->toRow()['op_webwerf'] )->toBe( 'ja' )
 		->and( Winner::COLUMNS )->toContain( 'op_webwerf' );
+} );
+
+test( 'EntryFacts names the competition, the category and the whole-rand fee for the Skryf edit screen (board SkryfWysigInskrywing)', function (): void {
+	$edition = e5_open();
+
+	expect( \Ink\Competitions\EntryFacts::of( $edition, 1 ) )->toBe(
+		array(
+			'kompetisie' => 'INK Dig- en Skryfkompetisie 2027',
+			'afdeling'   => 'Gedigte: Volwassenes',
+			'fooi'       => 'R40',
+		)
+	)
+		->and( \Ink\Competitions\EntryFacts::of( $edition, 3 )['fooi'] )->toBe( 'R60' )
+		->and( \Ink\Competitions\EntryFacts::of( $edition, 0 ) )->toBe(
+			array(
+				'kompetisie' => 'INK Dig- en Skryfkompetisie 2027',
+				'afdeling'   => '',
+				'fooi'       => 'R40',
+			)
+		);
 } );

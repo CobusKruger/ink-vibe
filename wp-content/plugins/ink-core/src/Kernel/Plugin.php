@@ -112,6 +112,9 @@ final class Plugin {
 		// theme links to these slugs, so they cannot belong to a feature module.
 		SystemPages::register();
 
+		// No stock "link expired" or 403 screen for a visitor's form (boards Fout · skakel het verval, Fout · geen toegang).
+		ErrorScreens::register();
+
 		// Automatic archive URLs are not pages: they redirect (worklist section 8).
 		ArchiveRedirects::register();
 

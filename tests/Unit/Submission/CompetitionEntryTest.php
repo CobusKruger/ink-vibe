@@ -156,6 +156,22 @@ test( 'a refused entry is kept as a konsep and the writer is told', function ():
 		->and( $form->drafted )->toBe( array( 124 ) );
 } );
 
+test( 'a refused entry carries the reason key and the competition to the form', function (): void {
+	ce_request( '10:1' );
+
+	Functions\when( 'wp_insert_post' )->justReturn( 126 );
+	Functions\when( 'sanitize_key' )->alias( static fn ( $v ): string => strtolower( (string) $v ) );
+	Functions\when( 'add_query_arg' )->alias( static fn ( array $args, string $url ): string => $url . '&' . http_build_query( $args ) );
+	Filters\expectApplied( SubmissionForm::ENTER_FILTER )->once()->andReturn( false );
+	Filters\expectApplied( SubmissionForm::REFUSAL_FILTER )->once()->with( array(), 126, '10:1' )->andReturn( array( 'rede' => 'gesluit', 'kompetisie' => 10 ) );
+
+	$form = ce_form();
+	$form->handlePost();
+
+	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=kompetisie-fout&ink_rede=gesluit&ink_komp=10' ) )
+		->and( $form->drafted )->toBe( array( 126 ) );
+} );
+
 test( 'a choice that does not fit the type is not an entry: a non-member plaas is still denied', function (): void {
 	ce_request( '10:3' ); // Kortverhale, but the work is a gedig.
 

@@ -81,6 +81,13 @@ final class Basket {
 	public const NOTICE_ARG = 'ink_mandjie';
 
 	/**
+	 * The query arg naming the entry just removed (its title is shown in the notice, to its owner only).
+	 *
+	 * @var string
+	 */
+	public const REMOVED_ARG = 'ink_verwyder';
+
+	/**
 	 * Wire the block and the two actions. Runs on `init`.
 	 */
 	public function register(): void {
@@ -192,25 +199,68 @@ final class Basket {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only notice from our own redirect, allowlisted in toHtml().
 		$notice = isset( $_GET[ self::NOTICE_ARG ] ) && is_scalar( $_GET[ self::NOTICE_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::NOTICE_ARG ] ) ) : '';
 
+		$open = self::openEdition();
+
 		if ( $user_id <= 0 ) {
-			return self::signedOutHtml( (string) add_query_arg( 'redirect_to', rawurlencode( self::url() ), home_url( '/teken-in/' ) ) );
+			return self::signedOutHtml(
+				(string) add_query_arg( 'redirect_to', rawurlencode( self::url() ), home_url( '/teken-in/' ) ),
+				null === $open ? '' : $open->title,
+				(string) home_url( '/registreer/' )
+			);
 		}
 
-		return self::toHtml( self::forUser( $user_id ), (string) admin_url( 'admin-post.php' ), wp_create_nonce( self::NONCE ), $notice );
+		// The removed entry's title for the green notice: only ever the viewer's own entry.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only, checked against the viewer below.
+		$removed = isset( $_GET[ self::REMOVED_ARG ] ) && is_scalar( $_GET[ self::REMOVED_ARG ] ) ? absint( wp_unslash( $_GET[ self::REMOVED_ARG ] ) ) : 0;
+		$title   = '';
+
+		if ( 'verwyder' === $notice && $removed > 0 && (int) get_post_field( 'post_author', $removed ) === $user_id && null !== Entries::find( $removed ) ) {
+			$title = (string) get_the_title( $removed );
+		}
+
+		return self::toHtml(
+			self::forUser( $user_id ),
+			(string) admin_url( 'admin-post.php' ),
+			wp_create_nonce( self::NONCE ),
+			$notice,
+			$title,
+			null === $open ? '' : $open->title,
+			null === $open ? '' : AankondigingPage::urlFor( $open->year() )
+		);
 	}
 
 	/**
-	 * The page for a visitor who is not signed in. Pure.
+	 * The competition the mandjie is about while nothing is in it: the newest open edition, or null.
 	 *
-	 * @param string $signIn The sign-in URL.
+	 * @return Edition|null
+	 */
+	public static function openEdition(): ?Edition {
+		$editions = Data::editions();
+		$now      = Sast::now();
+		$open     = array_values( array_filter( $editions, static fn ( Edition $e ): bool => $e->postId > 0 && ! $e->isDefault() && EditionState::Open === Data::stateOf( $e, $editions, $now ) ) );
+
+		usort( $open, static fn ( Edition $a, Edition $b ): int => $b->year() <=> $a->year() );
+
+		return $open[0] ?? null;
+	}
+
+	/**
+	 * The page for a visitor who is not signed in (board Mandjie · uitgeteken). Pure.
+	 *
+	 * @param string $signIn   The sign-in URL.
+	 * @param string $lede     The competition's name, or ''.
+	 * @param string $register The registration URL.
 	 * @return string
 	 */
-	public static function signedOutHtml( string $signIn ): string {
-		return self::hero( '' )
+	public static function signedOutHtml( string $signIn, string $lede = '', string $register = '' ): string {
+		return self::hero( $lede )
 			. '<section class="ink-band ink-band--flush ink-mandjie-pagina"><div class="ink-container">'
-			. '<div class="ink-card ink-card--lg"><p>' . esc_html__( '[NEEDS HUMAN AFRIKAANS] MANDJIE-UITGETEKEN', 'ink-core' ) . '</p>'
-			. '<p><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $signIn ) . '">' . esc_html__( 'Meld aan', 'ink-core' ) . '</a></p></div>'
-			. '</div></section>';
+			. '<div class="ink-betaal-rooster ink-betaal-rooster--een"><div class="ink-card ink-betaal-kaart">'
+			. '<h2 class="ink-heading-h3">' . esc_html__( 'Meld aan om jou mandjie te sien', 'ink-core' ) . '</h2>'
+			. '<p>' . esc_html__( 'Jou inskrywings word aan jou profiel gekoppel. Meld aan om te sien wat vir betaling wag.', 'ink-core' ) . '</p>'
+			. '<div class="ink-lid__aksies"><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $signIn ) . '">' . esc_html__( 'Meld aan', 'ink-core' ) . '</a>'
+			. ( '' === $register ? '' : '<a class="ink-btn ink-btn--lg ink-btn--outline" href="' . esc_url( $register ) . '">' . esc_html__( 'Registreer gratis', 'ink-core' ) . '</a>' )
+			. '</div></div></div></div></section>';
 	}
 
 	/**
@@ -220,30 +270,36 @@ final class Basket {
 	 * @param string                                                                                                                                                                        $post   The `admin-post.php` URL.
 	 * @param string                                                                                                                                                                        $nonce  The forms' nonce.
 	 * @param string                                                                                                                                                                        $notice A notice key from the last action, or ''.
+	 * @param string                                                                                                                                                                        $removed The removed entry's title for the `verwyder` notice, or ''.
+	 * @param string                                                                                                                                                                        $lede    The competition's name when the basket is empty, or ''.
+	 * @param string                                                                                                                                                                        $about   The competition's announcement URL, or ''.
 	 * @return string
 	 */
-	public static function toHtml( array $basket, string $post, string $nonce, string $notice = '' ): string {
+	public static function toHtml( array $basket, string $post, string $nonce, string $notice = '', string $removed = '', string $lede = '', string $about = '' ): string {
 		$titles = array();
 
 		foreach ( $basket as $part ) {
 			$titles[] = $part['edition']->title;
 		}
 
-		$out = self::hero( implode( ' · ', $titles ) ) . '<section class="ink-band ink-band--flush ink-mandjie-pagina"><div class="ink-container">';
+		$out = self::hero( array() === $titles ? $lede : implode( ' · ', $titles ) ) . '<section class="ink-band ink-band--flush ink-mandjie-pagina"><div class="ink-container">';
 
-		$notices = array(
-			'verwyder' => __( '[NEEDS HUMAN AFRIKAANS] MANDJIE-VERWYDER-GEDOEN', 'ink-core' ),
-			'fout'     => __( '[NEEDS HUMAN AFRIKAANS] MANDJIE-BETAAL-FOUT', 'ink-core' ),
-		);
+		if ( 'verwyder' === $notice && '' !== $removed ) {
+			/* translators: %s: the title of the entry that was removed. */
+			$out .= '<p class="ink-notice ink-notice--ok" role="status">' . esc_html( sprintf( __( '“%s” is uit jou mandjie verwyder.', 'ink-core' ), $removed ) ) . '</p>';
+		}
 
-		if ( isset( $notices[ $notice ] ) ) {
-			$out .= '<p class="ink-notice" role="status">' . esc_html( $notices[ $notice ] ) . '</p>';
+		if ( 'fout' === $notice ) {
+			$out .= '<p class="ink-notice ink-notice--fout" role="alert">' . esc_html__( 'Jou betaling het nie deurgegaan nie. Jou inskrywings is nog in die mandjie; probeer weer wanneer jy gereed is.', 'ink-core' ) . '</p>';
 		}
 
 		if ( array() === $basket ) {
-			return $out . '<div class="ink-card ink-card--lg ink-mandjie-leeg"><p>' . esc_html__( '[NEEDS HUMAN AFRIKAANS] MANDJIE-LEEG', 'ink-core' ) . '</p>'
-				. '<p><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( EntryLinking::enterUrl( 0 ) ) . '">' . esc_html__( 'Begin skryf', 'ink-core' ) . '</a></p></div>'
-				. '</div></section>';
+			return $out . '<div class="ink-betaal-rooster ink-betaal-rooster--een"><div class="ink-card ink-betaal-kaart">'
+				. '<h2 class="ink-heading-h3">' . esc_html__( 'Jou mandjie is leeg', 'ink-core' ) . '</h2>'
+				. '<p>' . esc_html__( 'Wanneer jy vir ’n kompetisie inskryf, wag jou inskrywings hier totdat jy betaal het.', 'ink-core' ) . '</p>'
+				. '<div class="ink-lid__aksies"><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( EntryLinking::enterUrl( 0 ) ) . '">' . esc_html__( 'Skryf ’n inskrywing', 'ink-core' ) . '</a>'
+				. ( '' === $about ? '' : '<a class="ink-btn ink-btn--lg ink-btn--outline" href="' . esc_url( $about ) . '">' . esc_html__( 'Meer oor die kompetisie', 'ink-core' ) . '</a>' )
+				. '</div></div></div></div></section>';
 		}
 
 		foreach ( $basket as $part ) {
@@ -368,16 +424,20 @@ final class Basket {
 		$user_id = get_current_user_id();
 		$entry   = isset( $_POST['inskrywing'] ) && is_scalar( $_POST['inskrywing'] ) ? absint( wp_unslash( $_POST['inskrywing'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified on the next line.
 
+		$done = 0;
+
 		if ( $user_id > 0 && check_admin_referer( self::NONCE ) ) {
 			$row = Entries::find( $entry );
 
 			if ( self::mayRemove( $row, $user_id ) ) {
 				wp_trash_post( $entry );
 				do_action( Entries::EVENT_REMOVED, $entry, (int) $row['kompetisie'], $user_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD-6).
+				$done = $entry;
 			}
 		}
 
-		wp_safe_redirect( self::url( 'verwyder' ) );
+		// The notice only names an entry that really went; the page checks it was the viewer's own.
+		wp_safe_redirect( $done > 0 ? (string) add_query_arg( self::REMOVED_ARG, $done, self::url( 'verwyder' ) ) : self::url() );
 		exit;
 	}
 

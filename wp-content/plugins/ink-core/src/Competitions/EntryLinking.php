@@ -103,9 +103,28 @@ class EntryLinking {
 	public const ENTER_FILTER = 'ink/skryf_enter_competition';
 
 	/**
+	 * Filter: `( array{rede:string, kompetisie:int} $reason, int $post_id, string $choice )`, applied by
+	 * Skryf after {@see self::ENTER_FILTER} refused an entry: why (board SkryfKompetisieFout). The
+	 * reason is a key, never text, so it can travel in the redirect.
+	 *
+	 * @var string
+	 */
+	public const REFUSAL_FILTER = 'ink/skryf_enter_refusal';
+
+	/**
+	 * Filter: `( string $text, string $rede, int $kompetisie )`: the sentence for a reason key, shown
+	 * after "Hierdie inskrywing kon nie gestoor word nie."
+	 *
+	 * @var string
+	 */
+	public const REFUSAL_TEXT_FILTER = 'ink/skryf_enter_refusal_text';
+
+	/**
 	 * Register the taxonomy and the hooks.
 	 */
 	public function register(): void {
+		add_filter( self::REFUSAL_FILTER, array( $this, 'onRefusal' ), 10, 3 );
+		add_filter( self::REFUSAL_TEXT_FILTER, array( $this, 'onRefusalText' ), 10, 3 );
 		add_action( 'init', array( $this, 'registerTaxonomy' ), 20 );
 		add_filter( self::OFFER_FILTER, array( $this, 'offer' ) );
 		add_action( self::LINK_ACTION, array( $this, 'onLink' ), 10, 2 );
@@ -363,6 +382,117 @@ class EntryLinking {
 			),
 			self::choices( $this->editions(), $this->now() )
 		);
+	}
+
+	/**
+	 * A refusal reason. Pure.
+	 *
+	 * @param string $rede       The key, or ''.
+	 * @param int    $kompetisie The competition it is about, 0 for none.
+	 * @return array{rede:string, kompetisie:int}
+	 */
+	private static function reason( string $rede, int $kompetisie ): array {
+		return array(
+			'rede'       => $rede,
+			'kompetisie' => $kompetisie,
+		);
+	}
+
+	/**
+	 * Why a choice was refused. Pure.
+	 *
+	 * @param list<Edition>      $editions Every published edition.
+	 * @param mixed              $choice   The posted choice.
+	 * @param string             $type     The work's bydrae type.
+	 * @param int                $existing The author's other entries of this type in the competition.
+	 * @param \DateTimeImmutable $now      Now, in the site's timezone.
+	 * @return array{rede:string, kompetisie:int} `gesluit` (the competition has closed), `tipe` (it takes no work of this type), `limiet` (the cap is reached) or '' when unknown.
+	 */
+	public static function refusalReason( array $editions, mixed $choice, string $type, int $existing, \DateTimeImmutable $now ): array {
+		$parsed = self::parseChoice( $choice );
+
+		if ( null === $parsed ) {
+			return self::reason( '', 0 );
+		}
+
+		foreach ( $editions as $edition ) {
+			if ( $edition->postId !== $parsed['id'] ) {
+				continue;
+			}
+
+			if ( ! in_array( Data::stateOf( $edition, $editions, $now ), array( EditionState::Announced, EditionState::Open ), true ) ) {
+				return self::reason( 'gesluit', $edition->postId );
+			}
+
+			if ( null === self::acceptableChoice( self::choices( $editions, $now ), $choice, $type ) ) {
+				return self::reason( 'tipe', $edition->postId );
+			}
+
+			return self::withinCap( $existing ) ? self::reason( '', 0 ) : self::reason( 'limiet', $edition->postId );
+		}
+
+		return self::reason( '', 0 );
+	}
+
+	/**
+	 * The sentence for a reason key. Pure.
+	 *
+	 * @param string $rede      The key of {@see self::refusalReason()}.
+	 * @param string $closeDate The competition's closing date, formatted, or ''.
+	 * @return string '' when there is nothing to say.
+	 */
+	public static function refusalText( string $rede, string $closeDate ): string {
+		return match ( $rede ) {
+			/* translators: %s: the closing date. */
+			'gesluit' => '' === $closeDate ? '' : sprintf( __( 'Die kompetisie het op %s gesluit.', 'ink-core' ), $closeDate ),
+			'tipe'    => __( '[NEEDS HUMAN AFRIKAANS] SKRYF-KOMP-FOUT-TIPE', 'ink-core' ),
+			'limiet'  => __( '[NEEDS HUMAN AFRIKAANS] SKRYF-KOMP-FOUT-LIMIET', 'ink-core' ),
+			default   => '',
+		};
+	}
+
+	/**
+	 * Filter callback for {@see self::REFUSAL_FILTER}.
+	 *
+	 * @param mixed $reason  The value so far; ignored.
+	 * @param mixed $post_id The saved bydrae.
+	 * @param mixed $choice  The posted choice.
+	 * @return array{rede:string, kompetisie:int}
+	 */
+	public function onRefusal( mixed $reason, mixed $post_id = 0, mixed $choice = '' ): array {
+		unset( $reason );
+
+		$post_id = (int) $post_id;
+		$parsed  = self::parseChoice( $choice );
+
+		if ( $post_id <= 0 || null === $parsed ) {
+			return self::reason( '', 0 );
+		}
+
+		return self::refusalReason( $this->editions(), $choice, $this->typeOf( $post_id ), $this->entryCountFor( $post_id, $parsed['id'] ), $this->now() );
+	}
+
+	/**
+	 * Filter callback for {@see self::REFUSAL_TEXT_FILTER}.
+	 *
+	 * @param mixed $text       The text so far; ignored.
+	 * @param mixed $rede       The reason key.
+	 * @param mixed $kompetisie The competition.
+	 * @return string
+	 */
+	public function onRefusalText( mixed $text, mixed $rede = '', mixed $kompetisie = 0 ): string {
+		unset( $text );
+
+		$close = '';
+
+		foreach ( $this->editions() as $edition ) {
+			if ( $edition->postId === (int) $kompetisie ) {
+				$date  = $edition->field( 'sluitingsdatum' );
+				$close = '' === $date ? '' : Markup::date( $date );
+			}
+		}
+
+		return self::refusalText( is_scalar( $rede ) ? (string) $rede : '', $close );
 	}
 
 	/**

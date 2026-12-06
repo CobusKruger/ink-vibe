@@ -85,6 +85,79 @@ class EntryPayment {
 	}
 
 	/**
+	 * What the thank-you page lists for an order of entries (board BestellingKompetisie): the
+	 * competition with its closing date, and each entry with its type, category and fee. Null when
+	 * the order is not ours or its competition is gone.
+	 *
+	 * @param string $ids     The order's {@see ORDER_META}.
+	 * @param int    $edition The order's {@see ORDER_EDITION_META}.
+	 * @return array{competition:string, rows:list<array{name:string, qty:int, total:string, detail:string}>}|null
+	 */
+	public static function receivedSummary( string $ids, int $edition ): ?array {
+		$wanted = self::paidEntryIds( self::GATEWAY, $ids );
+
+		if ( array() === $wanted || $edition <= 0 ) {
+			return null;
+		}
+
+		$found = null;
+
+		foreach ( Data::editions() as $candidate ) {
+			if ( $candidate->postId === $edition ) {
+				$found = $candidate;
+			}
+		}
+
+		$rows = array();
+
+		foreach ( $wanted as $id ) {
+			$row = Entries::find( $id );
+
+			if ( null !== $row ) {
+				$rows[] = $row;
+			}
+		}
+
+		return null === $found ? null : self::receivedView( $found, $rows );
+	}
+
+	/**
+	 * The thank-you list from an edition and its entries. Pure.
+	 *
+	 * @param Edition                    $edition The competition.
+	 * @param list<array<string, mixed>> $rows    Its entries ({@see Entries::find()}).
+	 * @return array{competition:string, rows:list<array{name:string, qty:int, total:string, detail:string}>}
+	 */
+	public static function receivedView( Edition $edition, array $rows ): array {
+		$close = $edition->field( 'sluitingsdatum' );
+		$words = array(
+			'gedig'   => __( 'gedig', 'ink-core' ),
+			'storie'  => __( 'storie', 'ink-core' ),
+			'artikel' => __( 'artikel', 'ink-core' ),
+		);
+		$out   = array();
+
+		foreach ( $rows as $row ) {
+			$slot     = (int) $row['slot'];
+			$category = $slot > 0 ? $edition->category( $slot ) : null;
+			$name     = null === $category ? '' : trim( (string) preg_replace( '/^.*:\s*/u', '', (string) $category['naam'] ) );
+			$type     = (string) $row['type'];
+			$out[]    = array(
+				'name'   => (string) $row['title'],
+				'qty'    => 1,
+				'total'  => Edition::rand( $slot > 0 ? $edition->feeFor( $slot ) : $edition->entryFee() ),
+				'detail' => ( $words[ $type ] ?? $type ) . ( '' === $name ? '' : ' · ' . $name ),
+			);
+		}
+
+		return array(
+			/* translators: %s: the closing date. */
+			'competition' => $edition->title . ( '' === $close ? '' : ' · ' . sprintf( __( 'sluit %s', 'ink-core' ), Markup::date( $close ) ) ),
+			'rows'        => $out,
+		);
+	}
+
+	/**
 	 * The order's fee lines: one per entry, "Titel (Kategorie)" at its fee in rand. Pure.
 	 *
 	 * @param list<array{heading:string, rows:list<array<string, mixed>>}> $groups {@see Entries::grouped()}.

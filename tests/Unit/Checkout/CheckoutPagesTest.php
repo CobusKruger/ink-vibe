@@ -75,7 +75,7 @@ it( 'renders the checkout with the auto-renew box and the total on the button', 
 		->and( $html )->not->toContain( 'billing_address_1' );
 } );
 
-it( 'renders the thank-you page by payment state', function (): void {
+it( 'renders the thank-you page for a paid order', function (): void {
 	$vm = array(
 		'notices'    => '',
 		'state'      => 'betaal',
@@ -90,9 +90,181 @@ it( 'renders the thank-you page by payment state', function (): void {
 		'write'      => '/skryf/',
 	);
 
-	expect( Page::receivedHtml( $vm ) )->toContain( 'Jou lidmaatskap is nou aktief.' )->toContain( 'ink-notice--ok' )->toContain( '68930' );
-	expect( Page::receivedHtml( array_merge( $vm, array( 'state' => 'wag' ) ) ) )->not->toContain( 'nou aktief' )->toContain( 'ink-notice--info' );
+	expect( Page::receivedHtml( $vm ) )->toContain( 'Jou lidmaatskap is nou aktief.' )->toContain( 'ink-notice--ok' )->toContain( '68930' )->toContain( 'E-posadres' );
 	expect( Page::receivedHtml( array_merge( $vm, array( 'membership' => false ) ) ) )->not->toContain( 'nou aktief' );
+} );
+
+it( 'lists the competition entries on the thank-you page (board BestellingKompetisie)', function (): void {
+	$html = Page::receivedHtml(
+		array(
+			'notices'    => '',
+			'state'      => 'betaal',
+			'membership' => false,
+			'number'     => '68931',
+			'date'       => '17 Nov 2026',
+			'total'      => 'R120',
+			'email'      => 'a@b.c',
+			'lines'      => array(),
+			'renewal'    => '',
+			'profile'    => '/my-profiel/',
+			'write'      => '/skryf/',
+			'entries'    => array(
+				'competition' => 'INK Dig- en Skryfkompetisie 2027 · sluit 31 Mei 2027',
+				'rows'        => array(
+					array( 'name' => 'Wolke oor die Karoo', 'qty' => 1, 'total' => 'R40', 'detail' => 'gedig · Volwassenes' ),
+					array( 'name' => 'Die laaste bus na Kuruman', 'qty' => 1, 'total' => 'R40', 'detail' => 'kortverhaal' ),
+				),
+			),
+		)
+	);
+
+	expect( $html )->toContain( 'Jou inskrywings is ingedien.' )
+		->and( $html )->toContain( 'Dankie! Jou inskrywings is betaal en tel nou vir die kompetisie.' )
+		->and( $html )->toContain( 'Ingediende inskrywings' )
+		->and( $html )->toContain( 'INK Dig- en Skryfkompetisie 2027 · sluit 31 Mei 2027' )
+		->and( $html )->toContain( 'gedig · Volwassenes' )
+		->and( $html )->toContain( 'Skryf nog ’n inskrywing' )
+		->and( $html )->not->toContain( '× 1' )
+		->and( $html )->not->toContain( 'Subtotaal' );
+} );
+
+it( 'renders the status screens: already paid, waiting (self-refreshing, neutral), failed, cancelled', function (): void {
+	$vm = array(
+		'state'    => 'wag',
+		'notices'  => '',
+		'number'   => '68930',
+		'date'     => '17 Nov 2026',
+		'total'    => 'R600',
+		'pay'      => '/betaal/order-pay/68930/?pay_for_order=true',
+		'received' => '/betaal/order-received/68930/',
+		'self'     => '/betaal/order-received/68930/',
+		'profile'  => '/my-profiel/',
+		'contact'  => '/kontak/',
+	);
+
+	$wait = Page::statusHtml( $vm );
+	expect( $wait )->toContain( 'Ons wag vir Payfast' )
+		->and( $wait )->toContain( '<p class="ink-notice ink-notice--neutraal" role="status">Jy hoef niks te doen nie.' )
+		->and( $wait )->toContain( 'Wag vir bevestiging' )
+		->and( $wait )->toContain( 'location.reload()' )
+		->and( $wait )->toContain( 'Herlaai nou' );
+
+	$paid = Page::statusHtml( array_merge( $vm, array( 'state' => 'klaar' ) ) );
+	expect( $paid )->toContain( 'Bestelling 68930' )
+		->and( $paid )->toContain( 'Hierdie bestelling is reeds betaal.' )
+		->and( $paid )->toContain( 'ink-notice--ok' )
+		->and( $paid )->toContain( 'Sien bestelling' )
+		->and( $paid )->not->toContain( 'location.reload' );
+
+	$failed = Page::statusHtml( array_merge( $vm, array( 'state' => 'misluk' ) ) );
+	expect( $failed )->toContain( 'Betaling misluk' )
+		->and( $failed )->toContain( 'ink-notice--fout' )
+		->and( $failed )->toContain( 'Probeer weer' )
+		->and( $failed )->toContain( 'Nie betaal nie' )
+		->and( $failed )->not->toContain( 'nie gehef nie' );
+
+	// A cancelled order cannot be paid again: no retry button.
+	expect( Page::statusHtml( array_merge( $vm, array( 'state' => 'misluk', 'pay' => '' ) ) ) )->not->toContain( 'Probeer weer' );
+
+	$cancelled = Page::statusHtml( array_merge( $vm, array( 'state' => 'gekanselleer' ) ) );
+	expect( $cancelled )->toContain( 'Niks is gehef nie.' )
+		->and( $cancelled )->toContain( 'ink-notice--waarskuwing' )
+		->and( $cancelled )->toContain( 'Betaal nou' );
+
+	expect( $wait . $paid . $failed . $cancelled )->not->toContain( 'NEEDS HUMAN' );
+} );
+
+it( 'shows one "not found" screen for a wrong or foreign order and an empty-checkout screen', function (): void {
+	$missing = Page::notFoundHtml();
+
+	expect( $missing )->toContain( 'Ons kon nie hierdie bestelling vind nie.' )
+		->and( $missing )->toContain( 'Hierdie skakel is ongeldig of het verval.' )
+		->and( $missing )->toContain( 'Kontak ons' )
+		->and( $missing )->not->toContain( 'NEEDS HUMAN' );
+
+	$empty = Page::emptyHtml();
+
+	expect( $empty )->toContain( 'Daar is niks om te betaal nie.' )
+		->and( $empty )->toContain( 'Jou bestelling is leeg' )
+		->and( $empty )->toContain( 'Kyk na lidmaatskap' )
+		->and( $empty )->toContain( 'Sien kompetisies' );
+} );
+
+it( 'sends a signed-out visitor to the sign-in form that returns to where they were going', function (): void {
+	Functions\when( 'site_url' )->justReturn( 'https://ink.test/wp-login.php' );
+
+	$html = Page::signedOutHtml( 'https://ink.test/betaal/order-pay/12/?key=wc_order_x' );
+
+	expect( $html )->toContain( 'Meld eers aan om jou bestelling te betaal. Daarna bring ons jou reguit terug.' )
+		->and( $html )->toContain( 'name="redirect_to" value="https://ink.test/betaal/order-pay/12/?key=wc_order_x"' )
+		->and( $html )->toContain( 'action="https://ink.test/wp-login.php"' )
+		->and( $html )->not->toContain( 'NEEDS HUMAN' );
+} );
+
+it( 'turns checkout errors into one red list, field hints and a payment-row flag (board BetaalFoute)', function (): void {
+	Functions\when( 'wp_kses' )->returnArg( 1 );
+
+	$model = Page::errorModel(
+		array(
+			array( 'text' => 'Billing First name is a required field.', 'id' => 'billing_first_name' ),
+			array( 'text' => 'Billing Email address is not valid.', 'id' => 'billing_email' ),
+			array( 'text' => 'Invalid payment method.', 'id' => 'payment_method' ),
+			array( 'text' => 'Sorry, there is not enough stock.', 'id' => '' ),
+		)
+	);
+
+	expect( $model['fields'] )->toBe( array( 'billing_first_name' => 'Voornaam is nodig.', 'billing_email' => 'Dit lyk nie soos ’n geldige e-posadres nie.' ) )
+		->and( $model['payment'] )->toBeTrue()
+		->and( $model['items'] )->toBe(
+			array(
+				'Vul asseblief jou voornaam in.',
+				'Gee ’n geldige e-posadres.',
+				'Payfast is tans nie beskikbaar nie. Probeer weer oor ’n paar minute.',
+				'Sorry, there is not enough stock.',
+			)
+		);
+
+	$list = Page::errorsHtml( $model['items'] );
+	expect( $list )->toContain( 'ink-notice ink-notice--fout' )
+		->and( $list )->toContain( 'Daar is iets om reg te stel voordat jy kan betaal:' )
+		->and( $list )->toContain( '<li>Vul asseblief jou voornaam in.</li>' )
+		->and( Page::errorsHtml( array() ) )->toBe( '' );
+
+	$form = Page::checkoutHtml(
+		array(
+			'notices' => $list,
+			'action'  => '/betaal/',
+			'hidden'  => '',
+			'first'   => '',
+			'last'    => 'Botha',
+			'country' => '',
+			'email'   => 'fidelity@nuwe',
+			'lines'   => array(),
+			'total'   => 'R600',
+			'renew'   => '',
+			'fields'  => $model['fields'],
+			'payment' => $model['payment'],
+		)
+	);
+
+	expect( $form )->toContain( '<span class="ink-hint ink-hint--fout" id="billing_first_name-wenk">Voornaam is nodig.</span>' )
+		->and( $form )->toContain( 'aria-invalid="true" aria-describedby="billing_email-wenk"' )
+		->and( $form )->toContain( 'ink-betaal-metode ink-betaal-metode--fout' )
+		->and( $form )->not->toContain( 'billing_last_name-wenk' );
+} );
+
+it( 'finds the order of a WooCommerce cancel link and sends failed or cancelled entry payments back to the mandjie', function (): void {
+	Functions\when( 'wp_parse_url' )->alias( static fn ( string $url, int $component = -1 ) => parse_url( $url, $component ) );
+	Functions\when( 'absint' )->alias( static fn ( $v ): int => abs( (int) $v ) );
+
+	expect( Module::cancelOrderId( 'https://ink.test/?cancel_order=true&#038;order=wc_order_x&#038;order_id=412&#038;redirect&#038;_wpnonce=abc' ) )->toBe( 412 )
+		->and( Module::cancelOrderId( 'https://ink.test/betaal/' ) )->toBe( 0 );
+
+	expect( Module::returnsToBasket( 'gekanselleer', true, true ) )->toBeTrue()
+		->and( Module::returnsToBasket( 'misluk', true, true ) )->toBeTrue()
+		->and( Module::returnsToBasket( 'misluk', false, true ) )->toBeFalse()
+		->and( Module::returnsToBasket( 'misluk', true, false ) )->toBeFalse()
+		->and( Module::returnsToBasket( 'wag', true, true ) )->toBeFalse();
 } );
 
 it( 'dresses Payfast\'s form in INK\'s button and drops the English cancel link', function (): void {
