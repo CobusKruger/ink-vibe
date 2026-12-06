@@ -216,7 +216,7 @@ test( 'the warning templates register Afrikaans-source, DISABLED, with the autho
 	// The 7-day letter keeps its human copy; the 14-day one (ruling D8) is the board's letter 4 (automatic renewal off).
 	expect( $store->body( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY ) )->toContain( 'verval oor een week' );
 	expect( $store->body( LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY ) )
-		->toContain( 'Jy het outomatiese hernuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke.' )
+		->toContain( 'Jy het outomatiese hernieuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke.' )
 		->toContain( '{datum}' )
 		->toContain( '{skakel}' )
 		->not->toContain( '[NEEDS HUMAN AFRIKAANS]' );

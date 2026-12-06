@@ -218,22 +218,22 @@ if ( ! function_exists( 'ink_foundation_lid_status_kaart' ) ) {
 			$rows = array(
 				array( __( 'Status', 'ink-foundation' ), __( 'Gekanselleer', 'ink-foundation' ) ),
 				'' !== $end ? array( __( 'Toegang tot', 'ink-foundation' ), $end ) : null,
-				array( __( 'Hernuwing', 'ink-foundation' ), __( 'Geen', 'ink-foundation' ) ),
+				array( __( 'Hernieuwing', 'ink-foundation' ), __( 'Geen', 'ink-foundation' ) ),
 				$start,
 			);
 		} elseif ( 'outomaties' === $renewal ) {
 			$rows = array(
 				array( __( 'Status', 'ink-foundation' ), __( 'Aktief', 'ink-foundation' ) ),
 				$duur,
-				array( __( 'Hernuwing', 'ink-foundation' ), __( 'Outomaties', 'ink-foundation' ) ),
-				'' !== $next ? array( __( 'Volgende hernuwing', 'ink-foundation' ), $next ) : null,
+				array( __( 'Hernieuwing', 'ink-foundation' ), __( 'Outomaties', 'ink-foundation' ) ),
+				'' !== $next ? array( __( 'Volgende hernieuwing', 'ink-foundation' ), $next ) : null,
 				$start,
 			);
 		} else {
 			$rows = array(
 				array( __( 'Status', 'ink-foundation' ), __( 'Aktief', 'ink-foundation' ) ),
 				$duur,
-				array( __( 'Hernuwing', 'ink-foundation' ), __( 'Handmatig', 'ink-foundation' ) ),
+				array( __( 'Hernieuwing', 'ink-foundation' ), __( 'Handmatig', 'ink-foundation' ) ),
 				'' !== $end ? array( __( 'Verstryk', 'ink-foundation' ), $end ) : null,
 				$start,
 			);
@@ -354,10 +354,10 @@ if ( ! function_exists( 'ink_foundation_lid_renewal_body' ) ) {
 		$amount = (string) ( $summary['renewal_amount'] ?? '' );
 		$next   = ! empty( $summary['renewal_date'] ) ? (string) $summary['renewal_date'] : $end;
 		$right  = $notice . $kaart(
-			$h3( __( 'Outomatiese hernuwing', 'ink-foundation' ) )
+			$h3( __( 'Outomatiese hernieuwing', 'ink-foundation' ) )
 			/* translators: 1: renewal date, 2: amount, 3: term ("12 maande"). */
 			. $p( sprintf( __( 'Jou lidmaatskap word outomaties hernieu op %1$s vir %2$s (%3$s). Jy hoef niks te doen nie.', 'ink-foundation' ), $next, $amount, $duur ) )
-			. $p( __( 'Jy kan enige tyd kanselleer. Jou lidmaatskap bly aktief tot die volgende hernuwingsdatum.', 'ink-foundation' ), 'ink-lid__hulp' )
+			. $p( __( 'Jy kan enige tyd kanselleer. Jou lidmaatskap bly aktief tot die volgende hernieuwingsdatum.', 'ink-foundation' ), 'ink-lid__hulp' )
 		) . $kaart( $h3( __( 'Jou voordele', 'ink-foundation' ) ) . ink_foundation_lid_voordele( 'lid' ) );
 
 		if ( ! empty( $summary['renewal_failed'] ) && function_exists( 'ink_foundation_renewal_plans' ) ) {
@@ -446,23 +446,23 @@ if ( ! function_exists( 'ink_foundation_lid_renewal_notice' ) ) {
 			$html .= '<div class="ink-notice ink-notice--fout" role="alert"' . $style . '>' . esc_html__( 'Dit het nie gewerk nie. Jou lidmaatskap het nie verander nie. Probeer asseblief weer of kontak ons indien dit weer gebeur.', 'ink-foundation' ) . '</div>';
 		} elseif ( 'geskakel' === $key ) {
 			$next = (string) ( $summary['renewal_date'] ?? $summary['end'] ?? '' );
-			$text = __( 'Jou hernuwing is na jou nuwe termyn verskuif.', 'ink-foundation' );
+			$text = __( 'Jou hernieuwing is na jou nuwe termyn verskuif.', 'ink-foundation' );
 
 			if ( '' !== $next ) {
 				/* translators: %s: the date of the next renewal. */
-				$text .= ' ' . sprintf( __( 'Die volgende hernuwing is op %s.', 'ink-foundation' ), $next );
+				$text .= ' ' . sprintf( __( 'Die volgende hernieuwing is op %s.', 'ink-foundation' ), $next );
 			}
 
 			$html .= '<div class="ink-notice ink-notice--ok" role="status"' . $style . '>' . esc_html( $text ) . '</div>';
 		}
 
 		if ( ! empty( $summary['renewal_failed'] ) ) {
-			$html .= '<div class="ink-notice ink-notice--fout" role="alert"' . $style . '>' . esc_html__( 'Die hernuwingsbetaling het nie deurgegaan nie.', 'ink-foundation' )
+			$html .= '<div class="ink-notice ink-notice--fout" role="alert"' . $style . '>' . esc_html__( 'Die hernieuwingsbetaling het nie deurgegaan nie.', 'ink-foundation' )
 				. ' <a href="#ink-hernieu-nou">' . esc_html__( 'Betaal nou', 'ink-foundation' ) . '</a> ' . esc_html__( 'om jou lidmaatskap aktief te hou.', 'ink-foundation' ) . '</div>';
 		} elseif ( ! empty( $summary['renewal_off'] ) && ! empty( $summary['end'] ) ) {
 			$html .= '<div class="ink-notice ink-notice--waarskuwing" role="status"' . $style . '>' . esc_html(
 				/* translators: %s: the date the membership ends. */
-				sprintf( __( 'Outomatiese hernuwing is afgeskakel. Jou lidmaatskap verval op %s.', 'ink-foundation' ), (string) $summary['end'] )
+				sprintf( __( 'Outomatiese hernieuwing is afgeskakel. Jou lidmaatskap verval op %s.', 'ink-foundation' ), (string) $summary['end'] )
 			) . '</div>';
 		}
 

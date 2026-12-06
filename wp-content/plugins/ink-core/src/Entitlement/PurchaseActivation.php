@@ -248,7 +248,7 @@ class PurchaseActivation {
 			new Template(
 				self::DEACTIVATED_TEMPLATE_KEY,
 				__( 'Jou lidmaatskap het verstryk', 'ink-core' ),
-				__( 'Hallo {skrywer}. Jou lidmaatskap is nie meer aktief nie. Jy kan enige tyd weer hernu op My Profiel.', 'ink-core' ),
+				__( 'Hallo {skrywer}. Jou lidmaatskap is nie meer aktief nie. Jy kan enige tyd weer by ons aansluit op die Lidmaatskap-bladsy.', 'ink-core' ),
 				false,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Lidmaatskap gedeaktiveer', 'ink-core' )

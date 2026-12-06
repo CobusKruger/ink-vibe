@@ -728,7 +728,7 @@ Owner-approved features (recurring billing in for launch; D8 14-day reminder; D1
 
 EPOS-VERVAL-TWEE-WEKE
 EN: (body of the reminder e-mail to 6- and 12-month members, now sent 14 days before the membership expires; greeting token {skrywer}. Replaces "Hallo {skrywer}. Jou lidmaatskap verval oor een maand.")
-AF: Jy het outomatiese hernuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke. Hernieu om jou lidmaatskapvoordele te behou. (board "Lidmaatskap · e-posse (hernuwing)", e-pos 4; subject "Jou lidmaatskap verval oor twee weke")
+AF: Jy het outomatiese hernieuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke. Hernieu om jou lidmaatskapvoordele te behou. (board "Lidmaatskap · e-posse (hernieuwing)", e-pos 4; subject "Jou lidmaatskap verval oor twee weke")
 
 EPOS-VERVAL-TWEE-WEKE-ETIKET
 EN: (admin name of that e-mail in the Notifications screen: "Membership expires in two weeks")
@@ -736,15 +736,15 @@ AF: Twee weke voordat ’n lidmaatskap verval
 
 EPOS-HERNUWING-BINNEKORT-ONDERWERP / EPOS-HERNUWING-BINNEKORT / EPOS-HERNUWING-BINNEKORT-ETIKET
 EN: (subject, body and admin name of the e-mail to a member on automatic renewal before the next charge: "your membership renews automatically on {datum} for {bedrag}; you can cancel any time in My profiel". Tokens {skrywer}, {datum}, {bedrag})
-AF: Onderwerp: Jou lidmaatskap word binnekort hernieu. Inhoud: Jou {duur}-lidmaatskap word op {datum} outomaties hernieu vir {bedrag}. Jy hoef niks te doen nie. Wil jy nie hernieu nie? Kanselleer voor daardie datum. Etiket: Voor ’n outomatiese hernuwing
+AF: Onderwerp: Jou lidmaatskap word binnekort hernieu. Inhoud: Jou {duur}-lidmaatskap word op {datum} outomaties hernieu vir {bedrag}. Jy hoef niks te doen nie. Wil jy nie hernieu nie? Kanselleer voor daardie datum. Etiket: Voor ’n outomatiese hernieuwing
 
 EPOS-HERNIEU-ONDERWERP / EPOS-HERNIEU / EPOS-HERNIEU-ETIKET
 EN: (subject, body and admin name of the e-mail after an automatic renewal payment went through: "thank you, your membership was renewed; next renewal {datum}, {bedrag}". Tokens {skrywer}, {datum}, {bedrag})
-AF: Onderwerp: Jou lidmaatskap is hernieu. Inhoud: Ons het jou betaling van {bedrag} ontvang. Jou lidmaatskap is aktief tot {datum}. Etiket: Hernuwingsbetaling ontvang
+AF: Onderwerp: Jou lidmaatskap is hernieu. Inhoud: Ons het jou betaling van {bedrag} ontvang. Jou lidmaatskap is aktief tot {datum}. Etiket: Hernieuwingsbetaling ontvang
 
 EPOS-BETALING-MISLUK-ONDERWERP
 EN: (subject of the e-mail when Payfast could not collect a renewal; the body already uses "Hallo {skrywer}. Jou betaling het misluk of is gekanselleer.")
-AF: Ons kon nie jou lidmaatskap hernieu nie (body: Die hernuwingsbetaling van {bedrag} het nie deurgegaan nie. Betaal asseblief self sodat jou lidmaatskap aktief bly.)
+AF: Ons kon nie jou lidmaatskap hernieu nie (body: Die hernieuwingsbetaling van {bedrag} het nie deurgegaan nie. Betaal asseblief self sodat jou lidmaatskap aktief bly.)
 
 LID-HERNUWING-FOUT
 EN: (notice in the Lidmaatskap tab when cancelling, revoking the cancellation or switching term did not go through at Payfast: "That did not work. Please try again, or contact us.")
@@ -752,7 +752,7 @@ AF:
 
 LID-HERNUWING-GESKAKEL
 EN: (notice after switching term: "Done. From your next renewal your membership runs for the new term at the new price.")
-AF: Jou hernuwing is na jou nuwe termyn verskuif. Die volgende hernuwing is op {datum}.
+AF: Jou hernieuwing is na jou nuwe termyn verskuif. Die volgende hernieuwing is op {datum}.
 
 ADMIN-HERNUWING-BETALING-MISLUK
 EN: (admin only: Users list / profile label when the last automatic renewal payment failed)
@@ -772,12 +772,12 @@ Admin alert when a Payfast renewal payment lands but the membership is not exten
 
 | Where | Text |
 |---|---|
-| Subject | INK: hernuwingsbetaling ontvang, maar lidmaatskap nie verleng nie (bestelling {nommer}) |
-| Body | ’n Lid se hernuwingsbetaling het by Payfast deurgegaan, maar die lidmaatskap is nie verleng nie. Dit moet met die hand nagegaan word. Bestelling / Lid / Payfast-betaling / Wat het skeef geloop. Die betaling is onthou en word nie weer verwerk nie. Maak asseblief die lidmaatskap reg, of betaal die geld terug. |
+| Subject | INK: hernieuwingsbetaling ontvang, maar lidmaatskap nie verleng nie (bestelling {nommer}) |
+| Body | ’n Lid se hernieuwingsbetaling het by Payfast deurgegaan, maar die lidmaatskap is nie verleng nie. Dit moet met die hand nagegaan word. Bestelling / Lid / Payfast-betaling / Wat het skeef geloop. Die betaling is onthou en word nie weer verwerk nie. Maak asseblief die lidmaatskap reg, of betaal die geld terug. |
 | Reason: amount | Die bedrag wat Payfast gehef het ({bedrag}) stem nie ooreen met die verwagte bedrag ({bedrag}) nie. |
-| Reason: term unknown | Die lidmaatskaptermyn van die hernuwing kon nie bepaal word nie. |
+| Reason: term unknown | Die lidmaatskaptermyn van die hernieuwing kon nie bepaal word nie. |
 | Reason: switch | Die lidmaatskap kon nie na die nuwe termyn geskuif word nie (termynwissel). |
-| Reason: order | Die hernuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie. |
+| Reason: order | Die hernieuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie. |
 
 ## Default texts written by the agent (owner-authorised, D50)
 

@@ -58,7 +58,7 @@ final class RenewalAdmin {
 	 */
 	public static function addColumn( mixed $columns ): mixed {
 		if ( is_array( $columns ) ) {
-			$columns[ self::COLUMN ] = __( 'Hernuwing', 'ink-core' );
+			$columns[ self::COLUMN ] = __( 'Hernieuwing', 'ink-core' );
 		}
 
 		return $columns;
@@ -98,7 +98,7 @@ final class RenewalAdmin {
 		}
 
 		$record = ( new RenewalStore() )->get( (int) $user->ID );
-		$rows   = array( array( __( 'Hernuwing', 'ink-core' ), self::statusLabel( $record ) ) );
+		$rows   = array( array( __( 'Hernieuwing', 'ink-core' ), self::statusLabel( $record ) ) );
 
 		if ( null !== $record ) {
 			$term   = $record->term();

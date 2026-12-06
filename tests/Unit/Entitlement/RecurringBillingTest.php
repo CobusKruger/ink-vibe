@@ -844,7 +844,7 @@ test( 'the changed letter is registered with the owner subject, the board body, 
 		->and( $store->isRegistered( RenewalEmails::CHANGED_KEY ) )->toBeTrue()
 		->and( $store->isEnabled( RenewalEmails::CHANGED_KEY ) )->toBeFalse()
 		->and( $store->subject( RenewalEmails::CHANGED_KEY ) )->toBe( 'Jou lidmaatskap het verander' )
-		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->toContain( 'Jou lidmaatskap is verander na <strong>{duur}</strong>. Jou volgende hernuwing is op <strong>{datum}</strong>.' )
+		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->toContain( 'Jou lidmaatskap is verander na <strong>{duur}</strong>. Jou volgende hernieuwing is op <strong>{datum}</strong>.' )
 		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->not->toContain( '[NEEDS HUMAN AFRIKAANS]' );
 } );
 
@@ -925,7 +925,7 @@ test( 'a renewal order that cannot be made e-mails the admin, a good renewal doe
 
 	expect( $good->mails )->toBe( array() );
 
-	$mail = RecurringBilling::adminAlert( '900', 'Lid', 'pf-3', 'Die hernuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie.' );
+	$mail = RecurringBilling::adminAlert( '900', 'Lid', 'pf-3', 'Die hernieuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie.' );
 
 	expect( $mail['subject'] )->toContain( '900' )->and( $mail['body'] )->toContain( 'pf-3' );
 } );

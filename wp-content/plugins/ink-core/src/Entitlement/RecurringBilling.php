@@ -340,7 +340,7 @@ class RecurringBilling {
 			. ( '' !== $off ? '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $off ) . '">' : '' )
 			. '<label class="ink-lid__outo"><input class="ink-checkbox" type="checkbox" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . ( $checked ? ' checked' : '' ) . '>'
 			. '<span>' . esc_html__( 'Hernieu my lidmaatskap outomaties', 'ink-core' ) . '<br><span class="ink-lid__hulp">'
-			. esc_html__( 'Jy kan enige tyd kanselleer. Jou lidmaatskap bly aktief tot die volgende hernuwingsdatum.', 'ink-core' )
+			. esc_html__( 'Jy kan enige tyd kanselleer. Jou lidmaatskap bly aktief tot die volgende hernieuwingsdatum.', 'ink-core' )
 			. '</span></span></label>';
 	}
 
@@ -425,7 +425,7 @@ class RecurringBilling {
 		$payment_id = is_scalar( $data['pf_payment_id'] ?? null ) ? sanitize_text_field( (string) $data['pf_payment_id'] ) : '';
 
 		$this->store->save( $user_id, Renewal::start( $token, (int) $order->get_id(), $term->months(), (int) round( (float) $order->get_total() * 100 ), $payment_id, self::nextRenewal( time(), $term ) ) );
-		$this->note( $order, 'INK: outomatiese hernuwing aktief (Payfast).' );
+		$this->note( $order, 'INK: outomatiese hernieuwing aktief (Payfast).' );
 	}
 
 	// ---------------------------------------------------------------------------------------
@@ -478,13 +478,13 @@ class RecurringBilling {
 
 			case 'failed':
 				$this->store->save( $user_id, $record->withFailure( $payment_id, time() ) );
-				$this->note( $order, 'INK: hernuwingsbetaling misluk (Payfast ' . $payment_id . ').' );
+				$this->note( $order, 'INK: hernieuwingsbetaling misluk (Payfast ' . $payment_id . ').' );
 				$this->letter( RenewalEmails::FAILED_KEY, $user_id, $this->activeEnd( $user_id ), $record->amount );
 				break;
 
 			case 'cancelled':
 				$this->store->save( $user_id, $record->end()->closedAtPayfast() );
-				$this->note( $order, 'INK: Payfast het die hernuwing gekanselleer.' );
+				$this->note( $order, 'INK: Payfast het die hernieuwing gekanselleer.' );
 				break;
 		}
 
@@ -510,13 +510,13 @@ class RecurringBilling {
 			// Payfast charged something INK did not expect: remember the payment so it is not
 			// re-processed, and leave it to staff (the note is on the first order).
 			$this->store->save( $user_id, $record->withPayment( $payment_id ) );
-			$this->note( $order, 'INK: hernuwingsbetaling ' . $payment_id . ' se bedrag pas nie; lidmaatskap nie verleng nie.' );
+			$this->note( $order, 'INK: hernieuwingsbetaling ' . $payment_id . ' se bedrag pas nie; lidmaatskap nie verleng nie.' );
 			$this->alertAdmin(
 				$user_id,
 				$order,
 				$payment_id,
 				null === $term
-					? 'Die lidmaatskaptermyn van die hernuwing kon nie bepaal word nie.'
+					? 'Die lidmaatskaptermyn van die hernieuwing kon nie bepaal word nie.'
 					: sprintf( 'Die bedrag wat Payfast gehef het (%s) stem nie ooreen met die verwagte bedrag (%s) nie.', is_scalar( $gross ) ? 'R' . (string) $gross : 'onbekend', self::rands( $record->amount ) )
 			);
 			return;
@@ -534,7 +534,7 @@ class RecurringBilling {
 		if ( $switched && ! $this->moveMembershipToTerm( $membership, $term ) ) {
 			// Never fall back to a second membership: remember the payment, leave it to staff.
 			$this->store->save( $user_id, $record->withPayment( $payment_id ) );
-			$this->note( $order, 'INK: hernuwingsbetaling ' . $payment_id . ': lidmaatskap kon nie na die nuwe termyn geskuif word nie; nie verleng nie.' );
+			$this->note( $order, 'INK: hernieuwingsbetaling ' . $payment_id . ': lidmaatskap kon nie na die nuwe termyn geskuif word nie; nie verleng nie.' );
 			$this->alertAdmin( $user_id, $order, $payment_id, 'Die lidmaatskap kon nie na die nuwe termyn geskuif word nie (termynwissel).' );
 			return;
 		}
@@ -544,12 +544,12 @@ class RecurringBilling {
 		$this->store->save( $user_id, $record->withPayment( $payment_id, $next ) );
 
 		if ( $renewal_id <= 0 ) {
-			$this->note( $order, 'INK: hernuwingsbestelling vir ' . $payment_id . ' kon nie gemaak word nie.' );
-			$this->alertAdmin( $user_id, $order, $payment_id, 'Die hernuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie.' );
+			$this->note( $order, 'INK: hernieuwingsbestelling vir ' . $payment_id . ' kon nie gemaak word nie.' );
+			$this->alertAdmin( $user_id, $order, $payment_id, 'Die hernieuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie.' );
 			return;
 		}
 
-		$this->note( $order, 'INK: hernuwing betaal, bestelling ' . $renewal_id . '.' );
+		$this->note( $order, 'INK: hernieuwing betaal, bestelling ' . $renewal_id . '.' );
 		// One letter: "changed" for a switch, "renewed" otherwise.
 		$this->letter( $switched ? RenewalEmails::CHANGED_KEY : RenewalEmails::RENEWED_KEY, $user_id, $next, $record->amount );
 	}
@@ -590,8 +590,8 @@ class RecurringBilling {
 	 */
 	public static function adminAlert( string $number, string $member, string $payment_id, string $reason ): array {
 		return array(
-			'subject' => 'INK: hernuwingsbetaling ontvang, maar lidmaatskap nie verleng nie (bestelling ' . $number . ')',
-			'body'    => "’n Lid se hernuwingsbetaling het by Payfast deurgegaan, maar die lidmaatskap is nie verleng nie. Dit moet met die hand nagegaan word.\n\n"
+			'subject' => 'INK: hernieuwingsbetaling ontvang, maar lidmaatskap nie verleng nie (bestelling ' . $number . ')',
+			'body'    => "’n Lid se hernieuwingsbetaling het by Payfast deurgegaan, maar die lidmaatskap is nie verleng nie. Dit moet met die hand nagegaan word.\n\n"
 				. 'Bestelling: ' . $number . "\n"
 				. 'Lid: ' . $member . "\n"
 				. 'Payfast-betaling: ' . $payment_id . "\n"

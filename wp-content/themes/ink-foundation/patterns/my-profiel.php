@@ -311,7 +311,7 @@ $ink_lid_kind  = (string) ( $ink_lid_summary['renewal'] ?? 'handmatig' );
 $ink_lid_datum = 'outomaties' === $ink_lid_kind ? ( $ink_lid_summary['renewal_date'] ?? $ink_lid_summary['end'] ?? null ) : ( $ink_lid_summary['end'] ?? null );
 $ink_lid_reels = array(
 	/* translators: %s: the next automatic renewal date. */
-	'outomaties'   => __( 'INK-lid · outomatiese hernuwing %s', 'ink-foundation' ),
+	'outomaties'   => __( 'INK-lid · outomatiese hernieuwing %s', 'ink-foundation' ),
 	/* translators: %s: the date access ends. */
 	'gekanselleer' => __( 'INK-lid · eindig %s', 'ink-foundation' ),
 	/* translators: %s: the expiry date. */

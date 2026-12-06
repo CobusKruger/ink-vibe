@@ -694,7 +694,7 @@ class LifecycleEmails {
 				RenewalEmails::letterBody(
 					__( 'Jou lidmaatskap verval op {datum}', 'ink-core' ),
 					array(
-						__( 'Jy het outomatiese hernuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke. Hernieu om jou lidmaatskapvoordele te behou.', 'ink-core' ),
+						__( 'Jy het outomatiese hernieuwing afgeskakel, daarom verval jou lidmaatskap oor twee weke. Hernieu om jou lidmaatskapvoordele te behou.', 'ink-core' ),
 					),
 					__( 'Hernieu my lidmaatskap', 'ink-core' )
 				),

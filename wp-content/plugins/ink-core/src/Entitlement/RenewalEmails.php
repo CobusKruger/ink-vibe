@@ -96,7 +96,7 @@ final class RenewalEmails {
 				),
 				false,
 				group: __( 'Lidmaatskap', 'ink-core' ),
-				label: __( 'Voor ’n outomatiese hernuwing', 'ink-core' ),
+				label: __( 'Voor ’n outomatiese hernieuwing', 'ink-core' ),
 				tokens: $tokens
 			)
 		);
@@ -114,7 +114,7 @@ final class RenewalEmails {
 				),
 				false,
 				group: __( 'Lidmaatskap', 'ink-core' ),
-				label: __( 'Hernuwingsbetaling ontvang', 'ink-core' ),
+				label: __( 'Hernieuwingsbetaling ontvang', 'ink-core' ),
 				tokens: $tokens
 			)
 		);
@@ -128,7 +128,7 @@ final class RenewalEmails {
 				self::letterBody(
 					__( 'Jou lidmaatskap is verander', 'ink-core' ),
 					array(
-						__( 'Jou lidmaatskap is verander na <strong>{duur}</strong>. Jou volgende hernuwing is op <strong>{datum}</strong>.', 'ink-core' ),
+						__( 'Jou lidmaatskap is verander na <strong>{duur}</strong>. Jou volgende hernieuwing is op <strong>{datum}</strong>.', 'ink-core' ),
 					),
 					__( 'Sien my lidmaatskap', 'ink-core' )
 				),
@@ -145,15 +145,15 @@ final class RenewalEmails {
 				self::FAILED_KEY,
 				__( 'Ons kon nie jou lidmaatskap hernieu nie', 'ink-core' ),
 				self::letterBody(
-					__( 'Jou hernuwingsbetaling het nie deurgegaan nie', 'ink-core' ),
+					__( 'Jou hernieuwingsbetaling het nie deurgegaan nie', 'ink-core' ),
 					array(
-						__( 'Die hernuwingsbetaling van <strong>{bedrag}</strong> het nie deurgegaan nie. Betaal asseblief self sodat jou lidmaatskap aktief bly.', 'ink-core' ),
+						__( 'Die hernieuwingsbetaling van <strong>{bedrag}</strong> het nie deurgegaan nie. Betaal asseblief self sodat jou lidmaatskap aktief bly.', 'ink-core' ),
 					),
 					__( 'Betaal nou', 'ink-core' )
 				),
 				false,
 				group: __( 'Lidmaatskap', 'ink-core' ),
-				label: __( 'Hernuwingsbetaling het nie deurgegaan nie', 'ink-core' ),
+				label: __( 'Hernieuwingsbetaling het nie deurgegaan nie', 'ink-core' ),
 				tokens: $tokens
 			)
 		);
