@@ -11,7 +11,7 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
 | D20 | Afrikaans for 3 reasons a competition entry is refused: work type not accepted (`SKRYF-KOMP-FOUT-TIPE`), entry cap reached (`SKRYF-KOMP-FOUT-LIMIET`, follows D11), and the checkout last-name error (`BETAAL-FOUT-VAN`, `BETAAL-FOUT-VAN-HINT`) | Skryf, Betaal |
-| D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), and the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`) | wp-admin |
+| D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`), the two whole-rand admin errors (`ADMIN-PRYS-HEEL-RAND`, `ADMIN-FOOI-HEEL-RAND`), and the admin labels of the two mandjie reminder e-mails (`EPOS-MANDJIE-NA-INSKRYWING-ETIKET`, `EPOS-MANDJIE-LAASTE-DAG-ETIKET`) | wp-admin |
 | D59 | Text for the notice when cancelling, un-cancelling or switching term fails at Payfast (`LID-HERNUWING-FOUT`; the board of that name shows a different message, "renewal payment failed", which is built). | Membership |
 | D60 | Text for a wrong password on a protected work (no board state). | Protected work |
 
