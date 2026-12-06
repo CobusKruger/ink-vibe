@@ -135,9 +135,9 @@ it( 'renders the status screens: already paid, waiting (self-refreshing, neutral
 		'number'   => '68930',
 		'date'     => '17 Nov 2026',
 		'total'    => 'R600',
-		'pay'      => '/betaal/order-pay/68930/?pay_for_order=true',
-		'received' => '/betaal/order-received/68930/',
-		'self'     => '/betaal/order-received/68930/',
+		'pay'      => '/betaal/bestelling-betaal/68930/?pay_for_order=true',
+		'received' => '/betaal/bestelling-ontvang/68930/',
+		'self'     => '/betaal/bestelling-ontvang/68930/',
 		'profile'  => '/my-profiel/',
 		'contact'  => '/kontak/',
 	);
@@ -193,10 +193,10 @@ it( 'shows one "not found" screen for a wrong or foreign order and an empty-chec
 it( 'sends a signed-out visitor to the sign-in form that returns to where they were going', function (): void {
 	Functions\when( 'site_url' )->justReturn( 'https://ink.test/wp-login.php' );
 
-	$html = Page::signedOutHtml( 'https://ink.test/betaal/order-pay/12/?key=wc_order_x' );
+	$html = Page::signedOutHtml( 'https://ink.test/betaal/bestelling-betaal/12/?key=wc_order_x' );
 
 	expect( $html )->toContain( 'Meld eers aan om jou bestelling te betaal. Daarna bring ons jou reguit terug.' )
-		->and( $html )->toContain( 'name="redirect_to" value="https://ink.test/betaal/order-pay/12/?key=wc_order_x"' )
+		->and( $html )->toContain( 'name="redirect_to" value="https://ink.test/betaal/bestelling-betaal/12/?key=wc_order_x"' )
 		->and( $html )->toContain( 'action="https://ink.test/wp-login.php"' )
 		->and( $html )->not->toContain( 'NEEDS HUMAN' );
 } );
@@ -302,8 +302,13 @@ it( 'sends every stock address to the INK page that does the job', function ( st
 	array(
 		'cart'            => array( 'cart', '/betaal/' ),
 		'checkout'        => array( 'checkout/', '/betaal/' ),
-		'order-pay'       => array( 'order-pay/12', '/betaal/order-pay/12/' ),
-		'order-received'  => array( 'order-received/12', '/betaal/order-received/12/' ),
+		'order-pay'       => array( 'order-pay/12', '/betaal/bestelling-betaal/12/' ),
+		'order-received'  => array( 'order-received/12', '/betaal/bestelling-ontvang/12/' ),
+		'old pay under betaal' => array( 'betaal/order-pay/12', '/betaal/bestelling-betaal/12/' ),
+		'old received under betaal' => array( 'betaal/order-received/12/', '/betaal/bestelling-ontvang/12/' ),
+		'checkout old pay' => array( 'checkout/order-pay/12', '/betaal/bestelling-betaal/12/' ),
+		'new pay stays' => array( 'betaal/bestelling-betaal/12', null ),
+		'betaal itself' => array( 'betaal', null ),
 		'my-account'      => array( 'my-account', '/my-profiel/' ),
 		'orders'          => array( 'my-account/orders', '/my-profiel/' ),
 		'view-order'      => array( 'view-order/5', '/my-profiel/' ),
@@ -346,4 +351,23 @@ it( 'sends view-order links to the pay or thank-you page', function (): void {
 	expect( StockScreens::viewOrderUrl( 'x', $paid ) )->toBe( 'received' )
 		->and( StockScreens::viewOrderUrl( 'x', $unpaid ) )->toBe( 'pay' )
 		->and( StockScreens::viewOrderUrl( 'x', null ) )->toBe( 'https://ink.test/my-profiel/' );
+} );
+
+it( 'gives WooCommerce Afrikaans checkout endpoint slugs (owner ruling D52)', function (): void {
+	expect( Module::payEndpoint() )->toBe( 'bestelling-betaal' )
+		->and( Module::receivedEndpoint() )->toBe( 'bestelling-ontvang' )
+		->and( Module::endpointsVersion() )->toBe( 'bestelling-betaal,bestelling-ontvang' )
+		->and( StockScreens::ENDPOINTS )->toBe( array( 'order-pay' => 'bestelling-betaal', 'order-received' => 'bestelling-ontvang' ) );
+} );
+
+it( 'D53: a signed-out buyer is sent to sign in and straight back to Betaal or the Afrikaans pay address', function (): void {
+	Functions\when( 'site_url' )->justReturn( 'https://ink.test/wp-login.php' );
+
+	foreach ( array( 'https://ink.test/betaal/', 'https://ink.test/betaal/bestelling-betaal/12/?pay_for_order=true&key=wc_order_x' ) as $back ) {
+		$html = Page::signedOutHtml( $back );
+
+		expect( $html )->toContain( 'name="redirect_to" value="' . $back . '"' )
+			->and( $html )->not->toContain( 'order-pay' )
+			->and( $html )->toContain( 'Meld aan om jou betaling te voltooi.' );
+	}
 } );

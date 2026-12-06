@@ -59,7 +59,7 @@
 		// on WordPress core's own `wp_login_failed` action) and lands back HERE with a
 		// `?meld_aan=fout` marker + the attempted username, rather than on WordPress
 		// core's raw, unbranded `wp-login.php` error screen.
-		$ink_meld_aan_gebruikersnaam = isset( $_GET['log'] ) && is_scalar( $_GET['log'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['log'] ) ) : '';
+		$ink_meld_aan_gebruikersnaam = isset( $_GET['gebruikersnaam'] ) && is_scalar( $_GET['gebruikersnaam'] ) ? sanitize_text_field( wp_unslash( (string) $_GET['gebruikersnaam'] ) ) : '';
 		// `wag` / `afgekeur`: a login blocked by Ink\Accounts\Approval (manual approval on); same copy as Approval's WP_Error.
 		$ink_meld_aan_boodskappe = array(
 			'fout'              => __( 'Ons kon nie jou aanmelding met daardie besonderhede verwerk nie. Gaan jou gebruikersnaam/e-pos en wagwoord na.', 'ink-foundation' ),
@@ -126,7 +126,13 @@
 					<?php echo esc_html__( 'Onthou my', 'ink-foundation' ); ?>
 				</label>
 			</p>
-			<input type="hidden" name="redirect_to" value="<?php echo esc_url( ! empty( $_GET['redirect_to'] ) ? esc_url_raw( wp_unslash( $_GET['redirect_to'] ) ) : home_url( '/' ) ); ?>" />
+			<?php
+			// `terug` is the Afrikaans way-back address (D52); `redirect_to` is still read from old links.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a display value of a GET page; nothing is changed.
+			$ink_terug_ruw = isset( $_GET['terug'] ) ? $_GET['terug'] : ( $_GET['redirect_to'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- sanitised by esc_url_raw() below.
+			$ink_terug     = is_scalar( $ink_terug_ruw ) && '' !== (string) $ink_terug_ruw ? esc_url_raw( wp_unslash( (string) $ink_terug_ruw ) ) : home_url( '/' );
+			?>
+			<input type="hidden" name="redirect_to" value="<?php echo esc_url( $ink_terug ); ?>" />
 			<p data-audit-id="auth-submit-wrap" class="ink-auth-submit">
 				<button data-audit-id="auth-submit" type="submit" name="wp-submit" class="ink-btn ink-btn--primary ink-btn--block"><?php echo esc_html( ink_foundation_term( 'teken_in', 'Meld aan' ) ); ?></button>
 			</p>

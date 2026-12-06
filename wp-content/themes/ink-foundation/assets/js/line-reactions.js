@@ -184,7 +184,7 @@
 		if ( btn.dataset.inkGuest ) {
 			btn.addEventListener( 'click', function () {
 				if ( cfg.loginUrl ) {
-					window.location.href = cfg.loginUrl + '?redirect_to=' + encodeURIComponent( window.location.href );
+					window.location.href = cfg.loginUrl + '?terug=' + encodeURIComponent( window.location.href );
 				}
 			} );
 			return;

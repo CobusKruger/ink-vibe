@@ -61,7 +61,7 @@ function ink_auth_redirects_testable(): AuthRedirects {
 test( 'loginFailed redirects to meld-aan with the failed notice and preserves the username', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/meld-aan/?meld_aan=fout&log=toets%40ink.test' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=fout&gebruikersnaam=toets%40ink.test' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets@ink.test' );
@@ -71,11 +71,11 @@ test( 'loginFailed redirects to meld-aan with the failed notice and preserves th
 
 test( 'loginFailed keeps the way back of a sign-in started from Betaal', function (): void {
 	Functions\when( 'wp_validate_redirect' )->returnArg( 1 );
-	$_POST['redirect_to'] = 'https://ink.test/betaal/order-pay/12/?key=wc_order_x';
+	$_POST['redirect_to'] = 'https://ink.test/betaal/bestelling-betaal/12/?key=wc_order_x';
 
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/meld-aan/?meld_aan=fout&log=toets&redirect_to=https%3A%2F%2Fink.test%2Fbetaal%2Forder-pay%2F12%2F%3Fkey%3Dwc_order_x' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=fout&gebruikersnaam=toets&terug=https%3A%2F%2Fink.test%2Fbetaal%2Fbestelling-betaal%2F12%2F%3Fkey%3Dwc_order_x' );
 
 	ink_auth_redirects_testable()->loginFailed( 'toets' );
 
@@ -85,7 +85,7 @@ test( 'loginFailed keeps the way back of a sign-in started from Betaal', functio
 test( 'loginFailed sends a pending-approval login to the wag notice', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/meld-aan/?meld_aan=wag&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=wag&gebruikersnaam=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\Approval::ERROR_CODE, 'x' ) );
@@ -94,7 +94,7 @@ test( 'loginFailed sends a pending-approval login to the wag notice', function (
 test( 'loginFailed sends a rejected login to the afgekeur notice', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/meld-aan/?meld_aan=afgekeur&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=afgekeur&gebruikersnaam=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\Approval::ERROR_CODE_REJECTED, 'x' ) );
@@ -103,7 +103,7 @@ test( 'loginFailed sends a rejected login to the afgekeur notice', function (): 
 test( 'loginFailed sends an unverified-e-mail login to the onbevestig notice', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/meld-aan/?meld_aan=onbevestig&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=onbevestig&gebruikersnaam=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( \Ink\Accounts\EmailVerification::ERROR_CODE, '' ) );
@@ -112,7 +112,7 @@ test( 'loginFailed sends an unverified-e-mail login to the onbevestig notice', f
 test( 'loginFailed keeps the generic notice for a wrong password', function (): void {
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/meld-aan/?meld_aan=fout&log=toets' );
+		->with( 'https://ink.test/meld-aan/?meld_aan=fout&gebruikersnaam=toets' );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->loginFailed( 'toets', new WP_Error( 'incorrect_password', 'x' ) );
@@ -210,7 +210,7 @@ test( 'forwardLogin sends a GET on wp-login.php to Meld aan, keeping redirect_to
 
 	Functions\expect( 'wp_safe_redirect' )
 		->once()
-		->with( 'https://ink.test/meld-aan/?redirect_to=' . rawurlencode( 'https://ink.test/my-profiel/' ) );
+		->with( 'https://ink.test/meld-aan/?terug=' . rawurlencode( 'https://ink.test/my-profiel/' ) );
 
 	$sut = ink_auth_redirects_testable();
 	$sut->forwardLogin();
@@ -466,4 +466,48 @@ test( 'a privacy-request link without its request goes home', function (): void 
 	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/' );
 
 	ink_auth_redirects_testable()->forwardConfirmAction();
+} );
+
+// --- logout() (owner ruling D51) ---
+
+test( 'logout with a valid token signs out and lands on Meld aan', function (): void {
+	$_GET['_wpnonce'] = 'goeie';
+
+	Functions\expect( 'wp_verify_nonce' )->once()->with( 'goeie', 'log-out' )->andReturn( 1 );
+	Functions\when( 'is_user_logged_in' )->justReturn( true );
+	Functions\expect( 'wp_logout' )->once();
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/meld-aan/?meld_aan=uit' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->logout();
+
+	expect( $sut->halted )->toBeTrue();
+
+	unset( $_GET['_wpnonce'] );
+} );
+
+test( 'logout without a token does not sign out and goes home, not to core\'s confirmation screen', function (): void {
+	Functions\when( 'is_user_logged_in' )->justReturn( true );
+	Functions\when( 'wp_get_referer' )->justReturn( false );
+	Functions\expect( 'wp_logout' )->never();
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/' );
+
+	$sut = ink_auth_redirects_testable();
+	$sut->logout();
+
+	expect( $sut->halted )->toBeTrue();
+} );
+
+test( 'logout with a forged token does not sign out and returns to the page it came from', function (): void {
+	$_GET['_wpnonce'] = 'vals';
+
+	Functions\when( 'wp_verify_nonce' )->justReturn( false );
+	Functions\when( 'is_user_logged_in' )->justReturn( true );
+	Functions\when( 'wp_get_referer' )->justReturn( 'https://ink.test/ontdek/' );
+	Functions\expect( 'wp_logout' )->never();
+	Functions\expect( 'wp_safe_redirect' )->once()->with( 'https://ink.test/ontdek/' );
+
+	ink_auth_redirects_testable()->logout();
+
+	unset( $_GET['_wpnonce'] );
 } );

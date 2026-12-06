@@ -60,7 +60,7 @@ if ( ! function_exists( 'ink_foundation_slegs_lede_html' ) ) {
 		$login = home_url( '/meld-aan/' );
 
 		if ( '' !== $return_to ) {
-			$login = add_query_arg( 'redirect_to', rawurlencode( $return_to ), $login );
+			$login = add_query_arg( 'terug', rawurlencode( $return_to ), $login );
 		}
 
 		return '<section data-audit-id="slegs-lede" class="wp-block-group alignfull ink-auth" style="padding-top:var(--wp--preset--spacing--s-48);padding-right:var(--wp--preset--spacing--s-16);padding-bottom:var(--wp--preset--spacing--s-48);padding-left:var(--wp--preset--spacing--s-16)">'

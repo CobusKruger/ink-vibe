@@ -168,6 +168,7 @@ function ink_rb_billing( RenewalStore $store, PayfastSubscriptions $payfast, ?ob
 		public array $letters   = array();
 		public array $moves     = array();
 		public array $sequence  = array();
+		public array $mails     = array();
 		public int $acks        = 0;
 		public function __construct( MembershipPlans $plans, RenewalStore $store, PayfastSubscriptions $payfast, private ?object $theOrder, public ?int $activeEndTs, private bool $genuine, private ?object $theMembership = null, private bool $moveOk = true ) {
 			parent::__construct( $plans, $store, $payfast );
@@ -182,6 +183,9 @@ function ink_rb_billing( RenewalStore $store, PayfastSubscriptions $payfast, ?ob
 		}
 		protected function letter( string $key, int $user_id, ?int $date, int $amount ): void {
 			$this->letters[] = $key;
+		}
+		protected function sendMail( string $to, string $subject, string $body ): void {
+			$this->mails[] = array( $to, $subject, $body );
 		}
 		protected function order( int $order_id ): ?object {
 			return null !== $this->theOrder && $this->theOrder->get_id() === $order_id ? $this->theOrder : null;
@@ -527,6 +531,8 @@ test( 'a paid renewal ITN makes a renewal order, remembers the payment and stops
 } );
 
 test( 'a renewal charge for an unexpected amount extends nothing and leaves a note', function (): void {
+	Functions\when( 'get_option' )->justReturn( 'admin@ink.test' );
+	Functions\when( 'get_userdata' )->justReturn( false );
 	$order   = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
 	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1' ) ) );
 	$billing = ink_rb_billing( $store, ink_rb_payfast(), $order );
@@ -804,7 +810,9 @@ test( 'a plain renewal moves nothing and sends the renewed letter', function ():
 } );
 
 test( 'a switch that cannot move the membership never makes a second one', function (): void {
-	$order   = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
+	Functions\when( 'get_option' )->justReturn( 'admin@ink.test' );
+	Functions\when( 'get_userdata' )->justReturn( false );
+	$order  = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
 	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1', 1000 ) ) );
 	$billing = ink_rb_billing( $store, ink_rb_payfast(), $order, null, true, ink_rb_membership( time(), 101 ), false );
 
@@ -867,4 +875,57 @@ test( 'the renewal letters carry the board copy (no copy-debt markers) and the t
 		->and( $store->subject( RenewalEmails::RENEWED_KEY ) )->toBe( 'Jou lidmaatskap is hernieu' )
 		->and( $store->subject( RenewalEmails::FAILED_KEY ) )->toBe( 'Ons kon nie jou lidmaatskap hernieu nie' )
 		->and( $store->body( RenewalEmails::FAILED_KEY ) )->toContain( 'Betaal nou' );
+} );
+
+
+// ---------------------------------------------------------------------------------------------
+// Owner ruling D47: a renewal payment that lands but cannot extend the membership tells the admin.
+// ---------------------------------------------------------------------------------------------
+
+test( 'an unexpected renewal amount e-mails the admin address once, with order, member, payment id and reason', function (): void {
+	Functions\when( 'get_option' )->justReturn( 'admin@ink.test' );
+	Functions\when( 'get_userdata' )->justReturn( (object) array( 'display_name' => 'Lid Een', 'user_email' => 'lid@ink.test' ) );
+
+	$order   = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
+	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1' ) ) );
+	$billing = ink_rb_billing( $store, ink_rb_payfast(), $order );
+
+	$billing->handleItn( ink_rb_itn( 'COMPLETE', 'pf-2', 'tok-1', '1.00' ) );
+	// Payfast repeats the ITN: a duplicate, no second e-mail.
+	$billing->handleItn( ink_rb_itn( 'COMPLETE', 'pf-2', 'tok-1', '1.00' ) );
+
+	expect( $billing->mails )->toHaveCount( 1 )
+		->and( $billing->mails[0][0] )->toBe( 'admin@ink.test' )
+		->and( $billing->mails[0][1] )->toContain( 'bestelling 900' )
+		->and( $billing->mails[0][2] )->toContain( 'Lid Een (lid@ink.test' )
+		->and( $billing->mails[0][2] )->toContain( 'Payfast-betaling: pf-2' )
+		->and( $billing->mails[0][2] )->toContain( 'stem nie ooreen' );
+} );
+
+test( 'a switch that cannot move the membership e-mails the admin', function (): void {
+	Functions\when( 'get_option' )->justReturn( 'admin@ink.test' );
+	Functions\when( 'get_userdata' )->justReturn( false );
+
+	$order   = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
+	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1', 1000 ) ) );
+	$billing = ink_rb_billing( $store, ink_rb_payfast(), $order, null, true, ink_rb_membership( time(), 101 ), false );
+
+	$billing->handleItn( ink_rb_itn( 'COMPLETE', 'pf-2' ) );
+
+	expect( $billing->mails )->toHaveCount( 1 )
+		->and( $billing->mails[0][2] )->toContain( 'geskuif' );
+} );
+
+test( 'a renewal order that cannot be made e-mails the admin, a good renewal does not', function (): void {
+	Functions\when( 'get_option' )->justReturn( 'admin@ink.test' );
+	Functions\when( 'get_userdata' )->justReturn( false );
+
+	$good = ink_rb_billing( ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1', 1000 ) ) ), ink_rb_payfast(), ink_rb_order( 900, array( ink_rb_line( 106 ) ) ) );
+	$good->handleItn( ink_rb_itn( 'COMPLETE', 'pf-2' ) );
+
+	expect( $good->mails )->toBe( array() );
+
+	$mail = RecurringBilling::adminAlert( '900', 'Lid', 'pf-3', 'Die hernuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie.' );
+
+	expect( $mail['subject'] )->toContain( '900' )->and( $mail['body'] )->toContain( 'pf-3' );
 } );

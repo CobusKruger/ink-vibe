@@ -117,6 +117,7 @@ final class Plugin {
 
 		// Automatic archive URLs are not pages: they redirect (worklist section 8).
 		ArchiveRedirects::register();
+		PaginationBase::register();
 
 		// Reserved seam: dispatch each registered module's bootstrap on `init`.
 		// No modules are registered at 1.7, so this is a no-op until later epics.

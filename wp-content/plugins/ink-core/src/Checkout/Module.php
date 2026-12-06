@@ -16,8 +16,8 @@ use Ink\Kernel\Module as ModuleContract;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Makes the `betaal` Page WooCommerce's checkout page (so `/betaal/`, `/betaal/order-pay/<id>/` and
- * `/betaal/order-received/<id>/` are INK's pages), registers the block that renders them
+ * Makes the `betaal` Page WooCommerce's checkout page (so `/betaal/`, `/betaal/bestelling-betaal/<id>/` and
+ * `/betaal/bestelling-ontvang/<id>/` are INK's pages), registers the block that renders them
  * ({@see Page}), trims the checkout form to the board's four fields, and points every other
  * WooCommerce address at an INK page ({@see StockScreens}). A no-op without WooCommerce.
  *
@@ -35,6 +35,13 @@ final class Module implements ModuleContract {
 
 		( new StockScreens() )->register();
 
+		// WooCommerce's English customer e-mails are replaced by INK's Afrikaans letters (owner ruling D50).
+		( new OrderEmails() )->register();
+
+		// Afrikaans addresses (owner ruling D52): applied by code, so a fresh install has them too.
+		add_filter( 'pre_option_woocommerce_checkout_pay_endpoint', array( self::class, 'payEndpoint' ) );
+		add_filter( 'pre_option_woocommerce_checkout_order_received_endpoint', array( self::class, 'receivedEndpoint' ) );
+		add_action( 'init', array( self::class, 'flushIfEndpointsChanged' ), 99 );
 		add_filter( 'woocommerce_get_checkout_page_id', array( self::class, 'checkoutPageId' ) );
 		// An empty cart on Betaal is INK's own empty state, not a redirect to the (absent) cart page.
 		add_filter( 'woocommerce_checkout_redirect_empty_cart', '__return_false' );
@@ -48,6 +55,51 @@ final class Module implements ModuleContract {
 		add_action( 'template_redirect', array( self::class, 'cleanAddToCart' ), 5 );
 		add_action( 'template_redirect', array( self::class, 'entriesBackToBasket' ), 6 );
 		add_filter( 'page_template_hierarchy', array( self::class, 'templateHierarchy' ), 99 );
+	}
+
+	/**
+	 * Option holding the endpoint slugs the rewrite rules were last flushed for.
+	 */
+	public const ENDPOINTS_OPTION = 'ink_checkout_endpoints';
+
+	/**
+	 * The pay endpoint's slug (WooCommerce option `woocommerce_checkout_pay_endpoint`).
+	 *
+	 * @return string
+	 */
+	public static function payEndpoint(): string {
+		return StockScreens::ENDPOINTS['order-pay'];
+	}
+
+	/**
+	 * The thank-you endpoint's slug (WooCommerce option `woocommerce_checkout_order_received_endpoint`).
+	 *
+	 * @return string
+	 */
+	public static function receivedEndpoint(): string {
+		return StockScreens::ENDPOINTS['order-received'];
+	}
+
+	/**
+	 * The endpoint slugs as one comparable string. Pure.
+	 *
+	 * @return string
+	 */
+	public static function endpointsVersion(): string {
+		return implode( ',', StockScreens::ENDPOINTS );
+	}
+
+	/**
+	 * Rewrite rules are cached: flush them once when the endpoint slugs changed (a fresh install,
+	 * or the first load after the rename).
+	 */
+	public static function flushIfEndpointsChanged(): void {
+		if ( get_option( self::ENDPOINTS_OPTION ) === self::endpointsVersion() ) {
+			return;
+		}
+
+		flush_rewrite_rules( false );
+		update_option( self::ENDPOINTS_OPTION, self::endpointsVersion(), false );
 	}
 
 	/**

@@ -98,6 +98,7 @@ final class Module implements ModuleContract {
 		( new Approval() )->register();
 		( new RegistrationGuard() )->register();
 		( new AuthRedirects() )->register();
+		( new ResetLink() )->register();
 		( new EmailVerification() )->register();
 		( new VerificationAdmin() )->register();
 		( new PasswordPolicy() )->register();

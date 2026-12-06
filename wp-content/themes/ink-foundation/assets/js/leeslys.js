@@ -49,7 +49,7 @@
 			// into it) so a successful sign-in lands the visitor back on the
 			// work they were reading, not a fresh /meld-aan/.
 			if ( cfg.loginUrl ) {
-				window.location.href = cfg.loginUrl + '?redirect_to=' + encodeURIComponent( window.location.href );
+				window.location.href = cfg.loginUrl + '?terug=' + encodeURIComponent( window.location.href );
 			}
 			return;
 		}

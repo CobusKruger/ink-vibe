@@ -225,3 +225,22 @@ test( 'the reminder lead is the window in days', function (): void {
 	expect( MembershipView::leadModifier( MembershipView::SOON_DAYS_SHORT ) )->toBe( '-7 days' )
 		->and( MembershipView::leadModifier( MembershipView::SOON_DAYS_LONG ) )->toBe( '-14 days' );
 } );
+
+// Owner ruling D48: renewal is offered only within the 3-day grace after the end date.
+test( 'renewableAfterLapse is true inside the grace and false after it or without an end date', function (): void {
+	$end = 1_000_000;
+
+	expect( \Ink\Entitlement\RecurringBilling::GRACE_SECONDS )->toBe( 3 * 86400 )
+		->and( MembershipView::renewableAfterLapse( $end, $end + 86400 ) )->toBeTrue()
+		->and( MembershipView::renewableAfterLapse( $end, $end + 3 * 86400 - 1 ) )->toBeTrue()
+		->and( MembershipView::renewableAfterLapse( $end, $end + 3 * 86400 ) )->toBeFalse()
+		->and( MembershipView::renewableAfterLapse( $end, $end + 30 * 86400 ) )->toBeFalse()
+		->and( MembershipView::renewableAfterLapse( null, $end ) )->toBeFalse();
+} );
+
+test( 'a lapsed member is Verval (renew) inside the grace and an ordinary non-member (in) after it', function (): void {
+	expect( MembershipView::state( true, false, true, null, null, 10, false, true ) )->toBe( MembershipView::STATE_VERVAL )
+		->and( MembershipView::state( true, false, true, null, null, 10, false, false ) )->toBe( MembershipView::STATE_IN )
+		// A stale "active" flag does not bring back the renewal after the grace either.
+		->and( MembershipView::state( true, true, true, null, null, 10, false, false ) )->toBe( MembershipView::STATE_IN );
+} );

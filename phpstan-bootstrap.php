@@ -63,6 +63,10 @@ if ( ! function_exists( 'wc_get_checkout_url' ) ) {
 	}
 }
 
+// Analysis-only: core's cookie constants (defined by wp-settings.php at runtime).
+defined( 'COOKIEHASH' ) || define( 'COOKIEHASH', '' );
+defined( 'COOKIE_DOMAIN' ) || define( 'COOKIE_DOMAIN', '' );
+
 if ( ! function_exists( 'wc_create_order' ) ) {
 	/**
 	 * Analysis-only signature for WooCommerce's order factory (platform plugin). `ink-core` calls it
@@ -116,6 +120,22 @@ if ( ! class_exists( 'WC_Order' ) ) {
 		/** @param string $key The key. */
 		public function get_meta( $key ): mixed { return ''; } // phpcs:ignore
 		public function get_id(): int { return 0; } // phpcs:ignore
+		public function get_billing_email(): string { return ''; } // phpcs:ignore
+		public function get_billing_first_name(): string { return ''; } // phpcs:ignore
+		public function get_customer_id(): int { return 0; } // phpcs:ignore
+		public function get_order_number(): string { return ''; } // phpcs:ignore
+		public function get_total(): string { return ''; } // phpcs:ignore
+		public function get_date_created(): ?\DateTimeImmutable { return null; } // phpcs:ignore
+		/**
+		 * @param string|array<int, string> $types The item types.
+		 * @return array<int, \WC_Order_Item>
+		 */
+		public function get_items( $types = 'line_item' ): array { return array(); } // phpcs:ignore
+		/**
+		 * @param \WC_Order_Item $item   The item.
+		 * @param bool           $inc_tax Whether to include tax.
+		 */
+		public function get_line_total( $item, $inc_tax = false ): float { return 0.0; } // phpcs:ignore
 		/**
 		 * @param object               $product  The product.
 		 * @param int                  $quantity The quantity.
@@ -130,6 +150,17 @@ if ( ! class_exists( 'WC_Order' ) ) {
 		public function set_parent_id( $id ): void {} // phpcs:ignore
 		/** @param string $transaction_id The transaction id. */
 		public function payment_complete( $transaction_id = '' ): bool { return true; } // phpcs:ignore
+	}
+}
+
+if ( ! class_exists( 'WC_Order_Item' ) ) {
+	/**
+	 * Analysis-only shape of a WooCommerce order item (the fields order e-mails read).
+	 */
+	class WC_Order_Item { // phpcs:ignore
+		public function get_name(): string { return ''; } // phpcs:ignore
+		public function get_type(): string { return ''; } // phpcs:ignore
+		public function get_quantity(): int { return 1; } // phpcs:ignore
 	}
 }
 

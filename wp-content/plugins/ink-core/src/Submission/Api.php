@@ -309,6 +309,6 @@ final class Api {
 
 		$can_submit = EntitlementApi::can_submit( $user_id );
 
-		return AccessState::resolve( true, $can_submit, ! $can_submit && EntitlementApi::is_expired( $user_id ) );
+		return AccessState::resolve( true, $can_submit, ! $can_submit && EntitlementApi::is_renewable_lapse( $user_id ) );
 	}
 }

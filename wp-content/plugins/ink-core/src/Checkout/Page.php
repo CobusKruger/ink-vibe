@@ -23,9 +23,9 @@ defined( 'ABSPATH' ) || exit;
  * gateway, Payfast ITN, Memberships); only the presentation is INK's:
  *
  *  - the checkout (`/betaal/`)                          board Betaal;
- *  - the order pay page (`/betaal/order-pay/<id>/`)     board BestellingBetaal, for an order
+ *  - the order pay page (`/betaal/bestelling-betaal/<id>/`)   board BestellingBetaal, for an order
  *    left unpaid (membership or competition entries), and the Payfast hand-off that follows;
- *  - the thank-you page (`/betaal/order-received/<id>/`) board BestellingOntvang.
+ *  - the thank-you page (`/betaal/bestelling-ontvang/<id>/`) board BestellingOntvang.
  *
  * The forms post the fields WooCommerce's own form handlers read (`woocommerce_checkout_place_order`,
  * `woocommerce_pay` and their nonces), so nothing of the order or payment logic is reimplemented.

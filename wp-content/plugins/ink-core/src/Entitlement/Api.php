@@ -195,6 +195,26 @@ final class Api {
 	}
 
 	/**
+	 * Whether the user is lapsed AND still inside the renewal grace (owner ruling D48): only then
+	 * is a renewal option shown (Skryf's "verval" note, the Lidmaatskap Verval state). Later the
+	 * member is treated like any non-member.
+	 *
+	 * @param int|\WP_User|null $user The user id, WP_User, or null/logged-out.
+	 * @return bool
+	 */
+	public static function is_renewable_lapse( int|\WP_User|null $user ): bool {
+		$user_id = $user instanceof \WP_User ? (int) $user->ID : (int) $user;
+
+		if ( ! self::gate()->isLapsed( $user_id ) ) {
+			return false;
+		}
+
+		$active = self::dates()->activeTimestampsFor( $user_id );
+
+		return MembershipView::renewableAfterLapse( self::dates()->lastEndedTimestampFor( $user_id ) ?? ( $active['end'] ?? null ), time() );
+	}
+
+	/**
 	 * The presentation-ready rows for the Lidmaatskap page (Story 4.4, FR-7).
 	 *
 	 * The single cross-module surface the theme's `ink_foundation_membership_plans()`
@@ -351,8 +371,9 @@ final class Api {
 		$months  = $active['term'] ?? MembershipView::monthsBetween( $start, $end );
 		$record  = null !== $active ? self::renewalRecord( $user_id ) : null;
 		$renewal = self::renewalKind( $record );
-		$state   = MembershipView::state( true, null !== $active, $lapsed, $end, $months, $now, self::RENEWAL_MANUAL !== $renewal );
-		$ended   = MembershipView::STATE_VERVAL === $state ? self::dates()->lastEndedTimestampFor( $user_id ) : null;
+		$when    = $lapsed ? ( self::dates()->lastEndedTimestampFor( $user_id ) ?? $end ) : null;
+		$state   = MembershipView::state( true, null !== $active, $lapsed, $end, $months, $now, self::RENEWAL_MANUAL !== $renewal, MembershipView::renewableAfterLapse( $when, $now ) );
+		$ended   = MembershipView::STATE_VERVAL === $state ? $when : null;
 
 		return array(
 			'state'          => $state,

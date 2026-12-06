@@ -20,6 +20,8 @@ Copy and files still needed (everything supplied so far is built and listed unde
 | D49 | WooCommerce Memberships' "membership note" e-mail. It goes to the MEMBER (not staff), in English, only when staff add a note to a membership and tick "notify the member". Question: keep it (English, so it breaks the Afrikaans-only rule), replace it with an Afrikaans INK letter, or switch it off? | Replace with an Afrikaans INK letter (same mechanism as D50), so staff can still notify a member. |
 | D54 | Adding the same membership twice raises the quantity and breaks auto-renew. | Sell each membership product one per order. |
 | D55 | BuddyPress Activity, Groups, Messages and Friends are now really off. | Confirm off. |
+| D70 | The five renewal letters are OFF until staff switch them on, and renewal orders send no order letter, so a member whose renewal is charged gets no e-mail at all until then. | Switch all five renewal letters on at go-live (the board copy is in). |
+| D71 | WooCommerce's refund (full and partial), cancelled-order and invoice e-mails are still English. | Leave: staff refund rarely; add Afrikaans letters only if you want them. |
 | D61 | A failed edit-save in Skryf: keep the member's unsaved text? (Board says "Jou teks is nog hier"; today the form reloads the stored text.) | No: show stored text, use the board copy. |
 | D62 | A draft opened in edit mode keeps a "Plaas" button for active members (not on the boards). | Keep. |
 | D63 | A failed or cancelled payment for competition entries goes back to the mandjie with the red notice (membership orders get the order boards). | As built. |

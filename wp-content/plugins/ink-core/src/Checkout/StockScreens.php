@@ -29,6 +29,38 @@ final class StockScreens {
 	private const ACCOUNT_ENDPOINTS = array( 'orders', 'view-order', 'edit-account', 'edit-address', 'downloads', 'payment-methods', 'add-payment-method', 'set-default-payment-method', 'delete-payment-method', 'customer-logout', 'members-area', 'my-account' );
 
 	/**
+	 * WooCommerce's English checkout endpoints and their Afrikaans addresses (owner ruling D52,
+	 * 2026-12-06). {@see Module} applies the slugs to WooCommerce's endpoint options; the old
+	 * addresses redirect to the new ones ({@see self::target()}).
+	 *
+	 * @var array<string, string>
+	 */
+	public const ENDPOINTS = array(
+		'order-pay'      => 'bestelling-betaal',
+		'order-received' => 'bestelling-ontvang',
+	);
+
+	/**
+	 * The part of a Betaal address after `/betaal/`, with an English endpoint renamed. Pure.
+	 *
+	 * @param string $rest The remainder, e.g. `order-pay/12`.
+	 * @return string Empty, or the remainder with a trailing slash.
+	 */
+	private static function betaalRest( string $rest ): string {
+		if ( '' === $rest ) {
+			return '';
+		}
+
+		$parts = explode( '/', $rest, 2 );
+
+		if ( isset( self::ENDPOINTS[ $parts[0] ] ) ) {
+			$parts[0] = self::ENDPOINTS[ $parts[0] ];
+		}
+
+		return implode( '/', $parts ) . '/';
+	}
+
+	/**
 	 * Where a request path belongs, or null when it is not a stock address. Pure.
 	 *
 	 * @param string $path The path relative to the site, e.g. `my-account/orders`.
@@ -48,11 +80,18 @@ final class StockScreens {
 		}
 
 		if ( in_array( $first, array( 'cart', 'checkout' ), true ) ) {
-			return '/betaal/' . ( '' === $rest ? '' : $rest . '/' );
+			return '/betaal/' . self::betaalRest( $rest );
 		}
 
-		if ( in_array( $first, array( 'order-pay', 'order-received' ), true ) ) {
-			return '/betaal/' . $first . '/' . ( '' === $rest ? '' : $rest . '/' );
+		// WooCommerce's English endpoints (owner ruling D52): at the root, or under Betaal.
+		if ( isset( self::ENDPOINTS[ $first ] ) ) {
+			return '/betaal/' . self::ENDPOINTS[ $first ] . '/' . ( '' === $rest ? '' : $rest . '/' );
+		}
+
+		if ( 'betaal' === $first && '' !== $rest ) {
+			$under = self::betaalRest( $rest );
+
+			return $under === $rest . '/' ? null : '/betaal/' . $under;
 		}
 
 		if ( in_array( $first, self::ACCOUNT_ENDPOINTS, true ) ) {

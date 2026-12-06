@@ -181,23 +181,42 @@ class AuthRedirects {
 
 		$redirect_to = $this->query( 'redirect_to' );
 		if ( '' !== $redirect_to && self::LOGIN_URL_PATH === $target ) {
-			$url = add_query_arg( 'redirect_to', rawurlencode( $redirect_to ), $url );
+			$url = add_query_arg( 'terug', rawurlencode( $redirect_to ), $url );
 		}
 
 		$this->redirect( $url );
 	}
 
 	/**
-	 * `wp-login.php?action=logout`: sign out and land on Meld aan. Core would show its "do you
-	 * really want to log out?" screen when the link carries no valid nonce; INK never does.
-	 * (A forged link can therefore sign someone out, which costs nothing.)
+	 * `wp-login.php?action=logout`: with a valid token (`wp_logout_url()` carries it), sign out and
+	 * land on Meld aan. Without one nothing happens: core would show its stock "do you really want
+	 * to log out?" screen, which INK never shows, and signing out on a bare link would let a forged
+	 * link (an image on another site) sign a member out (owner ruling D51). The visitor goes back
+	 * to where they came from, or home.
 	 */
 	public function logout(): void {
+		if ( ! $this->hasLogoutToken() ) {
+			$back = function_exists( 'wp_get_referer' ) ? wp_get_referer() : false;
+
+			$this->redirect( is_string( $back ) && '' !== $back ? $back : home_url( '/' ) );
+
+			return;
+		}
+
 		if ( is_user_logged_in() ) {
 			wp_logout();
 		}
 
 		$this->redirect( add_query_arg( self::LOGIN_NOTICE_ARG, self::NOTICE_LOGGED_OUT, home_url( self::LOGIN_URL_PATH ) ) );
+	}
+
+	/**
+	 * Whether the request carries the logout nonce WordPress's `wp_logout_url()` adds.
+	 */
+	private function hasLogoutToken(): bool {
+		$token = $this->query( '_wpnonce' );
+
+		return '' !== $token && false !== wp_verify_nonce( $token, 'log-out' );
 	}
 
 	/**
@@ -370,7 +389,7 @@ class AuthRedirects {
 			return;
 		}
 
-		$this->redirect( add_query_arg( 'redirect_to', rawurlencode( home_url( '/' . self::PROFILE_SLUG . '/' ) ), home_url( self::LOGIN_URL_PATH ) ) );
+		$this->redirect( add_query_arg( 'terug', rawurlencode( home_url( '/' . self::PROFILE_SLUG . '/' ) ), home_url( self::LOGIN_URL_PATH ) ) );
 	}
 
 	/**
@@ -454,14 +473,14 @@ class AuthRedirects {
 		}
 
 		$url = add_query_arg( self::LOGIN_NOTICE_ARG, $notice, home_url( self::LOGIN_URL_PATH ) );
-		$url = add_query_arg( 'log', rawurlencode( $username ), $url );
+		$url = add_query_arg( 'gebruikersnaam', rawurlencode( $username ), $url );
 
 		// A sign-in started from Betaal or an order's pay page keeps its way back after a wrong password.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WordPress core's own login POST; the value is validated as a local URL.
 		$back = isset( $_POST['redirect_to'] ) && is_scalar( $_POST['redirect_to'] ) ? wp_validate_redirect( esc_url_raw( wp_unslash( (string) $_POST['redirect_to'] ) ), '' ) : '';
 
 		if ( '' !== $back ) {
-			$url = add_query_arg( 'redirect_to', rawurlencode( $back ), $url );
+			$url = add_query_arg( 'terug', rawurlencode( $back ), $url );
 		}
 
 		$this->redirect( $url );

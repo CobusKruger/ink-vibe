@@ -140,6 +140,8 @@ test( 'passwordResetTitle returns an Afrikaans subject', function (): void {
  * AC-1/AC-3: the reset body is Afrikaans AND preserves the WP-core reset URL verbatim.
  */
 test( 'passwordResetMessage is Afrikaans and preserves the original reset link', function (): void {
+	Functions\when( 'home_url' )->alias( static fn ( string $p = '' ): string => 'https://ink.test' . $p );
+	Functions\when( 'add_query_arg' )->alias( static fn ( array $a, string $u ): string => $u . '?' . http_build_query( $a ) );
 	$incoming = "Someone requested a password reset.\r\n\r\n"
 		. "To reset your password visit:\r\n"
 		. 'https://ink.test/wp-login.php?action=rp&key=abc&login=jan';
@@ -147,7 +149,9 @@ test( 'passwordResetMessage is Afrikaans and preserves the original reset link',
 	$body = ( new Registration() )->passwordResetMessage( $incoming );
 
 	expect( $body )->toContain( 'wagwoord' );
-	expect( $body )->toContain( 'https://ink.test/wp-login.php?action=rp&key=abc&login=jan' );
+	// Owner ruling D50: the mailed link is INK's own address, never wp-login.php.
+	expect( $body )->toContain( 'https://ink.test/herstel-wagwoord/?key=abc&login=jan' );
+	expect( $body )->not->toContain( 'wp-login' );
 	expect( strtolower( $body ) )->not->toContain( 'password' );
 	expect( strtolower( $body ) )->not->toContain( 'someone requested' );
 } );
@@ -159,6 +163,8 @@ test( 'passwordResetMessage is Afrikaans and preserves the original reset link',
  * the link (the old greedy `\S+` captured them).
  */
 test( 'passwordResetMessage extracts a wrapped / trailing-punctuation reset URL cleanly', function (): void {
+	Functions\when( 'home_url' )->alias( static fn ( string $p = '' ): string => 'https://ink.test' . $p );
+	Functions\when( 'add_query_arg' )->alias( static fn ( array $a, string $u ): string => $u . '?' . http_build_query( $a ) );
 	$url      = 'https://ink.test/wp-login.php?action=rp&key=abc&login=jan';
 	$incoming = "Someone requested a password reset.\r\n\r\n"
 		. "To reset your password visit:\r\n"
@@ -166,7 +172,7 @@ test( 'passwordResetMessage extracts a wrapped / trailing-punctuation reset URL 
 
 	$body = ( new Registration() )->passwordResetMessage( $incoming );
 
-	expect( $body )->toContain( $url );
+	expect( $body )->toContain( 'https://ink.test/herstel-wagwoord/?key=abc&login=jan' );
 	expect( $body )->not->toContain( '<' . $url );
 	expect( $body )->not->toContain( $url . '>' );
 	expect( $body )->not->toContain( $url . '.' );
@@ -196,11 +202,9 @@ test( 'passwordResetMessage stays Afrikaans (no English leak) when the body has 
  * We inject a known store via the facade and read it back, and assert wp_mail
  * NEVER fires while the toggle is OFF.
  */
-test( 'registerWelcomeTemplate registers an Afrikaans, DISABLED template and never sends', function (): void {
+test( 'registerWelcomeTemplate registers an Afrikaans template that is ON by default', function (): void {
 	Functions\when( 'update_option' )->justReturn( true );
 	Functions\when( 'get_option' )->justReturn( array() );
-	// The toggle is OFF, so the dispatch path must never reach wp_mail.
-	Functions\expect( 'wp_mail' )->never();
 
 	// Reset + wire the facade to a store we hold, so we can read registration
 	// state directly (the facade exposes only send()/randomMessage()).
@@ -218,16 +222,13 @@ test( 'registerWelcomeTemplate registers an Afrikaans, DISABLED template and nev
 
 	// Genuinely registered (not just absent → fail-safe OFF)...
 	expect( $store->isRegistered( Registration::WELCOME_TEMPLATE_KEY ) )->toBeTrue();
-	// ...disabled by default (no wp_mail until human copy lands)...
-	expect( $store->isEnabled( Registration::WELCOME_TEMPLATE_KEY ) )->toBeFalse();
+	// ...ON by default (ruling D50: it replaces WooCommerce's English new-account e-mail, which was on)...
+	expect( $store->isEnabled( Registration::WELCOME_TEMPLATE_KEY ) )->toBeTrue();
 	// ...and Afrikaans-source (zero English leakage).
 	$subject = $store->subject( Registration::WELCOME_TEMPLATE_KEY );
 	expect( $subject )->toContain( 'Welkom' );
 	expect( strtolower( $subject ) )->not->toContain( 'welcome' );
 	expect( $store->body( Registration::WELCOME_TEMPLATE_KEY ) )->toContain( '{skrywer}' );
 
-	// The send path is gated OFF → false, and (asserted above) no wp_mail.
-	$sent = \Ink\Notifications\Api::send( Registration::WELCOME_TEMPLATE_KEY, 'lid@ink.test', array( 'skrywer' => 'Jan' ) );
-	expect( $sent )->toBeFalse();
 	expect( Registration::WELCOME_TEMPLATE_KEY )->toBe( 'ink_account_welcome' );
 } );

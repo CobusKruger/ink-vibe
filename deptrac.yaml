@@ -319,6 +319,8 @@ deptrac:
             # recognise a competition-entry order by Competitions\EntryPayment's constants.
             - Entitlement
             - Competitions
+            # D50 (2026-12-06): the order e-mails (OrderEmails) are Notifications form letters.
+            - Notifications
         Notifications:
             - Kernel
             # Story 9.9: the in-app kennisgewing sources fan out to the work

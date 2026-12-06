@@ -21,13 +21,12 @@ defined( 'ABSPATH' ) || exit;
  *  - "membership ended"      -> {@see PurchaseActivation::DEACTIVATED_TEMPLATE_KEY}
  *  - "ending soon"           -> {@see LifecycleEmails} (7 / 14 days before)
  *  - "renewal reminder"      -> {@see RenewalEmails::UPCOMING_KEY}
+ *  - "membership note"       -> {@see MembershipNoteEmail} (ruling D49: staff can still notify a member)
  *
  * The mechanism is WooCommerce's own `woocommerce_email_enabled_{id}` filter (the id of a
  * WC Memberships e-mail is its class name), applied by `WC_Email::is_enabled()`.
  *
- * Deliberately NOT switched off (see the report to the owner): the "membership note" mail
- * (staff-typed note, sent only when staff tick "notify"; INK sends no equivalent) and all
- * WooCommerce order e-mails (receipts, failed, refunded, ...), which INK does not replace.
+ * WooCommerce's customer order e-mails are replaced the same way by `Ink\Checkout\OrderEmails`.
  *
  * @package Ink\Core
  */
@@ -43,6 +42,7 @@ final class MembershipsEmails {
 		'WC_Memberships_User_Membership_Ended_Email',
 		'WC_Memberships_User_Membership_Ending_Soon_Email',
 		'WC_Memberships_User_Membership_Renewal_Reminder_Email',
+		'WC_Memberships_User_Membership_Note_Email',
 	);
 
 	/**

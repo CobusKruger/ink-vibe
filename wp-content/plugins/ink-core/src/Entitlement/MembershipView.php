@@ -70,15 +70,16 @@ final class MembershipView {
 	 * @param int|null $months    The last purchased term in months, if known (ruling D9).
 	 * @param int      $now       The current UNIX timestamp.
 	 * @param bool     $recurring Whether the membership is on (or cancelled out of) automatic renewal.
+	 * @param bool     $renewable Whether a lapsed member is still inside the renewal grace ({@see self::renewableAfterLapse()}). After it the member is shown the ordinary offer (`in`), no renewal option (owner ruling D48).
 	 * @return string One of the STATE_* constants.
 	 */
-	public static function state( bool $logged_in, bool $active, bool $lapsed, ?int $end_ts, ?int $months, int $now, bool $recurring = false ): string {
+	public static function state( bool $logged_in, bool $active, bool $lapsed, ?int $end_ts, ?int $months, int $now, bool $recurring = false, bool $renewable = true ): string {
 		if ( ! $logged_in ) {
 			return self::STATE_UIT;
 		}
 
 		if ( $lapsed ) {
-			return self::STATE_VERVAL;
+			return $renewable ? self::STATE_VERVAL : self::STATE_IN;
 		}
 
 		if ( $active ) {
@@ -86,6 +87,20 @@ final class MembershipView {
 		}
 
 		return self::STATE_IN;
+	}
+
+	/**
+	 * Whether a lapsed member may still be offered a renewal (owner ruling D48, 2026-12-06): only
+	 * within the grace after the end date, the same {@see RecurringBilling::GRACE_SECONDS} (3 days)
+	 * that keeps an automatically renewing membership alive for Payfast's charge. After it, no
+	 * renewal option is shown anywhere: the member sees the ordinary membership offer. Pure.
+	 *
+	 * @param int|null $ended_ts When the membership ended (UNIX); null when unknown.
+	 * @param int      $now      The current UNIX time.
+	 * @return bool
+	 */
+	public static function renewableAfterLapse( ?int $ended_ts, int $now ): bool {
+		return null !== $ended_ts && RecurringBilling::defersExpiry( $ended_ts, $now );
 	}
 
 	/**

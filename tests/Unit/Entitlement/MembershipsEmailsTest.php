@@ -34,13 +34,13 @@ test( 'every WC Memberships member e-mail INK replaces is switched off through W
 			'WC_Memberships_User_Membership_Ended_Email',
 			'WC_Memberships_User_Membership_Ending_Soon_Email',
 			'WC_Memberships_User_Membership_Renewal_Reminder_Email',
+			'WC_Memberships_User_Membership_Note_Email',
 		)
 	);
 } );
 
-test( 'the staff note e-mail and WooCommerce order e-mails are left alone', function (): void {
+test( 'WooCommerce order e-mails are not switched off by this class (Checkout\\OrderEmails does that)', function (): void {
 	( new MembershipsEmails() )->register();
 
-	expect( has_filter( 'woocommerce_email_enabled_WC_Memberships_User_Membership_Note_Email' ) )->toBeFalse()
-		->and( has_filter( 'woocommerce_email_enabled_customer_processing_order' ) )->toBeFalse();
+	expect( has_filter( 'woocommerce_email_enabled_customer_processing_order' ) )->toBeFalse();
 } );

@@ -511,6 +511,14 @@ class RecurringBilling {
 			// re-processed, and leave it to staff (the note is on the first order).
 			$this->store->save( $user_id, $record->withPayment( $payment_id ) );
 			$this->note( $order, 'INK: hernuwingsbetaling ' . $payment_id . ' se bedrag pas nie; lidmaatskap nie verleng nie.' );
+			$this->alertAdmin(
+				$user_id,
+				$order,
+				$payment_id,
+				null === $term
+					? 'Die lidmaatskaptermyn van die hernuwing kon nie bepaal word nie.'
+					: sprintf( 'Die bedrag wat Payfast gehef het (%s) stem nie ooreen met die verwagte bedrag (%s) nie.', is_scalar( $gross ) ? 'R' . (string) $gross : 'onbekend', self::rands( $record->amount ) )
+			);
 			return;
 		}
 
@@ -527,6 +535,7 @@ class RecurringBilling {
 			// Never fall back to a second membership: remember the payment, leave it to staff.
 			$this->store->save( $user_id, $record->withPayment( $payment_id ) );
 			$this->note( $order, 'INK: hernuwingsbetaling ' . $payment_id . ': lidmaatskap kon nie na die nuwe termyn geskuif word nie; nie verleng nie.' );
+			$this->alertAdmin( $user_id, $order, $payment_id, 'Die lidmaatskap kon nie na die nuwe termyn geskuif word nie (termynwissel).' );
 			return;
 		}
 
@@ -536,12 +545,82 @@ class RecurringBilling {
 
 		if ( $renewal_id <= 0 ) {
 			$this->note( $order, 'INK: hernuwingsbestelling vir ' . $payment_id . ' kon nie gemaak word nie.' );
+			$this->alertAdmin( $user_id, $order, $payment_id, 'Die hernuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie.' );
 			return;
 		}
 
 		$this->note( $order, 'INK: hernuwing betaal, bestelling ' . $renewal_id . '.' );
 		// One letter: "changed" for a switch, "renewed" otherwise.
 		$this->letter( $switched ? RenewalEmails::CHANGED_KEY : RenewalEmails::RENEWED_KEY, $user_id, $next, $record->amount );
+	}
+
+	/**
+	 * Tell the site's admin address that a renewal payment landed but the membership was not
+	 * extended (owner ruling D47). Called once per payment: the payment id is remembered on the
+	 * record before this runs, so a repeated ITN is a duplicate ({@see self::classifyItn()}).
+	 *
+	 * @param int    $user_id    The member.
+	 * @param object $order      The first order.
+	 * @param string $payment_id The Payfast payment id.
+	 * @param string $reason     What failed, in Afrikaans.
+	 */
+	private function alertAdmin( int $user_id, object $order, string $payment_id, string $reason ): void {
+		$to = function_exists( 'get_option' ) ? (string) get_option( 'admin_email' ) : '';
+
+		if ( '' === $to ) {
+			return;
+		}
+
+		$user   = function_exists( 'get_userdata' ) ? get_userdata( $user_id ) : false;
+		$member = is_object( $user ) && isset( $user->display_name, $user->user_email ) ? (string) $user->display_name . ' (' . (string) $user->user_email . ', gebruiker ' . $user_id . ')' : 'gebruiker ' . $user_id;
+		$number = method_exists( $order, 'get_order_number' ) ? (string) $order->get_order_number() : ( method_exists( $order, 'get_id' ) ? (string) $order->get_id() : '' );
+		$mail   = self::adminAlert( $number, $member, $payment_id, $reason );
+
+		$this->sendMail( $to, $mail['subject'], $mail['body'] );
+	}
+
+	/**
+	 * The admin alert's subject and body. Pure.
+	 *
+	 * @param string $number     The order number.
+	 * @param string $member     The member, named.
+	 * @param string $payment_id The Payfast payment id.
+	 * @param string $reason     What failed.
+	 * @return array{subject:string, body:string}
+	 */
+	public static function adminAlert( string $number, string $member, string $payment_id, string $reason ): array {
+		return array(
+			'subject' => 'INK: hernuwingsbetaling ontvang, maar lidmaatskap nie verleng nie (bestelling ' . $number . ')',
+			'body'    => "’n Lid se hernuwingsbetaling het by Payfast deurgegaan, maar die lidmaatskap is nie verleng nie. Dit moet met die hand nagegaan word.\n\n"
+				. 'Bestelling: ' . $number . "\n"
+				. 'Lid: ' . $member . "\n"
+				. 'Payfast-betaling: ' . $payment_id . "\n"
+				. 'Wat het skeef geloop: ' . $reason . "\n\n"
+				. "Die betaling is onthou en word nie weer verwerk nie. Maak asseblief die lidmaatskap reg, of betaal die geld terug.\n",
+		);
+	}
+
+	/**
+	 * Amount in cents as rands. Pure.
+	 *
+	 * @param int $cents The amount.
+	 * @return string
+	 */
+	private static function rands( int $cents ): string {
+		return 'R' . number_format( $cents / 100, 2, '.', '' );
+	}
+
+	/**
+	 * Send a plain e-mail through `wp_mail` (the single sender setting applies through its filters). Seam.
+	 *
+	 * @param string $to      The address.
+	 * @param string $subject The subject.
+	 * @param string $body    The body.
+	 */
+	protected function sendMail( string $to, string $subject, string $body ): void {
+		if ( function_exists( 'wp_mail' ) ) {
+			wp_mail( $to, $subject, $body );
+		}
 	}
 
 	/**

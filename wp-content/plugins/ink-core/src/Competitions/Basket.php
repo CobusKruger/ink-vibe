@@ -203,7 +203,7 @@ final class Basket {
 
 		if ( $user_id <= 0 ) {
 			return self::signedOutHtml(
-				(string) add_query_arg( 'redirect_to', rawurlencode( self::url() ), home_url( '/meld-aan/' ) ),
+				(string) add_query_arg( 'terug', rawurlencode( self::url() ), home_url( '/meld-aan/' ) ),
 				null === $open ? '' : $open->title,
 				(string) home_url( '/registreer/' )
 			);
