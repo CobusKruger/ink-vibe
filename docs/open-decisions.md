@@ -15,15 +15,8 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 | # | Question | My default |
 |---|---|---|
-| D43 | Does the Gala results link stay? | Keep it. |
 | D46 | Rewrite `docs/page-specs/` from the canvas? | No. They stay marked as history. |
-| D47 | If a renewal payment lands but the plan move fails, the member has paid and isn't extended until staff fix it. | Keep, and e-mail the admin address when it happens. |
-| D48 | A renewal charge arriving after the 3-day grace is a real lapse (ended + activated e-mails). | Accept. |
-| D49 | WooCommerce Memberships' staff "membership note" e-mail (English, only when staff tick "notify"). | Keep it on. |
-| D50 | WooCommerce's English order e-mails (processing, completed, failed, new account, reset password). | Replace with INK Afrikaans e-mails (needs copy, adds to section A). |
-| D51 | Logout now works without a security token, so a forged link can log someone out. | Require the token again. Our own header links carry it. |
-| D52 | Checkout addresses are English (`/betaal/order-pay/ID/`). | Afrikaans names (needs a rewrite flush). |
-| D53 | Can a signed-out visitor buy a membership? | They are sent to Meld aan and back. |
+| D49 | WooCommerce Memberships' "membership note" e-mail. It goes to the MEMBER (not staff), in English, only when staff add a note to a membership and tick "notify the member". Question: keep it (English, so it breaks the Afrikaans-only rule), replace it with an Afrikaans INK letter, or switch it off? | Replace with an Afrikaans INK letter (same mechanism as D50), so staff can still notify a member. |
 | D54 | Adding the same membership twice raises the quantity and breaks auto-renew. | Sell each membership product one per order. |
 | D55 | BuddyPress Activity, Groups, Messages and Friends are now really off. | Confirm off. |
 | D61 | A failed edit-save in Skryf: keep the member's unsaved text? (Board says "Jou teks is nog hier"; today the form reloads the stored text.) | No: show stored text, use the board copy. |
@@ -60,4 +53,4 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 ## Closed (for reference)
 
-D1–D14, D16–D19, D21–D36, D67 (mandjie reminder admin names supplied), D68 (week and two-week reminder texts supplied), D37 (admin texts supplied; the two whole-rand admin notices and the product-price refusal were dropped, a competition fee with cents is rounded to the nearest rand), D38, D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D43–D55 and D61–D65 stay open above.
+D1–D14, D16–D19, D21–D36, D67 (mandjie reminder admin names supplied), D68 (week and two-week reminder texts supplied), D37 (admin texts supplied; the two whole-rand admin notices and the product-price refusal were dropped, a competition fee with cents is rounded to the nearest rand), D38, D43 (keep the Gala link), D47 (keep; the admin gets an e-mail), D48 (after the 3-day grace no renewal option is presented), D50 (Afrikaans WooCommerce e-mails, default text, configurable), D51 (logout requires the token again), D52 (all URLs Afrikaans), D53 (signing in is required to buy a membership; visitors are sent to Meld aan and back), D59 (failed cancel/switch notice text supplied), D60 (dropped: INK has no password-protected posts; the form is removed and post passwords are blocked), D66 (daily-limit notice text supplied), D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D46, D49, D54, D55 and D61–D65 stay open above.
