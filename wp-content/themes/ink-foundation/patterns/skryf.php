@@ -342,7 +342,7 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 		<?php endif; ?>
 		<?php if ( 'daglimiet' === $ink_skryf_notice ) : ?>
 		<?php // Daily limit (owner, 2026-12-06): the work was kept as a konsep. No board text exists, so a copy-debt marker. ?>
-	<p class="ink-notice ink-notice--fout ink-skryf-denial" role="alert" data-audit-id="skryf-daglimiet"><?php echo esc_html__( '[NEEDS HUMAN AFRIKAANS] SKRYF-DAGLIMIET', 'ink-foundation' ); ?></p>
+	<p class="ink-notice ink-notice--fout ink-skryf-denial" role="alert" data-audit-id="skryf-daglimiet"><?php echo esc_html__( 'Ons hou van jou begeesterdheid, maar ons laat om verskeie redes net drie bydraes per dag toe. Jy kan steeds nuwe bydraes as konsepte stoor en later plaas.', 'ink-foundation' ); ?></p>
 		<?php endif; ?>
 		<?php if ( 'geen-toegang' === $ink_skryf_notice && function_exists( 'ink_foundation_skryf_denial' ) ) : ?>
 	<!-- wp:paragraph {"className":"ink-notice ink-notice--waarskuwing ink-skryf-denial"} -->
