@@ -38,9 +38,7 @@ final class Module implements ModuleContract {
 		// WooCommerce's English customer e-mails are replaced by INK's Afrikaans letters (owner ruling D50).
 		( new OrderEmails() )->register();
 
-		// Afrikaans addresses (owner ruling D52): applied by code, so a fresh install has them too.
-		add_filter( 'pre_option_woocommerce_checkout_pay_endpoint', array( self::class, 'payEndpoint' ) );
-		add_filter( 'pre_option_woocommerce_checkout_order_received_endpoint', array( self::class, 'receivedEndpoint' ) );
+		// Afrikaans addresses (owner ruling D52): the endpoint slug filters are added in ink-core.php (they must exist before WooCommerce's `init`).
 		add_action( 'init', array( self::class, 'flushIfEndpointsChanged' ), 99 );
 		add_filter( 'woocommerce_get_checkout_page_id', array( self::class, 'checkoutPageId' ) );
 		// An empty cart on Betaal is INK's own empty state, not a redirect to the (absent) cart page.

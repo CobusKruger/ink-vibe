@@ -77,6 +77,11 @@ add_action( 'admin_init', array( Kernel\Activation::class, 'maybeUpgrade' ) );
 // Groups and Messages stayed on and their directories answered). Pure and harmless without BuddyPress.
 add_filter( 'bp_active_components', array( Social\BuddyPress::class, 'scopeComponents' ) );
 
+// The Afrikaans checkout addresses (owner ruling D52): WooCommerce registers its endpoints on `init`, before
+// ink-core's modules do, so the slug filters must exist as soon as this file loads.
+add_filter( 'pre_option_woocommerce_checkout_pay_endpoint', array( Checkout\Module::class, 'payEndpoint' ) );
+add_filter( 'pre_option_woocommerce_checkout_order_received_endpoint', array( Checkout\Module::class, 'receivedEndpoint' ) );
+
 // Boot the Kernel once WordPress and all plugins are loaded. The Kernel is the
 // single place later stories register their module bootstraps.
 add_action( 'plugins_loaded', Kernel\Plugin::boot( ... ) );
