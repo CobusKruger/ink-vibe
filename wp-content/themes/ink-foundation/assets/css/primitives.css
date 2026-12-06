@@ -3927,3 +3927,44 @@ a.ink-link--ink:hover {
 	margin: 0;
 	color: var(--wp--preset--color--ink-text);
 }
+
+/* silwer-caps (board KompetisieAankondigingNuut, hero facts): silver/15 pill, silver text, 6/16,
+   14/20 600. The board names it caps but sets it in sentence case, as INK writes everywhere. */
+.ink-pill.ink-pill--caps-silwer {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+	width: fit-content;
+	margin: 0;
+	padding: var(--wp--preset--spacing--s-6) var(--wp--preset--spacing--s-16);
+	border: 0;
+	background-color: color-mix(in srgb, var(--wp--preset--color--silwer) 15%, transparent);
+	color: var(--wp--preset--color--silwer);
+	font-family: inherit;
+	font-size: var(--wp--preset--font-size--sm);
+	line-height: 1.25rem;
+	font-weight: 600;
+	text-transform: none;
+	letter-spacing: normal;
+}
+
+/* header mandjie pill (board Mandjie): gold/24 over surface, goud text, 36px high, 14/600. Shown
+   in the header actions only while the signed-in writer has unpaid competition entries. */
+.ink-header-mandjie {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+	height: 36px;
+	padding: 0 14px;
+	border-radius: 9999px;
+	background: color-mix(in srgb, var(--wp--preset--color--gold) 24%, var(--wp--preset--color--surface));
+	color: var(--wp--preset--color--goud-text);
+	font-size: var(--wp--preset--font-size--sm);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.ink-header-mandjie:hover {
+	background: color-mix(in srgb, var(--wp--preset--color--gold) 36%, var(--wp--preset--color--surface));
+}

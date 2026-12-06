@@ -47,6 +47,12 @@ class ChallengeLinking {
 	public const FIELD = 'ink_submission_uitdagings';
 
 	/**
+	 * A hidden marker the edit form posts when it offers the ticks (they are disabled for a member who
+	 * may not enter a challenge), so an edit only unlinks what the writer could actually untick.
+	 */
+	public const SYNC_FIELD = 'ink_submission_uitdagings_sync';
+
+	/**
 	 * The maximum entries of a given content type, per author, per uitdaging (FR-48).
 	 */
 	public const MAX_ENTRIES_PER_TYPE = 3;
@@ -171,6 +177,82 @@ class ChallengeLinking {
 		}
 
 		return $linked;
+	}
+
+	/**
+	 * Make a work's OPEN challenges match what the writer ticked when editing it (owner ruling D12):
+	 * a tick not linked yet is linked ({@see link()}), an open challenge no longer ticked is unlinked.
+	 * A round that has closed is left as it was: nobody can add to or remove from a closed round.
+	 *
+	 * @param int                     $post_id The work.
+	 * @param list<int>               $ticked  The ticked uitdaging ids.
+	 * @param \DateTimeInterface|null $now     Pinned "now" (tests).
+	 * @return array{linked:list<int>, unlinked:list<int>}
+	 */
+	public function sync( int $post_id, array $ticked, ?\DateTimeInterface $now = null ): array {
+		$ticked   = array_values( array_unique( array_filter( array_map( 'intval', $ticked ), static fn ( int $id ): bool => $id > 0 ) ) );
+		$linked   = array();
+		$unlinked = array();
+
+		foreach ( $this->openChallenges( $now ) as $open ) {
+			$id      = $open['id'];
+			$is_tick = in_array( $id, $ticked, true );
+			$is_link = $this->isLinked( $post_id, $id );
+
+			if ( $is_tick && ! $is_link ) {
+				$linked = array_merge( $linked, $this->link( $post_id, array( $id ), $now ) );
+			} elseif ( ! $is_tick && $is_link ) {
+				$this->unassign( $post_id, $id );
+				$unlinked[] = $id;
+			}
+		}
+
+		return array(
+			'linked'   => $linked,
+			'unlinked' => $unlinked,
+		);
+	}
+
+	/**
+	 * The uitdaging ids a work is linked to. Overridable seam for tests.
+	 *
+	 * @param int $post_id The work.
+	 * @return list<int>
+	 */
+	public function linkedIds( int $post_id ): array {
+		$terms = wp_get_object_terms( $post_id, Taxonomies::UITDAGINGSRONDTE, array( 'fields' => 'slugs' ) );
+		$ids   = array();
+
+		foreach ( is_array( $terms ) ? $terms : array() as $slug ) {
+			$id = ChallengeRound::uitdagingIdFromSlug( (string) $slug );
+
+			if ( null !== $id ) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}
+
+	/**
+	 * Whether a work is linked to a uitdaging. Overridable seam for tests.
+	 *
+	 * @param int $post_id      The work.
+	 * @param int $uitdaging_id The uitdaging.
+	 * @return bool
+	 */
+	protected function isLinked( int $post_id, int $uitdaging_id ): bool {
+		return in_array( $uitdaging_id, $this->linkedIds( $post_id ), true );
+	}
+
+	/**
+	 * Remove a round term from the work. Overridable seam for tests.
+	 *
+	 * @param int $post_id      The work.
+	 * @param int $uitdaging_id The uitdaging.
+	 */
+	protected function unassign( int $post_id, int $uitdaging_id ): void {
+		wp_remove_object_terms( $post_id, ChallengeRound::slugFor( $uitdaging_id ), Taxonomies::UITDAGINGSRONDTE );
 	}
 
 	/**

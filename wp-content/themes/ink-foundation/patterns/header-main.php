@@ -66,6 +66,9 @@
  */
 
 $ink_header_logged_in = is_user_logged_in();
+// The signed-in writer's unpaid competition entries (D16, owner 2026-12-05). Per user, rendered here on
+// the server like the avatar below, so no shared page cache ever holds it. 0 hides the pill.
+$ink_header_mandjie = $ink_header_logged_in ? max( 0, (int) apply_filters( 'ink_header_mandjie_count', 0 ) ) : 0;
 ?>
 <!-- wp:group {"align":"full","className":"is-style-ink-header","templateLock":"contentOnly","style":{"spacing":{"padding":{"top":"0","bottom":"0","left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull is-style-ink-header" style="padding-top:0;padding-bottom:0;padding-left:var(--wp--preset--spacing--s-16);padding-right:var(--wp--preset--spacing--s-16)">
@@ -100,6 +103,7 @@ $ink_header_logged_in = is_user_logged_in();
 	?>
 			<!-- wp:html -->
 			<div data-audit-id="header-actions" class="ink-header-actions">
+				<?php echo ink_foundation_header_mandjie_pill( $ink_header_mandjie ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes each value. ?>
 				<a data-audit-id="header-btn-write" class="ink-btn ink-btn--sm ink-btn--primary" href="/skryf"><?php esc_html_e( 'Begin skryf', 'ink-foundation' ); ?></a>
 				<div class="ink-user-menu" data-ink-user-menu data-audit-id="header-user-menu">
 					<button type="button" class="ink-user-menu__trigger" aria-haspopup="true" aria-expanded="false" aria-controls="ink-user-menu-panel" aria-label="<?php echo esc_attr__( 'Gebruikerskeuselys', 'ink-foundation' ); ?>" data-ink-user-menu-trigger data-audit-id="header-user-menu-trigger"><span class="ink-avatar ink-avatar--36 ink-avatar--initials" aria-hidden="true"><?php echo esc_html( $ink_menu_init ); ?></span></button>
@@ -133,7 +137,7 @@ $ink_header_logged_in = is_user_logged_in();
 	<?php
 	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes each value.
 	echo $ink_header_logged_in
-		? ink_foundation_header_mobile_menu( true, __( 'Teken uit', 'ink-foundation' ), wp_logout_url( home_url( '/' ) ), __( 'Begin skryf', 'ink-foundation' ), '/skryf' )
+		? ink_foundation_header_mobile_menu( true, __( 'Teken uit', 'ink-foundation' ), wp_logout_url( home_url( '/' ) ), __( 'Begin skryf', 'ink-foundation' ), '/skryf', $ink_header_mandjie )
 		: ink_foundation_header_mobile_menu( false, ink_foundation_term( 'teken_in', 'Meld aan' ), '/teken-in', ink_foundation_term( 'sluit_aan', 'Sluit aan' ), '/registreer' );
 	// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 	?>

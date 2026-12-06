@@ -111,6 +111,37 @@ function ink_foundation_header_nav_blocks(): string {
 }
 
 /**
+ * The mandjie pill's text: "Mandjie · 7" (board Mandjie).
+ *
+ * @param int $count Unpaid entries waiting in the mandjie.
+ */
+function ink_foundation_header_mandjie_label( int $count ): string {
+	/* translators: %d: how many entries wait in the mandjie. */
+	return sprintf( __( 'Mandjie · %d', 'ink-foundation' ), $count );
+}
+
+/**
+ * The header's mandjie pill (D16, owner 2026-12-05; board class `.ink-header-mandjie`): a link to
+ * `/mandjie/` that reminds a signed-in writer of entries captured but not paid. '' for no entries,
+ * so the pill shows only while some wait. The count is the caller's: the filter
+ * `ink_header_mandjie_count`, answered by ink-core's Basket.
+ *
+ * @param int $count Unpaid entries waiting in the mandjie.
+ */
+function ink_foundation_header_mandjie_pill( int $count ): string {
+	if ( $count <= 0 ) {
+		return '';
+	}
+
+	/* translators: %d: how many entries wait in the mandjie. */
+	$aria = sprintf( _n( 'Inskrywingsmandjie: %d inskrywing nog nie ingedien nie', 'Inskrywingsmandjie: %d inskrywings nog nie ingedien nie', $count, 'ink-foundation' ), $count );
+
+	return '<a class="ink-header-mandjie" href="' . esc_url( '/mandjie/' ) . '" aria-label="' . esc_attr( $aria ) . '" data-audit-id="header-mandjie">'
+		. '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink-icon" aria-hidden="true" focusable="false"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg>'
+		. '<span>' . esc_html( ink_foundation_header_mandjie_label( $count ) ) . '</span></a>';
+}
+
+/**
  * The inline mobile panel (RG-CH-01; the design). It ships `hidden`;
  * `assets/js/header-menu.js` toggles it. The action row sits inside the nav, as in
  * the design. The design's logged-in buttons carry no audit id, so neither do these.
@@ -120,12 +151,17 @@ function ink_foundation_header_nav_blocks(): string {
  * @param string $ghost_url     Escaped here.
  * @param string $primary_label Escaped here. Sluit aan / Begin skryf.
  * @param string $primary_url   Escaped here.
+ * @param int    $mandjie       Unpaid competition entries; above 0 adds the mandjie link (D16).
  */
-function ink_foundation_header_mobile_menu( bool $logged_in, string $ghost_label, string $ghost_url, string $primary_label, string $primary_url ): string {
+function ink_foundation_header_mobile_menu( bool $logged_in, string $ghost_label, string $ghost_url, string $primary_label, string $primary_url, int $mandjie = 0 ): string {
 	$links = '';
 
 	foreach ( ink_foundation_header_mobile_links( $logged_in ) as $link ) {
 		$links .= '<a data-audit-id="header-mobile-nav-' . esc_attr( $link['id'] ) . '" class="ink-nav-link--mobile" href="' . esc_url( $link['url'] ) . '">' . esc_html( $link['label'] ) . '</a>';
+	}
+
+	if ( $mandjie > 0 ) {
+		$links .= '<a data-audit-id="header-mobile-nav-mandjie" class="ink-nav-link--mobile" href="' . esc_url( '/mandjie/' ) . '">' . esc_html( ink_foundation_header_mandjie_label( $mandjie ) ) . '</a>';
 	}
 
 	$ghost_id   = $logged_in ? '' : ' data-audit-id="header-mobile-btn-signin"';

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Submission;
 
+use Ink\Content\FieldSets;
 use Ink\Entitlement\Api as EntitlementApi;
 use Ink\Entitlement\MembershipStatus;
 use Ink\I18n\Terms;
@@ -41,7 +42,7 @@ final class Api {
 	 * show lines+words for a gedig and words-only for prose without re-defining the
 	 * rule — {@see Counters} / {@see ContentType} remain the single source.
 	 *
-	 * @return array{post_action:string, nonce_action:string, nonce_name:string, field_type:string, field_title:string, field_body:string, field_dedication:string, field_image:string, field_media:string, field_challenges:string, open_challenges:list<array{id:int, title:string}>, field_competitions:string, open_competitions:list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>, intent_field:string, intent_draft:string, intent_publish:string, types:list<array{slug:string, label:string, counter_mode:string}>}
+	 * @return array{post_action:string, nonce_action:string, nonce_name:string, field_type:string, field_title:string, field_body:string, field_dedication:string, field_image:string, field_media:string, field_challenges:string, open_challenges:list<array{id:int, title:string}>, field_competitions:string, field_edit:string, open_competitions:list<array{id:int, title:string, waarde:string, naam:string, tipe:string, fooi_teks:string, sluit_teks:string, woordlimiet:string}>, intent_field:string, intent_draft:string, intent_publish:string, types:list<array{slug:string, label:string, counter_mode:string}>}
 	 */
 	public static function formModel(): array {
 		$types = array();
@@ -68,6 +69,7 @@ final class Api {
 			'field_challenges'   => ChallengeLinking::FIELD,
 			'open_challenges'    => ( new ChallengeLinking() )->openChallenges(),
 			'field_competitions' => SubmissionForm::FIELD_COMPETITIONS,
+			'field_edit'         => SubmissionForm::FIELD_EDIT,
 			'open_competitions'  => self::openCompetitions(),
 			'intent_field'       => SubmissionForm::INTENT_FIELD,
 			'intent_draft'       => SubmissionForm::INTENT_DRAFT,
@@ -133,6 +135,54 @@ final class Api {
 	 */
 	private static function openCompetitions(): array {
 		return self::competitionChoices();
+	}
+
+	/**
+	 * The edit-mode view-model for one of the viewer's own works (owner ruling D12, 2026-12-05): what
+	 * the Skryf form is prefilled with. Null when the work is not the viewer's, is not a bydrae they
+	 * may edit ({@see SubmissionForm::mayEdit()}), or does not exist; the page then shows a notice and
+	 * no form.
+	 *
+	 * @param int $post_id The work (from `/skryf/?wysig=<id>`).
+	 * @return array{id:int, type:string, status:string, entry:bool, title:string, body:string, dedication:string, image_url:string, image_alt:string, media_name:string, challenges:list<int>, permalink:string}|null
+	 */
+	public static function editModel( int $post_id ): ?array {
+		$user_id = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+		$post    = $post_id > 0 ? get_post( $post_id ) : null;
+
+		if ( ! $post instanceof \WP_Post ) {
+			return null;
+		}
+
+		$state = array(
+			'author' => (int) $post->post_author,
+			'type'   => (string) $post->post_type,
+			'status' => (string) $post->post_status,
+			'entry'  => (int) get_post_meta( $post_id, SubmissionForm::ENTRY_META, true ) > 0,
+			'paid'   => 'ja' === get_post_meta( $post_id, SubmissionForm::ENTRY_PAID_META, true ),
+		);
+
+		if ( ! SubmissionForm::mayEdit( $state, $user_id ) ) {
+			return null;
+		}
+
+		$thumb = (int) get_post_thumbnail_id( $post_id );
+		$media = (int) get_post_meta( $post_id, MediaAttachment::META_KEY, true );
+
+		return array(
+			'id'         => $post_id,
+			'type'       => $state['type'],
+			'status'     => $state['status'],
+			'entry'      => $state['entry'],
+			'title'      => (string) $post->post_title,
+			'body'       => (string) $post->post_content,
+			'dedication' => Scalar::asString( get_post_meta( $post_id, FieldSets::GEDIG_TOEWYDING, true ) ),
+			'image_url'  => $thumb > 0 ? (string) wp_get_attachment_image_url( $thumb, 'thumbnail' ) : '',
+			'image_alt'  => Scalar::asString( get_post_meta( $post_id, FeaturedImage::META_ALT, true ) ),
+			'media_name' => $media > 0 ? wp_basename( (string) get_attached_file( $media ) ) : '',
+			'challenges' => ( new ChallengeLinking() )->linkedIds( $post_id ),
+			'permalink'  => (string) get_permalink( $post_id ),
+		);
 	}
 
 	/**

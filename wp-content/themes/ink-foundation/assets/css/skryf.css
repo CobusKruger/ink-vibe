@@ -515,3 +515,18 @@
 	justify-content: center;
 	margin-top: var(--wp--preset--spacing--s-8);
 }
+
+/* Edit mode (owner ruling D12): the work's current image, shown beside the picker. */
+.ink-skryf-huidig {
+	display: block;
+	width: 96px;
+	height: 64px;
+	object-fit: cover;
+	border-radius: var(--wp--custom--radius--md, 8px);
+}
+
+/* Board SkryfBevestig: the small line under the confirmation's buttons. */
+.ink-bevestig__klein {
+	font-size: var(--wp--preset--font-size--sm);
+	color: var(--wp--preset--color--muted-text);
+}

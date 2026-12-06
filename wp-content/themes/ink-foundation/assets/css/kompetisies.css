@@ -880,3 +880,75 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
+
+/* Open announcement (board KompetisieAankondigingNuut): hero pills and buttons, the category grid
+   of three, and the previous-years actions in a row. */
+.ink-komp-spelde {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--s-8);
+	margin-bottom: var(--wp--preset--spacing--s-32);
+}
+
+.ink-komp-held .ink-btn--lg.ink-btn--outline,
+.ink-komp-held .ink-btn--lg.ink-btn--ghost {
+	background: transparent;
+	border: 1px solid rgba(255, 255, 255, 0.6);
+	color: #fff;
+}
+
+.ink-komp-held .ink-btn--lg.ink-btn--outline:hover,
+.ink-komp-held .ink-btn--lg.ink-btn--ghost:hover {
+	background: rgba(255, 255, 255, 0.14);
+	border-color: #fff;
+	color: #fff;
+}
+
+.ink-komp-drie {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--s-24);
+	align-items: stretch;
+}
+
+.ink-komp-kategorie {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-12);
+	height: 100%;
+}
+
+.ink-kompetisies .ink-komp-kategorie h3,
+.ink-kompetisies .ink-komp-kategorie p,
+.ink-kompetisies .ink-komp-kategorie ul {
+	margin: 0;
+}
+
+.ink-komp-kategorie__ikoon {
+	display: inline-flex;
+	width: 40px;
+	height: 40px;
+	align-items: center;
+	justify-content: center;
+	border-radius: 9999px;
+	background: var(--wp--preset--color--secondary);
+	color: var(--wp--preset--color--primary);
+}
+
+.ink-komp-kategorie__aksies {
+	margin-top: auto;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--s-8);
+}
+
+.ink-komp-aksies--ry {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+@media (min-width: 901px) {
+	.ink-komp-drie {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}

@@ -318,3 +318,196 @@ test( 'handlePost does not insert on a bad nonce', function (): void {
 
 	expect( $form->redirected )->toBe( array( '/skryf/' ) );
 } );
+
+/**
+ * Edit mode (owner ruling D12, 2026-12-05).
+ */
+function ink_skryf_edit_form( ?array $state, bool $nonceOk = true ): SubmissionForm {
+	return new class( $state, $nonceOk ) extends SubmissionForm {
+		/** @var list<string> */
+		public array $redirected = array();
+
+		/** @var list<array<string, mixed>> */
+		public array $updated = array();
+
+		public bool $canPublishReturn = true;
+
+		public function __construct( private ?array $state, private bool $nonceOk ) {}
+
+		protected function canPublish( int $user_id ): bool {
+			return $this->canPublishReturn;
+		}
+
+		protected function editNonceValid( int $post_id ): bool {
+			return $this->nonceOk;
+		}
+
+		protected function editState( int $post_id ): ?array {
+			return $this->state;
+		}
+
+		protected function updatePost( array $postarr ) {
+			$this->updated[] = $postarr;
+
+			return (int) $postarr['ID'];
+		}
+
+		protected function saveDedication( int $post_id, string $type, string $dedication ): void {}
+
+		protected function syncImageAlt( int $post_id ): void {}
+
+		protected function syncChallenges( int $post_id ): void {}
+
+		protected function formUrl( string $notice = '' ): string {
+			return '' === $notice ? '/skryf/' : '/skryf/?ink_skryf=' . $notice;
+		}
+
+		protected function successUrl( int $post_id ): string {
+			return '/skryf/?ink_skryf=geplaas&id=' . $post_id;
+		}
+
+		protected function permalink( int $post_id ): string {
+			return '/werk/' . $post_id;
+		}
+
+		protected function basketUrl(): string {
+			return '/mandjie/';
+		}
+
+		protected function keepAsDraft( int $post_id ): void {}
+
+		protected function redirect( string $url ): void {
+			$this->redirected[] = $url;
+		}
+	};
+}
+
+/**
+ * @return array{author:int, type:string, status:string, entry:bool, paid:bool}
+ */
+function ink_skryf_state( string $status = 'publish', bool $entry = false, bool $paid = false, int $author = 7, string $type = 'gedig' ): array {
+	return array(
+		'author' => $author,
+		'type'   => $type,
+		'status' => $status,
+		'entry'  => $entry,
+		'paid'   => $paid,
+	);
+}
+
+function ink_skryf_edit_stub( array $extra = array() ): void {
+	$_POST = $extra + array(
+		SubmissionForm::NONCE_NAME  => 'nonce123',
+		SubmissionForm::FIELD_EDIT  => '55',
+		SubmissionForm::FIELD_TYPE  => 'gedig',
+		SubmissionForm::FIELD_TITLE => 'Nuwe titel',
+		SubmissionForm::FIELD_BODY  => 'Nuwe reël',
+	);
+
+	Functions\when( 'get_current_user_id' )->justReturn( 7 );
+	Functions\when( 'wp_unslash' )->returnArg( 1 );
+	Functions\when( 'sanitize_text_field' )->returnArg( 1 );
+	Functions\when( 'sanitize_key' )->returnArg( 1 );
+	Functions\when( 'wp_kses' )->returnArg( 1 );
+	Functions\when( 'absint' )->alias( static fn( $value ): int => abs( (int) $value ) );
+	Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+	Functions\when( 'is_wp_error' )->alias( static fn( $thing ): bool => $thing instanceof \WP_Error );
+	Functions\when( 'home_url' )->alias( static fn ( $path = '' ) => 'https://ink.test' . $path );
+	Functions\when( 'add_query_arg' )->alias( static fn ( $args, $url ) => $url . '?' . http_build_query( $args ) );
+	Functions\expect( 'wp_insert_post' )->never();
+}
+
+test( 'mayEdit allows only the writer\'s own gedig, storie or artikel that is published, a konsep or an unpaid entry', function (): void {
+	expect( SubmissionForm::mayEdit( ink_skryf_state( 'publish' ), 7 ) )->toBeTrue()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'draft' ), 7 ) )->toBeTrue()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'pending', true ), 7 ) )->toBeTrue()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'pending', true, true ), 7 ) )->toBeFalse()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'pending', false ), 7 ) )->toBeFalse()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'publish', false, false, 8 ), 7 ) )->toBeFalse()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'publish', false, false, 7, 'skryfwerk' ), 7 ) )->toBeFalse()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'trash' ), 7 ) )->toBeFalse()
+		->and( SubmissionForm::mayEdit( ink_skryf_state( 'publish' ), 0 ) )->toBeFalse()
+		->and( SubmissionForm::mayEdit( null, 7 ) )->toBeFalse();
+} );
+
+test( 'statusAfterEdit keeps a published work published and an entry in the basket; a konsep publishes only on plaas when allowed', function (): void {
+	expect( SubmissionForm::statusAfterEdit( 'publish', 'konsep', true ) )->toBe( 'publish' )
+		->and( SubmissionForm::statusAfterEdit( 'pending', 'plaas', true ) )->toBe( 'pending' )
+		->and( SubmissionForm::statusAfterEdit( 'draft', 'konsep', true ) )->toBe( 'draft' )
+		->and( SubmissionForm::statusAfterEdit( 'draft', 'plaas', true ) )->toBe( 'publish' )
+		->and( SubmissionForm::statusAfterEdit( 'draft', 'plaas', false ) )->toBe( 'draft' );
+} );
+
+test( 'editing a published work updates it in place, keeps it published and sends the writer to it', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'konsep' ) );
+
+	$form = ink_skryf_edit_form( ink_skryf_state( 'publish' ) );
+	$form->handlePost();
+
+	expect( $form->updated )->toHaveCount( 1 )
+		->and( $form->updated[0]['ID'] )->toBe( 55 )
+		->and( $form->updated[0]['post_status'] )->toBe( 'publish' )
+		->and( $form->updated[0]['post_title'] )->toBe( 'Nuwe titel' )
+		->and( $form->updated[0] )->not->toHaveKey( 'post_author' )
+		->and( $form->redirected )->toBe( array( '/werk/55' ) );
+} );
+
+test( 'editing a konsep keeps it a konsep and returns to the edit form', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'konsep' ) );
+
+	$form = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$form->handlePost();
+
+	expect( $form->updated[0]['post_status'] )->toBe( 'draft' )
+		->and( $form->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=55&ink_skryf=gewysig' ) );
+} );
+
+test( 'plaas on a konsep publishes it when allowed and is denied (kept as konsep) when not', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'plaas' ) );
+	$form = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$form->handlePost();
+
+	expect( $form->updated[0]['post_status'] )->toBe( 'publish' )
+		->and( $form->redirected )->toBe( array( '/skryf/?ink_skryf=geplaas&id=55' ) );
+
+	$denied                   = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$denied->canPublishReturn = false;
+	$denied->handlePost();
+
+	expect( $denied->updated[0]['post_status'] )->toBe( 'draft' )
+		->and( $denied->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=55&ink_skryf=geen-toegang' ) );
+} );
+
+test( 'editing an entry in the basket keeps it pending, keeps its type and returns to the basket', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'plaas', SubmissionForm::FIELD_TYPE => 'artikel' ) );
+
+	$form = ink_skryf_edit_form( ink_skryf_state( 'pending', true ) );
+	$form->handlePost();
+
+	expect( $form->updated[0]['post_status'] )->toBe( 'pending' )
+		->and( $form->updated[0]['post_type'] )->toBe( 'gedig' )
+		->and( $form->redirected )->toBe( array( '/mandjie/' ) );
+} );
+
+test( 'an edit of someone else\'s work, a paid entry or without the per-work nonce writes nothing', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'konsep' ) );
+
+	foreach (
+		array(
+			ink_skryf_edit_form( ink_skryf_state( 'publish', false, false, 8 ) ),
+			ink_skryf_edit_form( ink_skryf_state( 'pending', true, true ) ),
+			ink_skryf_edit_form( null ),
+		) as $form
+	) {
+		$form->handlePost();
+
+		expect( $form->updated )->toBe( array() )
+			->and( $form->redirected )->toBe( array( '/skryf/?ink_skryf=wysig-geen-toegang' ) );
+	}
+
+	$no_nonce = ink_skryf_edit_form( ink_skryf_state( 'publish' ), false );
+	$no_nonce->handlePost();
+
+	expect( $no_nonce->updated )->toBe( array() )
+		->and( $no_nonce->redirected )->toBe( array( '/skryf/' ) );
+} );

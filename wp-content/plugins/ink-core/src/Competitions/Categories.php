@@ -28,7 +28,12 @@ final class Categories {
 	 */
 	public const BLOCK = 'ink/kompetisies-kategoriee';
 
-	private const ICONS = array(
+	/**
+	 * The category icons by name: shared with the announcement page's category grid.
+	 *
+	 * @var array<string, string>
+	 */
+	public const ICONS = array(
 		'feather' => Markup::FEATHER,
 		'book'    => Markup::BOOK,
 		'pen'     => Markup::PEN,

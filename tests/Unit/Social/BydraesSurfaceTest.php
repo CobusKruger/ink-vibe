@@ -182,7 +182,8 @@ function ink_bydraes_stage_query( array $works ): void {
 	Functions\when( 'get_post_time' )->justReturn( 1757116800 );
 	Functions\when( 'date_i18n' )->alias( static fn ( $format, $ts ) => 'DATE:' . $ts );
 	Functions\when( 'get_option' )->justReturn( 'j F Y' );
-	Functions\when( 'get_edit_post_link' )->alias( static fn ( $id ) => 'https://ink.test/edit/' . $id );
+	Functions\when( 'home_url' )->alias( static fn ( $path = '' ) => 'https://ink.test' . $path );
+	Functions\when( 'add_query_arg' )->alias( static fn ( $args, $url ) => $url . '?' . http_build_query( $args ) );
 	Functions\when( 'get_permalink' )->alias( static fn ( $id ) => 'https://ink.test/werk/' . $id );
 }
 
@@ -214,7 +215,9 @@ test( 'rows runs the own-author published-and-fixture-excluded query and attache
 	expect( $rows[0]['read_count'] )->toBe( 5 );
 	expect( $rows[0]['read_label'] )->toBe( '5 lesers' );
 	expect( $rows[0]['is_pinned'] )->toBeTrue();
-	expect( $rows[0]['edit_url'] )->toBe( 'https://ink.test/edit/7' );
+	// Owner ruling D12: the Skryf edit mode, never wp-admin.
+	expect( $rows[0]['edit_url'] )->toBe( 'https://ink.test/skryf/?wysig=7' );
+	expect( $rows[0]['edit_url'] )->not->toContain( 'wp-admin' );
 	expect( $rows[0]['view_url'] )->toBe( 'https://ink.test/werk/7' );
 } );
 

@@ -65,11 +65,47 @@ final class Entries {
 	public const META_BETAAL_OP = 'ink_inskrywing_betaal_op';
 
 	/**
+	 * Post meta: when the competition closed on an entry that was never paid and it became a
+	 * konsep (D17), site-local `Y-m-d H:i:s`.
+	 *
+	 * @var string
+	 */
+	public const META_GESLUIT_OP = 'ink_inskrywing_gesluit_op';
+
+	/**
 	 * The status an entry is saved in: not public, not a draft.
 	 *
 	 * @var string
 	 */
 	public const STATUS = 'pending';
+
+	/**
+	 * The status an unpaid entry takes when its competition closes (D17): the writer's own konsep.
+	 *
+	 * @var string
+	 */
+	public const CLOSED_STATUS = 'draft';
+
+	/**
+	 * Action: a work became an entry. `( int $post_id, int $kompetisie_id )`.
+	 *
+	 * @var string
+	 */
+	public const EVENT_RECORDED = 'ink/competitions/entry_recorded';
+
+	/**
+	 * Action: an entry was marked paid. `( int $post_id, int $kompetisie_id )`.
+	 *
+	 * @var string
+	 */
+	public const EVENT_PAID = 'ink/competitions/entry_paid';
+
+	/**
+	 * Action: a writer removed an unpaid entry from the mandjie. `( int $post_id, int $kompetisie_id, int $user_id )`.
+	 *
+	 * @var string
+	 */
+	public const EVENT_REMOVED = 'ink/competitions/entry_removed';
 
 	/**
 	 * The most entries one listing reads.
@@ -124,6 +160,17 @@ final class Entries {
 				'meta_value' => $kompetisie_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- admin listing of one edition.
 			)
 		);
+	}
+
+	/**
+	 * An edition's entries still waiting for payment (the pending, unpaid ones): what becomes
+	 * konsep when the competition closes (D17).
+	 *
+	 * @param int $kompetisie_id The `kompetisie` post.
+	 * @return list<EntryRow>
+	 */
+	public static function waitingOfEdition( int $kompetisie_id ): array {
+		return array_values( array_filter( self::ofEdition( $kompetisie_id ), static fn ( array $row ): bool => ! $row['paid'] ) );
 	}
 
 	/**

@@ -171,3 +171,53 @@ test( 'openChallenges returns only the open published uitdagings', function (): 
 
 	expect( $linker->openChallenges() )->toBe( array( array( 'id' => 11, 'title' => 'Uitdaging 11' ) ) );
 } );
+
+test( 'sync links new ticks, unlinks unticked open challenges and leaves closed rounds alone', function (): void {
+	$linker = new class() extends ChallengeLinking {
+		/** @var list<array{0:int,1:int}> */
+		public array $assigned = array();
+		/** @var list<int> */
+		public array $removed = array();
+		/** @var list<int> */
+		public array $linkedNow = array( 11, 99 ); // 99 is a closed round.
+
+		public function openChallenges( ?\DateTimeInterface $now = null ): array {
+			return array(
+				array( 'id' => 11, 'title' => 'A' ),
+				array( 'id' => 22, 'title' => 'B' ),
+				array( 'id' => 33, 'title' => 'C' ),
+			);
+		}
+
+		public function isOpen( int $uitdaging_id, ?\DateTimeInterface $now = null ): bool {
+			return true;
+		}
+
+		public function linkedIds( int $post_id ): array {
+			return $this->linkedNow;
+		}
+
+		protected function resolveRoundTerm( int $uitdaging_id ): int {
+			return 1000 + $uitdaging_id;
+		}
+
+		protected function assign( int $post_id, int $term_id ): void {
+			$this->assigned[] = array( $post_id, $term_id );
+		}
+
+		protected function unassign( int $post_id, int $uitdaging_id ): void {
+			$this->removed[] = $uitdaging_id;
+		}
+
+		protected function entryCountFor( int $post_id, int $uitdaging_id ): int {
+			return 0;
+		}
+	};
+
+	// 11 was linked and is unticked; 22 is newly ticked; 33 untouched; 99 (closed) is not offered.
+	$result = $linker->sync( 5, array( 22, 0 ) );
+
+	expect( $result )->toBe( array( 'linked' => array( 22 ), 'unlinked' => array( 11 ) ) )
+		->and( $linker->assigned )->toBe( array( array( 5, 1022 ) ) )
+		->and( $linker->removed )->toBe( array( 11 ) );
+} );

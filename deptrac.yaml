@@ -310,6 +310,9 @@ deptrac:
             # `Ink\Migration\StaticRedirects::OPTION_OLD_PAGES` (the option the redirects
             # read). Constant only; Migration does not depend on Competitions.
             - Migration
+            # D13 (2026-12-05): the mandjie reminder e-mails go through NotificationsApi and its
+            # Template. Notifications does not depend on Competitions, so no cycle.
+            - Notifications
         Checkout:
             - Kernel
             # INK's Betaal pages show the Entitlement price format and the auto-renew box, and

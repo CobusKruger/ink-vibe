@@ -269,5 +269,8 @@ class EntryPayment {
 		update_post_meta( $entry_id, Entries::META_BETAAL, 'ja' );
 		update_post_meta( $entry_id, Entries::META_BESTELLING, $order_id );
 		update_post_meta( $entry_id, Entries::META_BETAAL_OP, Sast::now()->format( 'Y-m-d H:i:s' ) );
+
+		// The basket reminders stop once nothing is left to pay (D13).
+		do_action( Entries::EVENT_PAID, $entry_id, (int) get_post_meta( $entry_id, Entries::META_KOMPETISIE, true ) ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD-6).
 	}
 }

@@ -15,6 +15,8 @@ Last updated 2026-12-06.
 | D56 | Designs for 15 screens that have no board: (1) Betaal empty cart, (2) Betaal and pay page when signed out, (3) invalid or someone else's order link, (4) pay page for an already-paid order, (5) thank-you while Payfast hasn't confirmed, (6) thank-you after failed or cancelled payment, (7) thank-you for competition-entry orders, (8) checkout error messages, (9) return or cancel from Payfast, (10) privacy-request confirmation, (11) password-protected post form, (12) generic error screens (expired token, not allowed), (13) date archives, (14) attachment pages, (15) Memberships "restricted content" and members area. Items 1–9 and 12 are the ones members actually hit. | Checkout and misc |
 | D57 | Afrikaans for 6 checkout messages (`BETAAL-LEEG`, `BETAAL-UITGETEKEN`, `BESTELLING-ONGELDIG`, `BESTELLING-BETAAL-KLAAR`, `BESTELLING-WAG`, `BESTELLING-MISLUK`) | Betaal, order pages |
 
+| D58 | Afrikaans for 7 Skryf edit-mode texts (`SKRYF-WYSIG-TITEL`, `-STOOR`, `-GESTOOR`, `-FOUT`, `-GEEN-TOEGANG`, `-HUIDIG-LEER`, and a "saved" notice after editing a published work) | Skryf edit mode |
+
 ## B. Choices (reply with the number, or "defaults")
 
 | # | Question | My default |
@@ -37,6 +39,7 @@ Last updated 2026-12-06.
 - D39 cover band height, D40 hero badges on `--tint-lg`, D44 user menu links, D45 "Begin skryf" header button style: read the boards and match them.
 - D41 Gedigte podium 8 or 9: data check.
 - D42 `SectionHeader` adoption: adopt it where a board uses it.
+- Edit mode (built as: lapsed members may edit their own published work; type changeable among gedig/storie/artikel; basket entries keep type, competition and category; a draft can be entered into the mandjie). Whether drafts and entries show on the profile Bydraes tab: follow the ProfielBydraes board.
 
 ## Closed (for reference)
 

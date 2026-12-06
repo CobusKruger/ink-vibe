@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Ink\Competitions;
 
 use Ink\Kernel\Sast;
+use Ink\Kernel\SkryfEdit;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,8 +23,9 @@ defined( 'ABSPATH' ) || exit;
  *    ({@see EntryPayment::checkout()}) and sends the writer to its Payfast pay page.
  *
  * Only open editions are shown: once a competition closes its unpaid entries can no longer be paid.
- * Not built: the board's "Wysig" button (Skryf has no edit mode yet) and the reminder e-mails
- * (board MandjieHerinnering); both are owner questions.
+ * The board's "Wysig" button opens the entry in Skryf's edit mode ({@see SkryfEdit}). The
+ * reminder e-mails (board MandjieHerinnering) are {@see BasketReminders}, and the header pill asks
+ * {@see self::headerCount()}.
  *
  * @package Ink\Core
  */
@@ -65,6 +67,13 @@ final class Basket {
 	public const NONCE = 'ink_mandjie';
 
 	/**
+	 * The filter the theme's header asks: how many entries wait in the signed-in writer's mandjie (D16).
+	 *
+	 * @var string
+	 */
+	public const HEADER_FILTER = 'ink_header_mandjie_count';
+
+	/**
 	 * The query arg carrying a notice back to the page.
 	 *
 	 * @var string
@@ -81,6 +90,32 @@ final class Basket {
 
 		add_action( 'admin_post_' . self::ACTION_REMOVE, array( self::class, 'handleRemove' ) );
 		add_action( 'admin_post_' . self::ACTION_PAY, array( self::class, 'handlePay' ) );
+		add_filter( self::HEADER_FILTER, array( self::class, 'headerCount' ) );
+	}
+
+	/**
+	 * Count the signed-in writer's entries still waiting in the mandjie, for the header pill (D16).
+	 * Open editions only, as the page shows. Read once per request, per user.
+	 *
+	 * @param mixed $count The count so far; ignored.
+	 * @return int
+	 */
+	public static function headerCount( mixed $count = 0 ): int {
+		unset( $count );
+
+		static $memo = array();
+
+		$user_id = get_current_user_id();
+
+		if ( $user_id <= 0 ) {
+			return 0;
+		}
+
+		if ( ! isset( $memo[ $user_id ] ) ) {
+			$memo[ $user_id ] = array_sum( array_map( static fn ( array $part ): int => $part['summary']['count'], self::forUser( $user_id ) ) );
+		}
+
+		return (int) $memo[ $user_id ];
 	}
 
 	/**
@@ -232,6 +267,7 @@ final class Basket {
 						. '<p class="ink-mandjie-ry__feite">' . esc_html( (string) $row['facts'] ) . '</p></div>'
 						. '<span class="ink-mandjie-ry__prys">' . esc_html( Edition::rand( (int) $row['fee'] ) ) . '</span>'
 						. '<div class="ink-mandjie-ry__aksies">'
+						. '<a class="ink-btn ink-btn--sm ink-btn--ghost" href="' . esc_url( SkryfEdit::url( (int) $row['id'] ) ) . '">' . esc_html__( 'Wysig', 'ink-core' ) . '</a>'
 						. self::form( $post, self::ACTION_REMOVE, $nonce, array( 'inskrywing' => (string) (int) $row['id'] ), '<button type="submit" class="ink-btn ink-btn--sm ink-btn--ghost">' . esc_html__( 'Verwyder', 'ink-core' ) . '</button>' )
 						. '</div></div>';
 				}
@@ -337,6 +373,7 @@ final class Basket {
 
 			if ( self::mayRemove( $row, $user_id ) ) {
 				wp_trash_post( $entry );
+				do_action( Entries::EVENT_REMOVED, $entry, (int) $row['kompetisie'], $user_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD-6).
 			}
 		}
 

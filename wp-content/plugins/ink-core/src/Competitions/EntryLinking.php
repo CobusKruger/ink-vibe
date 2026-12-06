@@ -410,6 +410,9 @@ class EntryLinking {
 		$this->assign( $post_id, $term_id );
 		$this->recordEntry( $post_id, (int) $offer['id'], (int) $offer['kategorie'] );
 
+		// The basket reminders start from here (D13).
+		do_action( Entries::EVENT_RECORDED, $post_id, (int) $offer['id'] ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD-6).
+
 		return true;
 	}
 

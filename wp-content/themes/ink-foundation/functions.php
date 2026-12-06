@@ -2210,7 +2210,7 @@ if ( ! function_exists( 'ink_foundation_skryf_form_fields' ) ) {
 	 * degrades to no fields (the form simply will not authorise) when `ink-core` is
 	 * inactive — never fatals.
 	 */
-	function ink_foundation_skryf_form_fields(): void {
+	function ink_foundation_skryf_form_fields( int $edit_id = 0 ): void {
 		if ( ! class_exists( 'Ink\\Submission\\SubmissionForm' ) ) {
 			return;
 		}
@@ -2220,10 +2220,45 @@ if ( ! function_exists( 'ink_foundation_skryf_form_fields' ) ) {
 			\Ink\Submission\SubmissionForm::nonceName()
 		);
 
+		// Edit mode (owner ruling D12): the work being edited and its own nonce.
+		if ( $edit_id > 0 ) {
+			wp_nonce_field(
+				\Ink\Submission\SubmissionForm::editNonceAction( $edit_id ),
+				\Ink\Submission\SubmissionForm::EDIT_NONCE_NAME,
+				false
+			);
+
+			printf(
+				'<input type="hidden" name="%s" value="%d" />',
+				esc_attr( \Ink\Submission\SubmissionForm::FIELD_EDIT ),
+				$edit_id
+			);
+		}
+
 		printf(
 			'<input type="hidden" name="action" value="%s" />',
 			esc_attr( \Ink\Submission\SubmissionForm::postAction() )
 		);
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_skryf_edit_model' ) ) {
+	/**
+	 * The edit-mode view-model for `/skryf/?wysig=<id>` (owner ruling D12): one of the viewer's own
+	 * works, via {@see \Ink\Submission\Api::editModel()}. Empty when the work is not theirs to edit
+	 * (the pattern then shows a notice and no form). `class_exists`-guarded.
+	 *
+	 * @param int $post_id The work.
+	 * @return array<string, mixed>
+	 */
+	function ink_foundation_skryf_edit_model( int $post_id ): array {
+		if ( ! class_exists( 'Ink\\Submission\\Api' ) ) {
+			return array();
+		}
+
+		$model = \Ink\Submission\Api::editModel( $post_id );
+
+		return is_array( $model ) ? $model : array();
 	}
 }
 

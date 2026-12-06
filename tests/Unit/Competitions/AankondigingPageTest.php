@@ -99,14 +99,15 @@ test( 'the page: heading, description, dates, categories, gala and tickets; blan
 
 	$plain = AankondigingPage::toHtml( ink_aankondiging_edition( 2026, array( 'beskrywing' => 'Net teks.' ) ), '/kompetisies/' );
 
-	expect( $plain )->not->toContain( '<ul' )->not->toContain( '<h2' )->toContain( 'Net teks.' );
+	// Blank sections stay out: no category grid, no rules or text cards; only the previous-years card follows.
+	expect( $plain )->not->toContain( '<ul' )->not->toContain( 'Kategorieë' )->not->toContain( 'Oor die kompetisie' )->not->toContain( 'Oorsig' )->toContain( 'Net teks.' );
 } );
 
 test( 'the page links to the results and the gala photos only when they exist', function (): void {
 	$edition = ink_aankondiging_edition( 2026, array( 'beskrywing' => 'Teks.' ) );
-	$html    = AankondigingPage::toHtml( $edition, '/kompetisies/', '/kompetisies/2026/uitslae/', '/kompetisies/gala/2026/' );
+	$html    = AankondigingPage::toHtml( $edition, '/kompetisies/', '/kompetisies/2026/uitslae/', '/kompetisies/gala/2026/', EditionState::Results );
 
-	expect( substr_count( $html, '/kompetisies/2026/uitslae/' ) )->toBe( 1 );
+	expect( substr_count( $html, '/kompetisies/2026/uitslae/' ) )->toBe( 2 );
 	expect( substr_count( $html, '/kompetisies/gala/2026/' ) )->toBe( 1 );
 	expect( $html )->toContain( 'Gala-foto’s 2026' );
 } );

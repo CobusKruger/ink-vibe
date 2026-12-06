@@ -14,6 +14,7 @@ use Ink\Content\WorkCard;
 use Ink\Discovery\Api as DiscoveryApi;
 use Ink\I18n\Terms;
 use Ink\Kernel\QaFixture;
+use Ink\Kernel\SkryfEdit;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -163,10 +164,8 @@ final class BydraesSurface {
 				'read_count' => $read_count,
 				'read_label' => class_exists( DiscoveryApi::class ) ? DiscoveryApi::readerLabel( $read_count ) : '',
 				'is_pinned'  => PinnedWorks::isPinned( $user_id, $post_id ),
-				// 'raw' (unescaped by WP) so toHtml() escapes it exactly once, the
-				// same raw-then-esc_url-at-render convention get_permalink() below
-				// already follows across this codebase.
-				'edit_url'   => (string) get_edit_post_link( $post_id, 'raw' ),
+				// The Skryf edit mode (owner ruling D12): a member never reaches the WordPress editor. Escaped once, in toHtml().
+				'edit_url'   => SkryfEdit::url( $post_id ),
 				'view_url'   => (string) get_permalink( $post_id ),
 			);
 		}
@@ -275,8 +274,8 @@ final class BydraesSurface {
 				. $pin;
 
 			if ( '' !== $edit_url ) {
-				// Graceful degrade: get_edit_post_link() returns '' when the current
-				// user lacks edit capability on the post — never a broken/empty href.
+				// Every listed work is the viewer's own, so the Skryf edit link is always offered;
+				// an empty URL (a caller passing none) simply shows no button.
 				$actions .= '<a class="ink-btn ink-btn--sm ink-btn--subtle ink-bydraes__wysig"' . $audit( 'edit-btn' ) . ' href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Wysig', 'ink-core' ) . '</a>';
 			}
 

@@ -378,7 +378,10 @@ test( 'the basket page lists entries, a remove form per entry, the total and the
 		->and( $html )->toContain( '<input type="hidden" name="kompetisie" value="10" />' )
 		->and( $html )->toContain( 'Betaal R100' )
 		->and( $html )->toContain( '1 inskrywing × R60' )
-		->and( $html )->toContain( 'name="_wpnonce" value="n0nce"' );
+		->and( $html )->toContain( 'name="_wpnonce" value="n0nce"' )
+		// Owner ruling D12: each row's Wysig opens the entry in Skryf's edit mode.
+		->and( substr_count( $html, 'wysig=' ) )->toBe( 2 )
+		->and( $html )->not->toContain( 'wp-admin/post.php' );
 
 	expect( Basket::toHtml( array(), '/p', 'n' ) )->toContain( '[NEEDS HUMAN AFRIKAANS] MANDJIE-LEEG' );
 } );

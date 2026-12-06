@@ -12,6 +12,7 @@ namespace Ink\Submission;
 use Ink\Content\FieldSets;
 use Ink\Content\PostTypes;
 use Ink\Entitlement\Api as EntitlementApi;
+use Ink\Kernel\SkryfEdit;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -94,6 +95,24 @@ class SubmissionForm {
 	 * ask for unpublished work judged anonymously. `Ink\Competitions\Entries::STATUS`.
 	 */
 	public const ENTRY_STATUS = 'pending';
+
+	/**
+	 * Edit mode (owner ruling D12, 2026-12-05): the hidden field naming the work being edited, its
+	 * per-work nonce, and the notices of an edit.
+	 */
+	public const FIELD_EDIT        = 'ink_submission_wysig';
+	public const EDIT_NONCE_NAME   = 'ink_submission_wysig_nonce';
+	public const EDIT_NONCE_ACTION = 'ink_submission_wysig';
+	public const NOTICE_EDIT_SAVED  = 'gewysig';
+	public const NOTICE_EDIT_DENIED = 'wysig-geen-toegang';
+
+	/**
+	 * The post meta that marks a competition entry, and the one that marks it paid
+	 * (`Ink\Competitions\Entries::META_KOMPETISIE` / `META_BETAAL`, the same literals; Submission
+	 * may not depend on Competitions, a test pins that they match).
+	 */
+	public const ENTRY_META      = 'ink_inskrywing_kompetisie';
+	public const ENTRY_PAID_META = 'ink_inskrywing_betaal';
 
 	/**
 	 * The Skryf notice after a competition entry could not be placed; the work is kept as a konsep.
@@ -264,6 +283,14 @@ class SubmissionForm {
 			? sanitize_key( wp_unslash( $_POST[ self::INTENT_FIELD ] ) )
 			: self::INTENT_DRAFT;
 
+		// Edit mode (owner ruling D12, 2026-12-05): the form carries the id of the work being edited.
+		$edit_id = $this->postedEditId();
+
+		if ( $edit_id > 0 ) {
+			$this->handleEdit( $user_id, $edit_id, $type, $title, $body, $dedication, $intent );
+			return;
+		}
+
 		$status = self::statusForIntent( $intent );
 
 		// A competition entry (owner, 2026-12-05): "Plaas" with a competition chosen puts the work in
@@ -327,6 +354,297 @@ class SubmissionForm {
 		}
 
 		$this->redirect( $this->formUrl( 'konsep-gestoor' ) );
+	}
+
+	/**
+	 * The id of the work an edit form posts, or 0 for a new work. Nonce already verified by
+	 * {@see handlePost()}.
+	 *
+	 * @return int
+	 */
+	protected function postedEditId(): int {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost(); the id is absint()-ed and re-checked (own work, own nonce) in handleEdit().
+		return isset( $_POST[ self::FIELD_EDIT ] ) && is_scalar( $_POST[ self::FIELD_EDIT ] ) ? absint( wp_unslash( $_POST[ self::FIELD_EDIT ] ) ) : 0;
+	}
+
+	/**
+	 * Whether the posted per-work edit nonce is valid. Overridable seam for tests.
+	 *
+	 * @param int $post_id The work being edited.
+	 * @return bool
+	 */
+	protected function editNonceValid( int $post_id ): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- this IS the verification.
+		if ( ! isset( $_POST[ self::EDIT_NONCE_NAME ] ) || ! is_scalar( $_POST[ self::EDIT_NONCE_NAME ] ) ) {
+			return false;
+		}
+
+		return false !== wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::EDIT_NONCE_NAME ] ) ), self::editNonceAction( $post_id ) );
+	}
+
+	/**
+	 * The per-work nonce action of an edit.
+	 *
+	 * @param int $post_id The work.
+	 * @return string
+	 */
+	public static function editNonceAction( int $post_id ): string {
+		return self::EDIT_NONCE_ACTION . '_' . $post_id;
+	}
+
+	/**
+	 * What an edit needs to know about a work: its author, type, status and whether it is an
+	 * unpaid competition entry. Null when the post is not a bydrae. Overridable seam for tests.
+	 *
+	 * @param int $post_id The work.
+	 * @return array{author:int, type:string, status:string, entry:bool, paid:bool}|null
+	 */
+	protected function editState( int $post_id ): ?array {
+		$post = get_post( $post_id );
+
+		if ( ! $post instanceof \WP_Post ) {
+			return null;
+		}
+
+		return array(
+			'author' => (int) $post->post_author,
+			'type'   => (string) $post->post_type,
+			'status' => (string) $post->post_status,
+			'entry'  => (int) get_post_meta( $post_id, self::ENTRY_META, true ) > 0,
+			'paid'   => 'ja' === get_post_meta( $post_id, self::ENTRY_PAID_META, true ),
+		);
+	}
+
+	/**
+	 * Whether a writer may edit a work (owner ruling D12): their own, a gedig, storie or artikel,
+	 * and a published work, a konsep or an unpaid entry in the competition basket. Never someone
+	 * else's work, never a trashed or private one, never an entry that has been paid for. Pure.
+	 *
+	 * @param array{author:int, type:string, status:string, entry:bool, paid:bool}|null $state   {@see self::editState()}.
+	 * @param int                                                                       $user_id The writer.
+	 * @return bool
+	 */
+	public static function mayEdit( ?array $state, int $user_id ): bool {
+		if ( null === $state || $user_id <= 0 || $state['author'] !== $user_id ) {
+			return false;
+		}
+
+		if ( ! in_array( $state['type'], self::submittableTypes(), true ) ) {
+			return false;
+		}
+
+		if ( 'pending' === $state['status'] ) {
+			return $state['entry'] && ! $state['paid'];
+		}
+
+		return in_array( $state['status'], array( 'publish', 'draft' ), true );
+	}
+
+	/**
+	 * The status a work has after an edit. A published work stays published and an unpaid entry stays
+	 * in the basket (pending); a konsep stays a konsep unless the writer chose "plaas" and may publish
+	 * (the existing gate). Pure.
+	 *
+	 * @param string $current    The work's status before the edit.
+	 * @param string $intent     The submitted intent.
+	 * @param bool   $can_publish Whether the writer may publish right now.
+	 * @return string
+	 */
+	public static function statusAfterEdit( string $current, string $intent, bool $can_publish ): string {
+		if ( 'publish' === $current || self::ENTRY_STATUS === $current ) {
+			return $current;
+		}
+
+		return self::INTENT_PUBLISH === $intent && $can_publish ? 'publish' : 'draft';
+	}
+
+	/**
+	 * Save an edit of one of the writer's own works (owner ruling D12). Own nonce, own work, then the
+	 * same fields as a new work. The work's status follows {@see self::statusAfterEdit()}: a published
+	 * work stays published (the site has no moderation of edits; the author keeps editing a living
+	 * work), an entry stays in the basket, a konsep stays a konsep.
+	 *
+	 * @param int    $user_id    The writer.
+	 * @param int    $post_id    The work.
+	 * @param string $type       The posted type.
+	 * @param string $title      The posted title.
+	 * @param string $body       The posted body (sanitised).
+	 * @param string $dedication The posted dedication.
+	 * @param string $intent     The posted intent.
+	 */
+	protected function handleEdit( int $user_id, int $post_id, string $type, string $title, string $body, string $dedication, string $intent ): void {
+		if ( ! $this->editNonceValid( $post_id ) ) {
+			$this->redirect( $this->formUrl() );
+			return;
+		}
+
+		$state = $this->editState( $post_id );
+
+		if ( ! self::mayEdit( $state, $user_id ) || null === $state ) {
+			$this->redirect( $this->formUrl( self::NOTICE_EDIT_DENIED ) );
+			return;
+		}
+
+		$was_entry = 'pending' === $state['status'];
+
+		// An entry keeps its type: the competition category it sits in was chosen for it.
+		if ( $was_entry ) {
+			$type = $state['type'];
+		}
+
+		$placing = self::INTENT_PUBLISH === $intent && 'draft' === $state['status'];
+
+		// A konsep placed with a competition chosen goes into the basket, as a new work would: a free
+		// profile is enough, and it is never published.
+		$choice   = $placing ? $this->competitionChoice() : '';
+		$entering = $placing && '' !== $choice && self::isOfferedChoice( $choice, $type, Api::competitionChoices() );
+
+		$status = $entering ? self::ENTRY_STATUS : self::statusAfterEdit( $state['status'], $intent, $placing && $this->canPublish( $user_id ) );
+		$denied = $placing && ! $entering && 'draft' === $status;
+
+		$postarr = $this->buildPost( $type, $title, $body, $user_id, $status, '' );
+
+		if ( is_wp_error( $postarr ) ) {
+			$this->redirect( SkryfEdit::url( $post_id, 'fout' ) );
+			return;
+		}
+
+		unset( $postarr['meta_input'], $postarr['post_author'] );
+		$postarr['ID'] = $post_id;
+
+		$updated = $this->updatePost( $postarr );
+
+		if ( is_wp_error( $updated ) || 0 === (int) $updated ) {
+			$this->redirect( SkryfEdit::url( $post_id, 'fout' ) );
+			return;
+		}
+
+		$this->saveDedication( $post_id, $type, $dedication );
+		$this->attachFeaturedImage( $post_id );
+		$this->syncImageAlt( $post_id );
+		$this->attachMedia( $post_id );
+
+		if ( ! $was_entry ) {
+			$this->syncChallenges( $post_id );
+		}
+
+		if ( $entering ) {
+			$this->finishEntry( $post_id, $choice );
+			return;
+		}
+
+		if ( $was_entry ) {
+			$this->redirect( $this->basketUrl() );
+			return;
+		}
+
+		if ( $denied ) {
+			$this->redirect( SkryfEdit::url( $post_id, 'geen-toegang' ) );
+			return;
+		}
+
+		if ( 'publish' === $status && 'publish' !== $state['status'] ) {
+			$this->redirect( $this->successUrl( $post_id ) );
+			return;
+		}
+
+		$this->redirect( 'publish' === $status ? $this->permalink( $post_id ) : SkryfEdit::url( $post_id, self::NOTICE_EDIT_SAVED ) );
+	}
+
+	/**
+	 * Update the post. Overridable seam for tests.
+	 *
+	 * @param array<string, mixed> $postarr The `wp_update_post` args.
+	 * @return int|WP_Error
+	 */
+	protected function updatePost( array $postarr ) {
+		return wp_update_post( $postarr, true );
+	}
+
+	/**
+	 * Store or clear the dedication of an edited work: only a gedig keeps one.
+	 *
+	 * @param int    $post_id    The work.
+	 * @param string $type       Its type.
+	 * @param string $dedication The posted text.
+	 */
+	protected function saveDedication( int $post_id, string $type, string $dedication ): void {
+		$clean = PostTypes::GEDIG === $type ? FieldSets::sanitizeToewyding( $dedication ) : '';
+
+		if ( '' === $clean ) {
+			delete_post_meta( $post_id, FieldSets::GEDIG_TOEWYDING );
+			return;
+		}
+
+		update_post_meta( $post_id, FieldSets::GEDIG_TOEWYDING, $clean );
+	}
+
+	/**
+	 * Keep the image's description when the writer edits it without choosing a new image.
+	 *
+	 * @param int $post_id The work.
+	 */
+	protected function syncImageAlt( int $post_id ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost().
+		if ( ! isset( $_POST[ FeaturedImage::FIELD_ALT ] ) || ! is_scalar( $_POST[ FeaturedImage::FIELD_ALT ] ) ) {
+			return;
+		}
+
+		$thumb = (int) get_post_thumbnail_id( $post_id );
+
+		if ( $thumb <= 0 ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
+		$alt = FeaturedImage::sanitizeAlt( (string) wp_unslash( $_POST[ FeaturedImage::FIELD_ALT ] ) );
+
+		update_post_meta( $post_id, FeaturedImage::META_ALT, $alt );
+		update_post_meta( $thumb, '_wp_attachment_image_alt', $alt );
+	}
+
+	/**
+	 * Make an edited work's open challenges match what the writer ticked: a tick that is not linked
+	 * yet is linked, an open challenge no longer ticked is unlinked. A closed round stays as it was.
+	 * Only when the form offered the ticks (they are disabled for a member who cannot enter one).
+	 *
+	 * @param int $post_id The work.
+	 */
+	protected function syncChallenges( int $post_id ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost().
+		if ( ! isset( $_POST[ ChallengeLinking::SYNC_FIELD ] ) ) {
+			return;
+		}
+
+		$ids = array();
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- each id is absint()-sanitised below; nonce verified in handlePost().
+		$raw = isset( $_POST[ ChallengeLinking::FIELD ] ) && is_array( $_POST[ ChallengeLinking::FIELD ] ) ? wp_unslash( $_POST[ ChallengeLinking::FIELD ] ) : array();
+
+		foreach ( (array) $raw as $value ) {
+			$ids[] = absint( $value );
+		}
+
+		( new ChallengeLinking() )->sync( $post_id, $ids );
+	}
+
+	/**
+	 * The entry basket's URL (Competitions owns the page; Submission may not depend on it).
+	 *
+	 * @return string
+	 */
+	protected function basketUrl(): string {
+		return home_url( '/mandjie/' );
+	}
+
+	/**
+	 * A work's permalink. Overridable seam for tests.
+	 *
+	 * @param int $post_id The work.
+	 * @return string
+	 */
+	protected function permalink( int $post_id ): string {
+		return (string) get_permalink( $post_id );
 	}
 
 	/**
