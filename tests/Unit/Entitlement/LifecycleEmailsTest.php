@@ -195,7 +195,7 @@ test( 'the warning-type list applies 1-week to every term and 1-month to longer 
  * AC-1/AC-5: the two warning templates register Afrikaans-source, DISABLED (base toggle
  * OFF), {skrywer} greeting + authored Afrikaans body (no placeholder marker), no English leak.
  */
-test( 'the warning templates register Afrikaans-source, DISABLED, with the authored body', function (): void {
+test( 'the warning templates register Afrikaans-source, with the authored body (7-day OFF, letter 4 ON)', function (): void {
 	Functions\when( 'get_option' )->justReturn( array() );
 	$store = ink_le_wire_notifications();
 
@@ -203,7 +203,8 @@ test( 'the warning templates register Afrikaans-source, DISABLED, with the autho
 
 	foreach ( array( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY ) as $key ) {
 		expect( $store->isRegistered( $key ) )->toBeTrue();
-		expect( $store->isEnabled( $key ) )->toBeFalse(); // base toggle OFF.
+		// Base toggle: the 7-day letter stays OFF; letter 4 (14 days, automatic renewal off) is ON by default (D70).
+		expect( $store->isEnabled( $key ) )->toBe( LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY === $key );
 		expect( $store->body( $key ) )->toContain( '{skrywer}' );
 		expect( $store->body( $key ) )->not->toContain( '[WAG OP MENSLIKE KOPIE]' );
 
@@ -693,4 +694,30 @@ test( 'the lifecycle-emails code has no Ink\\Tiers coupling (conflation rule)', 
 	expect( $code )->not->toContain( 'use Ink\Tiers' );
 	expect( $code )->not->toContain( 'Ink\Tiers\\' );
 	expect( $code )->not->toContain( 'ink_writer_tier' );
+} );
+
+/**
+ * D70: letter 4 is ON by default for its terms (an unset per-term toggle falls back to the base default),
+ * a toggle staff saved wins, and the 7-day letter stays OFF.
+ */
+test( 'letter 4 is on for its terms by default and a saved per-term toggle wins; the 7-day letter stays off', function (): void {
+	ink_le_get_option();
+	$store = ink_le_wire_notifications();
+	$mail  = new class() extends LifecycleEmails {
+		public function on( string $key, LidmaatskapTerm $term ): bool {
+			return $this->isEnabledForTerm( $key, $term );
+		}
+	};
+	$mail->registerTemplates();
+	$long = LifecycleEmails::WARN_1MONTH_TEMPLATE_KEY;
+
+	expect( $mail->on( $long, LidmaatskapTerm::SixMonths ) )->toBeTrue()
+		->and( $mail->on( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, LidmaatskapTerm::SixMonths ) )->toBeFalse()
+		->and( $store->isTermEnabled( $long, 12 ) )->toBeTrue()
+		->and( $store->isTermEnabled( LifecycleEmails::WARN_1WEEK_TEMPLATE_KEY, 12 ) )->toBeFalse();
+
+	ink_le_get_option( array( LifecycleEmails::toggleKeyFor( $long, LidmaatskapTerm::SixMonths ) => array( 'enabled' => false ) ) );
+
+	expect( $mail->on( $long, LidmaatskapTerm::SixMonths ) )->toBeFalse()
+		->and( $mail->on( $long, LidmaatskapTerm::TwelveMonths ) )->toBeTrue();
 } );

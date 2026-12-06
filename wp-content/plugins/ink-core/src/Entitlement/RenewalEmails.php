@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  *    of the paid term.
  *
  * The copy is the board "Lidmaatskap · e-posse (hernuwing)" (owner-reviewed Afrikaans, used as written). Every toggle
- * starts OFF; staff switch the letters on in the Notifications screen, where they can also edit the copy.
+ * starts ON (owner ruling D70, 2026-12-06; a value staff saved in the Notifications screen still wins, and they can edit the copy there).
  *
  * @package Ink\Core
  */
@@ -73,7 +73,7 @@ final class RenewalEmails {
 	}
 
 	/**
-	 * Register the four templates (toggles OFF).
+	 * Register the four templates (toggles ON by default, D70).
 	 *
 	 * Copy: the board "Lidmaatskap · e-posse (hernuwing)" (letters 1, 2, 3 and 5; letter 4 is
 	 * {@see LifecycleEmails}). The seven days of letter 1 are a board placeholder: the real lead
@@ -94,7 +94,7 @@ final class RenewalEmails {
 					),
 					__( 'Bestuur my lidmaatskap', 'ink-core' )
 				),
-				false,
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Voor ’n outomatiese hernieuwing', 'ink-core' ),
 				tokens: $tokens
@@ -112,7 +112,7 @@ final class RenewalEmails {
 					),
 					__( 'Sien my lidmaatskap', 'ink-core' )
 				),
-				false,
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Hernieuwingsbetaling ontvang', 'ink-core' ),
 				tokens: $tokens
@@ -132,7 +132,7 @@ final class RenewalEmails {
 					),
 					__( 'Sien my lidmaatskap', 'ink-core' )
 				),
-				false,
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Lidmaatskap verander', 'ink-core' ),
 				tokens: $tokens
@@ -151,7 +151,7 @@ final class RenewalEmails {
 					),
 					__( 'Betaal nou', 'ink-core' )
 				),
-				false,
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Hernieuwingsbetaling het nie deurgegaan nie', 'ink-core' ),
 				tokens: $tokens

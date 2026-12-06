@@ -21,7 +21,8 @@ defined( 'ABSPATH' ) || exit;
  * Payfast's ITN confirms the order that carries it ({@see EntryPayment}).
  *
  * The read side is here: the meta keys, a writer's basket, an edition's entries for the admin
- * screen, and the pure shaping of rows. Nothing here writes.
+ * screen, and the pure shaping of rows. The one write is {@see self::releaseToDraft()}: how an unpaid
+ * entry stops being an entry (owner, D64).
  *
  * @phpstan-type EntryRow array{id:int, title:string, type:string, kompetisie:int, slot:int, paid:bool, order:int, author:int, date:string, facts:string}
  *
@@ -288,6 +289,44 @@ final class Entries {
 		ksort( $groups );
 
 		return array_values( $groups );
+	}
+
+	/**
+	 * Release an unpaid entry back to the writer's own draft (owner, D64, 2026-12-06): the one path
+	 * for "Verwyder" in the mandjie and for the closing sweep ({@see EntryClosing}). The work stays:
+	 * same post, title, body and author, now a konsep. It stops being an entry: the competition term
+	 * and the entry meta are cleared, so it is not in the mandjie, never counts, and can be put in a
+	 * competition again from Skryf. A paid entry is never released.
+	 *
+	 * @param int $post_id The entry.
+	 * @return bool Whether the work is now a draft with no competition link.
+	 */
+	public static function releaseToDraft( int $post_id ): bool {
+		$row = self::find( $post_id );
+
+		if ( null === $row || $row['paid'] ) {
+			return false;
+		}
+
+		$result = wp_update_post(
+			array(
+				'ID'          => $post_id,
+				'post_status' => self::CLOSED_STATUS,
+			),
+			true
+		);
+
+		if ( is_wp_error( $result ) || (int) $result <= 0 ) {
+			return false;
+		}
+
+		wp_set_object_terms( $post_id, array(), EntryLinking::TAXONOMY );
+
+		foreach ( array( self::META_KOMPETISIE, self::META_KATEGORIE, self::META_BESTELLING, self::META_BETAAL, self::META_BETAAL_OP, self::META_GESLUIT_OP ) as $key ) {
+			delete_post_meta( $post_id, $key );
+		}
+
+		return true;
 	}
 
 	/**

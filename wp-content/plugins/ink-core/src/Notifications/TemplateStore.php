@@ -211,10 +211,17 @@ final class TemplateStore {
 	}
 
 	/**
-	 * Whether the per-term toggle `{key}_{months}` is on (fail-safe OFF when unset).
+	 * Whether the per-term toggle `{key}_{months}` is on (unset: the base template's default, so a
+	 * letter that is ON by default is ON for each of its terms until staff switch one off).
 	 */
 	public function isTermEnabled( string $key, int $months ): bool {
-		return $this->isEnabled( $key . '_' . $months );
+		$toggle = $key . '_' . $months;
+
+		if ( array_key_exists( 'enabled', $this->overrides( $toggle ) ) ) {
+			return $this->isEnabled( $toggle );
+		}
+
+		return $this->isEnabled( $key );
 	}
 
 	/**

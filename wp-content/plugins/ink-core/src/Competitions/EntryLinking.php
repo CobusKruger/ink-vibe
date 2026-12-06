@@ -537,6 +537,7 @@ class EntryLinking {
 	protected function recordEntry( int $post_id, int $kompetisie_id, int $slot ): void {
 		update_post_meta( $post_id, Entries::META_KOMPETISIE, $kompetisie_id );
 		update_post_meta( $post_id, Entries::META_KATEGORIE, $slot );
+		delete_post_meta( $post_id, Entries::META_GESLUIT_OP );
 	}
 
 	/**

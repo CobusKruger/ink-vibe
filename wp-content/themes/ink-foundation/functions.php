@@ -889,8 +889,8 @@ function ink_foundation_favicon(): void {
 		return;
 	}
 	printf(
-		'<link rel="icon" href="%s" type="image/svg+xml" />' . "
-",
+		'<link rel="icon" href="%s" type="image/svg+xml" />' . '
+',
 		esc_url( get_theme_file_uri( 'assets/img/favicon.svg' ) )
 	);
 }
@@ -2260,6 +2260,19 @@ if ( ! function_exists( 'ink_foundation_skryf_edit_model' ) ) {
 		$model = \Ink\Submission\Api::editModel( $post_id );
 
 		return is_array( $model ) ? $model : array();
+	}
+}
+
+if ( ! function_exists( 'ink_foundation_skryf_typed' ) ) {
+	/**
+	 * What the member typed on a Skryf save that was refused (owner ruling D61), taken once so the
+	 * form shows it again instead of the stored text. Empty when there is none. `class_exists`-guarded.
+	 *
+	 * @param int $edit The id of the work the form is opened for, 0 for a new work.
+	 * @return array<string, mixed>
+	 */
+	function ink_foundation_skryf_typed( int $edit = 0 ): array {
+		return class_exists( 'Ink\\Submission\\Api' ) ? \Ink\Submission\Api::typedText( $edit ) : array();
 	}
 }
 

@@ -21,6 +21,7 @@ use Ink\Submission\SubmissionForm;
 beforeEach( function (): void {
 	Monkey\setUp();
 	Functions\when( '__' )->returnArg( 1 );
+	Functions\when( 'set_transient' )->justReturn( true );
 } );
 
 afterEach( function (): void {
@@ -188,4 +189,29 @@ test( 'a choice that does not fit the type is not an entry: a non-member plaas i
 	$form->handlePost();
 
 	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=geen-toegang' ) );
+} );
+
+test( 'a refused entry keeps the typed text and the choice for the form it returns to (D61)', function (): void {
+	ce_request( '10:1' );
+
+	$store = new \ArrayObject();
+	Functions\when( 'set_transient' )->alias(
+		static function ( string $key, $value ) use ( $store ): bool {
+			$store[ $key ] = $value;
+
+			return true;
+		}
+	);
+	Functions\when( 'wp_insert_post' )->justReturn( 127 );
+	Filters\expectApplied( SubmissionForm::ENTER_FILTER )->once()->andReturn( false );
+
+	$form = ce_form();
+	$form->handlePost();
+	$typed = $store[ \Ink\Submission\TypedText::key( 7 ) ] ?? array();
+
+	expect( $typed['title'] )->toBe( 'Wolke oor die Karoo' )
+		->and( $typed['body'] )->toBe( 'Die wind lees die Karoo' )
+		->and( $typed['choice'] )->toBe( '10:1' )
+		->and( $typed['challenges'] )->toBe( array( 5 ) )
+		->and( $typed['edit'] )->toBe( 0 );
 } );

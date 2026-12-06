@@ -21,13 +21,16 @@ declare(strict_types=1);
 
 namespace Ink\Tests\Unit\Submission;
 
+use Ink\Submission\FeaturedImage;
 use Ink\Submission\SubmissionForm;
+use Ink\Submission\TypedText;
 use Brain\Monkey;
 use Brain\Monkey\Functions;
 
 beforeEach( function (): void {
 	Monkey\setUp();
 	Functions\when( '__' )->returnArg( 1 );
+	Functions\when( 'set_transient' )->justReturn( true );
 } );
 
 afterEach( function (): void {
@@ -340,6 +343,8 @@ function ink_skryf_edit_form( ?array $state, bool $nonceOk = true ): SubmissionF
 
 		public bool $atLimit = false;
 
+		public bool $failUpdate = false;
+
 		protected function atDailyLimit( int $user_id ): bool {
 			return $this->atLimit;
 		}
@@ -361,7 +366,7 @@ function ink_skryf_edit_form( ?array $state, bool $nonceOk = true ): SubmissionF
 		protected function updatePost( array $postarr ) {
 			$this->updated[] = $postarr;
 
-			return (int) $postarr['ID'];
+			return $this->failUpdate ? new \WP_Error( 'x' ) : (int) $postarr['ID'];
 		}
 
 		protected function saveDedication( int $post_id, string $type, string $dedication ): void {}
@@ -605,4 +610,125 @@ test( 'at the daily limit an edit does not publish a konsep, but a published wor
 
 	expect( $published->updated[0]['post_status'] )->toBe( 'publish' )
 		->and( $published->redirected )->toBe( array( '/werk/55' ) );
+} );
+
+// --- D61: a refused save keeps what the member typed ---
+
+/**
+ * Capture what the handler stashes (the per-user transient) instead of touching WordPress.
+ *
+ * @return \ArrayObject<string, mixed>
+ */
+function ink_skryf_stash_spy(): \ArrayObject {
+	$store = new \ArrayObject();
+
+	Functions\when( 'set_transient' )->alias(
+		static function ( string $key, $value ) use ( $store ): bool {
+			$store[ $key ] = $value;
+
+			return true;
+		}
+	);
+
+	return $store;
+}
+
+test( 'a failed edit-save stashes the typed text for the form it returns to, never in the URL', function (): void {
+	ink_skryf_edit_stub(
+		array(
+			SubmissionForm::INTENT_FIELD => 'konsep',
+			FeaturedImage::FIELD_ALT     => 'ʼN prent',
+			\Ink\Submission\ChallengeLinking::FIELD => array( '5', '0', '9' ),
+			SubmissionForm::FIELD_COMPETITIONS         => array( '10:1' ),
+		)
+	);
+	$store = ink_skryf_stash_spy();
+
+	$form             = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$form->failUpdate = true;
+	$form->handlePost();
+
+	$typed = $store[ TypedText::key( 7 ) ] ?? array();
+
+	expect( $form->redirected )->toBe( array( 'https://ink.test/skryf/?wysig=55&ink_skryf=fout' ) )
+		->and( $typed['edit'] )->toBe( 55 )
+		->and( $typed['title'] )->toBe( 'Nuwe titel' )
+		->and( $typed['body'] )->toBe( 'Nuwe reël' )
+		->and( $typed['image_alt'] )->toBe( 'ʼN prent' )
+		->and( $typed['challenges'] )->toBe( array( 5, 9 ) )
+		->and( $typed['choice'] )->toBe( '10:1' );
+} );
+
+test( 'the daily-limit refusal of an edit keeps the typed text', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'plaas' ) );
+	$store         = ink_skryf_stash_spy();
+	$form          = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$form->atLimit = true;
+	$form->handlePost();
+
+	expect( $store[ TypedText::key( 7 ) ]['body'] )->toBe( 'Nuwe reël' )
+		->and( $store[ TypedText::key( 7 ) ]['edit'] )->toBe( 55 );
+} );
+
+test( 'the daily-limit refusal of a new work keeps the typed text for the blank form', function (): void {
+	ink_skryf_new_stub( 'plaas' );
+	Functions\when( 'wp_insert_post' )->justReturn( 123 );
+	$store        = ink_skryf_stash_spy();
+	$form          = ink_skryf_form();
+	$form->atLimit = true;
+	$form->handlePost();
+
+	expect( $form->redirected )->toBe( array( '/skryf/?ink_skryf=daglimiet' ) )
+		->and( $store[ TypedText::key( 7 ) ]['title'] )->toBe( 'My Gedig' )
+		->and( $store[ TypedText::key( 7 ) ]['body'] )->toBe( 'Reël een' )
+		->and( $store[ TypedText::key( 7 ) ]['edit'] )->toBe( 0 );
+} );
+
+test( 'a successful save stashes nothing', function (): void {
+	ink_skryf_edit_stub( array( SubmissionForm::INTENT_FIELD => 'konsep' ) );
+	$store = ink_skryf_stash_spy();
+	$form  = ink_skryf_edit_form( ink_skryf_state( 'draft' ) );
+	$form->handlePost();
+
+	expect( $store->count() )->toBe( 0 );
+} );
+
+test( 'the stash is taken once, only by the form it belongs to', function (): void {
+	$kept    = array();
+	$deleted = array();
+
+	Functions\when( 'get_transient' )->alias(
+		static function ( string $key ) use ( &$kept ) {
+			return $kept[ $key ] ?? false;
+		}
+	);
+	Functions\when( 'delete_transient' )->alias(
+		static function ( string $key ) use ( &$deleted ): bool {
+			$deleted[] = $key;
+
+			return true;
+		}
+	);
+
+	$kept[ TypedText::key( 7 ) ] = array(
+		'edit'       => 55,
+		'type'       => 'gedig',
+		'title'      => 'Nuut',
+		'body'       => 'Nuwe reël',
+		'dedication' => '',
+		'image_alt'  => '',
+		'challenges' => array( '5', 'x', 0 ),
+		'choice'     => '10:1',
+	);
+
+	expect( TypedText::take( 7, 0 ) )->toBeNull()
+		->and( $deleted )->toBe( array() )
+		->and( TypedText::take( 8, 55 ) )->toBeNull();
+
+	$typed = TypedText::take( 7, 55 );
+
+	expect( $typed['body'] )->toBe( 'Nuwe reël' )
+		->and( $typed['challenges'] )->toBe( array( 5 ) )
+		->and( $deleted )->toBe( array( TypedText::key( 7 ) ) )
+		->and( TypedText::normalise( 'rommel' ) )->toBeNull();
 } );

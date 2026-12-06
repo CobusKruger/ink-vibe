@@ -163,6 +163,8 @@ final class Module implements ModuleContract {
 		( new RecurringBilling() )->register();
 		( new RenewalActions() )->register();
 		( new RenewalAdmin() )->register();
+		// One membership in the cart, quantity 1; a second replaces the first (ruling D54).
+		( new SingleMembership() )->register();
 		// WC Memberships' own English member e-mails are off; INK sends its own (ruling D32).
 		( new MembershipsEmails() )->register();
 		// The staff note to a member, in Afrikaans (ruling D49).

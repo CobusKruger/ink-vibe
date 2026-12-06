@@ -192,6 +192,7 @@ test( 'the reminder carries the writer, the edition, the count, the works, the d
 			'skrywer'    => 'Fidelity',
 			'kompetisie' => 'INK Dig- en Skryfkompetisie 2027',
 			'aantal'     => 2,
+			'inskrywings' => '2 inskrywings',
 			'werke'      => 'Wolke oor die Karoo; Wat die rivier onthou',
 			'sluitdatum' => '31 May 2027',
 			'skakel'     => 'https://ink.test/mandjie/',
@@ -268,4 +269,104 @@ test( 'the header pill shows only with entries waiting, and links to the mandjie
 
 	expect( ink_foundation_header_mobile_menu( true, 'Teken uit', '/uit', 'Begin skryf', '/skryf', 3 ) )->toContain( 'header-mobile-nav-mandjie' )
 		->and( ink_foundation_header_mobile_menu( true, 'Teken uit', '/uit', 'Begin skryf', '/skryf' ) )->not->toContain( 'mandjie' );
+} );
+
+// --- D64: Verwyder and closing release the work to a draft; singular wording ---
+
+/**
+ * Stubs for one entry post, recording what releaseToDraft() writes.
+ *
+ * @param bool $paid Whether the entry is paid.
+ * @return \ArrayObject<string, mixed>
+ */
+function mandjie_release_stubs( bool $paid = false ): \ArrayObject {
+	$log  = new \ArrayObject( array( 'updated' => array(), 'terms' => null, 'deleted' => array() ) );
+	$post = new \WP_Post();
+
+	$post->ID           = 77;
+	$post->post_author  = 7;
+	$post->post_type    = 'gedig';
+	$post->post_status  = 'pending';
+	$post->post_content = 'Reël een';
+	$post->post_date    = '2027-05-01 10:00:00';
+
+	Functions\when( 'get_post' )->justReturn( $post );
+	Functions\when( 'get_the_title' )->justReturn( 'Wolke' );
+	Functions\when( 'get_post_meta' )->alias(
+		static fn ( int $id, string $key ) => match ( $key ) {
+			Entries::META_KOMPETISIE => 10,
+			Entries::META_KATEGORIE  => 1,
+			Entries::META_BETAAL     => $paid ? 'ja' : '',
+			default                  => '',
+		}
+	);
+	Functions\when( 'is_wp_error' )->justReturn( false );
+	Functions\when( 'wp_update_post' )->alias(
+		static function ( array $arr ) use ( $log ): int {
+			$log['updated'][] = $arr;
+
+			return (int) $arr['ID'];
+		}
+	);
+	Functions\when( 'wp_set_object_terms' )->alias(
+		static function ( int $id, $terms, string $taxonomy ) use ( $log ): array {
+			$log['terms'] = array( $terms, $taxonomy );
+
+			return array();
+		}
+	);
+	Functions\when( 'delete_post_meta' )->alias(
+		static function ( int $id, string $key ) use ( $log ): bool {
+			$log['deleted'] = array_merge( $log['deleted'], array( $key ) );
+
+			return true;
+		}
+	);
+
+	return $log;
+}
+
+test( 'releasing an unpaid entry makes it a draft and unlinks it from the competition, keeping the work', function (): void {
+	$log = mandjie_release_stubs();
+
+	expect( Entries::releaseToDraft( 77 ) )->toBeTrue()
+		->and( $log['updated'] )->toBe( array( array( 'ID' => 77, 'post_status' => 'draft' ) ) )
+		->and( $log['terms'] )->toBe( array( array(), \Ink\Competitions\EntryLinking::TAXONOMY ) )
+		->and( $log['deleted'] )->toContain( Entries::META_KOMPETISIE )
+		->and( $log['deleted'] )->toContain( Entries::META_KATEGORIE )
+		->and( $log['deleted'] )->toContain( Entries::META_BESTELLING )
+		->and( $log['deleted'] )->toContain( Entries::META_GESLUIT_OP );
+} );
+
+test( 'a paid entry is never released', function (): void {
+	$log = mandjie_release_stubs( true );
+
+	expect( Entries::releaseToDraft( 77 ) )->toBeFalse()
+		->and( $log['updated'] )->toBe( array() )
+		->and( $log['deleted'] )->toBe( array() );
+} );
+
+test( 'the mandjie remove action no longer trashes and the sweep uses the same release', function (): void {
+	$basket  = (string) file_get_contents( dirname( __DIR__, 3 ) . '/wp-content/plugins/ink-core/src/Competitions/Basket.php' );
+	$closing = (string) file_get_contents( dirname( __DIR__, 3 ) . '/wp-content/plugins/ink-core/src/Competitions/EntryClosing.php' );
+
+	expect( $basket )->not->toContain( 'wp_trash_post' )
+		->and( $basket )->toContain( 'Entries::releaseToDraft(' )
+		->and( $closing )->toContain( 'Entries::releaseToDraft(' );
+} );
+
+test( 'the reminder counts in the singular for one entry', function (): void {
+	expect( BasketReminders::countPhrase( 1 ) )->toBe( '1 inskrywing' )
+		->and( BasketReminders::countPhrase( 3 ) )->toBe( '3 inskrywings' );
+
+	$context = BasketReminders::context( 'Fidelity', mandjie_edition(), array( array( 'title' => 'Wolke' ) ), 'https://ink.test/mandjie/' );
+
+	expect( $context['inskrywings'] )->toBe( '1 inskrywing' );
+
+	Functions\when( 'get_option' )->justReturn( array() );
+	BasketReminders::registerTemplates();
+	$store = \Ink\Notifications\Api::sharedStore();
+
+	expect( $store->get( BasketReminders::KEY_AFTER )->defaultBody )->toContain( 'Jy het {inskrywings} wat nog nie ingedien is nie' )
+		->and( $store->get( BasketReminders::KEY_LAST_DAY )->defaultBody )->toContain( 'Jou {inskrywings} is nog nie ingedien nie' );
 } );

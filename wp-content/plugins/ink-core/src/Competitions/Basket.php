@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * The block `ink/kompetisie-mandjie` (the `mandjie` system Page renders it, so the page is code)
  * and its two `admin-post` actions:
  *
- *  - {@see self::ACTION_REMOVE} trashes one of the writer's own unpaid entries;
+ *  - {@see self::ACTION_REMOVE} releases one of the writer's own unpaid entries to a draft ({@see Entries::releaseToDraft()});
  *  - {@see self::ACTION_PAY} turns the writer's unpaid entries in one open edition into an order
  *    ({@see EntryPayment::checkout()}) and sends the writer to its Payfast pay page.
  *
@@ -417,8 +417,8 @@ final class Basket {
 	}
 
 	/**
-	 * `admin-post`: remove one of the writer's own unpaid entries (to the trash, so an editor can
-	 * restore it).
+	 * `admin-post`: remove one of the writer's own unpaid entries from the mandjie: the work stays as the
+	 * writer's draft (owner, D64).
 	 */
 	public static function handleRemove(): void {
 		$user_id = get_current_user_id();
@@ -429,8 +429,7 @@ final class Basket {
 		if ( $user_id > 0 && check_admin_referer( self::NONCE ) ) {
 			$row = Entries::find( $entry );
 
-			if ( self::mayRemove( $row, $user_id ) ) {
-				wp_trash_post( $entry );
+			if ( self::mayRemove( $row, $user_id ) && Entries::releaseToDraft( $entry ) ) {
 				do_action( Entries::EVENT_REMOVED, $entry, (int) $row['kompetisie'], $user_id ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- INK ink/... event-surface convention (AD-6).
 				$done = $entry;
 			}

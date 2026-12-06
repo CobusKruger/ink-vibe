@@ -833,7 +833,7 @@ test( 'the old-term membership waits for the charge after a switch (no gap)', fu
 	expect( $billing->filterExpire( true, ink_rb_membership( $end, 101 ) ) )->toBeFalse();
 } );
 
-test( 'the changed letter is registered with the owner subject, the board body, and switched off', function (): void {
+test( 'the changed letter is registered with the owner subject, the board body, and switched on by default (D70)', function (): void {
 	$store = new \Ink\Notifications\TemplateStore();
 	\Ink\Notifications\Api::bootstrap( $store, new \Ink\Notifications\Notifier( $store ) );
 	Functions\when( 'get_option' )->justReturn( array() );
@@ -842,7 +842,7 @@ test( 'the changed letter is registered with the owner subject, the board body, 
 
 	expect( RenewalEmails::CHANGED_KEY )->toBe( 'ink_membership_changed_email' )
 		->and( $store->isRegistered( RenewalEmails::CHANGED_KEY ) )->toBeTrue()
-		->and( $store->isEnabled( RenewalEmails::CHANGED_KEY ) )->toBeFalse()
+		->and( $store->isEnabled( RenewalEmails::CHANGED_KEY ) )->toBeTrue()
 		->and( $store->subject( RenewalEmails::CHANGED_KEY ) )->toBe( 'Jou lidmaatskap het verander' )
 		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->toContain( 'Jou lidmaatskap is verander na <strong>{duur}</strong>. Jou volgende hernieuwing is op <strong>{datum}</strong>.' )
 		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->not->toContain( '[NEEDS HUMAN AFRIKAANS]' );
@@ -861,7 +861,7 @@ test( 'the renewal letters carry the board copy (no copy-debt markers) and the t
 	$keys = array( RenewalEmails::UPCOMING_KEY, RenewalEmails::RENEWED_KEY, RenewalEmails::CHANGED_KEY, RenewalEmails::FAILED_KEY );
 
 	foreach ( $keys as $key ) {
-		expect( $store->isEnabled( $key ) )->toBeFalse();
+		expect( $store->isEnabled( $key ) )->toBeTrue(); // D70: on by default.
 		expect( $store->body( $key ) )->not->toContain( 'NEEDS HUMAN' );
 		expect( $store->subject( $key ) )->not->toContain( 'NEEDS HUMAN' );
 		expect( $store->body( $key ) )->toContain( 'Hallo {skrywer},' );
@@ -928,4 +928,17 @@ test( 'a renewal order that cannot be made e-mails the admin, a good renewal doe
 	$mail = RecurringBilling::adminAlert( '900', 'Lid', 'pf-3', 'Die hernieuwingsbestelling kon nie gemaak word nie, so die lidmaatskap is nie verleng nie.' );
 
 	expect( $mail['subject'] )->toContain( '900' )->and( $mail['body'] )->toContain( 'pf-3' );
+} );
+
+test( 'a renewal letter staff switched off stays off (a saved toggle wins over the default, D70)', function (): void {
+	foreach ( array( 'store', 'notifier' ) as $prop ) {
+		( new \ReflectionProperty( \Ink\Notifications\Api::class, $prop ) )->setValue( null, null );
+	}
+	$store = new \Ink\Notifications\TemplateStore();
+	\Ink\Notifications\Api::bootstrap( $store, new \Ink\Notifications\Notifier( $store ) );
+	Functions\when( 'get_option' )->justReturn( array( RenewalEmails::RENEWED_KEY => array( 'enabled' => false ) ) );
+	RenewalEmails::registerTemplates();
+
+	expect( $store->isEnabled( RenewalEmails::RENEWED_KEY ) )->toBeFalse()
+		->and( $store->isEnabled( RenewalEmails::FAILED_KEY ) )->toBeTrue();
 } );

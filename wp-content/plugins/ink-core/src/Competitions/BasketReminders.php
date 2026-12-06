@@ -163,13 +163,13 @@ final class BasketReminders {
 	 * until staff enable them (D13), and the admin labels are copy debt.
 	 */
 	public static function registerTemplates(): void {
-		$tokens = array( 'skrywer', 'kompetisie', 'aantal', 'werke', 'sluitdatum', 'skakel' );
+		$tokens = array( 'skrywer', 'kompetisie', 'aantal', 'inskrywings', 'werke', 'sluitdatum', 'skakel' );
 
 		Notifications::registerTemplate(
 			new Template(
 				self::KEY_AFTER,
 				__( 'Jou inskrywings wag vir betaling', 'ink-core' ),
-				'<p><strong>' . __( 'Jy het {aantal} inskrywings wat nog nie ingedien is nie', 'ink-core' ) . '</strong></p>'
+				'<p><strong>' . __( 'Jy het {inskrywings} wat nog nie ingedien is nie', 'ink-core' ) . '</strong></p>'
 				. '<p>' . __( 'Hallo {skrywer},', 'ink-core' ) . '</p>'
 				. '<p>' . __( 'Jy het begin inskryf vir die {kompetisie}, maar jou mandjie is nog nie betaal nie:', 'ink-core' ) . '</p>'
 				. '<p>{werke}</p>'
@@ -189,7 +189,7 @@ final class BasketReminders {
 				__( 'Laaste dag: betaal vir jou inskrywings', 'ink-core' ),
 				'<p><strong>' . __( 'Môre sluit die kompetisie', 'ink-core' ) . '</strong></p>'
 				. '<p>' . __( 'Hallo {skrywer},', 'ink-core' ) . '</p>'
-				. '<p>' . __( 'Jou {aantal} inskrywings is nog nie ingedien nie. Betaal vandag sodat hulle vir die kompetisie oorweeg sal word:', 'ink-core' ) . '</p>'
+				. '<p>' . __( 'Jou {inskrywings} is nog nie ingedien nie. Betaal vandag sodat hulle vir die kompetisie oorweeg sal word:', 'ink-core' ) . '</p>'
 				. '<p>{werke}</p>'
 				. '<p>' . __( 'Hulle tel eers nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
 				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
@@ -330,13 +330,25 @@ final class BasketReminders {
 		$close = $edition->field( 'sluitingsdatum' );
 
 		return array(
-			'skrywer'    => $skrywer,
-			'kompetisie' => $edition->title,
-			'aantal'     => count( $rows ),
-			'werke'      => implode( '; ', $titles ),
-			'sluitdatum' => '' === $close ? '' : Markup::date( $close ),
-			'skakel'     => $basket,
+			'skrywer'     => $skrywer,
+			'kompetisie'  => $edition->title,
+			'aantal'      => count( $rows ),
+			'inskrywings' => self::countPhrase( count( $rows ) ),
+			'werke'       => implode( '; ', $titles ),
+			'sluitdatum'  => '' === $close ? '' : Markup::date( $close ),
+			'skakel'      => $basket,
 		);
+	}
+
+	/**
+	 * "1 inskrywing" or "3 inskrywings". Pure.
+	 *
+	 * @param int $count How many entries.
+	 * @return string
+	 */
+	public static function countPhrase( int $count ): string {
+		/* translators: %d: how many entries. */
+		return sprintf( _n( '%d inskrywing', '%d inskrywings', $count, 'ink-core' ), $count );
 	}
 
 	/**

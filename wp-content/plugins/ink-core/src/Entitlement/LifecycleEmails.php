@@ -543,7 +543,7 @@ class LifecycleEmails {
 	}
 
 	/**
-	 * Whether a (type, term) pair is enabled — the per-term toggle (fail-safe OFF).
+	 * Whether a (type, term) pair is enabled — the per-term toggle (unset: the base template's default; OFF when unregistered).
 	 *
 	 * Reads the per-term toggle key ({@see toggleKeyFor()}) through the 1.12
 	 * {@see \Ink\Notifications\TemplateStore::isEnabled()} via a small read against the
@@ -560,16 +560,29 @@ class LifecycleEmails {
 		$all = get_option( \Ink\Notifications\TemplateStore::OPTION, array() );
 
 		if ( ! is_array( $all ) ) {
-			return false;
+			return $this->baseDefaultEnabled( $baseKey );
 		}
 
 		$row = $all[ $toggle_key ] ?? array();
 
 		if ( ! is_array( $row ) || ! array_key_exists( 'enabled', $row ) ) {
-			return false; // Unconfigured pair ⇒ fail-safe OFF.
+			return $this->baseDefaultEnabled( $baseKey ); // Unconfigured pair: the base template's registered default.
 		}
 
 		return (bool) $row['enabled'];
+	}
+
+	/**
+	 * The registered default of a base template's send toggle (false when unregistered): what an
+	 * unconfigured per-term pair falls back to, so letter 4 (default ON, D70) sends for its terms
+	 * until staff switch a term off, while the 7-day letter (default OFF) stays off.
+	 *
+	 * @param string $baseKey The base template key.
+	 */
+	private function baseDefaultEnabled( string $baseKey ): bool {
+		$definition = Notifications::sharedStore()->get( $baseKey );
+
+		return $definition instanceof Template && $definition->defaultEnabled;
 	}
 
 	/**
@@ -698,7 +711,8 @@ class LifecycleEmails {
 					),
 					__( 'Hernieu my lidmaatskap', 'ink-core' )
 				),
-				false,
+				// ON by default (owner ruling D70); a toggle staff saved still wins.
+				true,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( 'Twee weke voordat ’n lidmaatskap verval', 'ink-core' ),
 				terms: array( 6, 12 ),

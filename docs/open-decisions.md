@@ -15,6 +15,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 | # | Question | My default |
 |---|---|---|
+| D72 | Member-facing letters still switched OFF (staff tick them on in the e-mails admin): the 7-day expiry warning, membership activated, membership deactivated, account approved, account rejected, win e-mail, winners post, line-reaction e-mail, Silwer and Goud promotion e-mails, and the three mandjie reminders (day after, a week before, two weeks before, the day before: four with the one already counted). Which go ON at go-live? | ON at go-live: 7-day expiry warning, activated, deactivated, approved, rejected, the mandjie reminders. Leave win, winners post, reaksie and promotion letters OFF until you confirm their copy. |
 | D46 | Rewrite `docs/page-specs/` from the canvas? | No. They stay marked as history. |
 | D49 | WooCommerce Memberships' "membership note" e-mail. It goes to the MEMBER (not staff), in English, only when staff add a note to a membership and tick "notify the member". Question: keep it (English, so it breaks the Afrikaans-only rule), replace it with an Afrikaans INK letter, or switch it off? | Replace with an Afrikaans INK letter (same mechanism as D50), so staff can still notify a member. |
 

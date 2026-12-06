@@ -15,8 +15,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * When a competition closes, the entries still unpaid in its mandjies become konsep (drafts) instead
- * of staying as unpublished pending posts. The writer's work is untouched: same post, title, body,
- * author and category link, and it shows among the writer's konsepte, editable like any other. It
+ * of staying as unpublished pending posts. The writer's work is untouched: same post, title, body
+ * and author, the competition link is cleared ({@see Entries::releaseToDraft()}), and it shows among the writer's konsepte, editable like any other. It
  * leaves the mandjie because the mandjie reads pending entries ({@see Entries::unpaidFor()}); and it
  * never counts for the competition, because an entry counts only once paid.
  *
@@ -92,22 +92,15 @@ final class EntryClosing {
 	}
 
 	/**
-	 * One entry to a konsep: only its status changes, and the closing is noted.
+	 * One entry to a konsep through {@see Entries::releaseToDraft()} (D64); the closing is noted
+	 * afterwards (the note is cleared again if the work is entered elsewhere).
 	 *
 	 * @param int                $post_id The entry.
 	 * @param \DateTimeImmutable $now     Now.
 	 * @return bool
 	 */
 	private static function convert( int $post_id, \DateTimeImmutable $now ): bool {
-		$result = wp_update_post(
-			array(
-				'ID'          => $post_id,
-				'post_status' => Entries::CLOSED_STATUS,
-			),
-			true
-		);
-
-		if ( is_wp_error( $result ) || (int) $result <= 0 ) {
+		if ( ! Entries::releaseToDraft( $post_id ) ) {
 			return false;
 		}
 

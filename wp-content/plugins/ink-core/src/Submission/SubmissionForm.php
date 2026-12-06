@@ -47,6 +47,13 @@ defined( 'ABSPATH' ) || exit;
 class SubmissionForm {
 
 	/**
+	 * What the member typed in the request being handled (D61); empty until {@see handlePost()} reads it.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $typed = array();
+
+	/**
 	 * Nonce action + field name for the Skryf write round-trip.
 	 */
 	public const NONCE_ACTION = 'ink_submission_plaas';
@@ -111,9 +118,9 @@ class SubmissionForm {
 	 * Edit mode (owner ruling D12, 2026-12-05): the hidden field naming the work being edited, its
 	 * per-work nonce, and the notices of an edit.
 	 */
-	public const FIELD_EDIT        = 'ink_submission_wysig';
-	public const EDIT_NONCE_NAME   = 'ink_submission_wysig_nonce';
-	public const EDIT_NONCE_ACTION = 'ink_submission_wysig';
+	public const FIELD_EDIT         = 'ink_submission_wysig';
+	public const EDIT_NONCE_NAME    = 'ink_submission_wysig_nonce';
+	public const EDIT_NONCE_ACTION  = 'ink_submission_wysig';
 	public const NOTICE_EDIT_SAVED  = 'gewysig';
 	public const NOTICE_EDIT_DENIED = 'wysig-geen-toegang';
 
@@ -297,6 +304,18 @@ class SubmissionForm {
 		// Edit mode (owner ruling D12, 2026-12-05): the form carries the id of the work being edited.
 		$edit_id = $this->postedEditId();
 
+		// What the member typed, kept for the form they come back to if the save is refused (D61).
+		$this->typed = array(
+			'edit'       => $edit_id,
+			'type'       => $type,
+			'title'      => $title,
+			'body'       => $body,
+			'dedication' => $dedication,
+			'image_alt'  => $this->postedImageAlt(),
+			'challenges' => $this->postedChallengeIds(),
+			'choice'     => $this->competitionChoice(),
+		);
+
 		if ( $edit_id > 0 ) {
 			$this->handleEdit( $user_id, $edit_id, $type, $title, $body, $dedication, $intent );
 			return;
@@ -337,14 +356,14 @@ class SubmissionForm {
 		$postarr = $this->buildPost( $type, $title, $body, $user_id, $status, $dedication );
 
 		if ( is_wp_error( $postarr ) ) {
-			$this->redirect( $this->formUrl( 'fout' ) );
+			$this->redirectKeepingTyped( $user_id, $this->formUrl( 'fout' ) );
 			return;
 		}
 
 		$post_id = wp_insert_post( $postarr, true );
 
 		if ( is_wp_error( $post_id ) || 0 === (int) $post_id ) {
-			$this->redirect( $this->formUrl( 'fout' ) );
+			$this->redirectKeepingTyped( $user_id, $this->formUrl( 'fout' ) );
 			return;
 		}
 
@@ -362,14 +381,14 @@ class SubmissionForm {
 			// `uitdagingsrondte` entries for a submission the member is not
 			// entitled to publish — challenge linking is reserved for a save the
 			// member actually chose (konsep) or a successful publish.
-			$this->redirect( $this->formUrl( 'geen-toegang' ) );
+			$this->redirectKeepingTyped( $user_id, $this->formUrl( 'geen-toegang' ) );
 			return;
 		}
 
 		$this->linkChallenges( (int) $post_id );
 
 		if ( $limited ) {
-			$this->redirect( $this->formUrl( DailyLimit::NOTICE ) );
+			$this->redirectKeepingTyped( $user_id, $this->formUrl( DailyLimit::NOTICE ) );
 			return;
 		}
 
@@ -388,7 +407,7 @@ class SubmissionForm {
 	 * @return int
 	 */
 	protected function postedEditId(): int {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost(); the id is absint()-ed and re-checked (own work, own nonce) in handleEdit().
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below. the id is absint()-ed and re-checked (own work, own nonce) in handleEdit().
 		return isset( $_POST[ self::FIELD_EDIT ] ) && is_scalar( $_POST[ self::FIELD_EDIT ] ) ? absint( wp_unslash( $_POST[ self::FIELD_EDIT ] ) ) : 0;
 	}
 
@@ -541,7 +560,7 @@ class SubmissionForm {
 		$postarr = $this->buildPost( $type, $title, $body, $user_id, $status, '' );
 
 		if ( is_wp_error( $postarr ) ) {
-			$this->redirect( SkryfEdit::url( $post_id, 'fout' ) );
+			$this->redirectKeepingTyped( $user_id, SkryfEdit::url( $post_id, 'fout' ) );
 			return;
 		}
 
@@ -551,7 +570,7 @@ class SubmissionForm {
 		$updated = $this->updatePost( $postarr );
 
 		if ( is_wp_error( $updated ) || 0 === (int) $updated ) {
-			$this->redirect( SkryfEdit::url( $post_id, 'fout' ) );
+			$this->redirectKeepingTyped( $user_id, SkryfEdit::url( $post_id, 'fout' ) );
 			return;
 		}
 
@@ -575,12 +594,12 @@ class SubmissionForm {
 		}
 
 		if ( $denied ) {
-			$this->redirect( SkryfEdit::url( $post_id, 'geen-toegang' ) );
+			$this->redirectKeepingTyped( $user_id, SkryfEdit::url( $post_id, 'geen-toegang' ) );
 			return;
 		}
 
 		if ( $limited ) {
-			$this->redirect( SkryfEdit::url( $post_id, DailyLimit::NOTICE ) );
+			$this->redirectKeepingTyped( $user_id, SkryfEdit::url( $post_id, DailyLimit::NOTICE ) );
 			return;
 		}
 
@@ -626,7 +645,7 @@ class SubmissionForm {
 	 * @param int $post_id The work.
 	 */
 	protected function syncImageAlt( int $post_id ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost().
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.
 		if ( ! isset( $_POST[ FeaturedImage::FIELD_ALT ] ) || ! is_scalar( $_POST[ FeaturedImage::FIELD_ALT ] ) ) {
 			return;
 		}
@@ -652,7 +671,7 @@ class SubmissionForm {
 	 * @param int $post_id The work.
 	 */
 	protected function syncChallenges( int $post_id ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost().
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.
 		if ( ! isset( $_POST[ ChallengeLinking::SYNC_FIELD ] ) ) {
 			return;
 		}
@@ -740,7 +759,7 @@ class SubmissionForm {
 	 * @param int $post_id The freshly created bydrae id.
 	 */
 	protected function linkChallenges( int $post_id ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost() before this runs.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.before this runs.
 		if ( ! isset( $_POST[ ChallengeLinking::FIELD ] ) || ! is_array( $_POST[ ChallengeLinking::FIELD ] ) ) {
 			return;
 		}
@@ -831,7 +850,7 @@ class SubmissionForm {
 				);
 			}
 
-			$this->redirect( $url );
+			$this->redirectKeepingTyped( $this->typedUser(), $url );
 			return;
 		}
 
@@ -872,7 +891,7 @@ class SubmissionForm {
 	 * @param int $post_id The freshly created bydrae id.
 	 */
 	protected function attachFeaturedImage( int $post_id ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost() before this runs.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.before this runs.
 		if ( ! isset( $_FILES[ FeaturedImage::FIELD ] ) || ! is_array( $_FILES[ FeaturedImage::FIELD ] ) ) {
 			return;
 		}
@@ -897,7 +916,7 @@ class SubmissionForm {
 		set_post_thumbnail( $post_id, (int) $attachment_id );
 
 		// Alt text ("Beskrywing van die prent"): blank stays blank, rendered as alt="".
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost() before this runs.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.before this runs.
 		$alt = isset( $_POST[ FeaturedImage::FIELD_ALT ] ) && is_scalar( $_POST[ FeaturedImage::FIELD_ALT ] )
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
 			? FeaturedImage::sanitizeAlt( (string) wp_unslash( $_POST[ FeaturedImage::FIELD_ALT ] ) )
@@ -970,7 +989,7 @@ class SubmissionForm {
 	 * @param int $post_id The freshly created bydrae id.
 	 */
 	protected function attachMedia( int $post_id ): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handlePost() before this runs.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.before this runs.
 		if ( ! isset( $_FILES[ MediaAttachment::FIELD ] ) || ! is_array( $_FILES[ MediaAttachment::FIELD ] ) ) {
 			return;
 		}
@@ -1011,6 +1030,73 @@ class SubmissionForm {
 	 */
 	protected function mediaHandleUpload( string $field, int $post_id ) {
 		return media_handle_upload( $field, $post_id );
+	}
+
+	/**
+	 * Redirect back to the form after a refused save, keeping what the member typed for it (D61).
+	 * The text goes in a short-lived per-user transient ({@see TypedText}), never in the URL.
+	 *
+	 * @param int    $user_id The member.
+	 * @param string $url     The form URL.
+	 */
+	protected function redirectKeepingTyped( int $user_id, string $url ): void {
+		if ( array() !== $this->typed ) {
+			$this->stashTyped( $user_id, $this->typed );
+		}
+
+		$this->redirect( $url );
+	}
+
+	/**
+	 * Keep the typed fields. Overridable seam for tests.
+	 *
+	 * @param int                  $user_id The member.
+	 * @param array<string, mixed> $typed   The fields.
+	 */
+	protected function stashTyped( int $user_id, array $typed ): void {
+		TypedText::stash( $user_id, $typed );
+	}
+
+	/**
+	 * The member whose request is being handled. Overridable seam for tests.
+	 *
+	 * @return int
+	 */
+	protected function typedUser(): int {
+		return get_current_user_id();
+	}
+
+	/**
+	 * The posted image description, sanitised. Nonce already verified by {@see handlePost()}.
+	 *
+	 * @return string
+	 */
+	protected function postedImageAlt(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.
+		$raw = $_POST[ FeaturedImage::FIELD_ALT ] ?? '';
+
+		return is_scalar( $raw ) ? sanitize_text_field( wp_unslash( (string) $raw ) ) : '';
+	}
+
+	/**
+	 * The posted challenge ids. Nonce already verified by {@see handlePost()}.
+	 *
+	 * @return list<int>
+	 */
+	protected function postedChallengeIds(): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- nonce verified in handlePost(); sanitised on the lines below.
+		$raw = $_POST[ ChallengeLinking::FIELD ] ?? array();
+		$ids = array();
+
+		foreach ( is_array( $raw ) ? $raw : array() as $value ) {
+			$id = is_scalar( $value ) ? absint( wp_unslash( (string) $value ) ) : 0;
+
+			if ( $id > 0 ) {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
 	}
 
 	/**

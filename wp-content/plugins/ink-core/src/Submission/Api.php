@@ -205,6 +205,19 @@ final class Api {
 	}
 
 	/**
+	 * What the viewer typed on a Skryf save that was refused (D61), for the form to show again. Taken
+	 * once: the stash is deleted as it is read. Empty when there is none for this form.
+	 *
+	 * @param int $edit The id of the work the form is opened for, 0 for a new work.
+	 * @return array{edit:int, type:string, title:string, body:string, dedication:string, image_alt:string, challenges:list<int>, choice:string}|array{}
+	 */
+	public static function typedText( int $edit ): array {
+		$user_id = function_exists( 'get_current_user_id' ) ? (int) get_current_user_id() : 0;
+
+		return TypedText::take( $user_id, $edit ) ?? array();
+	}
+
+	/**
 	 * The type of a work a writer was refused editing, but only when the work is public anyway (a
 	 * published gedig, storie or artikel); '' otherwise, so the refusal never reveals what a draft,
 	 * a private or a missing work is (board SkryfWysigGeenToegang: same message for "not yours" and
