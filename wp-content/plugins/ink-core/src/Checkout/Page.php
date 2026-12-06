@@ -207,8 +207,8 @@ final class Page {
 					$items[]                      = esc_html__( 'Vul asseblief jou voornaam in.', 'ink-core' );
 					break;
 				case 'billing_last_name':
-					$fields['billing_last_name'] = __( '[NEEDS HUMAN AFRIKAANS] BETAAL-FOUT-VAN-HINT', 'ink-core' );
-					$items[]                     = esc_html__( '[NEEDS HUMAN AFRIKAANS] BETAAL-FOUT-VAN', 'ink-core' );
+					$fields['billing_last_name'] = __( 'Van is nodig.', 'ink-core' );
+					$items[]                     = esc_html__( 'Vul asseblief jou van in.', 'ink-core' );
 					break;
 				case 'billing_email':
 					$fields['billing_email'] = __( 'Dit lyk nie soos ’n geldige e-posadres nie.', 'ink-core' );

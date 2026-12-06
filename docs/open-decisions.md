@@ -10,7 +10,6 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 | # | What | Where it is used |
 |---|---|---|
 | D15 | Payfast logo file | Mandjie and Betaal payment method (word "Payfast" stands in) |
-| D20 | Afrikaans for the checkout surname error (`BETAAL-FOUT-VAN`, `BETAAL-FOUT-VAN-HINT`). Proposal: make surname optional at checkout (pre-filled from the profile) so the error goes away; say yes and I build it. | Betaal |
 | D66 | Afrikaans for the red notice above Skryf when the daily limit of 3 non-competition posts is reached (`SKRYF-DAGLIMIET`; no board has it). The refused post is kept as a draft. | Skryf |
 | D37 | Name of the Users-page link that lists unverified accounts (`ADMIN-GEBRUIKERS-ONBEVESTIG-AANSIG`), the admin renewal-failed alert (`ADMIN-HERNUWING-BETALING-MISLUK`), the two whole-rand admin errors (`ADMIN-PRYS-HEEL-RAND`, `ADMIN-FOOI-HEEL-RAND`), and the admin labels of the two mandjie reminder e-mails (`EPOS-MANDJIE-NA-INSKRYWING-ETIKET`, `EPOS-MANDJIE-LAASTE-DAG-ETIKET`) | wp-admin |
 | D59 | Text for the notice when cancelling, un-cancelling or switching term fails at Payfast (`LID-HERNUWING-FOUT`; the board of that name shows a different message, "renewal payment failed", which is built). | Membership |
@@ -65,4 +64,4 @@ The 2026-12-06 design-board round supplied wording for D20 (mostly), D21, D36, D
 
 ## Closed (for reference)
 
-D1–D14, D16–D19, D21–D36, D38, D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D20, D37, D43–D55 and D59–D66 stay open above.
+D1–D14, D16–D19, D21–D36, D38, D20 (surname stays required; text follows the first-name error), D56–D58 (D11 closed 2026-12-06: no limit on competition entries). D14 is folded into D56. D17 (unpaid entries become drafts when the competition closes) was confirmed 2026-12-06. D15, D37, D43–D55 and D59–D66 stay open above.
