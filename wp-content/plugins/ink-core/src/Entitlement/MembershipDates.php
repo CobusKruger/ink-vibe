@@ -196,6 +196,16 @@ class MembershipDates {
 	}
 
 	/**
+	 * The member's active INK membership object, or null (public read for the term switch).
+	 *
+	 * @param int $user_id The member.
+	 * @return object|null
+	 */
+	public function activeMembershipFor( int $user_id ): ?object {
+		return $this->activeInkMembership( $user_id );
+	}
+
+	/**
 	 * The member's current ACTIVE INK lidmaatskap membership, or null.
 	 *
 	 * Fail-safe null for: an invalid user id, WooCommerce Memberships absent, no

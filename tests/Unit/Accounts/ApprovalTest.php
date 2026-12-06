@@ -252,7 +252,9 @@ test( 'blockPendingLogin returns an Afrikaans WP_Error when ON and pending', fun
 		}
 	);
 
-	$result = ( new Approval() )->blockPendingLogin( new \WP_User( 5 ) );
+	Functions\expect( 'wp_check_password' )->once()->andReturn( true ); // right password.
+
+	$result = ( new Approval() )->blockPendingLogin( new \WP_User( 5 ), 'reg-wagwoord1' );
 
 	expect( $result )->toBeInstanceOf( \WP_Error::class );
 	expect( $result->get_error_code() )->toBe( Approval::ERROR_CODE );
@@ -278,7 +280,9 @@ test( 'blockPendingLogin returns a distinct rejected WP_Error when ON and reject
 		}
 	);
 
-	$result = ( new Approval() )->blockPendingLogin( new \WP_User( 5 ) );
+	Functions\expect( 'wp_check_password' )->once()->andReturn( true ); // right password.
+
+	$result = ( new Approval() )->blockPendingLogin( new \WP_User( 5 ), 'reg-wagwoord1' );
 
 	expect( $result )->toBeInstanceOf( \WP_Error::class );
 	expect( $result->get_error_code() )->toBe( Approval::ERROR_CODE_REJECTED );
@@ -294,12 +298,34 @@ test( 'blockPendingLogin returns a distinct rejected WP_Error when ON and reject
 } );
 
 /**
+ * D24 (owner, 2026-12-05): a WRONG password never learns the approval status —
+ * pending or rejected, the user passes through so core gives its generic failure.
+ */
+test( 'blockPendingLogin reveals nothing on a wrong password (pending or rejected)', function (): void {
+	Functions\when( 'get_option' )->justReturn( true ); // ON.
+	Functions\when( 'wp_check_password' )->justReturn( false ); // wrong password.
+
+	foreach ( array( Approval::META_PENDING, Approval::META_REJECTED ) as $flag ) {
+		Functions\when( 'get_user_meta' )->alias(
+			function ( $user_id, $key, $single ) use ( $flag ) {
+				return $flag === $key;
+			}
+		);
+
+		$user = new \WP_User( 5 );
+
+		expect( ( new Approval() )->blockPendingLogin( $user, 'verkeerd' ) )->toBe( $user );
+	}
+} );
+
+/**
  * AC-1: when ON but the account is NOT pending/rejected, the gate passes the
  * resolved user through unchanged.
  */
 test( 'blockPendingLogin passes a non-pending user through unchanged', function (): void {
 	Functions\when( 'get_option' )->justReturn( true ); // ON.
 	Functions\when( 'get_user_meta' )->justReturn( '' ); // neither pending nor rejected.
+	Functions\expect( 'wp_check_password' )->never();
 
 	$user   = new \WP_User( 9 );
 	$result = ( new Approval() )->blockPendingLogin( $user );

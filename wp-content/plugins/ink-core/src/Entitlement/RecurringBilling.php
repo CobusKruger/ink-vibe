@@ -302,13 +302,24 @@ class RecurringBilling {
 	 * classic checkout, ticked unless the member unticked it in the picker.
 	 */
 	public function renderCheckoutChoice(): void {
+		echo $this->checkoutChoiceHtml(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped.
+	}
+
+	/**
+	 * The auto-renew box for the cart's INK lidmaatskap, '' when the cart holds none. Used by the
+	 * classic checkout hook and by INK's own Betaal page (`Ink\Checkout`), so the field and the
+	 * default (ticked) live in one place.
+	 *
+	 * @return string
+	 */
+	public function checkoutChoiceHtml(): string {
 		$choice = $this->cartChoice();
 
 		if ( null === $choice ) {
-			return;
+			return '';
 		}
 
-		echo self::checkboxHtml( self::CHECKOUT_FIELD, '1', 'ja' === $choice, self::CHECKOUT_MARKER ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped.
+		return self::checkboxHtml( self::CHECKOUT_FIELD, '1', 'ja' === $choice, self::CHECKOUT_MARKER );
 	}
 
 	/**
@@ -468,7 +479,7 @@ class RecurringBilling {
 			case 'failed':
 				$this->store->save( $user_id, $record->withFailure( $payment_id, time() ) );
 				$this->note( $order, 'INK: hernuwingsbetaling misluk (Payfast ' . $payment_id . ').' );
-				RenewalEmails::send( RenewalEmails::FAILED_KEY, $user_id, $this->activeEnd( $user_id ), $record->amount );
+				$this->letter( RenewalEmails::FAILED_KEY, $user_id, $this->activeEnd( $user_id ), $record->amount );
 				break;
 
 			case 'cancelled':
@@ -503,8 +514,25 @@ class RecurringBilling {
 			return;
 		}
 
+		// Term switch (ruling D34): a member holds ONE membership. When the term being
+		// renewed differs from the active membership's, that same membership is moved onto
+		// the new term's plan BEFORE the renewal order is paid, so WooCommerce Memberships
+		// extends it from its end (no second membership, no gap, and no status change, so
+		// no "ended" / "activated" e-mail or kennisgewing).
+		$membership = $this->activeMembership( $user_id );
+		$current    = null !== $membership ? $this->plans->termForMembership( $membership ) : null;
+		$switched   = null !== $membership && null !== $current && $current !== $term;
+
+		if ( $switched && ! $this->moveMembershipToTerm( $membership, $term ) ) {
+			// Never fall back to a second membership: remember the payment, leave it to staff.
+			$this->store->save( $user_id, $record->withPayment( $payment_id ) );
+			$this->note( $order, 'INK: hernuwingsbetaling ' . $payment_id . ': lidmaatskap kon nie na die nuwe termyn geskuif word nie; nie verleng nie.' );
+			return;
+		}
+
 		$renewal_id = $this->createRenewalOrder( $order, $term, $record->amount, $payment_id );
-		$this->store->save( $user_id, $record->withPayment( $payment_id, self::nextRenewal( $record->next > 0 ? $record->next : time(), $term ) ) );
+		$next       = self::nextRenewal( $record->next > 0 ? $record->next : time(), $term );
+		$this->store->save( $user_id, $record->withPayment( $payment_id, $next ) );
 
 		if ( $renewal_id <= 0 ) {
 			$this->note( $order, 'INK: hernuwingsbestelling vir ' . $payment_id . ' kon nie gemaak word nie.' );
@@ -512,7 +540,88 @@ class RecurringBilling {
 		}
 
 		$this->note( $order, 'INK: hernuwing betaal, bestelling ' . $renewal_id . '.' );
-		RenewalEmails::send( RenewalEmails::RENEWED_KEY, $user_id, self::nextRenewal( $record->next > 0 ? $record->next : time(), $term ), $record->amount );
+		// One letter: "changed" for a switch, "renewed" otherwise.
+		$this->letter( $switched ? RenewalEmails::CHANGED_KEY : RenewalEmails::RENEWED_KEY, $user_id, $next, $record->amount );
+	}
+
+	/**
+	 * Move the member's active membership onto the new term's WooCommerce Memberships plan,
+	 * keeping its dates and status. Seam.
+	 *
+	 * @param object          $membership The active user-membership.
+	 * @param LidmaatskapTerm $term       The term being switched to.
+	 * @return bool Whether it now belongs to the new plan.
+	 */
+	protected function moveMembershipToTerm( object $membership, LidmaatskapTerm $term ): bool {
+		$plan_id = $this->planIdFor( $term );
+
+		if ( $plan_id <= 0 || ! method_exists( $membership, 'get_id' ) || ! function_exists( 'wp_update_post' ) ) {
+			return false;
+		}
+
+		$id     = (int) $membership->get_id();
+		$result = wp_update_post(
+			array(
+				'ID'          => $id,
+				'post_parent' => $plan_id,
+			),
+			true
+		);
+
+		if ( is_wp_error( $result ) || (int) $result <= 0 ) {
+			return false;
+		}
+
+		if ( function_exists( 'clean_post_cache' ) ) {
+			clean_post_cache( $id );
+		}
+
+		return true;
+	}
+
+	/**
+	 * The WooCommerce Memberships plan id whose products include the term's product, or 0. Seam.
+	 *
+	 * @param LidmaatskapTerm $term The term.
+	 * @return int
+	 */
+	protected function planIdFor( LidmaatskapTerm $term ): int {
+		$product_id = $this->plans->productIdFor( $term );
+
+		if ( null === $product_id || ! function_exists( 'wc_memberships_get_membership_plans' ) ) {
+			return 0;
+		}
+
+		foreach ( (array) wc_memberships_get_membership_plans() as $plan ) {
+			if ( is_object( $plan ) && method_exists( $plan, 'get_product_ids' ) && method_exists( $plan, 'get_id' )
+				&& in_array( $product_id, array_map( 'intval', (array) $plan->get_product_ids() ), true ) ) {
+				return (int) $plan->get_id();
+			}
+		}
+
+		return 0;
+	}
+
+	/**
+	 * The member's active INK membership object, or null. Seam.
+	 *
+	 * @param int $user_id The member.
+	 * @return object|null
+	 */
+	protected function activeMembership( int $user_id ): ?object {
+		return ( new MembershipDates() )->activeMembershipFor( $user_id );
+	}
+
+	/**
+	 * Send one of the renewal letters. Seam.
+	 *
+	 * @param string   $key     A RenewalEmails key.
+	 * @param int      $user_id The member.
+	 * @param int|null $date    The date for the letter.
+	 * @param int      $amount  Cents.
+	 */
+	protected function letter( string $key, int $user_id, ?int $date, int $amount ): void {
+		RenewalEmails::send( $key, $user_id, $date, $amount );
 	}
 
 	// ---------------------------------------------------------------------------------------
@@ -536,9 +645,11 @@ class RecurringBilling {
 		$record = $this->store->get( (int) $membership->get_user_id() );
 		$term   = $this->plans->termForMembership( $membership );
 
-		// Only the membership the subscription renews (after a term switch, the old term's
-		// membership simply ends).
-		if ( null === $record || ! $record->isActive() || null === $term || $term->months() !== $record->months ) {
+		// Any INK membership of a member whose renewal is on. After "Skakel oor" the record
+		// already names the NEW term while this membership is still the old one: it is the
+		// one membership the member holds, and the charge moves it (ruling D34), so it must
+		// wait for the charge too.
+		if ( null === $record || ! $record->isActive() || null === $term ) {
 			return $expire;
 		}
 
@@ -615,16 +726,27 @@ class RecurringBilling {
 	 * @param mixed $order_id The order.
 	 */
 	public function renderThankYouLine( mixed $order_id ): void {
-		$order = $this->order( (int) $order_id );
+		echo $this->thankYouLine( (int) $order_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- self-escaped.
+	}
+
+	/**
+	 * The thank-you line for an order that renews automatically, '' for any other order. Also
+	 * used by INK's own order-received page (`Ink\Checkout`).
+	 *
+	 * @param int $order_id The order.
+	 * @return string
+	 */
+	public function thankYouLine( int $order_id ): string {
+		$order = $this->order( $order_id );
 		$term  = null !== $order ? $this->renewableTerm( $order ) : null;
 
 		if ( null === $term || 'ja' !== (string) $order->get_meta( self::ORDER_META ) ) {
-			return;
+			return '';
 		}
 
 		$paid = method_exists( $order, 'get_date_created' ) && is_object( $order->get_date_created() ) ? (int) $order->get_date_created()->getTimestamp() : time();
 
-		printf(
+		return sprintf(
 			'<p class="ink-lid__hulp">%s</p>',
 			esc_html(
 				sprintf(

@@ -23,6 +23,7 @@ use Ink\Entitlement\LidmaatskapTerm;
 use Ink\Entitlement\MembershipPlans;
 use Ink\Entitlement\PayfastSubscriptions;
 use Ink\Entitlement\RecurringBilling;
+use Ink\Entitlement\RenewalEmails;
 use Ink\Entitlement\Renewal;
 use Ink\Entitlement\RenewalActions;
 use Ink\Entitlement\RenewalStore;
@@ -160,13 +161,27 @@ function ink_rb_order( int $id, array $lines, array $meta = array(), array $fees
 }
 
 /** RecurringBilling with every WooCommerce seam replaced. */
-function ink_rb_billing( RenewalStore $store, PayfastSubscriptions $payfast, ?object $order = null, ?int $active_end = null, bool $genuine = true ): RecurringBilling {
-	return new class( ink_rb_plans(), $store, $payfast, $order, $active_end, $genuine ) extends RecurringBilling {
+function ink_rb_billing( RenewalStore $store, PayfastSubscriptions $payfast, ?object $order = null, ?int $active_end = null, bool $genuine = true, ?object $active_membership = null, bool $move_ok = true ): RecurringBilling {
+	return new class( ink_rb_plans(), $store, $payfast, $order, $active_end, $genuine, $active_membership, $move_ok ) extends RecurringBilling {
 		public array $renewals  = array();
 		public array $scheduled = array();
+		public array $letters   = array();
+		public array $moves     = array();
+		public array $sequence  = array();
 		public int $acks        = 0;
-		public function __construct( MembershipPlans $plans, RenewalStore $store, PayfastSubscriptions $payfast, private ?object $theOrder, public ?int $activeEndTs, private bool $genuine ) {
+		public function __construct( MembershipPlans $plans, RenewalStore $store, PayfastSubscriptions $payfast, private ?object $theOrder, public ?int $activeEndTs, private bool $genuine, private ?object $theMembership = null, private bool $moveOk = true ) {
 			parent::__construct( $plans, $store, $payfast );
+		}
+		protected function activeMembership( int $user_id ): ?object {
+			return $this->theMembership;
+		}
+		protected function moveMembershipToTerm( object $membership, LidmaatskapTerm $term ): bool {
+			$this->moves[]    = $term->months();
+			$this->sequence[] = 'move';
+			return $this->moveOk;
+		}
+		protected function letter( string $key, int $user_id, ?int $date, int $amount ): void {
+			$this->letters[] = $key;
 		}
 		protected function order( int $order_id ): ?object {
 			return null !== $this->theOrder && $this->theOrder->get_id() === $order_id ? $this->theOrder : null;
@@ -179,6 +194,7 @@ function ink_rb_billing( RenewalStore $store, PayfastSubscriptions $payfast, ?ob
 		}
 		protected function createRenewalOrder( object $order, LidmaatskapTerm $term, int $amount, string $payment_id ): int {
 			$this->renewals[] = array( $term->months(), $amount, $payment_id );
+			$this->sequence[] = 'order';
 			return 5000 + count( $this->renewals );
 		}
 		protected function scheduleExpiry( int $membership_id, int $when ): void {
@@ -601,7 +617,7 @@ test( 'expiry waits for the charge only while renewal is on, for the renewing te
 	// Cancelled, other term (after a switch), or past the grace: it expires.
 	$cancelled = ink_rb_billing( ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1' )->cancel( array(), '', 1 ) ) ), ink_rb_payfast() );
 	expect( $cancelled->filterExpire( true, ink_rb_membership( $end ) ) )->toBeTrue()
-		->and( $billing->filterExpire( true, ink_rb_membership( $end, 112 ) ) )->toBeTrue()
+		
 		->and( $billing->filterExpire( true, ink_rb_membership( time() - RecurringBilling::GRACE_SECONDS - 5 ) ) )->toBeTrue();
 } );
 
@@ -756,4 +772,69 @@ test( 'switching term updates Payfast with the new price and frequency', functio
 	// The same term again is refused.
 	$_POST['duur'] = '1';
 	expect( ink_rb_run( array( ink_rb_actions( $store, $payfast ), 'handleSwitch' ) ) )->toBe( 'fout' );
+} );
+
+// ---------------------------------------------------------------------------------------------
+// Term switch (ruling D34): one membership, moved at the end of the term.
+// ---------------------------------------------------------------------------------------------
+
+test( 'a switch moves the one membership onto the new plan before the renewal order and sends only the changed letter', function (): void {
+	$order   = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
+	// Record already names the new term (6); the member's active membership is still the 1-month one.
+	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1', 1000 ) ) );
+	$billing = ink_rb_billing( $store, ink_rb_payfast(), $order, null, true, ink_rb_membership( time(), 101 ) );
+
+	$billing->handleItn( ink_rb_itn( 'COMPLETE', 'pf-2' ) );
+
+	expect( $billing->moves )->toBe( array( 6 ) )
+		->and( $billing->sequence )->toBe( array( 'move', 'order' ) )
+		->and( $billing->letters )->toBe( array( RenewalEmails::CHANGED_KEY ) )
+		->and( $billing->renewals )->toHaveCount( 1 );
+} );
+
+test( 'a plain renewal moves nothing and sends the renewed letter', function (): void {
+	$order   = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
+	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1', 1000 ) ) );
+	$billing = ink_rb_billing( $store, ink_rb_payfast(), $order, null, true, ink_rb_membership( time(), 106 ) );
+
+	$billing->handleItn( ink_rb_itn( 'COMPLETE', 'pf-2' ) );
+
+	expect( $billing->moves )->toBe( array() )
+		->and( $billing->letters )->toBe( array( RenewalEmails::RENEWED_KEY ) );
+} );
+
+test( 'a switch that cannot move the membership never makes a second one', function (): void {
+	$order   = ink_rb_order( 900, array( ink_rb_line( 106 ) ) );
+	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1', 1000 ) ) );
+	$billing = ink_rb_billing( $store, ink_rb_payfast(), $order, null, true, ink_rb_membership( time(), 101 ), false );
+
+	$billing->handleItn( ink_rb_itn( 'COMPLETE', 'pf-2' ) );
+
+	expect( $billing->renewals )->toBe( array() )
+		->and( $billing->letters )->toBe( array() )
+		->and( $order->notes )->toHaveCount( 1 )
+		->and( $store->records[7]->hasPayment( 'pf-2' ) )->toBeTrue();
+} );
+
+test( 'the old-term membership waits for the charge after a switch (no gap)', function (): void {
+	$end     = time() - 60;
+	$store   = ink_rb_store( array( 7 => Renewal::start( 'tok-1', 900, 6, 30000, 'pf-1' ) ) );
+	$billing = ink_rb_billing( $store, ink_rb_payfast() );
+
+	// Membership still on the 1-month product (101); record already says 6.
+	expect( $billing->filterExpire( true, ink_rb_membership( $end, 101 ) ) )->toBeFalse();
+} );
+
+test( 'the changed letter is registered with the owner subject, copy-debt body, and switched off', function (): void {
+	$store = new \Ink\Notifications\TemplateStore();
+	\Ink\Notifications\Api::bootstrap( $store, new \Ink\Notifications\Notifier( $store ) );
+	Functions\when( 'get_option' )->justReturn( array() );
+
+	RenewalEmails::registerTemplates();
+
+	expect( RenewalEmails::CHANGED_KEY )->toBe( 'ink_membership_changed_email' )
+		->and( $store->isRegistered( RenewalEmails::CHANGED_KEY ) )->toBeTrue()
+		->and( $store->isEnabled( RenewalEmails::CHANGED_KEY ) )->toBeFalse()
+		->and( $store->subject( RenewalEmails::CHANGED_KEY ) )->toBe( 'Jou lidmaatskap het verander' )
+		->and( $store->body( RenewalEmails::CHANGED_KEY ) )->toContain( '[NEEDS HUMAN AFRIKAANS]' );
 } );

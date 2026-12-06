@@ -21,11 +21,15 @@ defined( 'ABSPATH' ) || exit;
  *    optional reasons. Access runs to the end of the paid term; at the end the subscription
  *    is cancelled at Payfast for good ({@see RecurringBilling::closeIfOver()}).
  *    Pause-then-cancel, rather than cancelling at once, is what lets the member take it back:
- *    Payfast cannot revive a cancelled subscription.
+ *    Payfast cannot revive a cancelled subscription. (Confirmed by the owner, ruling D29,
+ *    2026-12-05: Kanselleer pauses; the real cancel happens at term end.)
  *  - {@see ACTION_REVOKE} "Herroep kansellasie": unpauses it; renews again as before. Only
  *    while the membership is still active.
  *  - {@see ACTION_SWITCH} "Skakel oor na …": changes the amount and frequency of later
- *    charges at Payfast; the next renewal buys the new term.
+ *    charges at Payfast; the next renewal buys the new term. A member holds ONE membership
+ *    at a time (ruling D34): the switch takes effect only at the end of the current term,
+ *    when {@see RecurringBilling} moves that same membership onto the new term's plan and
+ *    sends the single "Jou lidmaatskap het verander" letter ({@see RenewalEmails::CHANGED_KEY}).
  *
  * Each sends the member back to My profiel's Lidmaatskap tab. If Payfast refuses a call,
  * nothing changes on INK's side and the member sees an error notice.

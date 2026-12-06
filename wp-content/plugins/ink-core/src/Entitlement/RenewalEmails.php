@@ -15,7 +15,7 @@ use Ink\Notifications\Template;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The three lifecycle e-mails recurring billing adds, as Notifications form letters (the 1.12
+ * The lifecycle e-mails recurring billing adds (plus the "changed" letter of a term switch, D34), as Notifications form letters (the 1.12
  * store: plain text, `{skrywer}` greeting, staff edit the copy and switch each on):
  *
  *  - **renewal upcoming** (Story 4.10, the "recurring-renewal warning variant"): sent INSTEAD
@@ -44,6 +44,9 @@ final class RenewalEmails {
 	/** Renewal payment failed. */
 	public const FAILED_KEY = 'ink_membership_payment_failed_email';
 
+	/** The new term has started after "Skakel oor" (ruling D34); sent instead of "renewed". */
+	public const CHANGED_KEY = 'ink_membership_changed_email';
+
 	/**
 	 * Register the three templates (toggles OFF).
 	 */
@@ -70,6 +73,19 @@ final class RenewalEmails {
 				false,
 				group: __( 'Lidmaatskap', 'ink-core' ),
 				label: __( '[NEEDS HUMAN AFRIKAANS] EPOS-HERNIEU-ETIKET', 'ink-core' ),
+				tokens: $tokens
+			)
+		);
+
+		// Owner subject (ruling D34); body is copy-debt. Toggle OFF like the others.
+		Notifications::registerTemplate(
+			new Template(
+				self::CHANGED_KEY,
+				__( 'Jou lidmaatskap het verander', 'ink-core' ),
+				__( '[NEEDS HUMAN AFRIKAANS] EPOS-LIDMAATSKAP-VERANDER ({skrywer}, {datum}, {bedrag})', 'ink-core' ),
+				false,
+				group: __( 'Lidmaatskap', 'ink-core' ),
+				label: __( '[NEEDS HUMAN AFRIKAANS] EPOS-LIDMAATSKAP-VERANDER-ETIKET', 'ink-core' ),
 				tokens: $tokens
 			)
 		);

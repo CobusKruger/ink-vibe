@@ -89,7 +89,7 @@ defined( 'ABSPATH' ) || exit;
  * choice, Payfast hand-off, renewal ITNs, end-of-term handling), {@see RenewalActions}
  * (cancel / revoke / switch term), {@see RenewalEmails} (renewal upcoming / renewed /
  * payment failed), {@see RenewalAdmin} (staff visibility). {@see WholeRandPrices} refuses
- * product prices with cents (ruling D10). Still post-launch: the recurring discount (4.11).
+ * product prices with cents (ruling D10). No recurring discount (4.11): confirmed by the owner, ruling D35, 2026-12-05.
  *
  * THE conflation rule (AD-1, FR-13): Entitlement controls submission entitlement
  * and is kept strictly independent of writer Gradering — `Ink\Entitlement` ⟂
@@ -165,6 +165,8 @@ final class Module implements ModuleContract {
 		( new RecurringBilling() )->register();
 		( new RenewalActions() )->register();
 		( new RenewalAdmin() )->register();
+		// WC Memberships' own English member e-mails are off; INK sends its own (ruling D32).
+		( new MembershipsEmails() )->register();
 	}
 
 	/**

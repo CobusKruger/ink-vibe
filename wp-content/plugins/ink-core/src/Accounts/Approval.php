@@ -150,7 +150,8 @@ final class Approval {
 		add_action( 'user_register', array( $this, 'maybeMarkPending' ), 20, 1 );
 
 		// Task 4: gate login while pending — WP-native filter, never reimplemented.
-		add_filter( 'wp_authenticate_user', array( $this, 'blockPendingLogin' ), 10, 1 );
+		// After EmailVerification's gate (9): password → verification → approval (D24).
+		add_filter( 'wp_authenticate_user', array( $this, 'blockPendingLogin' ), 10, 2 );
 
 		// Task 6: the Afrikaans-source approval/rejection email templates (toggle OFF).
 		$this->registerEmailTemplates();
@@ -286,21 +287,26 @@ final class Approval {
 	/**
 	 * Block login while an account is pending (or rejected) — WP-native (Task 4).
 	 *
-	 * Filters `wp_authenticate_user`: WordPress has already validated the
-	 * credentials and passes the resolved `WP_User`; we only GATE that result. When
-	 * the backstop is ON and the user is pending/rejected, we return a `WP_Error`
-	 * carrying an Afrikaans-source message (zero English leakage). We never touch
-	 * credentials, sessions, or hashing — the mechanism stays WordPress's.
+	 * Filters `wp_authenticate_user`, which core runs BEFORE it checks the password.
+	 * So the password is checked here first with core's own `wp_check_password()`
+	 * (owner ruling D24, 2026-12-05; same pattern as
+	 * {@see EmailVerification::blockUnverifiedLogin()}): a wrong password falls
+	 * through to core's generic failure and never reveals that the account exists
+	 * or is pending/rejected. Order: password → verification (priority 9) →
+	 * approval (here, 10). When the backstop is ON, the password is right and the
+	 * user is pending/rejected, we return a `WP_Error` carrying an Afrikaans-source
+	 * message. We never touch sessions or hashing — the mechanism stays WordPress's.
 	 *
 	 * No-op contract: when the backstop is OFF, or the incoming value is already a
-	 * `WP_Error` (WP rejected the credentials upstream), or the user is not
-	 * pending/rejected, the value is returned unchanged. OFF therefore instantly
-	 * un-gates any still-pending login (the frictionless-restore guarantee).
+	 * `WP_Error` (an earlier gate refused it), or the user is not pending/rejected,
+	 * or the password is wrong, the value is returned unchanged. OFF therefore
+	 * instantly un-gates any still-pending login (the frictionless-restore guarantee).
 	 *
-	 * @param mixed $user The WP_User (validated) or WP_Error from upstream filters.
+	 * @param mixed  $user     The resolved WP_User or a WP_Error from upstream filters.
+	 * @param string $password The password typed.
 	 * @return mixed The user unchanged, or a WP_Error blocking the pending login.
 	 */
-	public function blockPendingLogin( $user ) {
+	public function blockPendingLogin( $user, $password = '' ) {
 		if ( ! self::isEnabled() ) {
 			return $user; // OFF ⇒ no-op ⇒ frictionless login.
 		}
@@ -311,6 +317,15 @@ final class Approval {
 		}
 
 		$user_id = (int) $user->ID;
+
+		if ( ! self::isBlocked( $user_id ) ) {
+			return $user;
+		}
+
+		// D24: only a correct password may learn the account's approval status.
+		if ( ! wp_check_password( (string) $password, (string) $user->user_pass, $user_id ) ) {
+			return $user;
+		}
 
 		// Afrikaans-source messages (Gate D), human-authored in ui-copy-translations.md
 		// (never AI-translated). A REJECTED account gets a DISTINCT code + message:
