@@ -374,9 +374,9 @@ if ( ! function_exists( 'ink_foundation_lid_renewal_body' ) ) {
 
 if ( ! function_exists( 'ink_foundation_lid_switch_card' ) ) {
 	/**
-	 * "Kies eerder ’n korter duur" (board ProfielLidmaatskapKanselleerBevestig): the shorter
-	 * sellable terms, the shortest picked, and "Skakel oor na …" (the label follows the pick,
-	 * `lidmaatskap.js`). '' when the member is already on the shortest term.
+	 * "Kies eerder ’n korter duur" (board ProfielLidmaatskapKanselleerBevestig): every
+	 * sellable term (the member's own is shown but disabled), the shortest other term picked, and "Skakel oor na …" (the label follows the pick,
+	 * `lidmaatskap.js`). '' when no other term is on sale.
 	 *
 	 * @param array<string, mixed> $summary From {@see ink_foundation_membership_summary()}.
 	 * @param string               $post    The escaped `admin-post.php` URL.
@@ -392,14 +392,17 @@ if ( ! function_exists( 'ink_foundation_lid_switch_card' ) ) {
 		foreach ( $plans as $i => $plan ) {
 			$months = (int) ( $plan['months'] ?? 0 );
 
-			if ( empty( $plan['is_available'] ) || $months <= 0 || ( $current > 0 && $months >= $current ) ) {
+			if ( empty( $plan['is_available'] ) || $months <= 0 ) {
 				continue;
 			}
 
-			$label  = (string) ( $plan['term_label'] ?? '' );
-			$first  = '' === $first ? $label : $first;
+			// The board draws every term, the member's own included (owner D74). Switching to the
+			// term they are already on does nothing, so that one is shown but cannot be picked.
+			$label   = (string) ( $plan['term_label'] ?? '' );
+			$is_now  = $current > 0 && $months === $current;
+			$first   = '' === $first && ! $is_now ? $label : $first;
 			$id     = 'ink-skakel-' . $i;
-			$cards .= '<label class="ink-card--selectable" for="' . esc_attr( $id ) . '"><input type="radio" id="' . esc_attr( $id ) . '" name="duur" value="' . esc_attr( (string) $months ) . '" data-ink-skakel-term="' . esc_attr( $label ) . '"' . ( $label === $first ? ' checked' : '' ) . '>'
+			$cards .= '<label class="ink-card--selectable" for="' . esc_attr( $id ) . '"><input type="radio" id="' . esc_attr( $id ) . '" name="duur" value="' . esc_attr( (string) $months ) . '" data-ink-skakel-term="' . esc_attr( $label ) . '"' . ( $is_now ? ' disabled' : ( $label === $first ? ' checked' : '' ) ) . '>'
 				. '<span class="ink-lid__duur-naam">' . esc_html( $label ) . '</span>'
 				. '<span class="ink-lid__duur-prys">' . esc_html( (string) ( $plan['price_display'] ?? '' ) ) . '</span></label>';
 		}
