@@ -368,6 +368,7 @@ class AuthRedirects {
 		$target = array(
 			self::LOST_LEGACY_PATH  => self::LOST_URL_PATH,
 			self::LOGIN_LEGACY_PATH => self::LOGIN_URL_PATH,
+			'onboarding'            => Onboarding::URL_PATH,
 		)[ trim( $path, '/' ) ] ?? '';
 
 		if ( '' === $target ) {

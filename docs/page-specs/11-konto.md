@@ -11,7 +11,7 @@ Account screens. WordPress owns the mechanism (users, hashing, sessions, reset k
 | `/herstel-wagwoord/` | Herstel wagwoord and the new-password step (`?stap=nuut`) | `page-herstel-wagwoord.html`, `auth-forgot-password.php` |
 | `/staak-kennisgewings/` | Kennisgewings gestaak (e-mail unsubscribe link) | `page-staak-kennisgewings.html`, `staak-kennisgewings.php` |
 | `/my-profiel/` | My profiel (private, seven tabs) | `page-my-profiel.html`, `my-profiel.php` |
-| `/onboarding/` | Welcome screen after registering | `page-onboarding.html`, `onboarding.php` |
+| `/welkom/` | Welcome screen after registering (was `/onboarding/`, which redirects) | `page-welkom.html`, `onboarding.php` |
 
 Moved: the sign-in page was `/teken-in/` and is now `/meld-aan/` (2026-12-06); `/teken-in/` and `/wagwoord-herstel/` redirect 301 (`SystemPages::RENAMED`, `AuthRedirects::redirectLegacyLost()`). The word "Teken in" is not used for the action; the buttons say "Meld aan" (`Terms::teken_in`) and "Sluit aan".
 
@@ -79,7 +79,7 @@ Private page of the signed-in member. Identity band: avatar (with "Verander prof
 
 Photo and cover editing: board `My profiel · Foto en omslag` (ProfielWysig; `profiel-foto.js`, `image-crop.js`, `Social\CoverImage`, `ImageCrop`).
 
-**Onboarding (`/onboarding/`):** welcome card "Welkom by INK" with "Voltooi jou profiel" (`Wysig profiel`) and "Neem ’n eerste stap" (suggested writers to follow or a work to save), buttons `Slaan oor` and `Klaar`; completing or skipping sets `ink_onboarding_complete` and it is never shown again (`Accounts\Onboarding`). I found no link to `/onboarding/` in the plugin or theme PHP; how a new member reaches it has to be confirmed on the site.
+**Welkom (`/welkom/`):** welcome card "Welkom by INK" with "Voltooi jou profiel" (`Wysig profiel`) and "Neem ’n eerste stap" (suggested writers to follow or a work to save), buttons `Slaan oor` and `Klaar`; completing or skipping sets `ink_onboarding_complete` and it is never shown again (`Accounts\Onboarding`). A member who signed themselves up (or was created by WooCommerce checkout) is sent here once, at their first sign-in (owner D73; marker `ink_onboarding_due`, cleared on that redirect). Migrated members never get it.
 
 ## 8. Rulings
 

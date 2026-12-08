@@ -531,21 +531,16 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 			// promised (each card shows its own).
 			$ink_komp_chosen = ! empty( $ink_skryf_competitions ) && '' !== $ink_komp_pick;
 			$ink_komp_fooie  = array_values( array_unique( array_filter( array_map( static fn ( $c ) => is_array( $c ) ? (string) ( $c['fooi_teks'] ?? '' ) : '', $ink_skryf_competitions ) ) ) );
-			$ink_komp_fooi   = 1 === count( $ink_komp_fooie ) ? $ink_komp_fooie[0] : '';
+			$ink_komp_fooi   = $ink_komp_fooie[0] ?? '';
 			if ( ! empty( $ink_skryf_competitions ) && ( ! $ink_skryf_editing || $ink_skryf_is_draft ) ) :
 				?>
 		<fieldset class="ink-card ink-card--panel-sm ink-skryf-bestemming" data-audit-id="skryf-kompetisie">
 			<legend class="ink-label"><?php echo ink_foundation_icon( $ink_komp_trofee ) . esc_html__( 'Wil jy vir die kompetisie inskryf? (opsioneel)', 'ink-foundation' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- ink_foundation_icon() returns trusted, self-escaped inline SVG; the label is esc_html__() (§0.9). ?></legend>
 				<?php
-				if ( '' !== $ink_komp_fooi ) {
 					/* translators: %s: the competition fee, e.g. R40. */
 					$ink_komp_hint_lid = sprintf( __( 'Elke inskrywing kos %s. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ), $ink_komp_fooi );
 					/* translators: %s: the competition fee, e.g. R40. */
 					$ink_komp_hint_vry = sprintf( __( 'Elke inskrywing kos %s. Jy hoef nie lid te wees nie. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ), $ink_komp_fooi );
-				} else {
-					$ink_komp_hint_lid = __( 'Elke inskrywing het sy eie fooi, hieronder. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ); // Copy debt: no board for competitions with different fees.
-					$ink_komp_hint_vry = __( 'Elke inskrywing het sy eie fooi, hieronder. Jy hoef nie lid te wees nie. Jy kry dit eers in jou mandjie en betaal later vir almal saam.', 'ink-foundation' ); // Copy debt: no board for competitions with different fees.
-				}
 				?>
 			<p class="ink-hint" data-komp-hint="kies"<?php echo $ink_komp_chosen ? ' hidden' : ''; ?>><?php echo esc_html( $ink_skryf_beperk ? $ink_komp_hint_vry : $ink_komp_hint_lid ); ?></p>
 			<p class="ink-hint" data-komp-hint="gekies"<?php echo $ink_komp_chosen ? '' : ' hidden'; ?>><?php echo esc_html__( 'Hierdie inskrywing gaan in jou mandjie. Jy kan nog inskrywings byvoeg voordat jy betaal.', 'ink-foundation' ); ?></p>

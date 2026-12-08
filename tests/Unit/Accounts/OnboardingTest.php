@@ -212,3 +212,38 @@ test( 'the nonce + post-action accessors are the prefixed single source', functi
 	expect( Onboarding::nonceAction() )->toBe( 'ink_accounts_onboarding_complete' );
 	expect( Onboarding::nonceName() )->toBe( 'ink_accounts_onboarding_nonce' );
 } );
+
+/**
+ * D73: a member who signed themselves up and is due goes to /welkom/, once.
+ */
+test( 'firstSignIn sends a due member to Welkom once and clears the marker', function (): void {
+	$user     = new \WP_User();
+	$user->ID = 7;
+	$deleted  = array();
+
+	Functions\when( 'get_user_meta' )->alias(
+		fn ( $id, $key ) => Onboarding::DUE === $key ? '1' : ''
+	);
+	Functions\when( 'delete_user_meta' )->alias(
+		function ( $id, $key ) use ( &$deleted ) {
+			$deleted[] = $key;
+			return true;
+		}
+	);
+	Functions\when( 'home_url' )->alias( fn ( $p = '' ) => 'https://x.test' . $p );
+
+	expect( ( new Onboarding() )->firstSignIn( 'https://x.test/', '', $user ) )->toBe( 'https://x.test/welkom/' )
+		->and( $deleted )->toBe( array( Onboarding::DUE ) );
+} );
+
+test( 'firstSignIn leaves a member who is not due, and a failed sign-in, alone', function (): void {
+	$user     = new \WP_User();
+	$user->ID = 7;
+
+	Functions\when( 'get_user_meta' )->justReturn( '' );
+
+	$sut = new Onboarding();
+
+	expect( $sut->firstSignIn( 'https://x.test/', '', $user ) )->toBe( 'https://x.test/' )
+		->and( $sut->firstSignIn( 'https://x.test/', '', null ) )->toBe( 'https://x.test/' );
+} );

@@ -58,7 +58,7 @@ final class SystemPages {
 		'gemeenskap'       => 'Gemeenskap',
 		'my-profiel'       => 'My profiel',
 		'lidmaatskap'      => 'Lidmaatskap',
-		'onboarding'       => 'Onboarding',
+		'welkom'           => 'Welkom',
 		'oor-ink'          => 'Oor INK',
 		'kontak'           => 'Kontak',
 		'ledegids'         => 'Ledegids',
@@ -78,6 +78,7 @@ final class SystemPages {
 	public const RENAMED = array(
 		'wagwoord-herstel' => 'herstel-wagwoord',
 		'teken-in'         => 'meld-aan',
+		'onboarding'       => 'welkom',
 	);
 
 	/**

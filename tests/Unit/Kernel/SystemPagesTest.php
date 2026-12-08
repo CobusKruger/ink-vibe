@@ -263,5 +263,5 @@ test( 'Herstel wagwoord and Staak kennisgewings are system Pages, and the old lo
 	expect( SystemPages::PAGES )->toHaveKey( 'herstel-wagwoord' )
 		->and( SystemPages::PAGES )->toHaveKey( 'staak-kennisgewings' )
 		->and( SystemPages::PAGES )->not->toHaveKey( 'wagwoord-herstel' )
-		->and( SystemPages::RENAMED )->toBe( array( 'wagwoord-herstel' => 'herstel-wagwoord', 'teken-in' => 'meld-aan' ) );
+		->and( SystemPages::RENAMED )->toBe( array( 'wagwoord-herstel' => 'herstel-wagwoord', 'teken-in' => 'meld-aan', 'onboarding' => 'welkom' ) );
 } );

@@ -29,7 +29,7 @@ Written 2026-12-06. Audience: the agent that owns the Claude Design canvas "INK 
 | 2 | Skryf: a failed save of a new work | A red notice above the form with the member's text kept. Only the edit-mode failure is drawn. |
 | 3 | The winner aside on a reading page | Exists in code (owner-approved, D6/D11) with no board. |
 | 4 | A single InkPols issue page | Built from requirements; no board. |
-| 5 | `/onboarding/` entry point | The board OnboardingIn exists; how a new member reaches it is not drawn. |
+| 5 | `/welkom/` entry point | The board OnboardingIn exists (the page is now `/welkom/`); a new member lands on it once, at their first sign-in after verifying. That redirect is not drawn. |
 
 ## C. Not for you
 

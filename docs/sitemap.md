@@ -55,7 +55,7 @@ How it was made: `tmp/design-baseline/2026-11-15/_tools/sitemap/` (`pages.mjs` l
 | `/my-profiel/` Lidmaatskap tab | In: no membership (priced plans), active, expired | `my-profiel-lidmaatskap-{geen,aktief,verval}-tab-membership-logged-in` |
 | `/lidmaatskap/` | In: active / expired | `lidmaatskap-{aktief,verval}-logged-in` |
 | `/skryf/` | Out (sign-in notice); In (form); In with active / expired membership; `?tipe=storie` / `artikel` | `skryf`, `skryf-logged-in`, `skryf-{aktief,verval}-logged-in`, `skryf-aktief-{storie,artikel}-logged-in` |
-| `/onboarding/` | Out / In | `onboarding` |
+| `/welkom/` | Out / In | `welkom` (was `/onboarding/`) |
 | `/checkout/` | In, 12-month membership in cart | `betaal-logged-in` |
 | `/checkout/order-pay/…` | In, pending order | `bestelling-betaal-logged-in` |
 | `/checkout/order-received/…` | In | `bestelling-ontvang-logged-in` |

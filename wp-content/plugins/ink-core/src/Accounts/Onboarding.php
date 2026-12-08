@@ -52,6 +52,17 @@ final class Onboarding {
 	public const ONBOARDING_COMPLETE = 'ink_onboarding_complete';
 
 	/**
+	 * The page's address (owner D73: `/welkom/`; it was `/onboarding/`, which redirects here).
+	 */
+	public const URL_PATH = 'welkom';
+
+	/**
+	 * Set when a member signs themselves up; cleared the one time they are sent to Welkom.
+	 * Only self-made accounts get it, so migrated members are never sent there.
+	 */
+	public const DUE = 'ink_onboarding_due';
+
+	/**
 	 * Nonce action + field name for the skip/complete write round-trip.
 	 */
 	private const NONCE_ACTION = 'ink_accounts_onboarding_complete';
@@ -83,6 +94,52 @@ final class Onboarding {
 		// capability-checked POST seam for a one-bit flag without a bespoke REST
 		// route (AD-7 sanctions a simple toggle for client state of this size).
 		add_action( 'admin_post_' . self::POST_ACTION, array( $this, 'completeViaPost' ) );
+
+		// D73: a member who signed themselves up lands on Welkom once, at their first sign-in.
+		add_action( 'register_new_user', array( self::class, 'markDue' ), 20, 1 );
+		add_action( 'woocommerce_created_customer', array( self::class, 'markDue' ), 20, 1 );
+		add_filter( 'login_redirect', array( $this, 'firstSignIn' ), 20, 3 );
+	}
+
+	/**
+	 * Remember that a self-made account still owes its Welkom visit.
+	 *
+	 * @param mixed $user_id The new account.
+	 */
+	public static function markDue( $user_id ): void {
+		$id = is_scalar( $user_id ) ? (int) $user_id : 0;
+
+		if ( $id > 0 && ! self::hasCompleted( $id ) ) {
+			update_user_meta( $id, self::DUE, 1 );
+		}
+	}
+
+	/**
+	 * After a successful sign-in, a member who is due goes to Welkom, once.
+	 *
+	 * @param mixed $redirect_to The address WordPress would use.
+	 * @param mixed $requested   The requested address (unused).
+	 * @param mixed $user        The signed-in user, or an error.
+	 * @return mixed The address to use.
+	 */
+	public function firstSignIn( $redirect_to, $requested = '', $user = null ) {
+		unset( $requested );
+
+		if ( ! ( $user instanceof \WP_User ) || $user->ID <= 0 ) {
+			return $redirect_to;
+		}
+
+		if ( '' === (string) get_user_meta( $user->ID, self::DUE, true ) ) {
+			return $redirect_to;
+		}
+
+		delete_user_meta( $user->ID, self::DUE );
+
+		if ( self::hasCompleted( (int) $user->ID ) ) {
+			return $redirect_to;
+		}
+
+		return home_url( '/' . self::URL_PATH . '/' );
 	}
 
 	/**
