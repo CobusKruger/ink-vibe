@@ -35,6 +35,7 @@ final class Module implements ModuleContract {
 	 */
 	public function register(): void {
 		Cadence::register();
+		( new WriterNames() )->register();
 		( new ResultsRoute() )->register();
 		( new ResultsPage() )->register();
 		( new ResultsBanner() )->register();

@@ -107,3 +107,52 @@ test( 'with no title in the document a number finds the entry carrying it', func
 
 	expect( $found )->toBe( array( 0 => array( 'post_id' => 2, 'how' => 'nommer' ) ) );
 } );
+
+test( 'July: three entries called "Laat ek jou vertel" are told apart by type and pool, and never guessed when they cannot be', function (): void {
+	$wanted = array(
+		ink_m_want( 'gedig', 'silwer', 12, 'Laat ek jou vertel…' ),
+		ink_m_want( 'gedig', 'goud', 3, 'Laat ek jou vertel' ),
+		ink_m_want( 'storie', '', 5, 'Laat ek jou vertel…' ),
+	);
+
+	$known = EntryMatcher::match(
+		$wanted,
+		array(
+			ink_m_entry( 101, 'storie', '', 5, 'Laat ek jou vertel' ),
+			ink_m_entry( 102, 'gedig', 'goud', 3, 'Laat ek jou vertel' ),
+			ink_m_entry( 103, 'gedig', 'silwer', 12, 'Laat ek jou vertel' ),
+		)
+	);
+
+	expect( array( $known[0]['post_id'], $known[1]['post_id'], $known[2]['post_id'] ) )->toBe( array( 103, 102, 101 ) );
+
+	// Type known, pool and number unknown: the two poems cannot be told apart, so neither is guessed.
+	$legacy = EntryMatcher::match(
+		$wanted,
+		array(
+			ink_m_entry( 101, 'storie', '', 0, 'Laat ek jou vertel' ),
+			ink_m_entry( 102, 'gedig', '', 0, 'Laat ek jou vertel' ),
+			ink_m_entry( 103, 'gedig', '', 0, 'Laat ek jou vertel' ),
+		)
+	);
+
+	expect( $legacy )->not->toHaveKey( 0 )->not->toHaveKey( 1 );
+	expect( $legacy[2]['post_id'] )->toBe( 101 );
+} );
+
+test( 'the author cross-check forgives typing, not a different person', function (): void {
+	expect( EntryMatcher::sameAuthor( 'Johan Jansen van Rensburg', array( 'Johan Jansen van Rensburg' ) ) )->toBeTrue();
+	expect( EntryMatcher::sameAuthor( 'Johan J van Rensburg', array( 'Johan Jansen van Rensburg' ) ) )->toBeTrue();
+	expect( EntryMatcher::sameAuthor( 'Marlene Erasmus', array( 'marlene  erasmus' ) ) )->toBeTrue();
+	expect( EntryMatcher::sameAuthor( 'Carma Shaw', array( 'Carma Shaw (Viooltjie)' ) ) )->toBeTrue();
+	expect( EntryMatcher::sameAuthor( 'Nicola Brown', array( 'Pieter Mostert' ) ) )->toBeFalse();
+	expect( EntryMatcher::sameAuthor( 'Anja Nel', array( 'Hester Steenkamp' ) ) )->toBeFalse();
+} );
+
+test( 'a handle is compared through the writer\'s other names, and cannot be checked without them', function (): void {
+	// "Nix" alone says nothing about who wrote it.
+	expect( EntryMatcher::sameAuthor( 'Nicola Brown', array( 'Nix' ) ) )->toBeTrue();
+	// Once the site knows Nix is Nicola Brown, the same handle can be told from another writer.
+	expect( EntryMatcher::sameAuthor( 'Nicola Brown', array( 'Nix', 'Nicola Brown' ) ) )->toBeTrue();
+	expect( EntryMatcher::sameAuthor( 'Pieter Mostert', array( 'Nix', 'Nicola Brown' ) ) )->toBeFalse();
+} );

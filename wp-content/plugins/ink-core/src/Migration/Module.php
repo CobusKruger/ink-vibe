@@ -54,6 +54,7 @@ final class Module implements ModuleContract {
 		( new DbSanitiser() )->register();
 		( new UserReclassifier() )->register();
 		( new TierDeriver() )->register();
+		( new WriterNamesImporter() )->register();
 		( new WinnerImporter() )->register();
 		( new TierHistoryImporter() )->register();
 		( new EntryGraderingImporter() )->register();

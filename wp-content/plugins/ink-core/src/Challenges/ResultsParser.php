@@ -79,7 +79,7 @@ final class ResultsParser {
 	 * @return array{winners:list<array{grade:string, type:string, rank:int, entry_id:string}>, commentary:list<array{entry_id:string, title:string, text:string, type?:string, grade?:string, number?:int}>, mentions:list<array{entry_id:string, text:string}>, problems:list<string>}
 	 */
 	public static function parse( string $text ): array {
-		$lines = preg_split( '/\R/', $text );
+		$lines = preg_split( '/\R/', ltrim( $text, "\xEF\xBB\xBF" ) );
 
 		if ( false === $lines ) {
 			$lines = array();
@@ -315,19 +315,30 @@ final class ResultsParser {
 	 * @var array<string, array{0:string, 1:string}> Word → [type, grade].
 	 */
 	private const SECTION_WORDS = array(
-		'brons'    => array( 'gedig', 'brons' ),
-		'silwer'   => array( 'gedig', 'silwer' ),
-		'goud'     => array( 'gedig', 'goud' ),
-		'gedigte'  => array( 'gedig', '' ),
-		'gedig'    => array( 'gedig', '' ),
-		'prosa'    => array( 'artikel', '' ),
-		'artikel'  => array( 'artikel', '' ),
-		'artikels' => array( 'artikel', '' ),
-		'verhale'  => array( 'storie', '' ),
-		'verhaal'  => array( 'storie', '' ),
-		'stories'  => array( 'storie', '' ),
-		'storie'   => array( 'storie', '' ),
+		'brons'       => array( 'gedig', 'brons' ),
+		'silwer'      => array( 'gedig', 'silwer' ),
+		'goud'        => array( 'gedig', 'goud' ),
+		'gedigte'     => array( 'gedig', '' ),
+		'gedig'       => array( 'gedig', '' ),
+		'prosa'       => array( 'artikel', '' ),
+		'artikel'     => array( 'artikel', '' ),
+		'artikels'    => array( 'artikel', '' ),
+		'verhale'     => array( 'storie', '' ),
+		'kortverhale' => array( 'storie', '' ),
+		'kortverhaal' => array( 'storie', '' ),
+		'verhaal'     => array( 'storie', '' ),
+		'stories'     => array( 'storie', '' ),
+		'storie'      => array( 'storie', '' ),
 	);
+
+	/**
+	 * A numbered commentary title as typed by hand: "7. Titel", "7.. Titel", "7.Titel", "7) Titel", "7 - Titel",
+	 * or a number and two or more spaces ("9  Titel"). Group 1 is the number, group 2 the title. A number
+	 * followed by a digit ("1.5 liter") is not one.
+	 *
+	 * @var string
+	 */
+	private const NUMBERED_TITLE_RE = '/^(\d{1,3})(?:\s*[.):\-–]+\s*|\s{2,})(?!\d)(\S.*)$/u';
 
 	/**
 	 * A winners line, written as the judges write it. Shown to the editor when a file cannot be read.
@@ -398,13 +409,91 @@ final class ResultsParser {
 	}
 
 	/**
+	 * Whether a line says nobody was placed: "Geen". Pure.
+	 *
+	 * @param string $line The trimmed line.
+	 * @return bool
+	 */
+	private static function isNoneLine( string $line ): bool {
+		return 1 === preg_match( '/^geen(?:\s+wenners?)?\s*[.!]?$/iu', $line );
+	}
+
+	/**
+	 * The `[type, grade]` of a one-line "PROSA: Geen" (a category with nobody placed), or null. Pure.
+	 *
+	 * @param string $line The trimmed line.
+	 * @return array{0:string, 1:string}|null
+	 */
+	private static function judgeNoneLabel( string $line ): ?array {
+		if ( 1 !== preg_match( '/^(\p{L}+)(?:\s+(?:gedigte|stories|artikels|verhale|kortverhale))?\s*[:\-–]?\s*geen(?:\s+wenners?)?\s*[.!]?$/iu', $line, $m ) ) {
+			return null;
+		}
+
+		return self::SECTION_WORDS[ strtolower( $m[1] ) ] ?? null;
+	}
+
+	/**
+	 * Give comments that sit under no category heading their category: the one the winners name
+	 * (or declare "Geen") that no heading has comments for, when there is exactly one such
+	 * category. Otherwise the blocks stay unplaced and the file is reported. Pure.
+	 *
+	 * @param list<array<string, mixed>>                                        $commentary The blocks.
+	 * @param list<array{grade:string, type:string, rank:int, entry_id:string}> $winners    The winners.
+	 * @param array<string, bool>                                               $declared   Categories declared with nobody placed.
+	 * @param array<int, string>                                                $strays     Stray lines (by ref); gets one for blocks left unplaced.
+	 * @return list<array<string, mixed>>
+	 */
+	private static function resolveHeadless( array $commentary, array $winners, array $declared, array &$strays ): array {
+		$headless = array_filter( $commentary, static fn( array $b ): bool => ! empty( $b['headless'] ) );
+
+		if ( array() === $headless ) {
+			return $commentary;
+		}
+
+		$wanted = $declared;
+
+		foreach ( $winners as $winner ) {
+			$wanted[ self::categoryName( $winner['type'], $winner['grade'] ) ] = true;
+		}
+
+		foreach ( $commentary as $block ) {
+			if ( empty( $block['headless'] ) ) {
+				unset( $wanted[ self::categoryName( (string) $block['type'], (string) $block['grade'] ) ] );
+			}
+		}
+
+		if ( 1 !== count( $wanted ) ) {
+			$first     = reset( $headless );
+			$strays[0] = (string) $first['title'];
+
+			return $commentary;
+		}
+
+		$name = (string) array_key_first( $wanted );
+		$cat  = self::SECTION_WORDS[ strtolower( $name ) ] ?? array( 'gedig', '' );
+
+		foreach ( $commentary as $k => $block ) {
+			if ( ! empty( $block['headless'] ) ) {
+				$commentary[ $k ]['type']     = $cat[0];
+				$commentary[ $k ]['grade']    = $cat[1];
+				$commentary[ $k ]['section']  = -1;
+				$commentary[ $k ]['entry_id'] = self::normaliseEntryId( $cat[0], (int) $block['number'] );
+			}
+
+			unset( $commentary[ $k ]['headless'] );
+		}
+
+		return $commentary;
+	}
+
+	/**
 	 * The `[type, grade]` of a bare category heading ("BRONS", "Prosa:", "Brons gedigte"), or null. Pure.
 	 *
 	 * @param string $line The trimmed line.
 	 * @return array{0:string, 1:string}|null
 	 */
 	private static function judgeHeading( string $line ): ?array {
-		if ( 1 !== preg_match( '/^(\p{L}+)(?:\s+(?:gedigte|stories|artikels|verhale))?\s*:?$/u', $line, $m ) ) {
+		if ( 1 !== preg_match( '/^(\p{L}+)(?:\s+(?:gedigte|stories|artikels|verhale|kortverhale))?\s*:?$/u', $line, $m ) ) {
 			return null;
 		}
 
@@ -468,6 +557,7 @@ final class ResultsParser {
 		$win_type   = ''; // The category a bare heading over a line of ranks stands for.
 		$win_grade  = '';
 		$sections   = 0;
+		$declared   = array(); // Categories the winners name with no winner ("PROSA: Geen").
 		$seen       = array(); // type → entries met so far, the number of an unnumbered entry.
 		$current    = null;
 		$count      = count( $lines );
@@ -475,12 +565,34 @@ final class ResultsParser {
 		foreach ( $lines as $i => $raw ) {
 			$line = trim( $raw );
 
-			if ( '' === $line ) {
+			// A blank line, or the page footer a word processor leaves ("Page 1 of 1").
+			if ( '' === $line || 1 === preg_match( '/^(?:page|bladsy)\s+\d+\s+(?:of|van)\s+\d+$/iu', $line ) ) {
 				continue;
 			}
 
 			if ( 1 === preg_match( '/^wenners\b/i', $line ) ) {
 				$section = 'wenners';
+				continue;
+			}
+
+			// A bare KOMMENTAAR marker opens the comments; the category headings may follow, or
+			// be missing (see resolveHeadless).
+			if ( 1 === preg_match( '/^kommentaar\b\s*:?$/iu', $line ) ) {
+				self::flushCommentary( $current, $commentary );
+				$current = null;
+				$section = 'kommentaar';
+				$type    = '';
+				$grade   = '';
+				++$sections;
+				continue;
+			}
+
+			// "PROSA: Geen" is a category with nobody placed, declared on one line.
+			$none_label = self::judgeNoneLabel( $line );
+
+			if ( null !== $none_label ) {
+				$section = 'wenners' === $section || '' === $section ? 'wenners' : $section;
+				$declared[ self::categoryName( $none_label[0], $none_label[1] ) ] = true;
 				continue;
 			}
 
@@ -499,6 +611,11 @@ final class ResultsParser {
 				continue;
 			}
 
+			// The "Geen" under a winners heading: nobody placed, nothing to read.
+			if ( 'wenners' === $section && self::isNoneLine( $line ) ) {
+				continue;
+			}
+
 			if ( 1 === preg_match( '/^eervolle\s+vermelding|^vermelding/iu', $line ) ) {
 				self::flushCommentary( $current, $commentary );
 				$current = null;
@@ -512,11 +629,18 @@ final class ResultsParser {
 				self::flushCommentary( $current, $commentary );
 				$current = null;
 
-				// A heading whose next line is a line of ranks heads the winners, not a comment section.
-				if ( self::isRankLine( self::nextLine( $lines, $i, $count ) ) ) {
+				// A heading whose next line is a line of ranks (or "Geen") heads the winners, not a comment section.
+				$next_line = self::nextLine( $lines, $i, $count );
+
+				if ( self::isRankLine( $next_line ) || self::isNoneLine( $next_line ) ) {
 					$section   = 'wenners';
 					$win_type  = $heading[0];
 					$win_grade = $heading[1];
+
+					if ( self::isNoneLine( $next_line ) ) {
+						$declared[ self::categoryName( $heading[0], $heading[1] ) ] = true;
+					}
+
 					continue;
 				}
 
@@ -539,16 +663,36 @@ final class ResultsParser {
 				continue;
 			}
 
-			if ( 'kommentaar' !== $section || '' === $type ) {
-				$strays[ $i + 1 ] = $line;
+			if ( 'kommentaar' !== $section ) {
+				// Chatter among the winners ("Baie geluk aan hierdie 6 lede!") is not an error.
+				if ( mb_strlen( $line ) > 80 || 1 === preg_match( self::NUMBERED_TITLE_RE, $line ) ) {
+					$strays[ $i + 1 ] = $line;
+				}
+
 				continue;
 			}
 
-			if ( 1 === preg_match( '/^(\d+)\s*[.):\-–]\s+(.+)$/u', $line, $m ) ) {
+			// Comments under no category heading: numbered blocks are kept provisionally and
+			// given their category afterwards (resolveHeadless).
+			$headless = '' === $type;
+			$btype    = $headless ? 'gedig' : $type;
+
+			if ( 1 === preg_match( self::NUMBERED_TITLE_RE, $line, $m ) ) {
 				self::flushCommentary( $current, $commentary );
-				$number        = (int) $m[1];
-				$seen[ $type ] = max( $seen[ $type ] ?? 0, $number );
-				$current       = self::judgeBlock( $type, $grade, $number, $m[2], $sections, true );
+				$number              = (int) $m[1];
+				$seen[ $btype ]      = max( $seen[ $btype ] ?? 0, $number );
+				$current             = self::judgeBlock( $btype, $grade, $number, $m[2], $sections, true );
+				$current['headless'] = $headless;
+				continue;
+			}
+
+			if ( $headless ) {
+				if ( null !== $current ) {
+					$current['text'] = '' === $current['text'] ? $line : $current['text'] . "\n" . $line;
+				} else {
+					$strays[ $i + 1 ] = $line;
+				}
+
 				continue;
 			}
 
@@ -570,7 +714,8 @@ final class ResultsParser {
 
 		self::flushCommentary( $current, $commentary );
 
-		$problems   = self::judgeProblems( $winners, $commentary, $strays );
+		$commentary = self::resolveHeadless( $commentary, $winners, $declared, $strays );
+		$problems   = self::judgeProblems( $winners, $commentary, $strays, $declared );
 		$commentary = self::settleNumbers( $commentary );
 
 		return array(
@@ -614,15 +759,37 @@ final class ResultsParser {
 			// "Geen" has no number, so it adds nobody.
 			preg_match_all( '/\b(\d+)\b/', $rank[2], $numbers );
 
+			// "No 12 Johan Jansen MET Die stoep": who and what the judges name beside the number.
+			// Read only for a single entry; a tie ("No 4 & No 5") shares one stretch of text.
+			$named = 1 === count( $numbers[1] ) ? self::namedBy( $rank[2] ) : array();
+
 			foreach ( $numbers[1] as $number ) {
 				$winners[] = array(
 					'grade'    => $line[1],
 					'type'     => $line[0],
 					'rank'     => (int) $rank[1],
 					'entry_id' => self::normaliseEntryId( $line[0], (int) $number ),
-				);
+				) + $named;
 			}
 		}
+	}
+
+	/**
+	 * The writer and the title a winner line names after its number: "No. 12 Johan Jansen MET Die stoep"
+	 * gives author "Johan Jansen" and title "Die stoep". Empty when the line names neither. Pure.
+	 *
+	 * @param string $text The text after the rank token.
+	 * @return array{author?:string, title?:string}
+	 */
+	private static function namedBy( string $text ): array {
+		if ( 1 !== preg_match( '/^\s*(?:no|nr)?\.?\s*\d+\s*[.:\-–]?\s*(.+?)\s+met\s+(.+?)\s*$/iu', $text, $m ) ) {
+			return array();
+		}
+
+		return array(
+			'author' => trim( $m[1] ),
+			'title'  => trim( $m[2] ),
+		);
 	}
 
 	/**
@@ -688,9 +855,10 @@ final class ResultsParser {
 	 * @param list<array{grade:string, type:string, rank:int, entry_id:string}> $winners    The winners read.
 	 * @param list<array<string, mixed>>                                        $commentary The blocks read.
 	 * @param array<int, string>                                                $strays     Line number → text, lines that are neither.
+	 * @param array<string, bool>                                               $declared   Categories the winners name with nobody placed.
 	 * @return list<string>
 	 */
-	private static function judgeProblems( array $winners, array $commentary, array $strays ): array {
+	private static function judgeProblems( array $winners, array $commentary, array $strays, array $declared = array() ): array {
 		$problems = array();
 
 		if ( array() !== $strays ) {
@@ -718,8 +886,32 @@ final class ResultsParser {
 			$problems[] = sprintf( 'Daar is wenners vir %1$s, maar geen kommentaar onder ’n opskrif %1$s nie. Sit die woord %1$s op ’n reël alleen bo daardie kategorie se kommentaar.', $name );
 		}
 
-		foreach ( array_diff_key( $com_cats, $win_cats ) as $name => $unused ) {
+		foreach ( array_diff_key( $com_cats, $win_cats, $declared ) as $name => $unused ) {
 			$problems[] = sprintf( 'Daar is kommentaar onder %1$s, maar geen wenners-reël vir %1$s nie. Voeg onder WENNERS ’n reël by soos “%1$s: (1) No 3 (2) No 5 (3) Geen”.', $name );
+		}
+
+		// Entry numbers are unique within a type, so one number cannot win in two places.
+		$placed = array();
+
+		foreach ( $winners as $winner ) {
+			$key   = $winner['entry_id'];
+			$name  = self::categoryName( $winner['type'], $winner['grade'] );
+			$place = $name . ' ' . $winner['rank'];
+
+			$title = (string) ( $winner['title'] ?? '' );
+
+			if ( isset( $placed[ $key ] ) && $placed[ $key ][0] !== $place ) {
+				$titled     = '' !== $title && '' !== $placed[ $key ][1] && mb_strtolower( $title ) !== mb_strtolower( $placed[ $key ][1] );
+				$problems[] = sprintf(
+					'Nommer %1$d word twee keer as wenner genoem (%2$s en %3$s). Elke nommer behoort aan een inskrywing; kyk watter een reg is.%4$s',
+					(int) preg_replace( '/\D+/', '', $key ),
+					$placed[ $key ][0] . ( '' === $placed[ $key ][1] ? '' : ' “' . $placed[ $key ][1] . '”' ),
+					$place . ( '' === $title ? '' : ' “' . $title . '”' ),
+					$titled ? ' Die twee titels verskil, so die uitslae-invoer volg die titels, nie die nommer nie.' : ''
+				);
+			}
+
+			$placed[ $key ] = array( $place, $title );
 		}
 
 		$numbers = array();

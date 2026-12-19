@@ -13,6 +13,7 @@ use Ink\Content\PostTypes;
 use Ink\Kernel\Capabilities;
 use Ink\Kernel\Scalar;
 use Ink\Kernel\Tier;
+use Ink\Migration\TextKey;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -130,23 +131,46 @@ class IngestionPage {
 			);
 		}
 
-		foreach ( $parsed['winners'] as $winner ) {
+		// Which entry of the document each winner is. A winner is named by its number, and the number
+		// is how it finds its comment. When the title typed on the winner line is not the title of the
+		// comment with that number ("No. 1 … Die storie se pad" while the comment numbered 1 is "Stilte",
+		// and "Die storie se pad" is numbered 15), the number is the judges' slip: follow the title.
+		$winner_doc = array();
+
+		foreach ( $parsed['winners'] as $j => $winner ) {
 			$parsed_id = (string) ( $winner['entry_id'] ?? '' );
 			$type      = (string) ( $winner['type'] ?? '' );
 			$number    = self::numberOfEntryId( $parsed_id );
+			$named     = trim( (string) ( $winner['title'] ?? '' ) );
+			$key       = $type . '|' . $number;
+			$k         = $index[ $key ] ?? null;
 
-			if ( ! isset( $index[ $type . '|' . $number ] ) ) {
-				$index[ $type . '|' . $number ] = count( $docs );
-				$docs[]                         = array(
+			if ( null !== $k && '' !== $named && '' !== $docs[ $k ]['title'] && ! self::sameTitle( $named, $docs[ $k ]['title'] ) ) {
+				$k = self::blockByTitle( $docs, $type, (string) ( $winner['grade'] ?? '' ), $named );
+
+				if ( null === $k ) {
+					$key .= '|' . TextKey::title( $named );
+					$k    = $index[ $key ] ?? null;
+					$kept = $named;
+				}
+			}
+
+			if ( null === $k ) {
+				$index[ $key ] = count( $docs );
+				$k             = $index[ $key ];
+				$docs[]        = array(
 					'type'      => $type,
 					'grade'     => (string) ( $winner['grade'] ?? '' ),
 					'number'    => $number,
-					'title'     => '',
+					'title'     => $kept ?? '',
 					'text'      => '',
 					'parsed_id' => $parsed_id,
 					'block'     => false,
 				);
 			}
+
+			unset( $kept );
+			$winner_doc[ $j ] = $k;
 		}
 
 		$auto = EntryMatcher::match(
@@ -179,6 +203,7 @@ class IngestionPage {
 			}
 
 			$doc_rows[] = array(
+				'hint'      => 0 === $post_id ? self::otherTypeHint( $by_post, $doc['title'], $doc['type'] ) : '',
 				'index'     => $k,
 				'type'      => $doc['type'],
 				'grade'     => $doc['grade'],
@@ -209,9 +234,17 @@ class IngestionPage {
 		foreach ( $parsed['winners'] as $j => $winner ) {
 			$parsed_id = (string) ( $winner['entry_id'] ?? '' );
 			$type      = (string) ( $winner['type'] ?? '' );
-			$k         = $index[ $type . '|' . self::numberOfEntryId( $parsed_id ) ];
+			$k         = $winner_doc[ $j ];
 			$post_id   = $resolved[ $k ];
 			$entry     = $by_post[ $post_id ] ?? null;
+
+			// The writer the judges name beside the number must be the matched entry's writer.
+			$typed_author = trim( (string) ( $winner['author'] ?? '' ) );
+			$status       = $doc_rows[ $k ]['status'];
+
+			if ( null !== $entry && '' !== $typed_author && ! EntryMatcher::sameAuthor( $typed_author, $this->authorNames( $entry['author_id'] ) ) && in_array( $status, array( 'gepas', 'nommer', 'ooreenkoms', 'twyfel' ), true ) ) {
+				$status = 'skrywer';
+			}
 
 			$winner_rows[] = array(
 				'index'     => $j,
@@ -221,10 +254,12 @@ class IngestionPage {
 				'rank'      => (int) $winner['rank'],
 				'parsed_id' => $parsed_id,
 				'post_id'   => $post_id,
-				'status'    => $doc_rows[ $k ]['status'],
+				'status'    => $status,
 				'title'     => $doc_rows[ $k ]['title'],
 				'author'    => $doc_rows[ $k ]['author'],
 				'typed'     => $docs[ $k ]['title'],
+				'typed_by'  => $typed_author,
+				'hint'      => $doc_rows[ $k ]['hint'],
 			);
 
 			if ( $post_id < 0 ) {
@@ -285,7 +320,27 @@ class IngestionPage {
 			$without[] = $entry['title'] . ( '' === $name ? '' : ' (' . $name . ')' );
 		}
 
+		// What stops publishing, each named, so the editor is not left to hunt for it.
+		$blockers = array();
+
+		foreach ( $winner_rows as $row ) {
+			if ( 0 === (int) $row['post_id'] ) {
+				$blockers[] = trim(
+					self::placeLabel( $row ) . ' — ' . ( '' === (string) $row['typed'] ? '' : '“' . (string) $row['typed'] . '”' )
+					. ( '' === (string) $row['typed_by'] ? '' : ' (' . (string) $row['typed_by'] . ')' )
+					. ': ' . ( '' === (string) $row['hint'] ? __( 'geen inskrywing is gepas nie.', 'ink-core' ) : (string) $row['hint'] ),
+					' —'
+				);
+			}
+		}
+
+		foreach ( (array) ( $report['duplicates'] ?? array() ) as $duplicate ) {
+			/* translators: %s: the entry named twice. */
+			$blockers[] = sprintf( __( '%s kry meer as een plek.', 'ink-core' ), (string) $duplicate );
+		}
+
 		return array(
+			'blockers'    => $blockers,
 			'report'      => $report,
 			'winners'     => $winners,
 			'commentary'  => $commentary,
@@ -419,6 +474,85 @@ class IngestionPage {
 	}
 
 	/**
+	 * Whether two typed titles are the one piece. Pure.
+	 *
+	 * @param string $a One title.
+	 * @param string $b The other.
+	 * @return bool
+	 */
+	private static function sameTitle( string $a, string $b ): bool {
+		return EntryMatcher::similarity( $a, $b ) >= 0.8;
+	}
+
+	/**
+	 * The commentary block with this title, of the same type, preferring the winner's own Gradering. Pure.
+	 *
+	 * @param list<array<string, mixed>> $docs  The document's entries.
+	 * @param string                     $type  The type.
+	 * @param string                     $grade The winner's Gradering.
+	 * @param string                     $title The title typed on the winner line.
+	 * @return int|null The index in `$docs`.
+	 */
+	private static function blockByTitle( array $docs, string $type, string $grade, string $title ): ?int {
+		$found = null;
+
+		foreach ( $docs as $k => $doc ) {
+			if ( empty( $doc['block'] ) || $doc['type'] !== $type || ! self::sameTitle( $title, (string) $doc['title'] ) ) {
+				continue;
+			}
+
+			if ( $doc['grade'] === $grade ) {
+				return $k;
+			}
+
+			$found ??= $k;
+		}
+
+		return $found;
+	}
+
+	/**
+	 * "Storie · 1ste" for a winner row. Pure.
+	 *
+	 * @param array<string, mixed> $row The winner row.
+	 * @return string
+	 */
+	private static function placeLabel( array $row ): string {
+		return trim( ucfirst( (string) $row['grade'] ) . ' ' . ucfirst( (string) $row['type'] ) ) . ' · ' . self::rankLabel( (int) $row['rank'] );
+	}
+
+	/**
+	 * Say why a title that is on the site was still not matched: it is there, but filed as another type
+	 * (a story submitted as Prosa). The editor then knows to fix the entry, not to hunt. Pure.
+	 *
+	 * @param array<int, array<string, mixed>> $by_post The round's entries.
+	 * @param string                           $title   The title the judges typed.
+	 * @param string                           $type    The type the judges put it under.
+	 * @return string '' when there is no such entry.
+	 */
+	private static function otherTypeHint( array $by_post, string $title, string $type ): string {
+		$key = TextKey::title( $title );
+
+		if ( '' === $key ) {
+			return '';
+		}
+
+		foreach ( $by_post as $entry ) {
+			if ( TextKey::title( (string) $entry['title'] ) === $key && '' !== $entry['type'] && $entry['type'] !== $type ) {
+				return sprintf(
+					/* translators: 1: the title as on the site, 2: the type on the site, 3: the type the judges used. */
+					__( 'die webwerf het wel “%1$s”, maar as ’n %2$s en nie ’n %3$s nie. Verander die inskrywing se tipe op die webwerf, of kies dit hieronder.', 'ink-core' ),
+					trim( (string) $entry['title'] ),
+					ucfirst( (string) $entry['type'] ),
+					ucfirst( $type )
+				);
+			}
+		}
+
+		return '';
+	}
+
+	/**
 	 * The round's entries as dropdown options, `Gedig Silwer — Titel (Skrywer)`, by type, pool, title. Pure.
 	 *
 	 * @param array<int, array{post_id:int, author_id:int, title:string, type:string, pool:string}> $by_post The round's entries.
@@ -495,9 +629,19 @@ class IngestionPage {
 	}
 
 	/**
-	 * A writer's display name. Overridable seam.
+	 * Every name the site holds for a writer: the display name and the other names. Overridable seam.
 	 *
 	 * @param int $author_id The writer.
+	 * @return list<string>
+	 */
+	protected function authorNames( int $author_id ): array {
+		return WriterNames::forUser( $author_id );
+	}
+
+	/**
+	 * The display name of an account.
+	 *
+	 * @param int $author_id The account.
 	 * @return string
 	 */
 	protected function authorName( int $author_id ): string {
@@ -766,7 +910,21 @@ class IngestionPage {
 		$this->renderGaps( $report, (array) $analysis['without'], (array) $analysis['mentions'] );
 
 		if ( $blocks && ! $committed ) {
-			echo '<div class="notice notice-error inline"><p>' . esc_html__( 'Publiseer is geblokkeer: kies hierbo ’n inskrywing vir elke wenner wat nie gepas is nie, en laat nie een inskrywing twee plekke kry nie. Kies dan “Herbereken”.', 'ink-core' ) . '</p></div>';
+			echo '<div class="notice notice-error inline"><p>' . esc_html__( 'Publiseer is geblokkeer:', 'ink-core' ) . '</p>';
+
+			$blockers = (array) ( $analysis['blockers'] ?? array() );
+
+			if ( array() !== $blockers ) {
+				echo '<ul style="list-style:disc;margin-left:2em">';
+
+				foreach ( $blockers as $blocker ) {
+					echo '<li>' . esc_html( (string) $blocker ) . '</li>';
+				}
+
+				echo '</ul>';
+			}
+
+			echo '<p>' . esc_html__( 'Kies hieronder die regte inskrywing vir elkeen, en kies dan “Publiseer uitslae” (of “Herbereken” om eers te kyk). Die keuses word by elke klik van die knoppies hersien.', 'ink-core' ) . '</p></div>';
 		}
 
 		echo '<p>';
@@ -774,8 +932,7 @@ class IngestionPage {
 		if ( ! $committed ) {
 			echo '<button type="submit" name="ink_action" value="herbereken" class="button">' . esc_html__( 'Herbereken', 'ink-core' ) . '</button> ';
 			printf(
-				'<button type="submit" name="ink_action" value="commit" class="button button-primary"%s>%s</button>',
-				$blocks ? ' disabled' : '',
+				'<button type="submit" name="ink_action" value="commit" class="button button-primary">%s</button>',
 				esc_html__( 'Publiseer uitslae', 'ink-core' )
 			);
 		}
@@ -820,6 +977,7 @@ class IngestionPage {
 			'gepas'      => array( '✔', __( 'Gepas op titel', 'ink-core' ), 'ink-m-ok' ),
 			'nommer'     => array( '✔', __( 'Gepas op nommer', 'ink-core' ), 'ink-m-ok' ),
 			'ooreenkoms' => array( '⚠', __( 'Titel verskil effens: kontroleer', 'ink-core' ), 'ink-m-warn' ),
+			'skrywer'    => array( '⚠', __( 'Skrywer verskil van die uitslae: kies hieronder, by “Inskrywings in die uitslae”, die regte inskrywing', 'ink-core' ), 'ink-m-warn' ),
 			'twyfel'     => array( '⚠', __( 'Dieselfde titel, maar ’n ander klas: kontroleer', 'ink-core' ), 'ink-m-warn' ),
 			'gewysig'    => array( '✎', __( 'Reggestel', 'ink-core' ), 'ink-m-ok' ),
 			'ongepas'    => array( '✖', __( 'Nie gepas nie', 'ink-core' ), 'ink-m-bad' ),
@@ -845,7 +1003,7 @@ class IngestionPage {
 		foreach ( $rows as $row ) {
 			$status = (string) $row['status'];
 			$place  = trim( ucfirst( (string) $row['grade'] ) . ' ' . ucfirst( (string) $row['type'] ) ) . ' · ' . self::rankLabel( (int) $row['rank'] );
-			$typed  = 'No ' . self::numberOfEntryId( (string) $row['parsed_id'] ) . ( '' === (string) $row['typed'] ? '' : ' — ' . (string) $row['typed'] );
+			$typed  = 'No ' . self::numberOfEntryId( (string) $row['parsed_id'] ) . ( '' === (string) $row['typed'] ? '' : ' — ' . (string) $row['typed'] ) . ( '' === (string) ( $row['typed_by'] ?? '' ) ? '' : ' (' . (string) $row['typed_by'] . ')' );
 			$entry  = (int) $row['post_id'] > 0 ? (string) $row['title'] . ( '' === (string) $row['author'] ? '' : ' (' . (string) $row['author'] . ')' ) : '—';
 
 			echo '<tr class="' . esc_attr( 'ink-r-' . $status ) . '">';
@@ -877,7 +1035,8 @@ class IngestionPage {
 			$status = (string) $row['status'];
 			$post   = (int) $row['post_id'];
 			$first  = trim( ucfirst( (string) $row['grade'] ) . ' ' . ucfirst( (string) $row['type'] ) ) . ' ' . (int) $row['number'];
-			$first .= '' === (string) $row['typed'] ? ' (' . __( 'net as wenner genoem, sonder kommentaar', 'ink-core' ) . ')' : ' — ' . (string) $row['typed'];
+			$first .= ! $row['block'] ? ' (' . __( 'net as wenner genoem, sonder kommentaar', 'ink-core' ) . ')' : '';
+			$first .= '' === (string) $row['typed'] ? '' : ' — ' . (string) $row['typed'];
 
 			echo '<tr class="' . esc_attr( 'ink-r-' . $status ) . '">';
 			echo '<td>' . esc_html( $first ) . '</td><td>';

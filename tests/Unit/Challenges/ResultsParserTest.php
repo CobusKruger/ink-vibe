@@ -265,3 +265,90 @@ test( 'a title with no comment, a duplicated number and a category with no winne
 test( 'a clean file in the judges\' layout has no problems', function (): void {
 	expect( ResultsParser::parse( "WENNERS\nBRONS: (1) No 1\n\nBRONS\n1. Een\nTekst.\n" )['problems'] )->toBe( array() );
 } );
+
+test( 'chatter among the winners is ignored, not reported', function (): void {
+	$parsed = ResultsParser::parse( "WENNERS\nBaie geluk aan hierdie 6 lede!\nBRONS: (1) No 1\n\nBRONS\n1. Een\nTekst.\n" );
+
+	expect( $parsed['problems'] )->toBe( array() );
+	expect( $parsed['winners'] )->toHaveCount( 1 );
+} );
+
+test( 'a category with Geen winners is declared, on its own line or under its heading', function (): void {
+	$text   = "WENNERS\nBRONS: (1) No 1\nPROSA:\nGeen\nVERHALE: Geen\n\nKOMMENTAAR\nBRONS\n1. Een\nTekst.\nPROSA\nStuk\nTekst.\nVERHALE\nDie reis\nTekst.\n";
+	$parsed = ResultsParser::parse( $text );
+
+	expect( $parsed['problems'] )->toBe( array() );
+	expect( array_column( $parsed['commentary'], 'title' ) )->toBe( array( 'Een', 'Stuk', 'Die reis' ) );
+} );
+
+test( 'comments under KOMMENTAAR with no heading go to the one category that has winners but no heading', function (): void {
+	$text   = "WENNERS\nBRONS: (1) No 12\nSILWER: (1) No 17\n\nKOMMENTAAR\n1. Een\nTekst.\n12. Twee\nTekst.\nSILWER\n17. Drie\nTekst.\n";
+	$parsed = ResultsParser::parse( $text );
+
+	expect( $parsed['problems'] )->toBe( array() );
+	expect( array_column( $parsed['commentary'], 'grade' ) )->toBe( array( 'brons', 'brons', 'silwer' ) );
+	expect( $parsed['commentary'][1]['entry_id'] )->toBe( 'Gedig 12' );
+} );
+
+test( 'headless comments are reported when the category cannot be told', function (): void {
+	$text = "WENNERS\nBRONS: (1) No 1\nSILWER: (1) No 2\n\nKOMMENTAAR\n1. Een\nTekst.\n2. Twee\nTekst.\n";
+
+	expect( ResultsParser::parse( $text )['problems'] )->not->toBe( array() );
+} );
+
+test( 'numbers typed by hand are read: double full stop, no space, two spaces', function (): void {
+	$text   = "WENNERS\nBRONS: (1) No 2\n\nBRONS\n2.. Een\nTekst.\n3..Twee\nTekst.\n4.Drie\nTekst.\n9  Vier\nTekst.\n";
+	$parsed = ResultsParser::parse( $text );
+
+	expect( $parsed['problems'] )->toBe( array() );
+	expect( array_column( $parsed['commentary'], 'number' ) )->toBe( array( 2, 3, 4, 9 ) );
+	expect( array_column( $parsed['commentary'], 'title' ) )->toBe( array( 'Een', 'Twee', 'Drie', 'Vier' ) );
+} );
+
+test( 'a page footer from the word processor is ignored', function (): void {
+	$parsed = ResultsParser::parse( "WENNERS\nVERHALE: (1) No 1\n\nVERHALE\n1. Een\nTekst.\nPage 1 of 1\n" );
+
+	expect( $parsed['problems'] )->toBe( array() );
+	expect( $parsed['commentary'][0]['text'] )->toBe( 'Tekst.' );
+} );
+
+test( 'KORTVERHALE is a category word, in winners and in comments', function (): void {
+	$parsed = ResultsParser::parse( "WENNERS\nKORTVERHALE: (1) No 6\n\nKOMMENTAAR\nKORTVERHALE\n6. Net vier woorde\nTekst.\n" );
+
+	expect( $parsed['problems'] )->toBe( array() );
+	expect( $parsed['winners'][0]['type'] )->toBe( 'storie' );
+} );
+
+test( 'a category heading with Geen after it, with no colon, declares nobody placed', function (): void {
+	$text = "Wenners\nBrons  GEEN\nSilwer\n(1) No 1\n\nKOMMENTAAR\nBRONS\n13. Een\nTekst.\nSILWER\n1. Twee\nTekst.\n";
+
+	expect( ResultsParser::parse( $text )['problems'] )->toBe( array() );
+} );
+
+test( 'one number named as a winner in two places is reported', function (): void {
+	$text = "WENNERS\nBRONS: (1) No 1\nGOUD: (3) No 1\n\nBRONS\n15. Een\nTekst.\nGOUD\n1. Twee\nTekst.\n";
+
+	expect( implode( "\n", ResultsParser::parse( $text )['problems'] ) )->toContain( 'Nommer 1 word twee keer as wenner genoem' );
+} );
+
+test( 'a winner line keeps the writer and the title named beside its number', function (): void {
+	$parsed = ResultsParser::parse( "WENNERS\nBRONS:\n(1) No. 12   Johan Jansen van Rensburg MET Die stoep\n(2) GEEN\n\nBRONS\n12. Die stoep\nTekst.\n" );
+
+	expect( $parsed['winners'][0]['author'] )->toBe( 'Johan Jansen van Rensburg' );
+	expect( $parsed['winners'][0]['title'] )->toBe( 'Die stoep' );
+	expect( $parsed['winners'] )->toHaveCount( 1 );
+} );
+
+test( 'a winner line with only a number has no writer, and a tie names none', function (): void {
+	$parsed = ResultsParser::parse( "WENNERS\nBRONS: (1) No 9 (2) No 4 & No 5\n\nBRONS\n9. Een\nTekst.\n" );
+
+	expect( $parsed['winners'][0] )->not->toHaveKey( 'author' );
+	expect( $parsed['winners'][2] )->not->toHaveKey( 'author' );
+} );
+
+test( 'one number on two winners with different titles says the titles are followed', function (): void {
+	$text = "WENNERS\nBRONS:\n(1) No. 1 Anja Nel MET Die storie se pad\nGOUD:\n(3) No. 1 Pieter Mostert MET Stilte\n\nBRONS\n15. Die storie se pad\nTekst.\nGOUD\n1. Stilte\nTekst.\n";
+	$all  = implode( "\n", ResultsParser::parse( $text )['problems'] );
+
+	expect( $all )->toContain( '“Die storie se pad”' )->toContain( '“Stilte”' )->toContain( 'volg die titels' );
+} );

@@ -71,6 +71,7 @@ class MigrateAll {
 			array( 'pages', 'ink ensure-pages' ),
 			array( 'users', 'ink migrate-users' ),
 			array( 'tiers', 'ink derive-tiers' ),
+			array( 'writer-names', 'ink import-writer-names' ),
 			array( 'verify-subscriptions', 'ink verify-subscriptions' ),
 			array( 'library-training', 'ink migrate-library-training' ),
 			array( 'link-categories', 'ink link-categories' ),
