@@ -337,7 +337,8 @@
 
 @media (min-width: 768px) {
 	.ink-inkpols__huidig {
-		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-columns: auto minmax(0, 42rem);
+		justify-content: center;
 	}
 
 	.ink-inkpols__omslag-kol {

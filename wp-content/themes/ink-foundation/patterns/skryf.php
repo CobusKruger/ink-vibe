@@ -3,7 +3,7 @@
  * Title: Skryf
  * Slug: ink-foundation/skryf
  * Categories: ink-foundation
- * Description: Die Skryf-bladsy — die pasgemaakte voorkant-vorm waarmee 'n skrywer 'n gedig, storie of artikel plaas (vervang die Youzify-vorm, Storie 6.1). Tipe-keuse, tellers, opsionele media en uitdaging-skakeling, konsep/plaas, en 'n suksesskerm.
+ * Description: Die Skryf-bladsy — die pasgemaakte voorkant-vorm waarmee ’n skrywer ’n gedig, storie of artikel plaas (vervang die Youzify-vorm, Storie 6.1). Tipe-keuse, tellers, opsionele media en uitdaging-skakeling, konsep/plaas, en ’n suksesskerm.
  *
  * Presentation only (three-layer separation). The submittable types, counters,
  * open challenges, the form action, the nonce and the field names ALL come from
@@ -248,8 +248,8 @@ $ink_skryf_mandjie = ( 'mandjie' === $ink_skryf_notice && $ink_skryf_done_id > 0
 <?php else : ?>
 	<!-- wp:group {"align":"wide","className":"ink-skryf-hero","layout":{"type":"default"}} -->
 	<div class="wp-block-group alignwide ink-skryf-hero">
-		<!-- wp:heading {"level":1,"className":"ink-heading-h2-section ink-skryf-title"} -->
-		<h1 class="wp-block-heading ink-heading-h2-section ink-skryf-title" data-audit-id="skryf-intro-h1">
+		<!-- wp:heading {"level":1,"className":"ink-heading-h1-index ink-skryf-title"} -->
+		<h1 class="wp-block-heading ink-heading-h1-index ink-skryf-title" data-audit-id="skryf-intro-h1">
 		<?php
 		if ( ! $ink_skryf_editing ) {
 			echo esc_html__( 'Deel jou woorde', 'ink-foundation' );

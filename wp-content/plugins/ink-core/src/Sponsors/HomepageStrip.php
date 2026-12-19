@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
  * {@see Campaign::activeSponsors()}) as per-tier chips: a centred eyebrow ("Ons borge",
  * from the {@see Terms} registry) + a serif heading + an intro paragraph + one chip per
  * active sponsor (its tier drives the `ink-borg-strook__chip--{goud|silwer|brons}`
- * modifier class the theme styles) + a "Word 'n borg" CTA. With NO active sponsor the
+ * modifier class the theme styles) + a "Word ’n borg" CTA. With NO active sponsor the
  * block COLLAPSES (renders the empty string — no chrome, no orphan heading).
  *
  * Three-layer separation: ALL business logic (which sponsors are active, the tier
@@ -155,7 +155,7 @@ final class HomepageStrip {
 	 * Collapse contract: an empty list returns '' (no heading, no orphan chrome).
 	 * Otherwise: a centred eyebrow + serif heading + intro + one per-tier chip per
 	 * sponsor (the sponsor's linked logo/name via the shared {@see SponsorLink}, with
-	 * alt text = the sponsor name) + a "Word 'n borg" CTA to the contact page.
+	 * alt text = the sponsor name) + a "Word ’n borg" CTA to the contact page.
 	 *
 	 * @param list<Sponsor> $sponsors The active sponsors.
 	 * @return string
@@ -229,7 +229,7 @@ final class HomepageStrip {
 	}
 
 	/**
-	 * The contact-page URL for the "Word 'n borg" CTA. Guarded for the unit suite.
+	 * The contact-page URL for the "Word ’n borg" CTA. Guarded for the unit suite.
 	 *
 	 * A site-relative page link built via `home_url()` (not a hardcoded asset URL);
 	 * targets the Epic-15.4 Kontak page. Falls back to the bare path when WordPress is

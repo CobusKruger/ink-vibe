@@ -33,6 +33,12 @@ Project instructions for Claude Code. These apply to all sessions in this repo.
   - primitives (buttons, cards, pills, forms, headings, bands) live only in the shared `primitives.css`. Never page-scoped.
   - deliberate divergences are disclosed in code comments; respect them.
 - The old capture harness and acceptance gate were removed with the retired design. Acceptance is the owner's review against the canvas boards.
+- **Definition of done for any visual change** (owner, 2026-12-12):
+  1. Per page, a table: board value vs live value vs match flag (band padding, background, border, eyebrow font/case, h1 size/margins, subtitle, pill or not).
+  2. Both sides read from source: board values from the board file or its rendered computed styles, never from memory or a summary; live values from Playwright.
+  3. No deploy until every row matches, or the mismatches are listed for the owner to rule on.
+  4. Never say "done" with an unchecked page; if short on room, say how many pages remain.
+  5. Side-by-side screenshots (board vs live) for every page changed.
 - Review on `https://nuwe-ink.local` after `node tools/deploy-to-local.mjs --apply` (dry run first). Where the canvas and the code differ, the canvas wins for visuals; escalate only real conflicts or scope questions.
 
 ## Current work (Dec 2026)

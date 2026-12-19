@@ -4,7 +4,7 @@
  * Slug: ink-foundation/archetype-c-detail-reading
  * Categories: ink-foundation, page
  * Block Types: core/post-content
- * Description: Leesbladsy-skanderaal: sterk titel met metadata, 'n leesbare hoofkolom en verwante stukke. Die werklike leessjablone is Epiek 7.
+ * Description: Leesbladsy-skanderaal: sterk titel met metadata, ’n leesbare hoofkolom en verwante stukke. Die werklike leessjablone is Epiek 7.
  */
 ?>
 <!-- wp:group {"tagName":"section","align":"full","className":"ink-band ink-band--sm","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->

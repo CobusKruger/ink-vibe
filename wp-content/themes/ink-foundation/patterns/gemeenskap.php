@@ -47,16 +47,16 @@
  * @package Ink\Foundation
  */
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"ink-gemeenskap-hero ink-band ink-band--intro ink-band--landing","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
-<section class="wp-block-group alignfull ink-gemeenskap-hero ink-band ink-band--intro ink-band--landing" data-audit-id="gemeenskap-hero" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
+<!-- wp:group {"tagName":"section","align":"full","className":"ink-gemeenskap-hero ink-band ink-band--intro ink-band--kop","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
+<section class="wp-block-group alignfull ink-gemeenskap-hero ink-band ink-band--intro ink-band--kop" data-audit-id="gemeenskap-hero" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
 	<!-- wp:group {"lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}},"layout":{"type":"constrained","contentSize":"1368px"}} -->
 	<div class="wp-block-group" data-audit-id="gemeenskap-hero-inner">
-		<!-- wp:paragraph {"className":"ink-eyebrow ink-eyebrow--tracked","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-24"}}}} -->
-		<p class="ink-eyebrow ink-eyebrow--tracked" data-audit-id="gemeenskap-hero-eyebrow" style="margin-bottom:var(--wp--preset--spacing--s-24)">Die INK-gemeenskap</p>
-		<!-- /wp:paragraph -->
+		<!-- wp:html -->
+		<p class="ink-eyebrow ink-eyebrow--kicker" data-audit-id="gemeenskap-hero-eyebrow" style="margin-bottom:var(--wp--preset--spacing--s-16)"><svg data-audit-id="gemeenskap-hero-eyebrow-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ink-icon" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-audit-id="gemeenskap-hero-eyebrow-text">Die INK-gemeenskap</span></p>
+		<!-- /wp:html -->
 
-		<!-- wp:heading {"level":1,"className":"ink-heading-h1-hero-landing","style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-24"}}}} -->
-		<h1 class="wp-block-heading ink-heading-h1-hero-landing" data-audit-id="gemeenskap-hero-h1" style="margin-bottom:var(--wp--preset--spacing--s-24)">&#8217;n Gemeenskap vir skrywers wat gelees wil word, en lesers wat ontroer wil word.</h1>
+		<!-- wp:heading {"level":1,"className":"ink-heading-h1-index","style":{"spacing":{"margin":{"top":"0","bottom":"var:preset|spacing|s-24"}}}} -->
+		<h1 class="wp-block-heading ink-heading-h1-index" data-audit-id="gemeenskap-hero-h1" style="margin-top:0;margin-bottom:var(--wp--preset--spacing--s-24)">&#8217;n Gemeenskap vir skrywers wat gelees wil word, en lesers wat ontroer wil word.</h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|s-40"}}},"fontSize":"lg","textColor":"muted-text"} -->

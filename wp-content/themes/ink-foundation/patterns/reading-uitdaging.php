@@ -4,8 +4,8 @@
  * Slug: ink-foundation/reading-uitdaging
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n uitdaging — badge, titel, taglyn, sluitingsdatum/
- * status/deelnemers, opdrag, inskrywings en 'n sluitende oproep tot aksie (Storie
+ * Description: Leessjabloon vir ’n uitdaging — badge, titel, taglyn, sluitingsdatum/
+ * status/deelnemers, opdrag, inskrywings en ’n sluitende oproep tot aksie (Storie
  * 12.1, FR-45; Post-Epic-19 fidelity pass, workstream 6; third-pass structural
  * correspondence fixes, workstream 6b).
  *
@@ -80,8 +80,8 @@ if ( class_exists( '\Ink\Challenges\CurrentChallenge' ) && class_exists( '\Ink\C
 	);
 }
 ?>
-<!-- wp:group {"tagName":"section","align":"full","className":"ink-uitdaging__hero ink-band ink-band--hero ink-band--border-b","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
-<section data-audit-id="uitdaging-hero" class="wp-block-group alignfull ink-uitdaging__hero ink-band ink-band--hero ink-band--border-b" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
+<!-- wp:group {"tagName":"section","align":"full","className":"ink-uitdaging__hero ink-band ink-band--intro ink-band--kop-sm","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
+<section data-audit-id="uitdaging-hero" class="wp-block-group alignfull ink-uitdaging__hero ink-band ink-band--intro ink-band--kop-sm" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
 	<!-- wp:group {"align":"wide","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"0"}},"layout":{"type":"constrained","contentSize":"768px","justifyContent":"left"}} -->
 	<div data-audit-id="uitdaging-hero-content" class="wp-block-group alignwide">
 		<!-- wp:paragraph {"className":"ink-uitdaging__terug","lock":{"move":true,"remove":true},"fontSize":"sm"} -->

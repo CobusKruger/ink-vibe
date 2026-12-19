@@ -4,7 +4,7 @@
  * Slug: ink-foundation/reading-inkpols
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n InkPols-uitgawe: balk, flipbook, inhoud en vorige/volgende (N3).
+ * Description: Leessjabloon vir ’n InkPols-uitgawe: balk, flipbook, inhoud en vorige/volgende (N3).
  *
  * Presentation only. The three ink-core blocks emit their own bands. The design has no
  * post-content section, so the single has no body section (`04-inkpols` §1). The group has no

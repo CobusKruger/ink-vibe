@@ -45,12 +45,23 @@
 	margin-bottom: var(--wp--preset--spacing--s-24);
 }
 
+/* Badge: solid gold with dark text; the 15% tint was hard to read on the dark band. Size measured on the rendered
+   board (2026-12-19): about 254 x 24px with 12px text; the board helmet's 6px vertical padding does not give that height. */
+.ink-komp-held__kenteken.ink-pill--gold {
+	padding: 4px 14px;
+	background-color: var(--wp--preset--color--gold);
+	color: #1c1917;
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 700;
+	line-height: 1rem;
+}
+
 .ink-kompetisies .ink-komp-held__titel {
 	margin-bottom: 1.25rem;
 }
 
 .ink-kompetisies .ink-komp-held__teks {
-	max-width: 48rem;
+	max-width: 42rem;
 	margin-bottom: var(--wp--preset--spacing--s-24);
 	font-size: var(--wp--preset--font-size--lg);
 	line-height: 1.625;

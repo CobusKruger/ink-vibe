@@ -4,7 +4,7 @@
  * Slug: ink-foundation/lidmaatskap
  * Categories: ink-foundation, page
  * Block Types: core/post-content
- * Description: Assembly-only Lidmaatskap-blad (Storie 4.4, FR-7): 'n pryslys wat die drie vaste-termyn aansluitingsopsies vergelyk, 'n voordele-afdeling, 'n vrae-afdeling (FAQ) en 'n aankoop-oproep tot aksie. Saamgestel uit bestaande kernblokke + INK-blokstyle.
+ * Description: Assembly-only Lidmaatskap-blad (Storie 4.4, FR-7): ’n pryslys wat die drie vaste-termyn aansluitingsopsies vergelyk, ’n voordele-afdeling, ’n vrae-afdeling (FAQ) en ’n aankoop-oproep tot aksie. Saamgestel uit bestaande kernblokke + INK-blokstyle.
  *
  * State-aware (canvas boards LidmaatskapUit / In / Aktief / Verval): logged out
  * gets the free-profile card with Registreer gratis / Meld aan; a logged-in

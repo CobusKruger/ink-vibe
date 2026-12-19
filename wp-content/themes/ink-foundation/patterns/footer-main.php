@@ -4,7 +4,7 @@
  * Slug: ink-foundation/footer-main
  * Categories: footer
  * Block Types: core/template-part/footer
- * Description: Werf-wye voetstuk (Epic 19, Storie 19.5, §10) — 4-kolom-uitleg (≥768px): handelsmerk + blurb / Ontdek / Gemeenskap / Ondersteun ons, met 'n onderbalk (kopiereg + "Gemaak met ♥"). secondary/30-agtergrond, 1px-bo-rand. Werf-wye vormgewing leef op die is-style-ink-footer-blokstyl (functions.php), NIE home.css nie (die voetstuk verskyn op elke bladsy).
+ * Description: Werf-wye voetstuk (Epic 19, Storie 19.5, §10) — 4-kolom-uitleg (≥768px): handelsmerk + blurb / Ontdek / Gemeenskap / Ondersteun ons, met ’n onderbalk (kopiereg + "Gemaak met ♥"). secondary/30-agtergrond, 1px-bo-rand. Werf-wye vormgewing leef op die is-style-ink-footer-blokstyl (functions.php), NIE home.css nie (die voetstuk verskyn op elke bladsy).
  *
  * Presentation only (three-layer separation): no business logic. The footer renders on
  * EVERY page, so its treatment (secondary/30 bg, top border, the 4-column grid that

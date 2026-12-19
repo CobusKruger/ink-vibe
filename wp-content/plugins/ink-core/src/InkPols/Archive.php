@@ -114,13 +114,11 @@ final class Archive {
 					'eyebrow'  => Terms::label( 'inkpols' ),
 					'title'    => Terms::label( 'inkpols_argief' ),
 					'subtitle' => Terms::label( 'inkpols_argief_teks' ),
+					'after'    => '<div class="ink-inkpols__huidig-houer" data-audit-id="magazine-archive-current">' . $body . '</div>',
+					'eyebrow_class' => 'ink-eyebrow--card',
 					'audit'    => 'magazine-archive-hero',
 				)
 			)
-			. '<section class="ink-band ink-band--border-b ink-band--step" data-audit-id="magazine-archive-current">'
-			. '<div class="ink-container">'
-			. $body
-			. '</div></section>'
 			. self::pastHtml( $past )
 			. '</div>';
 	}

@@ -37,7 +37,7 @@ test( 'the Ontdek pattern carries the Bydraes/Skrywers tab scaffold and embeds t
 	$markup = $ink_read( 'patterns/ontdek.php' );
 
 	// Positive structural markers (make the embed check non-vacuous).
-	expect( $markup )->toContain( 'ink-foundation/archive-intro' ); // hub intro
+	expect( $markup )->toContain( 'ink-ontdek-intro' ); // hub intro: eyebrow, title, lede and the search in one band
 	expect( $markup )->toContain( 'ink-ontdek-tabs__knoppie' );      // tab scaffold
 	expect( $markup )->toContain( 'data-ink-ontdek-tab' );           // toggling tab buttons
 

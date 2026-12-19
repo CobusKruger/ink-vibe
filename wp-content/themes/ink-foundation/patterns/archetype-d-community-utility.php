@@ -4,7 +4,7 @@
  * Slug: ink-foundation/archetype-d-community-utility
  * Categories: ink-foundation, page
  * Block Types: core/post-content
- * Description: Gemeenskaps- en hulpmiddelblad-skanderaal: 'n duidelike funksionele opskrif, die funksionele module eerste en 'n verduideliking ná die kontroles.
+ * Description: Gemeenskaps- en hulpmiddelblad-skanderaal: ’n duidelike funksionele opskrif, die funksionele module eerste en ’n verduideliking ná die kontroles.
  */
 ?>
 <!-- wp:group {"tagName":"section","align":"full","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"top":"var:preset|spacing|s-64","bottom":"var:preset|spacing|s-24","left":"var:preset|spacing|s-24","right":"var:preset|spacing|s-24"}}},"layout":{"type":"constrained"}} -->

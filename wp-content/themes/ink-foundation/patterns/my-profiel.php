@@ -3,7 +3,7 @@
  * Title: My Profiel
  * Slug: ink-foundation/my-profiel
  * Categories: ink-foundation
- * Description: Die private My Profiel-bladsy (Storie 9.4, FR-40): die aangemelde lid se eie kontroleskerm — 'n identiteitsstrook (avatar/naam/leuse/Gradering + Wysig-profiel/Nuwe-bydrae/Sien-openbare-bladsy-aksies) bo 'n 7-oortjie-raamwerk (Oorsig/Bydraes/Leeslys/Wie-ek-volg/Aktiwiteit/Kennisgewings/Lidmaatskap, docs/my-profiel-rebuild-strategy.md §5.1–5.2).
+ * Description: Die private My Profiel-bladsy (Storie 9.4, FR-40): die aangemelde lid se eie kontroleskerm — ’n identiteitsstrook (avatar/naam/leuse/Gradering + Wysig-profiel/Nuwe-bydrae/Sien-openbare-bladsy-aksies) bo ’n 7-oortjie-raamwerk (Oorsig/Bydraes/Leeslys/Wie-ek-volg/Aktiwiteit/Kennisgewings/Lidmaatskap, docs/my-profiel-rebuild-strategy.md §5.1–5.2).
  *
  * PRIVATE surface — the member's OWN dashboard. Unlike the public Skrywerprofiel
  * (the `ink/skrywerprofiel` block on the author template), this is current-user
@@ -12,7 +12,7 @@
  *
  * IDENTITY STRIP + TAB SHELL + ALL 7 TABS (My Profiel rebuild, §5.1–§5.9):
  * builds the identity strip, the 7-tab shell skeleton, the Oorsig tab ("Oor
- * my"/"In 'n oogopslag"/"Onlangse aktiwiteit"), the Bydraes tab's unified
+ * my"/"In ’n oogopslag"/"Onlangse aktiwiteit"), the Bydraes tab's unified
  * per-post render (`Ink\Social\BydraesSurface`, §5.4/§3 — replaces the two
  * previously separate `ink/leesgetalle` + `ink/vasgespel-bestuur` blocks with
  * one query/render carrying title+type+date+read-count+pin+edit/view per row),
@@ -240,7 +240,7 @@ $ink_kennisgewings_html = class_exists( '\Ink\Notifications\KennisgewingsSurface
 
 <?php $ink_panels = array(); // Panels are buffered, then echoed in tab order (writer vs reader) below. ?>
 <?php ob_start(); ?>
-		<?php // Oorsig (§5.3): "Oor my" (2/3) + "In 'n oogopslag" (1/3) + "Onlangse aktiwiteit". ?>
+		<?php // Oorsig (§5.3): "Oor my" (2/3) + "In ’n oogopslag" (1/3) + "Onlangse aktiwiteit". ?>
 		<!-- wp:group {"tagName":"section","className":"ink-profiel-panel","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-24"}}} -->
 		<section class="wp-block-group ink-profiel-panel" id="oorsig" data-ink-profiel-panel="oorsig" data-audit-id="profiel-overview">
 
@@ -277,7 +277,7 @@ $ink_kennisgewings_html = class_exists( '\Ink\Notifications\KennisgewingsSurface
 				</div>
 				<!-- /wp:column -->
 
-				<?php // "In 'n oogopslag" — Bydraes / Wie ek volg / Ongelees + membership one-liner (1/3-width). ?>
+				<?php // "In ’n oogopslag" — Bydraes / Wie ek volg / Ongelees + membership one-liner (1/3-width). ?>
 				<!-- wp:column {"width":"33.33%","lock":{"move":true,"remove":true}} -->
 				<div class="wp-block-column" data-audit-id="profiel-glance-col" style="flex-basis:33.33%">
 					<!-- wp:group {"className":"is-style-card ink-profiel-oogopslag","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-16"}}} -->

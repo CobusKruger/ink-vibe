@@ -316,7 +316,7 @@ class Migration {
 			}
 
 			if ( '' === self::normalisedDate( $row['datum'] ?? '' ) ) {
-				$out['problems'][] = sprintf( 'Ry "%s" oorgeslaan: datum "%s" is nie \'n geldige JJJJ-MM-DD nie.', $slug, $row['datum'] ?? '' );
+				$out['problems'][] = sprintf( 'Ry "%s" oorgeslaan: datum "%s" is nie ’n geldige JJJJ-MM-DD nie.', $slug, $row['datum'] ?? '' );
 				continue;
 			}
 

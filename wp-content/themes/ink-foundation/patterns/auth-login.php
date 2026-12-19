@@ -3,7 +3,7 @@
  * Title: Meld aan
  * Slug: ink-foundation/auth-login
  * Categories: ink-foundation
- * Description: Enkelkolom-aanmeldskerm wat WordPress se eie aanmeldmeganisme gebruik (geen herbou van outentisering nie). Sluit 'n grasieus-degraderende sosiale-aanmeldnaat (R6, Storie 3.5) in wat slegs verskyn as 'n gekeurde sosiale-aanmeld-inprop aktief is.
+ * Description: Enkelkolom-aanmeldskerm wat WordPress se eie aanmeldmeganisme gebruik (geen herbou van outentisering nie). Sluit ’n grasieus-degraderende sosiale-aanmeldnaat (R6, Storie 3.5) in wat slegs verskyn as ’n gekeurde sosiale-aanmeld-inprop aktief is.
  *
  * Presentation only (three-layer separation). The social-login section is a SEAM:
  * it renders the vetted plugin's buttons via the ink-core render action ONLY when

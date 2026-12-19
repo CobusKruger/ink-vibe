@@ -126,12 +126,12 @@ final class Hub {
 	private const ICON_SEARCH = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
 
 	/**
-	 * The decorative library-icon path (intro eyebrow badge; Lucide "library" glyph,
-	 * §0.9 icon convention — matches the design's eyebrow exactly).
+	 * The decorative eyebrow icon path (Lucide "graduation-cap" glyph, §0.9 icon convention;
+	 * the library glyph is Biblioteek's, one icon per page).
 	 *
 	 * @var string
 	 */
-	private const ICON_LIBRARY = '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>';
+	private const ICON_CAP = '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>';
 
 	/**
 	 * Register the server-rendered block.
@@ -463,10 +463,11 @@ final class Hub {
 			array(
 				'title'         => Terms::label( 'opleiding_h1' ),
 				'eyebrow_class' => 'ink-eyebrow--kicker',
-				'eyebrow_html'  => self::withAuditId( self::icon( self::ICON_LIBRARY ), 'library-eyebrow-icon' )
+				'eyebrow_html'  => self::withAuditId( self::icon( self::ICON_CAP ), 'library-eyebrow-icon' )
 					. '<span data-audit-id="library-eyebrow-text">' . esc_html( Terms::label( 'opleiding' ) ) . '</span>',
 				'subtitle'      => Terms::label( 'opleiding_intro' ),
 				'after'         => self::searchHtml( $search_term, $active_facet ),
+				'compact'       => '1',
 				'audit'         => 'library',
 			)
 		);
@@ -660,7 +661,7 @@ final class Hub {
 	 * The context-aware empty state. Pure — escaping + URL builder only.
 	 *
 	 * A filtered view (active facet or search) that matches nothing invites the
-	 * reader to broaden — "Probeer 'n ander soekterm of blaai deur alle artikels."
+	 * reader to broaden — "Probeer ’n ander soekterm of blaai deur alle artikels."
 	 * plus a "Vee filters uit" link that clears every browse var back to the clean
 	 * hub. An unfiltered hub with no content shows "Nog niks op hierdie rak nie."
 	 *

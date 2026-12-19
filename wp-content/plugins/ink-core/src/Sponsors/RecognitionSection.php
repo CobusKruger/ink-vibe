@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * heading ("Moontlik gemaak deur"), a thank-you description, a grid of ALL currently
  * active sponsor logos (linked, via the shared {@see SponsorLink}, each tinted by
  * its {@see HomepageStrip::tierSlug()} the same way the 14.3 strip's chips are), and
- * a "Word 'n borg" CTA to the contact page. Unlike the 14.3 homepage strip (which
+ * a "Word ’n borg" CTA to the contact page. Unlike the 14.3 homepage strip (which
  * shows the single rotated pick and fully collapses), this section shows EVERY
  * active sponsor and always renders — only the logo grid is omitted when there are
  * none.
@@ -200,7 +200,7 @@ final class RecognitionSection {
 	}
 
 	/**
-	 * The contact-page URL for the "Word 'n borg" CTA. Guarded for the unit suite.
+	 * The contact-page URL for the "Word ’n borg" CTA. Guarded for the unit suite.
 	 *
 	 * A site-relative page link built via `home_url()` (not a hardcoded asset URL);
 	 * targets the Epic-15.4 Kontak page. Falls back to the bare path when WordPress is

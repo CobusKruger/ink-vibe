@@ -4,7 +4,7 @@
  * Slug: ink-foundation/reading-gedig
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n gedig — tipe-etiket, titel, byskrif en die strofe-bewuste digbundel-uitleg (Storie 7.2, FR-25). Reëls, leë reëls/strofes en inkeping word verbatim bewaar; Romeinse strofemerkers word gestileer.
+ * Description: Leessjabloon vir ’n gedig — tipe-etiket, titel, byskrif en die strofe-bewuste digbundel-uitleg (Storie 7.2, FR-25). Reëls, leë reëls/strofes en inkeping word verbatim bewaar; Romeinse strofemerkers word gestileer.
  *
  * Presentation only (three-layer separation). The page follows the design's
  * poetry branch node for node (acceptance 2026-11-02): raw-HTML wrappers around the dynamic

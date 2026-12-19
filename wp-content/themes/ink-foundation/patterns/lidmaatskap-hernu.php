@@ -3,7 +3,7 @@
  * Title: Lidmaatskap — hernieu
  * Slug: ink-foundation/lidmaatskap-hernu
  * Categories: ink-foundation
- * Description: Hernuwings-afdeling vir die My Profiel → Lidmaatskap-blad (Storie 4.5, FR-8): 'n aangemelde lid kies 'n vaste termyn (1 / 6 / 12 maande) om sy lidmaatskap te hernieu (toegang te verleng) deur 'n verdere vaste termyn via PayFast aan te koop. Saamgestel uit bestaande kernblokke + INK-blokstyle.
+ * Description: Hernuwings-afdeling vir die My Profiel → Lidmaatskap-blad (Storie 4.5, FR-8): ’n aangemelde lid kies ’n vaste termyn (1 / 6 / 12 maande) om sy lidmaatskap te hernieu (toegang te verleng) deur ’n verdere vaste termyn via PayFast aan te koop. Saamgestel uit bestaande kernblokke + INK-blokstyle.
  *
  * Presentation only (three-layer separation). The renewal ROWS — term label, the
  * WooCommerce-resolved price, the sellability flag, and the WC/PayFast purchase URL

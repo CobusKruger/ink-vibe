@@ -3,7 +3,7 @@
  * Title: Registreer
  * Slug: ink-foundation/auth-register
  * Categories: ink-foundation
- * Description: Enkelkolom-registrasieskerm wat WordPress se eie registrasiemeganisme gebruik (geen herbou van outentisering nie). Sluit 'n grasieus-degraderende sosiale-aanmeldnaat (R6, Storie 3.5) in wat slegs verskyn as 'n gekeurde sosiale-aanmeld-inprop aktief is.
+ * Description: Enkelkolom-registrasieskerm wat WordPress se eie registrasiemeganisme gebruik (geen herbou van outentisering nie). Sluit ’n grasieus-degraderende sosiale-aanmeldnaat (R6, Storie 3.5) in wat slegs verskyn as ’n gekeurde sosiale-aanmeld-inprop aktief is.
  *
  * Presentation only (three-layer separation). The form POSTs to WordPress's own
  * registration endpoint (`wp-login.php?action=register` → `register_new_user`) —

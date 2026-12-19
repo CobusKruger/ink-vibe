@@ -4,7 +4,7 @@
  * Slug: ink-foundation/reading-storie
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n storie (prosa) — tipe-etiket, titel, byskrif en 'n leesbare hoofkolom op die 768px-leesmaat (Argetipe C, Storie 7.1, FR-24).
+ * Description: Leessjabloon vir ’n storie (prosa) — tipe-etiket, titel, byskrif en ’n leesbare hoofkolom op die 768px-leesmaat (Argetipe C, Storie 7.1, FR-24).
  *
  * Presentation only (three-layer separation). The page follows the design's
  * prose branch node for node (acceptance 2026-11-02): raw-HTML wrappers around the dynamic

@@ -4,7 +4,7 @@
  * Slug: ink-foundation/reading-opleiding
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n opleidingsartikel — tipe-etiket, titel, byskrif en inhoud (Storie 11.1, FR-54).
+ * Description: Leessjabloon vir ’n opleidingsartikel — tipe-etiket, titel, byskrif en inhoud (Storie 11.1, FR-54).
  *
  * Presentation only (three-layer separation). The reading header is core blocks
  * resolved per-post at render time; the eyebrow type label comes from the ink-core

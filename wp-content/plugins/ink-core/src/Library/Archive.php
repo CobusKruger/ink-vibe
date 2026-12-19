@@ -126,6 +126,13 @@ final class Archive {
 	private const ICON_SEARCH = '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>';
 
 	/**
+	 * The Biblioteek eyebrow icon (Lucide "library"); one icon per page, Opleiding has the cap.
+	 *
+	 * @var string
+	 */
+	private const ICON_LIBRARY = '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>';
+
+	/**
 	 * Register the server-rendered block.
 	 *
 	 * Invoked from {@see Module::register()}, which the Kernel already dispatches
@@ -528,9 +535,13 @@ final class Archive {
 		// no padding or width of its own.
 		$intro = ArchiveHeader::html(
 			array(
-				'title' => Terms::label( 'biblioteek' ),
-				'after' => self::searchHtml( $search_term, $active_genre ),
-				'audit' => 'library',
+				'title'    => Terms::label( 'biblioteek_h1' ),
+				'eyebrow'  => Terms::label( 'biblioteek' ),
+				'icon'     => self::ICON_LIBRARY,
+				'subtitle' => Terms::label( 'biblioteek_intro' ),
+				'after'    => self::searchHtml( $search_term, $active_genre ),
+				'compact'  => '1',
+				'audit'    => 'library',
 			)
 		);
 

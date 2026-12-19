@@ -3,7 +3,7 @@
  * Title: Onboarding
  * Slug: ink-foundation/onboarding
  * Categories: ink-foundation
- * Description: Sagte, oorslaanbare, eenmalige onboarding-skerm na registrasie — profiel voltooi + een eerste sosiale aksie (volg 'n skrywer / stoor 'n bydrae na jou leeslys), wat grasieus degradeer op 'n dun katalogus. Aanbieding alleen; geen besigheidslogika.
+ * Description: Sagte, oorslaanbare, eenmalige onboarding-skerm na registrasie — profiel voltooi + een eerste sosiale aksie (volg ’n skrywer / stoor ’n bydrae na jou leeslys), wat grasieus degradeer op ’n dun katalogus. Aanbieding alleen; geen besigheidslogika.
  *
  * Presentation only (three-layer separation). All copy is Afrikaans, sentence
  * case, "jy"-voice, human-authored in the approved glossary / ui-copy-translations.md

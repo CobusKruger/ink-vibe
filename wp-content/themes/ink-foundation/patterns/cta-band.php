@@ -3,7 +3,7 @@
  * Title: Oproep tot aksie
  * Slug: ink-foundation/cta-band
  * Categories: call-to-action, ink-foundation
- * Description: Die tuisblad se HRA-baan (Epic 19, Storie 19.5, §8) — 'n terracotta-gradiëntbaan (135°, primary → primary-light), rondte-hoeke (24px), gesentreer, met twee dowwe dekoratiewe sirkels en twee xl-knoppies. Voorbladvormgewing leef in home.css.
+ * Description: Die tuisblad se HRA-baan (Epic 19, Storie 19.5, §8) — ’n terracotta-gradiëntbaan (135°, primary → primary-light), rondte-hoeke (24px), gesentreer, met twee dowwe dekoratiewe sirkels en twee xl-knoppies. Voorbladvormgewing leef in home.css.
  *
  * Presentation only (three-layer separation): no business logic. The markup follows
  * The design, node for node (section > container > band > circles +

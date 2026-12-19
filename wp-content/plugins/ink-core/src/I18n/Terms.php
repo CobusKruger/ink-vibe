@@ -173,7 +173,7 @@ final class Terms {
 			'tema'                          => __( 'Tema', 'ink-core' ),
 			'uitdaging_sluit_vandag'        => __( 'Sluit vandag', 'ink-core' ),
 			// Story 13.2: the InkPols magazine brand (proper noun — "die naam bly soos
-			// is, dit is 'n handelsmerk") single-sources the archive heading.
+			// is, dit is ’n handelsmerk") single-sources the archive heading.
 			'inkpols'                       => __( 'InkPols', 'ink-core' ),
 			'inkpols_uitgawe'               => __( 'Uitgawe', 'ink-core' ),
 			'inkpols_uitgawe_plural'        => __( 'Uitgawes', 'ink-core' ),
@@ -251,6 +251,11 @@ final class Terms {
 			// Sections.
 			'biblioteek'                    => __( 'Biblioteek', 'ink-core' ),
 			'opleiding'                     => __( 'Opleiding', 'ink-core' ),
+
+			// Biblioteek hub — page-specific prose (canvas board Biblioteek, 2026-12-12; the straight
+			// apostrophe in ’n is the owner's rule (2026-12-12): never the straight one).
+			'biblioteek_h1'                 => __( "’n Skat van legendes en rare vondse", 'ink-core' ),
+			'biblioteek_intro'              => __( "’n Gekureerde versameling van gedigte, vertellings, oordrywings en allerlei plesiere in Afrikaans", 'ink-core' ),
 
 			// Opleiding hub — page-specific prose (docs/ui-copy-translations.md, curated
 			// Afrikaans, "Opleiding-bladsy" section). 'opleiding' above is the eyebrow-badge

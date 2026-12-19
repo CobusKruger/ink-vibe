@@ -23,7 +23,7 @@ Header and footer link to `/uitdaging/`. Browsing is public and never gated.
 
 | # | Section | Feeds it | Notes |
 |---|---|---|---|
-| 1 | Heading band | static | Eyebrow "Maandelikse uitdagings", title "’n Nuwe uitdaging, elke maand", subtitle "Elke maand kies ons ’n opdrag vir gedigte, stories en artikels. Alle inskrywings word anoniem beoordeel en die top drie in elke kategorie word spoedig aangekondig." |
+| 1 | Heading band | static | Eyebrow "Maandelikse uitdagings", title "’n Nuwe uitdaging, elke maand", subtitle "Elke maand kies ons ’n opdrag vir gedigte, stories en artikels. Alle inskrywings word anoniem beoordeel en die top drie in elke kategorie word spoedig aangekondig." Shared list-page intro: flag icon, 48rem subtitle (`docs/rulings/owner-rulings-2026-10.md`). |
 | 2 | Featured current round (page 1 only) | `CurrentChallenge::current()` | Pill "Oop · <Maand jaar>" or "Gesluit · <Maand jaar>" (Terms `uitdaging_oop`, `uitdaging_gesluit`); the theme (else the title) in quotes; the excerpt when there is one; meta "Nog N dae" (open only, "Nog 1 dag", "Sluit vandag") and the entry counts per type ("2 gedigte · 2 artikels"); button "Lees meer" to the round, open or closed |
 | 3 | "Vorige uitdaging" | published `uitdaging` posts, newest first, the current round excluded on every page | INK's standard cards: month, status pill, theme, excerpt, "Sluitingsdatum", entry count ("%s inskrywing/inskrywings"), "Lees meer". 12 per page (`PER_PAGE`), query var `uitdaging_bladsy`, Vorige/Volgende pager only with more than one page |
 | Empty | no rounds, or a page past the end | | "Geen Uitdagings gevind nie." |

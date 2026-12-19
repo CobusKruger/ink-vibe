@@ -3,7 +3,7 @@
  * Title: Borg-strook
  * Slug: ink-foundation/borg-strook
  * Categories: ink-foundation
- * Description: 'n Borg-afdeling vir die tuisblad (Storie 14.3 / 19.5, §7, FR-58).
+ * Description: ’n Borg-afdeling vir die tuisblad (Storie 14.3 / 19.5, §7, FR-58).
  *
  * The homepage sponsor section (Story 14.3, restyled to fidelity in 19.5 §7). The whole
  * section, band included, is the server-rendered `ink/borg-strook` block (ink-core/Sponsors):

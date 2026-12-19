@@ -4,7 +4,7 @@
  * Slug: ink-foundation/reading-artikel
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n artikel (prosa) — tipe-etiket, titel, byskrif en 'n leesbare hoofkolom, identies aan reading-storie.php (Argetipe C, Storie 7.1, FR-24).
+ * Description: Leessjabloon vir ’n artikel (prosa) — tipe-etiket, titel, byskrif en ’n leesbare hoofkolom, identies aan reading-storie.php (Argetipe C, Storie 7.1, FR-24).
  *
  * Presentation only (three-layer separation). The page follows the design's
  * prose branch node for node (acceptance 2026-11-02): raw-HTML wrappers around the dynamic

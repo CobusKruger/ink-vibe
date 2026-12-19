@@ -280,7 +280,7 @@ final class FollowingFeed {
 			$html .= '<span class="ink-volg-voer__outeur-skakel"' . $audit( 'author-link' ) . '>' . $author_html . '</span>';
 		}
 
-		// The connecting phrase ("het 'n [type] geplaas") is owner-authored copy; the type label and
+		// The connecting phrase ("het ’n [type] geplaas") is owner-authored copy; the type label and
 		// the days-ago timing come from Terms::label() / WorkCardFacts::daysAgoLabel().
 		$html .= '<span class="ink-volg-voer__aksie"' . $audit( 'action' ) . '>'
 			. sprintf(

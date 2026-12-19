@@ -90,7 +90,7 @@ final class NoticePage {
 	public static function toHtml( array $notice, string $body, array $previous ): string {
 		$eyebrow = __( 'Kennisgewing', 'ink-core' ) . ( '' !== $notice['date_short'] ? ' · ' . $notice['date_short'] : '' );
 
-		$html = '<section class="ink-band ink-band--hero ink-band--intro alignfull" data-audit-id="kennisgewing-hero">'
+		$html = '<section class="ink-band ink-band--kop ink-band--intro alignfull" data-audit-id="kennisgewing-hero">'
 			. '<div class="ink-container ink-kennisgewing__hero">'
 			. '<p class="ink-eyebrow ink-eyebrow--caps ink-eyebrow--gold" data-audit-id="kennisgewing-eyebrow">' . esc_html( $eyebrow ) . '</p>'
 			. '<h1 class="ink-heading-h1-index" data-audit-id="kennisgewing-h1">' . esc_html( $notice['title'] ) . '</h1>'

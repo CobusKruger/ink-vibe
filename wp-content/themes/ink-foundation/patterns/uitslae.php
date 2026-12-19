@@ -4,7 +4,7 @@
  * Slug: ink-foundation/uitslae
  * Categories: ink-foundation
  * Inserter: no
- * Description: 'n Rondte se uitslae: kop, beoordelaars se brief, podium en eervolle vermeldings (WP1, N1).
+ * Description: ’n Rondte se uitslae: kop, beoordelaars se brief, podium en eervolle vermeldings (WP1, N1).
  *
  * Presentation only: `Ink\Challenges\ResultsPage` renders each part and owns its band, so a
  * part with nothing to show leaves none. Routed by `Ink\Challenges\ResultsRoute`.

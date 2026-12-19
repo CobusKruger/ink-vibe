@@ -4,7 +4,7 @@
  * Slug: ink-foundation/reading-biblioteek
  * Categories: ink-foundation
  * Inserter: no
- * Description: Leessjabloon vir 'n biblioteekitem — tipe-etiket, titel, avatar-byskrif met datum, inhoud en die handelingsbalk (Storie 10.1, FR-52).
+ * Description: Leessjabloon vir ’n biblioteekitem — tipe-etiket, titel, avatar-byskrif met datum, inhoud en die handelingsbalk (Storie 10.1, FR-52).
  *
  * Presentation only (three-layer separation). Follows the design board BiblioteekItem, which is
  * the Storie page: the same header column, byline, 672px body column and sticky bar, from

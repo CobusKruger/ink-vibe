@@ -366,6 +366,45 @@
 	}
 }
 
+/* Shared page header (boards' "Kop-opruiming"): the tinted `--intro` band (tint + bottom border) with
+   48px above and below (`--kop`; `--kop-sm` 32px for the single challenge), the title as wide as the
+   column, every other line at most 48rem and left-aligned. Boards: Oor INK, Gemeenskap, Kennisgewing,
+   Uitdaging. */
+.ink-band--kop {
+	padding-top: var(--wp--preset--spacing--s-48);
+	padding-bottom: var(--wp--preset--spacing--s-48);
+}
+
+.ink-band--kop-sm {
+	padding-top: var(--wp--preset--spacing--s-32);
+	padding-bottom: var(--wp--preset--spacing--s-32);
+}
+
+.ink-band--kop > .wp-block-group,
+.ink-band--kop-sm > .wp-block-group {
+	max-width: 1368px !important;
+	margin-left: auto !important;
+	margin-right: auto !important;
+}
+
+.ink-band--kop > .wp-block-group > *,
+.ink-band--kop-sm > .wp-block-group > * {
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+	text-align: left;
+}
+
+.ink-band--kop > .wp-block-group > :not(h1):not(.wp-block-buttons):not(.ink-pill),
+.ink-band--kop-sm > .wp-block-group > :not(h1):not(.wp-block-buttons):not(.ink-pill) {
+	max-width: 48rem !important;
+}
+
+/* The page title runs the whole column (boards: `main h1 { max-width: none }`); the reading intro and
+   the 404 keep their own measure. */
+main h1:not(.ink-lees-intro h1):not(.ink-vier-nul-vier h1) {
+	max-width: none !important;
+}
+
 /* ==========================================================================
    3. Eyebrow + stat label (component_kind eyebrow; proposed `stat-label`)
    ========================================================================== */
@@ -411,6 +450,7 @@
 	font-weight: 400;
 	line-height: 1.5rem;
 	letter-spacing: 0;
+	text-transform: none;
 }
 
 .ink-eyebrow--kicker > span {
@@ -428,6 +468,7 @@
 /* card eyebrow: sentence case, colour per use (primary default, gold for the winner card) */
 .ink-eyebrow--card {
 	letter-spacing: normal;
+	text-transform: none;
 }
 
 .ink-eyebrow--gold {
@@ -913,6 +954,12 @@ a.ink-work-card__outeur:focus-visible {
 
 .ink-archive-header h1 {
 	margin: 0;
+}
+
+/* Compact header (Biblioteek, Opleiding; boards: `padding: 3rem 0` on the container, all widths). */
+.ink-archive-header--kompak > .ink-container {
+	padding-top: var(--wp--preset--spacing--s-48);
+	padding-bottom: var(--wp--preset--spacing--s-48);
 }
 
 .ink-archive-header__ondertitel {
@@ -2962,6 +3009,7 @@ textarea.ink-field,
 	font-size: var(--wp--preset--font-size--xs);
 	line-height: 1rem;
 	letter-spacing: normal;
+	text-transform: none;
 }
 
 /* --- card --- */
@@ -4018,3 +4066,36 @@ a.ink-link--ink:hover {
 .ink-header-mandjie:hover {
 	background: color-mix(in srgb, var(--wp--preset--color--gold) 36%, var(--wp--preset--color--surface));
 }
+
+/* Header spacing survives the page-scoped `p, h1 { margin: 0 }` resets (uitdagings.css, inkpols.css). */
+.ink-archive-header.ink-archive-header .ink-eyebrow { margin: 0 0 var(--wp--preset--spacing--s-12); }
+.ink-archive-header.ink-archive-header h1 { margin: 0; }
+.ink-archive-header.ink-archive-header .ink-archive-header__ondertitel { margin: var(--wp--preset--spacing--s-12) 0 0; }
+.ink-archive-header .ink-inkpols__huidig-houer { margin-top: var(--wp--preset--spacing--s-32); }
+
+/* Ontdek intro: the boards' 48px header band with the bottom border (the theme.json rules gave 56/80px, no border). */
+.ink-ontdek-intro.ink-band .ink-ontdek-intro__inner {
+	padding-top: var(--wp--preset--spacing--s-48);
+	padding-bottom: var(--wp--preset--spacing--s-48);
+}
+
+.ink-ontdek-intro.ink-band {
+	border-bottom: 1px solid var(--wp--preset--color--border);
+}
+
+/* The search sits in the intro, 24px under the lede. */
+.ink-ontdek-intro__inner .ink-ontdek-soek {
+	margin-top: var(--wp--preset--spacing--s-24);
+}
+
+/* Per-board header spacing (measured on the boards, 2026-12-12). Opleiding: eyebrow 16 / subtitle 24 below the title, 1.625 line height. */
+.ink-archive-header.ink-archive-header--kompak .ink-eyebrow { margin-bottom: var(--wp--preset--spacing--s-16); }
+.ink-archive-header.ink-archive-header--kompak .ink-archive-header__ondertitel { margin-top: var(--wp--preset--spacing--s-24); line-height: 1.625; }
+
+/* Uitdagings: title 16 above the subtitle, subtitle flush under it; 48rem like every list page (owner, 2026-12-12; the old 42rem is superseded). */
+.ink-uitdagings .ink-archive-header.ink-archive-header h1 { margin-bottom: var(--wp--preset--spacing--s-16); }
+.ink-uitdagings .ink-archive-header.ink-archive-header .ink-archive-header__ondertitel { margin-top: 0; }
+
+/* InkPols: the board's archive header is an unstyled 16px paragraph in the text colour directly under the title. */
+.ink-inkpols .ink-archive-header.ink-archive-header .ink-eyebrow { margin-bottom: 0; }
+.ink-inkpols .ink-archive-header.ink-archive-header .ink-archive-header__ondertitel { margin-top: 0; max-width: none; font-size: var(--wp--preset--font-size--md); line-height: 1.5rem; color: var(--wp--preset--color--ink-text); }

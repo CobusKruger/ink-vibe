@@ -4,7 +4,7 @@
  * Slug: ink-foundation/header-main
  * Categories: header
  * Block Types: core/template-part/header
- * Description: Werf-wye kopstuk (Epic 19, Storie 19.2, §1) — kleefbaar (sticky), deurskynende oppervlak + agtergrond-vervaging + 1px onderrand, 64px-ry. Ink-klad-logo (terracotta) langs die tweereëlige "Skryf in / Afrikaans"-woordmerk; navigasie-skakels met onderstreep-glы en fokusring, wat invou na 'n hamburger op klein skerms; ingeteken toon "Begin skryf" (primêr), uitgeteken toon "Teken in" (skim) + "Sluit aan" (primêr).
+ * Description: Werf-wye kopstuk (Epic 19, Storie 19.2, §1) — kleefbaar (sticky), deurskynende oppervlak + agtergrond-vervaging + 1px onderrand, 64px-ry. Ink-klad-logo (terracotta) langs die tweereëlige "Skryf in / Afrikaans"-woordmerk; navigasie-skakels met onderstreep-glы en fokusring, wat invou na ’n hamburger op klein skerms; ingeteken toon "Begin skryf" (primêr), uitgeteken toon "Teken in" (skim) + "Sluit aan" (primêr).
  *
  * Presentation only (three-layer separation): the ONE bit of logic here —
  * `is_user_logged_in()` — is a view-state check, not business logic (it decides

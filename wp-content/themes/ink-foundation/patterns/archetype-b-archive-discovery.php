@@ -4,7 +4,7 @@
  * Slug: ink-foundation/archetype-b-archive-discovery
  * Categories: ink-foundation, page
  * Block Types: core/post-content
- * Description: Argief- en ontdekkingsskanderaal: konteks-inleiding, filterkontroles en 'n kaartlys. Die lewende soektog kom met die ontdekkings-epieke.
+ * Description: Argief- en ontdekkingsskanderaal: konteks-inleiding, filterkontroles en ’n kaartlys. Die lewende soektog kom met die ontdekkings-epieke.
  */
 ?>
 <!-- wp:pattern {"slug":"ink-foundation/archive-intro"} /-->

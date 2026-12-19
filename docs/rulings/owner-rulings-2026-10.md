@@ -79,3 +79,10 @@ Accepted divergences from the design, disclosed in code (R6) and in `maps/tuis.c
 - **In die kollig:** eight cards in two equal columns at every width from 768. The first card no longer spans both columns, so it is a standard card (`h3` title, clamped excerpt). Below the grid, a centred **"Leer verder →"** link goes to `/opleiding/`. The design has four cards, the first spanning, and no such link. The ids `featured-lead*` stay on the first card; all drift on them is accepted. Code: `FeaturedStream::MAX_ITEMS`, `home.css`.
 - **Wenners:** a fifth card, **Brons Gedig** (rank 1 in the Brons pool), after Silwer Gedig and Artikel. The sixth grid cell is a link tile, **"Lees vorige wenners →"**, to `/ontdek/?werke_sorteer=wenners`. The design has two cards and no link. The new card carries no ids (it repeats the recipe). Code: `FeaturedWinners`, `WinnersPost::slotsFrom()`, `wenners.css`.
 - **Ontdek, "Wenners" view:** a fourth control after "Mees geliefd" shows only the algehele wenners (placement rank 1), newest first, as the Tuis winner cards. The design's Browse page has no such control. Code: `WorksArchive::SORT_WENNERS`, `Challenges\Api`.
+
+## Shared list-page intro (owner, 2026-12-12)
+
+- Ontdek, Biblioteek, Opleiding, Uitdagings and Gemeenskap share one intro: a left-aligned kicker eyebrow (16px Lucide icon, one icon per page: compass, library, graduation-cap, flag, users), `ink-heading-h1-index` title, optional lede, optional search, 3rem top and bottom padding. Code: `Ink\Content\ArchiveHeader` (`icon` argument), the `ontdek.php` and `gemeenskap.php` patterns, `primitives.css`.
+- The lede is 48rem and 18px on every one of these pages. This supersedes the earlier Uitdagings 42rem and the Gemeenskap 20px lede.
+- Kompetisies keeps its dark hero; only the badge is solid gold with dark text.
+- Copy uses the typographic `’n`, never the straight `'n`, in all site copy.

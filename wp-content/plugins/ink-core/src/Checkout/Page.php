@@ -543,7 +543,7 @@ final class Page {
 	 * @return string
 	 */
 	public static function hero( string $title, string $lede ): string {
-		return '<section class="ink-lidmaatskap-hero ink-band ink-band--intro ink-band--flush ink-betaal-held"><div class="ink-lidmaatskap-hero__inner">'
+		return '<section class="wp-block-group alignfull ink-lidmaatskap-hero ink-band ink-band--intro ink-band--flush is-layout-constrained wp-block-group-is-layout-constrained ink-betaal-held" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)"><div class="wp-block-group alignwide ink-lidmaatskap-hero__inner">'
 			. '<h1 class="ink-heading-h1-index">' . esc_html( $title ) . '</h1>'
 			. ( '' === $lede ? '' : '<p class="ink-lidmaatskap-hero__tekst has-muted-text-color has-text-color has-lg-font-size">' . esc_html( $lede ) . '</p>' )
 			. '</div></section>';
