@@ -58,7 +58,7 @@ $ink_skrywers_label = function_exists( 'ink_foundation_term' )
 		</p>
 
 		<!-- wp:heading {"level":1,"className":"ink-heading-h1-index"} -->
-		<h1 data-audit-id="intro-h1" class="wp-block-heading ink-heading-h1-index">Leesstof wat jou aand verswelg, skrywers wat jou bybly</h1>
+		<h1 data-audit-id="intro-h1" class="wp-block-heading ink-heading-h1-index">Jou nuwe gunsteling wag hier</h1>
 		<!-- /wp:heading -->
 
 		<!-- wp:paragraph {"className":"ink-ontdek-intro__tekst","fontSize":"lg","textColor":"muted-text"} -->
