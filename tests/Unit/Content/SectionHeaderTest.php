@@ -57,3 +57,26 @@ it( 'drops the link when centred', function (): void {
 it( 'leaves out an empty title instead of printing an empty heading', function (): void {
 	expect( SectionHeader::html( array( 'eyebrow' => 'E', 'title' => '' ) ) )->not->toContain( '<h2' );
 } );
+
+it( 'sets the card-style eyebrow, the roomy variant and safe lengths', function (): void {
+	$html = SectionHeader::html(
+		array(
+			'eyebrow'       => 'E',
+			'title'         => 'T',
+			'icon'          => '<svg></svg>',
+			'tone'          => 'gold',
+			'eyebrow_style' => 'card',
+			'roomy'         => true,
+			'gap'           => '24px',
+			'max'           => '42rem',
+		)
+	);
+
+	expect( $html )->toContain( '<div class="ink-section-header__kop"><svg></svg><span class="ink-eyebrow ink-eyebrow--card ink-eyebrow--gold">E</span></div>' )
+		->and( $html )->toContain( 'ink-section-header--ruim' )
+		->and( $html )->toContain( 'style="--ink-section-header-gap:24px;--ink-section-header-max:42rem;"' );
+} );
+
+it( 'ignores a length that is not a plain length', function (): void {
+	expect( SectionHeader::html( array( 'title' => 'T', 'gap' => '1px;color:red' ) ) )->not->toContain( 'style=' );
+} );

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
+use Ink\Content\SectionHeader;
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -107,14 +108,17 @@ final class Directory {
 		$none = array() === $listings;
 
 		return '<section class="ink-container ink-band--poem" data-ink-komp-gids' . Markup::aid( 'competitions-directory' ) . '>'
-			. '<div class="ink-komp-gids__kop"' . Markup::aid( 'competitions-directory-head' ) . '>'
-			. '<span class="ink-komp-gids__kicker ink-eyebrow ink-eyebrow--kicker"' . Markup::aid( 'competitions-directory-eyebrow' ) . '>'
-			. Markup::icon( Markup::SPARKLES, 'competitions-directory-eyebrow-icon' )
-			. '<span' . Markup::aid( 'competitions-directory-eyebrow-text' ) . '>' . esc_html__( 'Skryf in Afrikaans', 'ink-core' ) . '</span>'
-			. '</span>'
-			. '<h2 class="ink-komp-gids__titel ink-heading-h2-section"' . Markup::aid( 'competitions-directory-h2' ) . '>' . esc_html__( 'Ander Kompetisies', 'ink-core' ) . '</h2>'
-			. '<p class="ink-komp-gids__teks"' . Markup::aid( 'competitions-directory-text' ) . '>' . esc_html__( 'Ink onderhou hierdie lys van ander skryfkompetisies, maar is nie self met hierdie kompetisies geassosieer nie. Kontak die instansies wat die onderskeie kompetisies aanbied direk vir die reëls en enige ander navrae.', 'ink-core' ) . '</p>'
-			. '</div>'
+			. SectionHeader::html(
+				array(
+					'eyebrow' => __( 'Skryf in Afrikaans', 'ink-core' ),
+					'title'   => __( 'Ander Kompetisies', 'ink-core' ),
+					'sub'     => __( 'Ink onderhou hierdie lys van ander skryfkompetisies, maar is nie self met hierdie kompetisies geassosieer nie. Kontak die instansies wat die onderskeie kompetisies aanbied direk vir die reëls en enige ander navrae.', 'ink-core' ),
+					'icon'    => Markup::icon( Markup::SPARKLES, 'competitions-directory-eyebrow-icon' ),
+					'roomy'   => true,
+					'max'     => '42rem',
+					'audit'   => 'competitions-directory',
+				)
+			)
 			. self::controls()
 			. self::emptyState( $none )
 			. '<p class="ink-komp-gids__telling" data-ink-telling="' . esc_attr( $one ) . '"' . ( $none ? ' hidden' . Markup::stashedAid( 'competitions-external-count' ) : Markup::aid( 'competitions-external-count' ) ) . '>' . esc_html( count( $listings ) . ' ' . $one ) . '</p>'

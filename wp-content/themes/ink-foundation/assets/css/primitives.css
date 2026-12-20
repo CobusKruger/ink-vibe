@@ -975,7 +975,8 @@ a.ink-work-card__outeur:focus-visible {
 	align-items: flex-end;
 	justify-content: space-between;
 	gap: var(--wp--preset--spacing--s-16);
-	margin-bottom: var(--wp--preset--spacing--s-40);
+	max-width: var(--ink-section-header-max, none);
+	margin-bottom: var(--ink-section-header-gap, var(--wp--preset--spacing--s-40));
 }
 
 .ink-section-header--middel {
@@ -989,6 +990,30 @@ a.ink-work-card__outeur:focus-visible {
 
 .ink-section-header__titel {
 	margin: var(--wp--preset--spacing--s-8) 0 0;
+}
+
+/* Card-style eyebrow: the upright eyebrow with a 20px icon beside it (owner D4). */
+.ink-section-header__kop {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s-8);
+}
+
+.ink-section-header__kop svg {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+	color: var(--wp--preset--color--gold);
+}
+
+/* Roomy variant (owner D7a): 16px around the title, and a subtitle set as body text. */
+.ink-section-header--ruim .ink-section-header__titel,
+.ink-section-header--ruim .ink-section-header__sub {
+	margin-top: var(--wp--preset--spacing--s-16);
+}
+
+.ink-section-header--ruim .ink-section-header__sub {
+	line-height: 1.625;
 }
 
 /* Optional muted line under the title (owner D3, 2026-12-20). */

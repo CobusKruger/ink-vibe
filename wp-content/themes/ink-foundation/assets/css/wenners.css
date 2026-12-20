@@ -3,23 +3,6 @@
    Surface = `card winner`; pill = `pill caps` + `caps-gold`; poem = `accent-block poem`;
    avatar = `gold-ring`; button = `button-outline gold`. Here: layout and page text.
    DIVERGENCE (accepted, D10): five cards, then a link tile; disclosed in FeaturedWinners.php. */
-.ink-wenners__kop {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--s-8);
-	margin-bottom: var(--wp--preset--spacing--s-8);
-}
-
-.ink-wenners__kop-ikoon {
-	width: 20px;
-	height: 20px;
-	color: var(--wp--preset--color--gold);
-}
-
-.ink-wenners__titel {
-	margin: 0 0 var(--wp--preset--spacing--s-32);
-}
-
 .ink-wenners__rooster {
 	display: grid;
 	gap: var(--wp--preset--spacing--s-32);

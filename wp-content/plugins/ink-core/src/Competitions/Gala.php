@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
+use Ink\Content\SectionHeader;
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -160,12 +161,18 @@ final class Gala {
 		$about  = $edition->field( 'gala_beskrywing' );
 
 		return '<div' . Markup::aid( 'competitions-gala-details' ) . '>'
-			. '<span class="ink-komp-gala__kicker ink-eyebrow ink-eyebrow--kicker"' . Markup::aid( 'competitions-gala-eyebrow' ) . '>'
-			. Markup::icon( Markup::TICKET, 'competitions-gala-eyebrow-icon' )
-			. '<span' . Markup::aid( 'competitions-gala-eyebrow-text' ) . '>' . esc_html( $kicker ) . '</span>'
-			. '</span>'
-			. '<h2 class="ink-komp-gala__titel ink-heading-h2-section"' . Markup::aid( 'competitions-gala-h2' ) . '>' . esc_html( $name ) . '</h2>'
-			. ( '' === $about ? '' : '<p class="ink-komp-gala__teks"' . Markup::aid( 'competitions-gala-text' ) . '>' . esc_html( $about ) . '</p>' )
+			. SectionHeader::html(
+				array(
+					'eyebrow' => $kicker,
+					'title'   => $name,
+					'sub'     => $about,
+					'icon'    => Markup::icon( Markup::TICKET, 'competitions-gala-eyebrow-icon' ),
+					'roomy'   => true,
+					'gap'     => '' === $about ? '16px' : '24px',
+					'max'     => '36rem',
+					'audit'   => 'competitions-gala',
+				)
+			)
 			. ( '' === $info ? '' : '<div class="ink-komp-gala__info"' . Markup::aid( 'competitions-gala-info' ) . '>' . $info . '</div>' )
 			. ( '' === $programme ? '' : '<div class="ink-komp-gala__program ink-card--feature ink-card--static"' . Markup::aid( 'competitions-gala-programme' ) . '>'
 				. '<p class="ink-komp-gala__program-etiket ink-eyebrow ink-eyebrow--caps ink-eyebrow--muted"' . Markup::aid( 'competitions-gala-programme-label' ) . '>' . esc_html__( 'Die Program', 'ink-core' ) . '</p>'

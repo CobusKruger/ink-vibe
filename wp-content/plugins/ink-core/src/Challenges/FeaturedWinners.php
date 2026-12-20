@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Challenges;
 
+use Ink\Content\SectionHeader;
 use Ink\I18n\Terms;
 use Ink\Kernel\Scalar;
 
@@ -260,11 +261,17 @@ final class FeaturedWinners {
 
 		return '<section class="ink-band alignfull" data-audit-id="challenge">'
 			. '<div class="ink-container" data-audit-id="challenge-container">'
-			. '<div class="ink-wenners__kop" data-audit-id="challenge-head">'
-			. self::icon( self::ICON_CROWN, 'challenge-head-icon', 'ink-wenners__kop-ikoon' )
-			. '<span class="ink-eyebrow ink-eyebrow--card ink-eyebrow--gold" data-audit-id="challenge-eyebrow">' . esc_html( $eyebrow ) . '</span>'
-			. '</div>'
-			. '<h2 class="ink-heading-h2-section ink-wenners__titel" data-audit-id="challenge-h2">' . esc_html__( 'Onlangse wenners', 'ink-core' ) . '</h2>'
+			. SectionHeader::html(
+				array(
+					'eyebrow'       => $eyebrow,
+					'title'         => __( 'Onlangse wenners', 'ink-core' ),
+					'icon'          => self::icon( self::ICON_CROWN, 'challenge-head-icon' ),
+					'tone'          => 'gold',
+					'eyebrow_style' => 'card',
+					'gap'           => '32px',
+					'audit'         => 'challenge-head',
+				)
+			)
 			. '<div class="ink-wenners__rooster" data-audit-id="challenge-grid">' . $cards . $vorige . '</div>'
 			. '</div></section>';
 	}
