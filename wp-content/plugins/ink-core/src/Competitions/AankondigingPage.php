@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
+use Ink\Content\SectionHeader;
 use Ink\I18n\Terms;
 use Ink\Kernel\Sast;
 use Ink\Kernel\SystemPages;
@@ -431,9 +432,14 @@ final class AankondigingPage {
 				. '</div>';
 		}
 
-		return '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step"><div class="ink-uitslae-seksie">'
-			. '<header class="ink-uitslae-kop"><p class="ink-eyebrow">' . esc_html__( 'Kategorieë', 'ink-core' ) . '</p>'
-			. '<h2 class="ink-heading-h2-section">' . esc_html( self::categoryHeading( count( $categories ) ) ) . '</h2></header>'
+		return '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step"><div>'
+			. SectionHeader::html(
+				array(
+					'eyebrow' => __( 'Kategorieë', 'ink-core' ),
+					'title'   => self::categoryHeading( count( $categories ) ),
+					'align'   => 'center',
+				)
+			)
 			. '<div class="ink-komp-drie">' . $cards . '</div>'
 			. '</div></div></section>';
 	}

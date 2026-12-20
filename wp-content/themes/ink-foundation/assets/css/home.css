@@ -228,21 +228,10 @@
 
 /* ── §6 Featured bydraes — "Die redakteur se keuse" (ink/uitgesoekte-bydraes) ────
    Band = primitives `section-band` + `container`; eyebrow, `h2-section`, the
-   `link slide`, and the cards (the shared `ink-work-card`) are primitives. Here: the header row
-   and the two-column grid. */
-.ink-uitgesoekte-bydraes__kop {
-	display: flex;
-	align-items: flex-end;
-	justify-content: space-between;
-	margin-bottom: var(--wp--preset--spacing--s-40);
-}
-
-.ink-uitgesoekte-bydraes__titel {
-	margin: var(--wp--preset--spacing--s-8) 0 0;
-}
-
+   `SectionHeader`, and the cards (the shared `ink-work-card`) are primitives. Here: the two-column grid. */
+/* The header is the shared `SectionHeader`; its link hides below md (the mobile link sits under the grid). */
 @media (max-width: 767px) {
-	.ink-uitgesoekte-bydraes__alles {
+	.ink-uitgesoekte-bydraes .ink-section-header__skakel {
 		display: none;
 	}
 }

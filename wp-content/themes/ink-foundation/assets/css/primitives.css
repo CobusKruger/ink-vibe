@@ -991,6 +991,11 @@ a.ink-work-card__outeur:focus-visible {
 	margin: var(--wp--preset--spacing--s-8) 0 0;
 }
 
+/* Optional muted line under the title (owner D3, 2026-12-20). */
+.ink-section-header__sub {
+	margin: var(--wp--preset--spacing--s-8) 0 0;
+}
+
 /* ==========================================================================
    6. Pill / badge / count-chip — one component (`.ink-pill`)
    ========================================================================== */

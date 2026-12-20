@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
+use Ink\Content\SectionHeader;
 use Ink\I18n\Terms;
 use Ink\Kernel\SystemPages;
 
@@ -375,16 +376,18 @@ final class UitslaePage {
 			. '</div></div></section>';
 
 		$out  = $hero . self::speechHtml( $speech );
-		$text = '';
-
-		foreach ( $intro as $paragraph ) {
-			$text .= '<p class="ink-uitslae-kop__teks has-muted-text-color">' . esc_html( $paragraph ) . '</p>';
-		}
+		$text = implode( ' ', $intro );
 
 		if ( array() !== $groups || '' !== $text ) {
-			$out .= '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step">'
-				. '<header class="ink-uitslae-kop"><h2 class="ink-heading-h2-section">' . esc_html__( 'Wenners', 'ink-core' ) . '</h2>' . $text . '</header>'
-				. '</div></section>';
+			$out .= '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step"><div class="ink-uitslae-seksie">'
+				. SectionHeader::html(
+					array(
+						'title' => __( 'Wenners', 'ink-core' ),
+						'sub'   => $text,
+						'align' => 'center',
+					)
+				)
+				. '</div></div></section>';
 		}
 
 		// A migrated old results post (K6), as it is: it holds that year's winners.
@@ -517,10 +520,14 @@ final class UitslaePage {
 
 		return '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step">'
 			. '<div class="ink-uitslae-seksie">'
-			. '<header class="ink-uitslae-kop"><p class="ink-eyebrow">' . esc_html__( 'Toespraak', 'ink-core' ) . '</p>'
-			. ( '' === $heading ? '' : '<h2 class="ink-heading-h2-section">' . esc_html( $heading ) . '</h2>' )
-			. ( '' === $sub ? '' : '<p class="has-muted-text-color">' . esc_html( $sub ) . '</p>' )
-			. '</header>'
+			. SectionHeader::html(
+				array(
+					'eyebrow' => __( 'Toespraak', 'ink-core' ),
+					'title'   => $heading,
+					'sub'     => $sub,
+					'align'   => 'center',
+				)
+			)
 			. '<div class="ink-card ink-card--lg"><div class="ink-toespraak">' . $text . '</div></div>'
 			. '</div></div></section>';
 	}

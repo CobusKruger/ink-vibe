@@ -112,17 +112,17 @@ test( 'toHtml renders the eyebrow + serif title + focusable "Sien alle skrywes" 
 
 	// UPPERCASE terracotta eyebrow (authored copy) + the serif h2 title.
 	expect( $html )->toContain( 'Die redakteur se keuse' );
-	expect( $html )->toContain( '<h2 id="ink-uitgesoekte-bydraes__titel"' );
+	expect( $html )->toContain( '<h2 class="ink-section-header__titel ink-heading-h2-section"' );
 	expect( $html )->toContain( 'In die kollig' );
 
 	// "Sien alle skrywes" link to the Ontdek hub, underline-slide, real href (no #).
 	expect( $html )->toContain( 'Sien alle skrywes' );
 	expect( $html )->toContain( 'href="/ontdek"' );
-	expect( $html )->toContain( 'ink-link--slide' );
+	expect( $html )->toContain( 'ink-section-header__skakel' );
 	expect( $html )->not->toContain( 'href="#"' );
 
-	// The section is labelled by its title (a11y).
-	expect( $html )->toContain( 'aria-labelledby="ink-uitgesoekte-bydraes__titel"' );
+	// The section is labelled with its title (a11y).
+	expect( $html )->toContain( 'aria-label="In die kollig"' );
 
 	// No placeholder copy ever reaches output.
 	expect( $html )->not->toContain( 'Titel van die werk' );

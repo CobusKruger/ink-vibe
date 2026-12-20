@@ -43,7 +43,7 @@ Project instructions for Claude Code. These apply to all sessions in this repo.
 
 ## Current work (Dec 2026)
 
-- **Worklist** (see Project): sections 1-10 are implemented on branch `worklist-2026-12` and deployed to nuwe-ink; section 11 (open decisions) is the owner's. Still open: `SectionHeader` adoption, hero badges on `--tint-lg`, and the Gedigte podium count (data).
+- **Worklist** (see Project): sections 1-10 are implemented on branch `worklist-2026-12` and deployed to nuwe-ink; section 11 (open decisions) is the owner's. Still open: `SectionHeader` extensions (D3 subtitle, D4 eyebrow icon and tone, pending owner), hero badges on `--tint-lg`, and `/lidmaatskap/` moving onto the standard hero (`ArchiveHeader`; it hand-rolls its own). The Gedigte podium count is closed.
 - Page specs (current, rewritten from the canvas and the code, 2026-12-06: start at `docs/page-specs/README.md`) and owner rulings live in `docs/page-specs/` and `docs/rulings/`; the canvas still wins for visuals.
 - **Pages are code**, never `post_content`: template + pattern + blocks, registered via `SystemPages`, CPT or rewrite.
 - **Monthly rounds have no separate deadline:** a round runs from the first to the last day of its month (October: 1 to 31 October). Never treat this as missing data or ask for it. The month comes from the title; recent rounds all carry it. The post date verifies it: rounds are created in the first days of the month, normally the 1st, seldom after the 3rd, with a few outliers shortly before month-end. If there is no new challenge yet, the site keeps showing the last one.

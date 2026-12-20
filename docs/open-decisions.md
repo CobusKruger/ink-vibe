@@ -20,7 +20,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 - Done 2026-12-06: D44 user menu (board MenuGebruiker), the Gradering pill, the Biblioteek item page, the Tuis winner and In die kollig cards, the hero announced and partner states.
 - D39 cover band height, D40 hero badges on `--tint-lg`, D45 "Begin skryf" header button style: read the boards and match them.
-- D41 Gedigte podium 8 or 9: data check.
+- D41 Gedigte podium 8 or 9: closed (owner, 2026-12-20). The podium lists the entries that placed: 9 with three winners per Gradering, more when entries share a position, fewer when a Gradering has fewer than three. No code change.
 - D42 `SectionHeader` adoption: adopt it where a board uses it.
 - **Still to build (mine, no decision needed):**
   - Singular wording in the reminder e-mails ("1 inskrywing", not "1 inskrywings"); check the e-mail text against the MandjieHerinnering board.

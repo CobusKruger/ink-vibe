@@ -26,6 +26,15 @@
 	margin: 0;
 }
 
+/* The reset above out-ranks the section header's own margins (primitives.css): give them back. */
+.ink-kompetisies .ink-section-header__titel {
+	margin: var(--wp--preset--spacing--s-8) 0 0;
+}
+
+.ink-kompetisies .ink-section-header__sub {
+	margin: var(--wp--preset--spacing--s-8) 0 0;
+}
+
 .ink-kompetisies.ink-kompetisies > * {
 	margin-block: 0;
 }
@@ -378,13 +387,6 @@
 	margin-bottom: var(--wp--preset--spacing--s-40);
 }
 
-/* Results link between the title and the grid: the title's 40px margin is the space above,
-   so the same below. */
-.ink-kompetisies .ink-komp-gala-fotos__uitslae {
-	margin-top: 0;
-	margin-bottom: var(--wp--preset--spacing--s-40);
-}
-
 .ink-komp-gala-fotos__rooster {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -405,8 +407,7 @@
 
 /* The gala, results and announcement pages open on the dark hero band (boards KompetisieGala,
    KompetisieUitslae, KompetisieAankondiging): its back link, eyebrow and link read on ink. */
-.ink-band--dark .ink-komp-gala-fotos__terug,
-.ink-band--dark .ink-komp-gala-fotos__uitslae a {
+.ink-band--dark .ink-komp-gala-fotos__terug {
 	color: var(--wp--preset--color--surface);
 }
 
@@ -414,16 +415,8 @@
 	color: color-mix(in srgb, var(--wp--preset--color--surface) 70%, transparent);
 }
 
-.ink-band--dark .ink-komp-gala-fotos__uitslae a svg {
-	color: inherit;
-}
-
 .ink-kompetisies .ink-band--dark .ink-komp-gala-fotos__titel {
 	margin-bottom: var(--wp--preset--spacing--s-24);
-}
-
-.ink-kompetisies .ink-band--dark .ink-komp-gala-fotos__uitslae {
-	margin-bottom: 0;
 }
 
 /* Gala photos in sections (board KompetisieGala): a dense grid of fixed rows; the editor names
@@ -574,9 +567,9 @@
 	text-align: center;
 }
 
-.ink-uitslae-kop__teks {
-	max-width: 56ch;
-	margin: 0 auto;
+/* The section gap above is the header-to-content space on the board (24px), not the header's own 40px. */
+.ink-uitslae-seksie > .ink-section-header {
+	margin-bottom: 0;
 }
 
 .ink-toespraak {

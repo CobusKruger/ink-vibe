@@ -86,7 +86,7 @@ test( 'open announcement: nou-oop pill, closing pill, entry buttons, category gr
 		->and( $html )->toContain( '<span class="ink-pill ink-pill--caps-silwer">Sluit 31 May 2027</span>' )
 		->and( $html )->toContain( 'class="ink-btn ink-btn--lg ink-btn--outline" href="#riglyne">Lees die reëls' )
 		->and( $html )->toContain( 'id="riglyne"' )
-		->and( $html )->toContain( '<p class="ink-eyebrow">Kategorieë</p><h2 class="ink-heading-h2-section">Drie geleenthede</h2>' )
+		->and( $html )->toContain( '<p class="ink-eyebrow">Kategorieë</p><h2 class="ink-section-header__titel ink-heading-h2-section">Drie geleenthede</h2>' )
 		->and( substr_count( $html, 'ink-komp-kategorie"' ) )->toBe( 3 )
 		->and( $html )->toContain( '<p class="ink-eyebrow ink-eyebrow--muted">Oop tema</p>' )
 		->and( $html )->toContain( '<p class="has-sm-font-size"><strong>Tot 24 versreëls per gedig</strong></p>' )

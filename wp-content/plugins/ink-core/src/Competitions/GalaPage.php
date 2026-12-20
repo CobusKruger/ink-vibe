@@ -443,10 +443,10 @@ final class GalaPage {
 			. esc_html( Terms::label( 'kompetisie_plural' ) ) . '</a>'
 			. '<p class="ink-komp-gala-fotos__jaar ink-eyebrow ink-eyebrow--card">' . esc_html( '' === $date ? (string) $year : $date ) . '</p>'
 			. '<h1 class="ink-komp-gala-fotos__titel ink-heading-h1-index ink-heading--on-ink">' . esc_html( self::title( $year, $number ) ) . '</h1>'
-			. ( '' === $results ? '' : '<p class="ink-komp-gala-fotos__uitslae"><a class="ink-link--ink" href="' . esc_url( $results ) . '">'
+			. ( '' === $results ? '' : '<div class="ink-komp-held__aksies"><a class="ink-btn ink-btn--lg ink-btn--primary" href="' . esc_url( $results ) . '">'
 				. esc_html__( 'Klik hier om al die wenners te sien', 'ink-core' )
-				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-link__icon--end' )
-				. '</a></p>' )
+				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-btn__icon--end' )
+				. '</a></div>' )
 			. '</div></section>'
 			. '<section class="ink-band ink-band--step" data-audit-id="gala-fotos">'
 			. '<div class="ink-container">'

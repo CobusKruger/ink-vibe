@@ -72,8 +72,8 @@ $ink_lid_ledes   = array(
 </section>
 <!-- /wp:group -->
 
-<!-- wp:group {"tagName":"section","align":"full","className":"ink-lidmaatskap-faq ink-band ink-band--sm","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
-<section class="wp-block-group alignfull ink-lidmaatskap-faq ink-band ink-band--sm" data-audit-id="lidmaatskap-faq" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
+<!-- wp:group {"tagName":"section","align":"full","className":"ink-lidmaatskap-faq ink-band ink-band--sm ink-band--border-t","lock":{"move":true,"remove":true},"style":{"spacing":{"padding":{"left":"var:preset|spacing|s-16","right":"var:preset|spacing|s-16"}}},"layout":{"type":"constrained"}} -->
+<section class="wp-block-group alignfull ink-lidmaatskap-faq ink-band ink-band--sm ink-band--border-t" data-audit-id="lidmaatskap-faq" style="padding-right:var(--wp--preset--spacing--s-16);padding-left:var(--wp--preset--spacing--s-16)">
 	<!-- wp:group {"align":"wide","className":"ink-lidmaatskap-kolom","lock":{"move":true,"remove":true},"style":{"spacing":{"blockGap":"var:preset|spacing|s-16"}}} -->
 	<div class="wp-block-group alignwide ink-lidmaatskap-kolom" data-audit-id="lidmaatskap-faq-inner">
 		<!-- wp:heading {"level":2,"className":"ink-heading-h2-section"} -->

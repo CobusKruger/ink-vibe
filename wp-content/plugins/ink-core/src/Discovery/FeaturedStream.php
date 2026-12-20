@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Ink\Discovery;
 
 use Ink\Content\PostTypes;
+use Ink\Content\SectionHeader;
 use Ink\Content\Taxonomies;
 use Ink\Content\WorkCard;
 use Ink\Engagement\Api as EngagementApi;
@@ -286,8 +287,7 @@ final class FeaturedStream {
 			return '';
 		}
 
-		$base     = 'ink-uitgesoekte-bydraes';
-		$title_id = $base . '__titel';
+		$base = 'ink-uitgesoekte-bydraes';
 
 		// Heading copy: "In die kollig" replaces "Hierdie week se uitgesoektes" on a
 		// direct product-owner instruction (2026-09-05). The eyebrow above it ("Die
@@ -297,15 +297,15 @@ final class FeaturedStream {
 		// the same string is already served from there to the reading-page author
 		// card ({@see \Ink\Social\ReadingAuthorCard}), and the two had drifted apart
 		// as independent literals.
-		$header = '<div class="' . esc_attr( $base . '__kop' ) . '" data-audit-id="featured-head">'
-			. '<div class="' . esc_attr( $base . '__kop-teks' ) . '" data-audit-id="featured-head-text">'
-			. '<span class="' . esc_attr( $base . '__boskrif ink-eyebrow' ) . '" data-audit-id="featured-eyebrow">' . esc_html__( 'Die redakteur se keuse', 'ink-core' ) . '</span>'
-			. '<h2 id="' . esc_attr( $title_id ) . '" class="' . esc_attr( $base . '__titel ink-heading-h2-section' ) . '" data-audit-id="featured-h2">'
-			. esc_html__( 'In die kollig', 'ink-core' ) . '</h2>'
-			. '</div>'
-			. '<a class="' . esc_attr( $base . '__alles ink-link ink-link--slide' ) . '" data-audit-id="featured-all-link" href="' . esc_url( self::allWorksUrl() ) . '">'
-			. esc_html( Terms::label( 'sien_alle_werke' ) ) . '</a>'
-			. '</div>';
+		$header = SectionHeader::html(
+			array(
+				'eyebrow'    => __( 'Die redakteur se keuse', 'ink-core' ),
+				'title'      => __( 'In die kollig', 'ink-core' ),
+				'link_label' => Terms::label( 'sien_alle_werke' ),
+				'link_url'   => self::allWorksUrl(),
+				'audit'      => 'featured-head',
+			)
+		);
 
 		$cards = '';
 
@@ -317,7 +317,7 @@ final class FeaturedStream {
 			$cards .= self::cardHtml( $item, $audit_prefixes[ $index ] ?? '' );
 		}
 
-		return '<section class="' . esc_attr( $base . ' alignfull ink-band' ) . '" data-audit-id="featured" aria-labelledby="' . esc_attr( $title_id ) . '">'
+		return '<section class="' . esc_attr( $base . ' alignfull ink-band' ) . '" data-audit-id="featured" aria-label="' . esc_attr( __( 'In die kollig', 'ink-core' ) ) . '">'
 			. '<div class="' . esc_attr( $base . '__houer ink-container' ) . '" data-audit-id="featured-container">'
 			. $header
 			. '<ul class="' . esc_attr( $base . '__rooster' ) . '" data-audit-id="featured-grid">' . $cards . '</ul>'

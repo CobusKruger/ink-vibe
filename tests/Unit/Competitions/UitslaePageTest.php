@@ -105,7 +105,7 @@ test( 'the page (board KompetisieUitslae): hero, intro, ranked winners per award
 	$html   = UitslaePage::toHtml( 2025, 'Ink Kompetisie 2025', array( 'Een.', 'Twee.' ), $groups, '/kompetisies/gala/2025/', '/kompetisies/' );
 
 	expect( $html )->toContain( 'Nou bekend' )->toContain( 'Wenners van die INK-kompetisie 2025' );
-	expect( substr_count( $html, 'ink-uitslae-kop__teks' ) )->toBe( 2 );
+	expect( $html )->toContain( 'ink-section-header--sub' )->toContain( 'Een. Twee.</p>' );
 	expect( $html )->toContain( '<h3 class="ink-heading-h2-sub">Volwassenes</h3>' );
 	expect( strpos( $html, 'Volwassenes' ) )->toBeLessThan( strpos( $html, 'Gedigte' ) );
 	expect( strpos( $html, 'Gedigte' ) )->toBeLessThan( strpos( $html, 'Boekprys' ) );
