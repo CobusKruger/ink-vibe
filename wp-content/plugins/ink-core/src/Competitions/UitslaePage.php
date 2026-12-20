@@ -288,7 +288,11 @@ final class UitslaePage {
 				'onderskrif' => $edition->field( 'uitslae_toespraak_onderskrif' ),
 				'teks'       => $edition->paragraphs( 'uitslae_toespraak' ),
 			),
-			WinnerPosts::forEdition( $edition )
+			WinnerPosts::forEdition( $edition ),
+			array(
+				'inleiding' => $edition->field( 'uitslae_borge_inleiding' ),
+				'name'      => $edition->sponsorNames(),
+			)
 		);
 	}
 
@@ -343,9 +347,10 @@ final class UitslaePage {
 	 * @param string                                                                                                          $body   A migrated old results post (HTML); '' for none.
 	 * @param array{kop?:string, onderskrif?:string, teks?:list<string>}                                                      $speech The gala speech; no text, no block.
 	 * @param list<array{award:string, rows:list<array{rank:int, title:string, url:string, name:string, author_url:string}>}> $site The winners found on the site ({@see WinnerPosts}); none, no block.
+	 * @param array{inleiding?:string, name?:list<string>}                                                                    $sponsors The sponsors thanked ("Ons borge"); no names, no block.
 	 * @return string
 	 */
-	public static function toHtml( int $year, string $title, array $intro, array $groups, string $gala, string $back, string $body = '', array $speech = array(), array $site = array() ): string {
+	public static function toHtml( int $year, string $title, array $intro, array $groups, string $gala, string $back, string $body = '', array $speech = array(), array $site = array(), array $sponsors = array() ): string {
 		unset( $title );
 
 		$hero = '<section class="ink-band ink-band--dark ink-band--flush ink-band--no-border">'
@@ -375,15 +380,14 @@ final class UitslaePage {
 				. Markup::icon( Markup::ARROW_RIGHT, '', 'ink-btn__icon--end' ) . '</a></div>' )
 			. '</div></div></section>';
 
-		$out  = $hero . self::speechHtml( $speech );
-		$text = implode( ' ', $intro );
+		$out = $hero . self::speechHtml( $speech );
 
-		if ( array() !== $groups || '' !== $text ) {
+		if ( array() !== $groups || array() !== $intro ) {
 			$out .= '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step"><div class="ink-uitslae-seksie">'
 				. SectionHeader::html(
 					array(
 						'title' => __( 'Wenners', 'ink-core' ),
-						'sub'   => $text,
+						'sub'   => $intro,
 						'align' => 'center',
 					)
 				)
@@ -412,7 +416,40 @@ final class UitslaePage {
 				. '</div></div></section>';
 		}
 
-		return $out . self::siteHtml( $site );
+		return $out . self::siteHtml( $site ) . self::sponsorsHtml( $sponsors );
+	}
+
+	/**
+	 * "Ons borge" (board KompetisieUitslae): the thank-you and the sponsors' names as chips. '' with
+	 * no names. Pure.
+	 *
+	 * @param array{inleiding?:string, name?:list<string>} $sponsors The thank-you line and the names.
+	 * @return string
+	 */
+	public static function sponsorsHtml( array $sponsors ): string {
+		$names = $sponsors['name'] ?? array();
+
+		if ( array() === $names ) {
+			return '';
+		}
+
+		$items = '';
+
+		foreach ( $names as $name ) {
+			$items .= '<li>' . esc_html( $name ) . '</li>';
+		}
+
+		return '<section class="ink-band ink-band--flush"><div class="ink-container ink-band--step"><div class="ink-uitslae-seksie">'
+			. SectionHeader::html(
+				array(
+					'eyebrow' => __( 'Borge', 'ink-core' ),
+					'title'   => __( 'Ons borge', 'ink-core' ),
+					'sub'     => trim( $sponsors['inleiding'] ?? '' ),
+					'align'   => 'center',
+				)
+			)
+			. '<ul class="ink-borge-lys">' . $items . '</ul>'
+			. '</div></div></section>';
 	}
 
 	/**

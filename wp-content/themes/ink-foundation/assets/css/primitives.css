@@ -1016,6 +1016,11 @@ a.ink-work-card__outeur:focus-visible {
 	line-height: 1.625;
 }
 
+/* Several subtitle paragraphs (owner, 2026-12-20): the later ones sit 12px apart. */
+.ink-section-header__sub + .ink-section-header__sub {
+	margin-top: var(--wp--preset--spacing--s-12);
+}
+
 /* Optional muted line under the title (owner D3, 2026-12-20). */
 .ink-section-header__sub {
 	margin: var(--wp--preset--spacing--s-8) 0 0;

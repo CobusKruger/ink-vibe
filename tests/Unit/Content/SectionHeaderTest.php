@@ -80,3 +80,11 @@ it( 'sets the card-style eyebrow, the roomy variant and safe lengths', function 
 it( 'ignores a length that is not a plain length', function (): void {
 	expect( SectionHeader::html( array( 'title' => 'T', 'gap' => '1px;color:red' ) ) )->not->toContain( 'style=' );
 } );
+
+it( 'sets several subtitle paragraphs as separate paragraphs', function (): void {
+	$html = SectionHeader::html( array( 'title' => 'T', 'sub' => array( 'Een.', ' ', 'Twee.' ) ) );
+
+	expect( substr_count( $html, 'class="ink-section-header__sub' ) )->toBe( 2 )
+		->and( $html )->toContain( '>Een.</p>' )
+		->and( $html )->toContain( '>Twee.</p>' );
+} );

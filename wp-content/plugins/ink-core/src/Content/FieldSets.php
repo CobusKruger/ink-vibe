@@ -1285,6 +1285,9 @@ final class FieldSets {
 		$fields[] = self::textField( self::kompetisieKey( 'uitslae_toespraak_kop' ), __( 'Uitslae: toespraak se opskrif (bv. wie se toespraak)', 'ink-core' ) );
 		$fields[] = self::textField( self::kompetisieKey( 'uitslae_toespraak_onderskrif' ), __( 'Uitslae: toespraak se onderskrif (bv. waar en wanneer gelewer)', 'ink-core' ) );
 		$fields[] = self::textField( self::kompetisieKey( 'uitslae_toespraak' ), __( 'Uitslae: toespraak (blanko reël tussen paragrawe)', 'ink-core' ), 'textarea' );
+		// The sponsors thanked on the results page (board KompetisieUitslae, "Ons borge"). Copy-debt: admin labels.
+		$fields[] = self::textField( self::kompetisieKey( 'uitslae_borge_inleiding' ), __( 'Uitslae: borge se bedankingsteks (bv. wie die beskermvroue was)', 'ink-core' ), 'textarea' );
+		$fields[] = self::textField( self::kompetisieKey( 'uitslae_borge' ), __( 'Uitslae: borge (een naam per reël)', 'ink-core' ), 'textarea' );
 		// A migrated old results post, reused as it is (not parsed): shown on the results page after the intro.
 		$fields[] = self::textField( self::kompetisieKey( 'uitslae_oud' ), __( 'Uitslae: ou berig (HTML van die ou webwerf; kan gewysig word)', 'ink-core' ), 'textarea', 'wp_kses_post' );
 		$fields[] = array(

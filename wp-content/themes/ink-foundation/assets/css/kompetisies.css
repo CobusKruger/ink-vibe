@@ -35,6 +35,31 @@
 	margin: var(--wp--preset--spacing--s-8) 0 0;
 }
 
+.ink-kompetisies .ink-section-header__sub + .ink-section-header__sub {
+	margin-top: var(--wp--preset--spacing--s-12);
+}
+
+/* Sponsors thanked on the results page (board KompetisieUitslae). */
+.ink-borge-lys {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--wp--preset--spacing--s-8);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ink-borge-lys li {
+	padding: 6px 14px;
+	border: 1px solid var(--wp--preset--color--border);
+	border-radius: 9999px;
+	background: var(--wp--preset--color--surface);
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 500;
+}
+
 .ink-kompetisies .ink-section-header--ruim .ink-section-header__titel,
 .ink-kompetisies .ink-section-header--ruim .ink-section-header__sub {
 	margin-top: var(--wp--preset--spacing--s-16);

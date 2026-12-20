@@ -105,7 +105,7 @@ test( 'the page (board KompetisieUitslae): hero, intro, ranked winners per award
 	$html   = UitslaePage::toHtml( 2025, 'Ink Kompetisie 2025', array( 'Een.', 'Twee.' ), $groups, '/kompetisies/gala/2025/', '/kompetisies/' );
 
 	expect( $html )->toContain( 'Nou bekend' )->toContain( 'Wenners van die INK-kompetisie 2025' );
-	expect( $html )->toContain( 'ink-section-header--sub' )->toContain( 'Een. Twee.</p>' );
+	expect( $html )->toContain( 'ink-section-header--sub' )->toContain( '>Een.</p>' )->toContain( '>Twee.</p>' );
 	expect( $html )->toContain( '<h3 class="ink-heading-h2-sub">Volwassenes</h3>' );
 	expect( strpos( $html, 'Volwassenes' ) )->toBeLessThan( strpos( $html, 'Gedigte' ) );
 	expect( strpos( $html, 'Gedigte' ) )->toBeLessThan( strpos( $html, 'Boekprys' ) );
@@ -195,4 +195,19 @@ test( 'a migrated old results post is shown after the intro, filtered, and only 
 	expect( UitslaePage::toHtml( 2022, 'Uitslae', array(), array(), '', '/kompetisies/' ) )->not->toContain( 'ink-komp-uitslae__oud' );
 	expect( ( new Edition( 1, 'x', array( 'uitslae_oud' => " <p>Oud</p>\n" ) ) )->resultsBody() )->toBe( '<p>Oud</p>' );
 	expect( ( new Edition( 1, 'x', array() ) )->resultsBody() )->toBe( '' );
+} );
+
+it( 'thanks the sponsors by name, and leaves the block out with none', function (): void {
+	$html = UitslaePage::sponsorsHtml( array( 'inleiding' => 'Baie dankie.', 'name' => array( 'Pharos', 'Kreatio' ) ) );
+
+	expect( $html )->toContain( 'Ons borge' )
+		->and( $html )->toContain( 'Baie dankie.' )
+		->and( $html )->toContain( '<li>Pharos</li><li>Kreatio</li>' )
+		->and( UitslaePage::sponsorsHtml( array( 'inleiding' => 'x', 'name' => array() ) ) )->toBe( '' );
+} );
+
+it( 'keeps the results intro paragraphs separate', function (): void {
+	$html = UitslaePage::toHtml( 2025, '', array( 'Een.', 'Twee.' ), array(), '', '/kompetisies/' );
+
+	expect( $html )->toContain( '>Een.</p>' )->and( $html )->toContain( '>Twee.</p>' );
 } );

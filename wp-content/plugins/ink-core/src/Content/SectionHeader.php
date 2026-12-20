@@ -31,7 +31,7 @@ final class SectionHeader {
 	 * 1.625 line-height subtitle), `gap` (the space below, a px, rem or ch length) and `max` (the widest the
 	 * header gets, same units).
 	 *
-	 * @param array<string, string|bool> $args The header parts.
+	 * @param array<string, string|bool|list<string>> $args The header parts.
 	 * @return string
 	 */
 	public static function html( array $args ): string {
@@ -41,7 +41,8 @@ final class SectionHeader {
 		$link_url   = (string) ( $args['link_url'] ?? '' );
 		$centre     = 'center' === ( $args['align'] ?? 'left' );
 		$audit      = (string) ( $args['audit'] ?? '' );
-		$sub        = (string) ( $args['sub'] ?? '' );
+		$subs       = array_values( array_filter( array_map( 'trim', array_map( 'strval', (array) ( $args['sub'] ?? array() ) ) ), static fn ( string $p ): bool => '' !== $p ) );
+		$sub        = implode( '', $subs );
 		$icon       = (string) ( $args['icon'] ?? '' );
 		$gold       = 'gold' === ( $args['tone'] ?? '' );
 		$card       = 'card' === ( $args['eyebrow_style'] ?? '' );
@@ -68,11 +69,17 @@ final class SectionHeader {
 				. '<span class="ink-eyebrow ink-eyebrow--card' . ( $gold ? ' ink-eyebrow--gold' : '' ) . '"' . $aid( '-eyebrow' ) . '>' . esc_html( $eyebrow ) . '</span></div>';
 		}
 
+		$sub_html = '';
+
+		foreach ( $subs as $i => $paragraph ) {
+			$sub_html .= '<p class="ink-section-header__sub has-muted-text-color"' . $aid( 0 === $i ? '-sub' : '-sub-' . ( $i + 1 ) ) . '>' . esc_html( $paragraph ) . '</p>';
+		}
+
 		return '<div class="ink-section-header' . ( $centre ? ' ink-section-header--middel' : '' ) . ( '' !== $sub ? ' ink-section-header--sub' : '' ) . ( $roomy ? ' ink-section-header--ruim' : '' ) . '"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . $aid( '' ) . '>'
 			. '<div class="ink-section-header__teks">'
 			. $eyebrow_block
 			. ( '' !== $title ? '<h2 class="ink-section-header__titel ink-heading-h2-section"' . $aid( '-h2' ) . '>' . esc_html( $title ) . '</h2>' : '' )
-			. ( '' !== $sub ? '<p class="ink-section-header__sub has-muted-text-color"' . $aid( '-sub' ) . '>' . esc_html( $sub ) . '</p>' : '' )
+			. $sub_html
 			. '</div>'
 			. $link
 			. '</div>';

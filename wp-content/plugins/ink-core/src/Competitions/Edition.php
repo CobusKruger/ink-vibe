@@ -121,6 +121,17 @@ final class Edition {
 	}
 
 	/**
+	 * The sponsors thanked on the results page: one name per line, blanks dropped.
+	 *
+	 * @return list<string>
+	 */
+	public function sponsorNames(): array {
+		$lines = preg_split( '/\R/u', $this->field( 'uitslae_borge' ) );
+
+		return array_values( array_unique( array_filter( array_map( 'trim', false === $lines ? array() : $lines ), static fn ( string $n ): bool => '' !== $n ) ) );
+	}
+
+	/**
 	 * A textarea field as paragraphs, split on blank lines.
 	 *
 	 * @param string $suffix The key suffix.
