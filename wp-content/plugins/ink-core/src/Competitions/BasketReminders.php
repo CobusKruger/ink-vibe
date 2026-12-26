@@ -164,19 +164,19 @@ final class BasketReminders {
 	 * labels are copy debt.
 	 */
 	public static function registerTemplates(): void {
-		$tokens = array( 'skrywer', 'kompetisie', 'aantal', 'inskrywings', 'werke', 'sluitdatum', 'skakel' );
+		$tokens = array( 'skrywer', 'kompetisie', 'aantal', 'inskrywings', 'woord', 'inskrywings_los', 'hulle', 'hulle_hoof', 'werke', 'sluitdatum', 'skakel' );
 
 		Notifications::registerTemplate(
 			new Template(
 				self::KEY_AFTER,
-				__( 'Jou inskrywings wag vir betaling', 'ink-core' ),
+				__( 'Jou {woord} wag vir betaling', 'ink-core' ),
 				'<p><strong>' . __( 'Jy het {inskrywings} wat nog nie ingedien is nie', 'ink-core' ) . '</strong></p>'
 				. '<p>' . __( 'Hallo {skrywer},', 'ink-core' ) . '</p>'
 				. '<p>' . __( 'Jy het begin inskryf vir die {kompetisie}, maar jou mandjie is nog nie betaal nie:', 'ink-core' ) . '</p>'
 				. '<p>{werke}</p>'
-				. '<p>' . __( 'Hulle sal eers oorweeg word nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
+				. '<p>' . __( '{hulle_hoof} sal eers oorweeg word nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
 				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
-				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
+				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy {inskrywings_los} in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
 				true,
 				group: __( 'Kompetisies', 'ink-core' ),
 				label: __( 'Herinnering: Inskrywing wag nog in die mandjie', 'ink-core' ),
@@ -187,14 +187,14 @@ final class BasketReminders {
 		Notifications::registerTemplate(
 			new Template(
 				self::KEY_LAST_DAY,
-				__( 'Laaste dag: betaal vir jou inskrywings', 'ink-core' ),
+				__( 'Laaste dag: betaal vir jou {woord}', 'ink-core' ),
 				'<p><strong>' . __( 'Môre sluit die kompetisie', 'ink-core' ) . '</strong></p>'
 				. '<p>' . __( 'Hallo {skrywer},', 'ink-core' ) . '</p>'
-				. '<p>' . __( 'Jou {inskrywings} is nog nie ingedien nie. Betaal vandag sodat hulle vir die kompetisie oorweeg sal word:', 'ink-core' ) . '</p>'
+				. '<p>' . __( 'Jou {inskrywings} is nog nie ingedien nie. Betaal vandag sodat {hulle} vir die kompetisie oorweeg sal word:', 'ink-core' ) . '</p>'
 				. '<p>{werke}</p>'
-				. '<p>' . __( 'Hulle tel eers nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
+				. '<p>' . __( '{hulle_hoof} tel eers nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
 				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
-				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
+				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy {inskrywings_los} in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
 				true,
 				group: __( 'Kompetisies', 'ink-core' ),
 				label: __( 'Herinnering: Inskrywings is nog nie betaal nie', 'ink-core' ),
@@ -212,9 +212,9 @@ final class BasketReminders {
 				. '<p>' . __( 'Hallo {skrywer},', 'ink-core' ) . '</p>'
 				. '<p>' . __( 'Jy het begin inskryf vir die {kompetisie}, maar jou mandjie is nog nie betaal nie:', 'ink-core' ) . '</p>'
 				. '<p>{werke}</p>'
-				. '<p>' . __( 'Hulle sal eers oorweeg word nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
+				. '<p>' . __( '{hulle_hoof} sal eers oorweeg word nadat jy betaal het. Die kompetisie sluit op <strong>{sluitdatum}</strong>.', 'ink-core' ) . '</p>'
 				. '<p><a href="{skakel}">' . __( 'Gaan na jou mandjie', 'ink-core' ) . '</a></p>'
-				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy inskrywings in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
+				. '<p>' . __( 'Jy kry hierdie e-pos omdat jy {inskrywings_los} in jou INK-mandjie het. Dit sal ophou sodra jy betaal of jou mandjie leegmaak.', 'ink-core' ) . '</p>',
 				true,
 				group: __( 'Kompetisies', 'ink-core' ),
 				label: $label,
@@ -225,7 +225,7 @@ final class BasketReminders {
 		Notifications::registerTemplate(
 			$earlier(
 				self::KEY_TWO_WEEKS,
-				__( 'Jou inskrywings wag nog vir betaling', 'ink-core' ),
+				__( 'Jou {woord} wag nog vir betaling', 'ink-core' ),
 				__( 'Die INK-kompetisie sluit oor twee weke', 'ink-core' ),
 				__( 'Herinnering: onbetaalde inskrywings (twee weke voor sluiting)', 'ink-core' )
 			)
@@ -234,7 +234,7 @@ final class BasketReminders {
 		Notifications::registerTemplate(
 			$earlier(
 				self::KEY_WEEK,
-				__( 'Jou inskrywings wag nog vir betaling', 'ink-core' ),
+				__( 'Jou {woord} wag nog vir betaling', 'ink-core' ),
 				__( 'Die INK-kompetisie sluit oor ’n week', 'ink-core' ),
 				__( 'Herinnering: onbetaalde inskrywings (’n week voor sluiting)', 'ink-core' )
 			)
@@ -325,19 +325,26 @@ final class BasketReminders {
 		$titles = array();
 
 		foreach ( $rows as $row ) {
-			$titles[] = (string) $row['title'];
+			// The board lists each work with its type: "Wolke oor die Karoo (gedig)". The post type slugs
+			// (gedig, storie, artikel) are the Afrikaans words themselves.
+			$type     = isset( $row['type'] ) ? (string) $row['type'] : '';
+			$titles[] = (string) $row['title'] . ( '' === $type ? '' : ' (' . $type . ')' );
 		}
 
 		$close = $edition->field( 'sluitingsdatum' );
 
 		return array(
-			'skrywer'     => $skrywer,
-			'kompetisie'  => $edition->title,
-			'aantal'      => count( $rows ),
-			'inskrywings' => self::countPhrase( count( $rows ) ),
-			'werke'       => implode( '; ', $titles ),
-			'sluitdatum'  => '' === $close ? '' : Markup::date( $close ),
-			'skakel'      => $basket,
+			'skrywer'         => $skrywer,
+			'kompetisie'      => $edition->title,
+			'aantal'          => count( $rows ),
+			'inskrywings'     => self::countPhrase( count( $rows ) ),
+			'woord'           => _n( 'inskrywing', 'inskrywings', count( $rows ), 'ink-core' ),
+			'inskrywings_los' => 1 === count( $rows ) ? __( '’n inskrywing', 'ink-core' ) : __( 'inskrywings', 'ink-core' ),
+			'hulle'           => 1 === count( $rows ) ? __( 'dit', 'ink-core' ) : __( 'hulle', 'ink-core' ),
+			'hulle_hoof'      => 1 === count( $rows ) ? __( 'Dit', 'ink-core' ) : __( 'Hulle', 'ink-core' ),
+			'werke'           => implode( '; ', $titles ),
+			'sluitdatum'      => '' === $close ? '' : Markup::date( $close ),
+			'skakel'          => $basket,
 		);
 	}
 

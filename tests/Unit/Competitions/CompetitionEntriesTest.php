@@ -477,6 +477,10 @@ function e5_payment( string $method = 'payfast', string $ids = '' ): EntryPaymen
 			return true;
 		}
 
+		protected function paymentsOn(): bool {
+			return true;
+		}
+
 		protected function createOrder( int $user_id, int $edition_id, array $lines ): int {
 			$this->lines = $lines;
 

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Ink\Competitions;
 
+use Ink\Content\PostTypes;
 use Ink\Kernel\Sast;
 use Ink\Kernel\SkryfEdit;
 
@@ -214,7 +215,7 @@ final class Basket {
 		$removed = isset( $_GET[ self::REMOVED_ARG ] ) && is_scalar( $_GET[ self::REMOVED_ARG ] ) ? absint( wp_unslash( $_GET[ self::REMOVED_ARG ] ) ) : 0;
 		$title   = '';
 
-		if ( 'verwyder' === $notice && $removed > 0 && (int) get_post_field( 'post_author', $removed ) === $user_id && null !== Entries::find( $removed ) ) {
+		if ( 'verwyder' === $notice && $removed > 0 && (int) get_post_field( 'post_author', $removed ) === $user_id && in_array( get_post_type( $removed ), PostTypes::bydraeTypes(), true ) ) { // Released entries lose their competition link, so Entries::find() no longer knows them.
 			$title = (string) get_the_title( $removed );
 		}
 
@@ -376,7 +377,7 @@ final class Basket {
 				$nonce,
 				array( 'kompetisie' => (string) $edition ),
 				/* translators: %s: the total. */
-				'<button type="submit" class="ink-btn ink-btn--lg ink-btn--primary ink-btn--block">' . esc_html( sprintf( __( 'Betaal %s', 'ink-core' ), $total ) ) . '</button>'
+				\Ink\Kernel\PaymentsGate::button( '<button type="submit" class="ink-btn ink-btn--lg ink-btn--primary ink-btn--block">' . esc_html( sprintf( __( 'Betaal %s', 'ink-core' ), $total ) ) . '</button>' )
 			)
 			. '<a class="ink-btn ink-btn--outline ink-btn--block" href="' . esc_url( EntryLinking::enterUrl( $edition ) ) . '">' . esc_html__( 'Skryf nog ’n inskrywing', 'ink-core' ) . '</a>'
 			. '</div>';

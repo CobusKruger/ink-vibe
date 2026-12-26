@@ -139,7 +139,7 @@ class ProductionHygiene {
 	 * Whether this is a production environment. Overridable seam.
 	 */
 	protected function isProduction(): bool {
-		return 'production' === wp_get_environment_type();
+		return \Ink\Kernel\Environment::isLive();
 	}
 
 	/**

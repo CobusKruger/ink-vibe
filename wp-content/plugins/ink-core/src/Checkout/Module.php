@@ -12,6 +12,7 @@ namespace Ink\Checkout;
 use Ink\Competitions\Basket;
 use Ink\Competitions\EntryPayment;
 use Ink\Kernel\Module as ModuleContract;
+use Ink\Kernel\PaymentsGate;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,6 +35,7 @@ final class Module implements ModuleContract {
 		}
 
 		( new StockScreens() )->register();
+		( new PaymentsGate() )->register();
 
 		// WooCommerce's English customer e-mails are replaced by INK's Afrikaans letters (owner ruling D50).
 		( new OrderEmails() )->register();

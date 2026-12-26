@@ -191,7 +191,7 @@ class EntryPayment {
 	public function checkout( int $user_id, Edition $edition, array $rows ): ?string {
 		$lines = self::lines( Entries::grouped( $edition, $rows ) );
 
-		if ( $user_id <= 0 || array() === $lines || ! $this->wooCommerceAvailable() ) {
+		if ( $user_id <= 0 || array() === $lines || ! $this->wooCommerceAvailable() || ! $this->paymentsOn() ) {
 			return null;
 		}
 
@@ -229,9 +229,16 @@ class EntryPayment {
 	}
 
 	/**
-	 * Whether WooCommerce can make orders. Overridable seam.
+	 * Whether payments are on for this site. Overridable seam.
 	 *
 	 * @return bool
+	 */
+	protected function paymentsOn(): bool {
+		return ! \Ink\Kernel\PaymentsGate::off();
+	}
+
+	/**
+	 * Whether WooCommerce is loaded. Overridable seam.
 	 */
 	protected function wooCommerceAvailable(): bool {
 		return function_exists( 'wc_create_order' ) && class_exists( '\WC_Order_Item_Fee' );

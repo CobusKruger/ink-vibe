@@ -42,9 +42,11 @@
 
 .ink-mandjie-ry {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto auto;
-	gap: var(--wp--preset--spacing--s-16);
-	align-items: center;
+	/* Board Mandjie: title and price on the first line, Wysig and Verwyder under the title, at every width. */
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas: "tekst prys" "aksies aksies";
+	gap: 2px var(--wp--preset--spacing--s-16);
+	align-items: start;
 	padding: 14px 0;
 	border-top: 1px solid var(--wp--preset--color--border);
 }
@@ -127,27 +129,19 @@
 	max-width: 48rem;
 }
 
-@media (max-width: 900px) {
-	.ink-mandjie-ry {
-		grid-template-columns: minmax(0, 1fr) auto;
-		grid-template-areas: "tekst prys" "aksies aksies";
-		gap: 2px var(--wp--preset--spacing--s-16);
-		align-items: start;
-	}
+.ink-mandjie-ry__tekst {
+	grid-area: tekst;
+	min-width: 0;
+}
 
-	.ink-mandjie-ry__tekst {
-		grid-area: tekst;
-		min-width: 0;
-	}
+.ink-mandjie-ry > .ink-mandjie-ry__prys {
+	grid-area: prys;
+	white-space: nowrap;
+}
 
-	.ink-mandjie-ry > .ink-mandjie-ry__prys {
-		grid-area: prys;
-		white-space: nowrap;
-	}
-
-	.ink-mandjie-ry > .ink-mandjie-ry__aksies {
-		grid-area: aksies;
-		margin-left: -12px;
-		margin-top: 4px;
-	}
+.ink-mandjie-ry > .ink-mandjie-ry__aksies {
+	grid-area: aksies;
+	gap: var(--wp--preset--spacing--s-4, 4px);
+	margin-left: -12px;
+	margin-top: 4px;
 }

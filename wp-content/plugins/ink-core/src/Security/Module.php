@@ -40,5 +40,6 @@ final class Module implements ModuleContract {
 		( new TwoFactorAudit() )->register();
 		( new ProductionHygiene() )->register();
 		( new MailSink() )->register();
+		( new LoginGate() )->register();
 	}
 }

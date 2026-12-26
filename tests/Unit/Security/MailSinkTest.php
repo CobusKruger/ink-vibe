@@ -13,24 +13,22 @@ namespace Ink\Tests\Unit\Security;
 
 use Ink\Security\MailSink;
 
-function sinkDouble( string $env, string $sink ): MailSink {
-	return new class( $env, $sink ) extends MailSink {
-		public function __construct( private string $env, private string $sink ) {}
+function sinkDouble( bool $live, string $sink ): MailSink {
+	return new class( $live, $sink ) extends MailSink {
+		public function __construct( private bool $live, private string $sink ) {}
 
 		protected function sinkAddress(): string {
 			return $this->sink;
 		}
-		protected function environment(): string {
-			return $this->env;
+		protected function isLive(): bool {
+			return $this->live;
 		}
 	};
 }
 
-test( 'only production is left alone', function (): void {
-	expect( MailSink::isActive( 'production' ) )->toBeFalse();
-	foreach ( array( 'local', 'staging', 'development' ) as $env ) {
-		expect( MailSink::isActive( $env ) )->toBeTrue();
-	}
+test( 'only the live site is left alone', function (): void {
+	expect( MailSink::isActive( true ) )->toBeFalse();
+	expect( MailSink::isActive( false ) )->toBeTrue();
 } );
 
 test( 'redirect sends only to the sink and records the original recipients', function (): void {
@@ -53,12 +51,12 @@ test( 'redirect sends only to the sink and records the original recipients', fun
 test( 'filterMail diverts on staging but never on production', function (): void {
 	$args = array( 'to' => 'x@example.com', 'subject' => 's', 'message' => 'm' );
 
-	expect( sinkDouble( 'staging', 'sink@local.test' )->filterMail( $args )['to'] )->toBe( 'sink@local.test' );
-	expect( sinkDouble( 'production', 'sink@local.test' )->filterMail( $args )['to'] )->toBe( 'x@example.com' );
+	expect( sinkDouble( false, 'sink@local.test' )->filterMail( $args )['to'] )->toBe( 'sink@local.test' );
+	expect( sinkDouble( true, 'sink@local.test' )->filterMail( $args )['to'] )->toBe( 'x@example.com' );
 } );
 
 test( 'with no sink configured, non-production mail is short-circuited and production is not', function (): void {
-	expect( sinkDouble( 'staging', '' )->blockUnsunk( null, array() ) )->toBeTrue();
-	expect( sinkDouble( 'production', '' )->blockUnsunk( null, array() ) )->toBeNull();
-	expect( sinkDouble( 'staging', 'sink@local.test' )->blockUnsunk( null, array() ) )->toBeNull();
+	expect( sinkDouble( false, '' )->blockUnsunk( null, array() ) )->toBeTrue();
+	expect( sinkDouble( true, '' )->blockUnsunk( null, array() ) )->toBeNull();
+	expect( sinkDouble( false, 'sink@local.test' )->blockUnsunk( null, array() ) )->toBeNull();
 } );

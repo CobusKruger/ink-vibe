@@ -320,12 +320,15 @@ final class OrderEmails {
 	/**
 	 * The sentence that differs between the kinds of order. Pure.
 	 *
-	 * @param string $kind `lidmaatskap`, `inskrywings` or anything else.
+	 * @param string $kind  `lidmaatskap`, `inskrywings` or anything else.
+	 * @param int    $count How many entries the order holds (only read for `inskrywings`; singular for 1).
 	 */
-	public static function message( string $kind ): string {
+	public static function message( string $kind, int $count = 2 ): string {
 		return match ( $kind ) {
 			'lidmaatskap' => __( 'Jou lidmaatskap is nou aktief.', 'ink-core' ),
-			'inskrywings' => __( 'Jou inskrywings is ingedien en tel nou vir die kompetisie.', 'ink-core' ),
+			'inskrywings' => 1 === $count
+				? __( 'Jou inskrywing is ingedien en tel nou vir die kompetisie.', 'ink-core' )
+				: __( 'Jou inskrywings is ingedien en tel nou vir die kompetisie.', 'ink-core' ),
 			default       => __( 'Dankie dat jy by INK bestel het.', 'ink-core' ),
 		};
 	}
@@ -364,7 +367,7 @@ final class OrderEmails {
 			'datum'        => $date,
 			'totaal'       => $total,
 			'reels'        => self::linesText( $lines ),
-			'boodskap'     => self::message( $kind ),
+			'boodskap'     => self::message( $kind, (int) array_sum( array_column( $lines, 'qty' ) ) ),
 			'skakel'       => $link,
 		);
 	}

@@ -181,21 +181,25 @@ test( 'the reminder carries the writer, the edition, the count, the works, the d
 		'Fidelity',
 		mandjie_edition(),
 		array(
-			array( 'title' => 'Wolke oor die Karoo' ),
-			array( 'title' => 'Wat die rivier onthou' ),
+			array( 'title' => 'Wolke oor die Karoo', 'type' => 'gedig' ),
+			array( 'title' => 'Wat die rivier onthou', 'type' => 'storie' ),
 		),
 		'https://ink.test/mandjie/'
 	);
 
 	expect( $context )->toBe(
 		array(
-			'skrywer'    => 'Fidelity',
-			'kompetisie' => 'INK Dig- en Skryfkompetisie 2027',
-			'aantal'     => 2,
-			'inskrywings' => '2 inskrywings',
-			'werke'      => 'Wolke oor die Karoo; Wat die rivier onthou',
-			'sluitdatum' => '31 May 2027',
-			'skakel'     => 'https://ink.test/mandjie/',
+			'skrywer'         => 'Fidelity',
+			'kompetisie'      => 'INK Dig- en Skryfkompetisie 2027',
+			'aantal'          => 2,
+			'inskrywings'     => '2 inskrywings',
+			'woord'           => 'inskrywings',
+			'inskrywings_los' => 'inskrywings',
+			'hulle'           => 'hulle',
+			'hulle_hoof'      => 'Hulle',
+			'werke'           => 'Wolke oor die Karoo (gedig); Wat die rivier onthou (storie)',
+			'sluitdatum'      => '31 May 2027',
+			'skakel'          => 'https://ink.test/mandjie/',
 		)
 	);
 	expect( BasketReminders::keyFor( 'na' ) )->toBe( BasketReminders::KEY_AFTER )
@@ -361,12 +365,25 @@ test( 'the reminder counts in the singular for one entry', function (): void {
 
 	$context = BasketReminders::context( 'Fidelity', mandjie_edition(), array( array( 'title' => 'Wolke' ) ), 'https://ink.test/mandjie/' );
 
-	expect( $context['inskrywings'] )->toBe( '1 inskrywing' );
+	expect( $context['inskrywings'] )->toBe( '1 inskrywing' )
+		->and( $context['woord'] )->toBe( 'inskrywing' )
+		->and( $context['inskrywings_los'] )->toBe( '’n inskrywing' )
+		->and( $context['hulle'] )->toBe( 'dit' )
+		->and( $context['hulle_hoof'] )->toBe( 'Dit' );
 
 	Functions\when( 'get_option' )->justReturn( array() );
 	BasketReminders::registerTemplates();
 	$store = \Ink\Notifications\Api::sharedStore();
 
 	expect( $store->get( BasketReminders::KEY_AFTER )->defaultBody )->toContain( 'Jy het {inskrywings} wat nog nie ingedien is nie' )
-		->and( $store->get( BasketReminders::KEY_LAST_DAY )->defaultBody )->toContain( 'Jou {inskrywings} is nog nie ingedien nie' );
+		->and( $store->get( BasketReminders::KEY_LAST_DAY )->defaultBody )->toContain( 'Jou {inskrywings} is nog nie ingedien nie' )
+		->toContain( 'sodat {hulle} vir die kompetisie' )
+		->toContain( '{hulle_hoof} tel eers nadat' );
+
+	foreach ( array( BasketReminders::KEY_AFTER, BasketReminders::KEY_LAST_DAY, BasketReminders::KEY_WEEK, BasketReminders::KEY_TWO_WEEKS ) as $key ) {
+		$template = $store->get( $key );
+
+		expect( $template->defaultBody )->not->toContain( 'jy inskrywings in' )->not->toContain( 'Hulle ' )
+			->and( $template->defaultSubject )->toContain( '{woord}' )->not->toContain( 'inskrywings' );
+	}
 } );

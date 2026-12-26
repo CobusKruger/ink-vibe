@@ -9,13 +9,15 @@ declare(strict_types=1);
 
 namespace Ink\Security;
 
+use Ink\Kernel\Environment;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Stops a copy of the live site emailing real people.
  *
  * A migrated clone holds real member and judge addresses, and the challenge flow
- * emails judges. On every environment except `production`, outgoing mail is
+ * emails judges. On every site except the live one (`INK_LIVE_SITE` not set to true), outgoing mail is
  * rewritten to the address in the `INK_MAIL_SINK` constant (original recipients
  * are listed in the subject and body so the flow can still be checked), or, when no
  * sink is configured, not sent at all. Production is never touched. Opt out with the
@@ -35,17 +37,21 @@ class MailSink {
 			return;
 		}
 
+		if ( self::isActive( $this->isLive() ) ) {
+			( new MailLog() )->register();
+		}
+
 		add_filter( 'wp_mail', array( $this, 'filterMail' ), 1 );
 		add_filter( 'pre_wp_mail', array( $this, 'blockUnsunk' ), 1, 2 );
 	}
 
 	/**
-	 * Whether mail is diverted on this environment. Pure.
+	 * Whether mail is diverted: everywhere except the live site. Pure.
 	 *
-	 * @param string $environment The `wp_get_environment_type()` value.
+	 * @param bool $live Whether this is the live site ({@see Environment::isLive()}).
 	 */
-	public static function isActive( string $environment ): bool {
-		return 'production' !== $environment;
+	public static function isActive( bool $live ): bool {
+		return ! $live;
 	}
 
 	/**
@@ -76,7 +82,7 @@ class MailSink {
 	public function filterMail( array $args ): array {
 		$sink = $this->sinkAddress();
 
-		if ( '' === $sink || ! self::isActive( $this->environment() ) ) {
+		if ( '' === $sink || ! self::isActive( $this->isLive() ) ) {
 			return $args;
 		}
 
@@ -93,7 +99,7 @@ class MailSink {
 	public function blockUnsunk( $short_circuit, array $atts ) {
 		unset( $atts );
 
-		if ( self::isActive( $this->environment() ) && '' === $this->sinkAddress() ) {
+		if ( self::isActive( $this->isLive() ) && '' === $this->sinkAddress() ) {
 			return true;
 		}
 
@@ -108,9 +114,9 @@ class MailSink {
 	}
 
 	/**
-	 * The environment type. Overridable seam.
+	 * Whether this is the live site. Overridable seam.
 	 */
-	protected function environment(): string {
-		return wp_get_environment_type();
+	protected function isLive(): bool {
+		return Environment::isLive();
 	}
 }

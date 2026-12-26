@@ -152,7 +152,12 @@ test( 'the letter reads for a lidmaatskap and for competition entries', function
 		->and( $member['skakel'] )->toContain( '/betaal/' )->not->toContain( 'wp-login' )->not->toContain( 'my-account' )
 		->and( $entry['boodskap'] )->toBe( 'Jou inskrywings is ingedien en tel nou vir die kompetisie.' )
 		->and( $entry['reels'] )->toBe( 'Gedig A (R50); 2 × Gedig B (R50)' )
+		->and( OrderEmails::message( 'inskrywings', 1 ) )->toBe( 'Jou inskrywing is ingedien en tel nou vir die kompetisie.' )
 		->and( OrderEmails::message( 'ander' ) )->toBe( 'Dankie dat jy by INK bestel het.' );
+
+	$one = OrderEmails::context( 'Jan', '1044', '6 Desember 2026', 'R50', array( array( 'name' => 'Gedig A', 'qty' => 1, 'total' => 'R50' ) ), 'inskrywings', 'https://ink.test/x/' );
+
+	expect( $one['boodskap'] )->toBe( 'Jou inskrywing is ingedien en tel nou vir die kompetisie.' );
 
 	// Every token the letter body uses is in the context.
 	$store = ink_order_emails_store();
@@ -218,7 +223,7 @@ test( 'a paid order sends the processing letter with the INK link, once, from Wo
 	expect( $sent )->toHaveCount( 1 )
 		->and( $sent[0][0] )->toBe( 'jan@ink.test' )
 		->and( $sent[0][1] )->toBe( 'Ons het jou betaling ontvang' )
-		->and( $sent[0][2] )->toContain( 'Hallo Jan,' )->toContain( '1043' )->toContain( 'Gedig A (R50)' )->toContain( 'Jou inskrywings is ingedien' )->toContain( '/betaal/bestelling-ontvang/1043/' )
+		->and( $sent[0][2] )->toContain( 'Hallo Jan,' )->toContain( '1043' )->toContain( 'Gedig A (R50)' )->toContain( 'Jou inskrywing is ingedien' )->toContain( '/betaal/bestelling-ontvang/1043/' )
 		->and( $sent[0][2] )->not->toContain( '{' );
 } );
 

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Ink\Checkout;
 
+use Ink\Kernel\PaymentsGate;
 use Ink\Competitions\EntryPayment;
 use Ink\Entitlement\MembershipPlans;
 use Ink\Entitlement\PriceFormat;
@@ -353,6 +354,7 @@ final class Page {
 				'first'   => (string) $checkout->get_value( 'billing_first_name' ),
 				'last'    => (string) $checkout->get_value( 'billing_last_name' ),
 				'country' => (string) $checkout->get_value( 'billing_country' ),
+				'posted'  => isset( $_POST['billing_country'] ), // phpcs:ignore WordPress.Security.NonceVerification.Missing -- display only: tells a posted blank from no country yet.
 				'email'   => (string) $checkout->get_value( 'billing_email' ),
 				'lines'   => $lines,
 				'total'   => (string) PriceFormat::rand( (string) $cart->get_total( 'edit' ) ),
@@ -400,8 +402,10 @@ final class Page {
 		$number = (string) $order->get_order_number();
 		$total  = (string) PriceFormat::rand( (string) $order->get_total() );
 
+		// The hand-off is where WooCommerce lands after the POST: the order key without `pay_for_order`. A customer who
+		// arrives without the key (a typed or bookmarked address) gets the pay form, not a hand-off that WooCommerce refuses.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- selects the view; WooCommerce checks the nonce on the POST.
-		if ( ! isset( $_GET['pay_for_order'] ) ) {
+		if ( ! isset( $_GET['pay_for_order'] ) && isset( $_GET['key'] ) ) {
 			return self::receiptHtml( $number, $notices, self::payfastForm( $order, $total ) );
 		}
 
@@ -624,9 +628,11 @@ final class Page {
 	public static function checkoutHtml( array $vm ): string {
 		$options = '';
 		$fields  = $vm['fields'] ?? array();
+		// No country yet means Suid-Afrika (board Betaal); a posted blank is the writer's own "Ander land".
+		$chosen = '' === $vm['country'] && empty( $vm['posted'] ) ? 'ZA' : $vm['country'];
 
 		foreach ( self::COUNTRIES as $code => $label ) {
-			$options .= '<option value="' . esc_attr( (string) $code ) . '"' . ( (string) $code === $vm['country'] || ( '' === $vm['country'] && 'ZA' === $code ) ? ' selected' : '' ) . '>' . esc_html( $label ) . '</option>';
+			$options .= '<option value="' . esc_attr( (string) $code ) . '"' . ( (string) $code === $chosen ? ' selected' : '' ) . '>' . esc_html( $label ) . '</option>';
 		}
 
 		return self::hero( __( 'Betaal', 'ink-core' ), __( 'Net een laaste stap. Maak jou betaling om jou lidmaatskap te aktiveer.', 'ink-core' ) )
@@ -644,7 +650,7 @@ final class Page {
 				. $vm['renew']
 				. self::methodHtml( true, ! empty( $vm['payment'] ) )
 				/* translators: %s: the total. */
-				. '<button type="submit" class="ink-btn ink-btn--lg ink-btn--primary ink-btn--block">' . esc_html( sprintf( __( 'Betaal %s', 'ink-core' ), $vm['total'] ) ) . '</button></div>'
+				. PaymentsGate::button( '<button type="submit" class="ink-btn ink-btn--lg ink-btn--primary ink-btn--block">' . esc_html( sprintf( __( 'Betaal %s', 'ink-core' ), $vm['total'] ) ) . '</button>' ) . '</div>'
 				. '</form>'
 			);
 	}
@@ -667,7 +673,7 @@ final class Page {
 				. self::tableHtml( $vm['lines'], true, $vm['total'] )
 				. self::methodHtml( false )
 				/* translators: %s: the total. */
-				. '<button type="submit" class="ink-btn ink-btn--lg ink-btn--primary ink-btn--block">' . esc_html( sprintf( __( 'Betaal %s', 'ink-core' ), $vm['total'] ) ) . '</button></div>'
+				. PaymentsGate::button( '<button type="submit" class="ink-btn ink-btn--lg ink-btn--primary ink-btn--block">' . esc_html( sprintf( __( 'Betaal %s', 'ink-core' ), $vm['total'] ) ) . '</button>' ) . '</div>'
 				. '</form>'
 			);
 	}

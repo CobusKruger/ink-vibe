@@ -178,7 +178,7 @@ if ( ! function_exists( 'ink_foundation_lid_kieser' ) ) {
 		return '<form class="ink-lid__vorm" method="get" action="' . esc_url( (string) $action ) . '">'
 			. '<div class="ink-lid__duur" role="radiogroup" aria-label="' . esc_attr( $label ) . '">' . $cards . '</div>'
 			. $outo
-			. '<div class="ink-lid__aksies"><button type="submit" class="ink-btn ink-btn--primary ink-btn--lg">' . esc_html( $label ) . '</button></div>'
+			. '<div class="ink-lid__aksies">' . ( class_exists( 'Ink\\Kernel\\PaymentsGate' ) ? \Ink\Kernel\PaymentsGate::button( '<button type="submit" class="ink-btn ink-btn--primary ink-btn--lg">' . esc_html( $label ) . '</button>' ) : '<button type="submit" class="ink-btn ink-btn--primary ink-btn--lg">' . esc_html( $label ) . '</button>' ) . '</div>'
 			. '</form>';
 	}
 }
