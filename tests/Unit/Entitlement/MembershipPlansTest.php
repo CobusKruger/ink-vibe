@@ -37,18 +37,11 @@ afterEach( function (): void {
 } );
 
 /**
- * The product-ID config option key is the exact `ink_`-prefixed single source.
- */
-test( 'the config option key is the exact prefixed single source', function (): void {
-	expect( MembershipPlans::OPTION_PRODUCTS )->toBe( 'ink_membership_plan_products' );
-} );
-
-/**
  * AC-1/AC-5: the registry exposes exactly three plan slots, one per fixed term
  * (1/6/12 months) — the "three fixed-term lidmaatskap products" guarantee.
  */
 test( 'plans exposes exactly three slots, one per fixed term', function (): void {
-	Functions\when( 'get_option' )->justReturn( array() );
+	ink_pin_plan_products( array() );
 
 	$plans = ( new MembershipPlans() )->plans();
 
@@ -77,7 +70,7 @@ test( 'priceFor resolves the price from the WooCommerce product at runtime', fun
 		12 => 112,
 	);
 
-	Functions\when( 'get_option' )->justReturn( $product_map );
+	ink_pin_plan_products( $product_map );
 
 	// A WooCommerce-admin-set price (NOT known to ink-core as a literal). We map
 	// each product id to whatever the store admin configured.
@@ -121,7 +114,7 @@ test( 'priceFor resolves the price from the WooCommerce product at runtime', fun
  * "absent"; the protected seam makes the branch testable cleanly).
  */
 test( 'priceFor returns null when WooCommerce is unavailable', function (): void {
-	Functions\when( 'get_option' )->justReturn( array( 1 => 101 ) );
+	ink_pin_plan_products( array( 1 => 101 ) );
 
 	$plans = new class() extends MembershipPlans {
 		protected function isWooCommerceAvailable(): bool {
@@ -139,7 +132,7 @@ test( 'priceFor returns null when WooCommerce is unavailable', function (): void
  * `function_exists` guard passes) but the product lookup yields nothing.
  */
 test( 'priceFor returns null for an unmapped or missing product', function (): void {
-	Functions\when( 'get_option' )->justReturn( array() ); // no mapping.
+	ink_pin_plan_products( array() ); // no mapping.
 	Functions\when( 'wc_get_product' )->justReturn( false );
 
 	$plans = new MembershipPlans();
@@ -151,14 +144,14 @@ test( 'priceFor returns null for an unmapped or missing product', function (): v
  * AC-2: the product-ID config map is fail-safe empty — an unset or garbled
  * (non-array) option yields no mapping rather than a fatal.
  */
-test( 'the product map is fail-safe empty for unset or garbled config', function (): void {
-	Functions\when( 'get_option' )->justReturn( false ); // unset.
+test( 'the product map is fail-safe empty for a garbled filter result', function (): void {
+	ink_pin_plan_products( false ); // unset.
 	expect( ( new MembershipPlans() )->productIdFor( LidmaatskapTerm::OneMonth ) )->toBeNull();
 
-	Functions\when( 'get_option' )->justReturn( 'corrupt' ); // garbled scalar.
+	ink_pin_plan_products( 'corrupt' ); // garbled scalar.
 	expect( ( new MembershipPlans() )->productIdFor( LidmaatskapTerm::OneMonth ) )->toBeNull();
 
-	Functions\when( 'get_option' )->justReturn( array( 6 => 106 ) ); // valid row.
+	ink_pin_plan_products( array( 6 => 106 ) ); // valid row.
 	expect( ( new MembershipPlans() )->productIdFor( LidmaatskapTerm::SixMonths ) )->toBe( 106 );
 	expect( ( new MembershipPlans() )->productIdFor( LidmaatskapTerm::OneMonth ) )->toBeNull();
 } );
@@ -170,7 +163,7 @@ test( 'the product map is fail-safe empty for unset or garbled config', function
  * discipline `productIdFor()` applies to ids. A valid positive price is returned.
  */
 test( 'priceFor treats a non-positive or non-numeric price as unknown (null)', function (): void {
-	Functions\when( 'get_option' )->justReturn( array( 1 => 101 ) );
+	ink_pin_plan_products( array( 1 => 101 ) );
 
 	$current_price = null; // closure-mutable so one test exercises every case.
 
@@ -219,7 +212,7 @@ test( 'priceFor treats a non-positive or non-numeric price as unknown (null)', f
  * IS available.
  */
 test( 'a retired (non-publish) product is unavailable; a published valid one is available', function (): void {
-	Functions\when( 'get_option' )->justReturn(
+	ink_pin_plan_products(
 		array(
 			1 => 101,
 			6 => 106,
@@ -258,7 +251,7 @@ test( 'a retired (non-publish) product is unavailable; a published valid one is 
  * a null price needed — the signal is explicit).
  */
 test( 'isAvailable is false when WooCommerce is unavailable', function (): void {
-	Functions\when( 'get_option' )->justReturn( array( 1 => 101 ) );
+	ink_pin_plan_products( array( 1 => 101 ) );
 
 	$plans = new class() extends MembershipPlans {
 		protected function isWooCommerceAvailable(): bool {
@@ -271,11 +264,11 @@ test( 'isAvailable is false when WooCommerce is unavailable', function (): void 
 
 /**
  * FIX-C (review): the product-ID map keys are normalised to int before lookup, so
- * a migration/admin write that stored STRING keys (`'1'`, `'06'`, `' 12'`) — which
+ * a filter that returned STRING keys (`'1'`, `'06'`, `' 12'`) — which
  * do not all PHP-normalise to the int the lookup uses — still resolves.
  */
-test( 'productIdFor resolves a string-keyed option map (key normalisation)', function (): void {
-	Functions\when( 'get_option' )->justReturn(
+test( 'productIdFor resolves a string-keyed map (key normalisation)', function (): void {
+	ink_pin_plan_products(
 		array(
 			'1'   => 101,
 			'06'  => 106,
@@ -291,36 +284,6 @@ test( 'productIdFor resolves a string-keyed option map (key normalisation)', fun
 } );
 
 /**
- * FIX-D (review): the `ink_membership_plan_products` FILTER layers over the option
- * — site config / a later admin UI can SUPPLY or OVERRIDE the mapping without an
- * `ink-core` edit (closing the "no producer" gap). The filter wins over the
- * option-derived map and can ADD rows the option lacks.
- */
-test( 'the product filter overrides and augments the option-derived map', function (): void {
-	// Option supplies only the 1-month row, with the to-be-overridden id 999.
-	Functions\when( 'get_option' )->justReturn( array( 1 => 999 ) );
-
-	// A site-config filter overrides 1-month and ADDS the 6/12-month rows.
-	Functions\when( 'apply_filters' )->alias(
-		function ( string $hook, $value ) {
-			expect( $hook )->toBe( MembershipPlans::FILTER_PRODUCTS );
-			// $value is the option-derived (normalised) map; the filter rewrites it.
-			return array(
-				1  => 101,
-				6  => 106,
-				12 => 112,
-			);
-		}
-	);
-
-	$plans = new MembershipPlans();
-
-	expect( $plans->productIdFor( LidmaatskapTerm::OneMonth ) )->toBe( 101 ); // overridden.
-	expect( $plans->productIdFor( LidmaatskapTerm::SixMonths ) )->toBe( 106 ); // augmented.
-	expect( $plans->productIdFor( LidmaatskapTerm::TwelveMonths ) )->toBe( 112 ); // augmented.
-} );
-
-/**
  * FIX-D: the filter name is the exact `ink_`-prefixed single source.
  */
 test( 'the product filter name is the exact prefixed single source', function (): void {
@@ -332,7 +295,7 @@ test( 'the product filter name is the exact prefixed single source', function ()
  * plan slot is non-recurring and the value object carries NO discount field.
  */
 test( 'every plan offers automatic renewal and has no discount field', function (): void {
-	Functions\when( 'get_option' )->justReturn( array() );
+	ink_pin_plan_products( array() );
 
 	$plans = ( new MembershipPlans() )->plans();
 
@@ -444,4 +407,62 @@ test( 'termForMembership prefers the last purchased product over the plan', func
 		->and( $plans->termForMembership( $membership( 999, array( 998 ) ) ) )->toBeNull()
 		->and( $plans->termForProduct( 106 ) )->toBe( \Ink\Entitlement\LidmaatskapTerm::SixMonths )
 		->and( $plans->termForProduct( 0 ) )->toBeNull();
+} );
+
+/**
+ * Owner, 2026-12-26: a term's product is the one linked to the Memberships plan of that length.
+ * "1 years" is the 12-month term; a plan with no live product maps nothing.
+ */
+test( 'the product map is derived from the Memberships plans by access length', function (): void {
+	Functions\when( 'apply_filters' )->returnArg( 2 );
+	Functions\when( 'wc_get_product' )->alias( static fn ( $id ) => in_array( (int) $id, array( 201, 206, 212 ), true ) ? (object) array( 'id' => $id ) : false );
+
+	$plans = \ink_plans_registry(
+		array(
+			\ink_plan_double( 1, 'months', array( 201 ) ),
+			\ink_plan_double( 6, 'months', array( 206 ) ),
+			\ink_plan_double( 1, 'years', array( 212 ) ),
+			\ink_plan_double( 2, 'weeks', array( 201 ) ), // never a term.
+		)
+	);
+
+	expect( $plans->productIdFor( LidmaatskapTerm::OneMonth ) )->toBe( 201 )
+		->and( $plans->productIdFor( LidmaatskapTerm::SixMonths ) )->toBe( 206 )
+		->and( $plans->productIdFor( LidmaatskapTerm::TwelveMonths ) )->toBe( 212 )
+		->and( $plans->termForProduct( 212 ) )->toBe( LidmaatskapTerm::TwelveMonths );
+} );
+
+test( 'a plan whose linked product no longer exists maps nothing', function (): void {
+	Functions\when( 'apply_filters' )->returnArg( 2 );
+	Functions\when( 'wc_get_product' )->justReturn( false ); // the old site's ids point nowhere.
+
+	$plans = \ink_plans_registry( array( \ink_plan_double( 1, 'months', array( 68956 ) ) ) );
+
+	expect( $plans->productIdFor( LidmaatskapTerm::OneMonth ) )->toBeNull();
+} );
+
+test( 'the first live product is taken when a plan links several', function (): void {
+	Functions\when( 'apply_filters' )->returnArg( 2 );
+	Functions\when( 'wc_get_product' )->alias( static fn ( $id ) => 7 === (int) $id ? (object) array() : false );
+
+	$plans = \ink_plans_registry( array( \ink_plan_double( 6, 'months', array( 5, 7 ) ) ) );
+
+	expect( $plans->productIdFor( LidmaatskapTerm::SixMonths ) )->toBe( 7 );
+} );
+
+test( 'the product filter still overrides a plan-derived row', function (): void {
+	Functions\when( 'wc_get_product' )->justReturn( (object) array() );
+	ink_pin_plan_products( array( 1 => 999 ) );
+
+	$plans = \ink_plans_registry( array( \ink_plan_double( 1, 'months', array( 201 ) ) ) );
+
+	expect( $plans->productIdFor( LidmaatskapTerm::OneMonth ) )->toBe( 999 );
+} );
+
+test( 'planFor finds the plan of a term and returns null when there is none', function (): void {
+	$six  = \ink_plan_double( 6, 'months', array() );
+	$plans = \ink_plans_registry( array( $six ) );
+
+	expect( $plans->planFor( LidmaatskapTerm::SixMonths ) )->toBe( $six )
+		->and( $plans->planFor( LidmaatskapTerm::OneMonth ) )->toBeNull();
 } );

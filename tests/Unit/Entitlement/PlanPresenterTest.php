@@ -43,7 +43,7 @@ beforeEach( function (): void {
 	Functions\when( '__' )->returnArg( 1 );
 
 	// The product mapping (4.1 config): all three terms → a WooCommerce product id.
-	Functions\when( 'get_option' )->justReturn(
+	ink_pin_plan_products(
 		array(
 			1  => 101,
 			6  => 106,
@@ -51,8 +51,7 @@ beforeEach( function (): void {
 		)
 	);
 
-	// No filter override layered over the option map.
-	Functions\when( 'apply_filters' )->returnArg( 2 );
+	
 
 	// WooCommerce present: each product id resolves to a published product whose
 	// price is its id as a decimal string (deterministic, NOT a real R-value — the

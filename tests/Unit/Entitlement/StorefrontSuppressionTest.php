@@ -375,8 +375,7 @@ test( 'the account menu returns a non-array input unchanged (fail-safe, not blan
  * of truth, not a reinvented mapping. A 6-month term mapped to product 106 surfaces.
  */
 test( 'lidmaatskap product ids resolve through the real 4.1 MembershipPlans registry', function (): void {
-	Functions\when( 'get_option' )->justReturn( array( 6 => 106 ) );
-	Functions\when( 'apply_filters' )->returnArg( 2 );
+	ink_pin_plan_products( array( 6 => 106 ) );
 
 	// A subclass that exposes the protected resolver for assertion.
 	$suppression = new class() extends StorefrontSuppression {

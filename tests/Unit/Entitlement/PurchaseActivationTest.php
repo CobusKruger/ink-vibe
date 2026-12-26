@@ -346,9 +346,6 @@ function ink_membership_with_plan( int $user_id, array $product_ids ): object {
 test( 'the activation thank-you does NOT send when the per-term toggle is OFF (term resolves)', function (): void {
 	Functions\when( 'get_option' )->alias(
 		function ( string $name, $default = false ) {
-			if ( 'ink_membership_plan_products' === $name ) {
-				return array( 1 => 101, 6 => 106, 12 => 112 );
-			}
 			if ( TemplateStore::OPTION === $name ) {
 				// Base activation toggle ON, but NO per-term row ⇒ per-term fail-safe OFF.
 				return array( PurchaseActivation::ACTIVATED_TEMPLATE_KEY => array( 'enabled' => true ) );
@@ -356,7 +353,7 @@ test( 'the activation thank-you does NOT send when the per-term toggle is OFF (t
 			return $default;
 		}
 	);
-	Functions\when( 'apply_filters' )->returnArg( 2 );
+	ink_pin_plan_products();
 	Functions\when( 'get_userdata' )->justReturn( ink_userdata( 'lid@ink.test', 'Jan', 'jan' ) );
 	Functions\expect( 'wp_mail' )->never(); // per-term (thank-you,6mo) OFF ⇒ no dispatch.
 
@@ -376,9 +373,6 @@ test( 'the activation thank-you sends once when BOTH the base and the per-term t
 
 	Functions\when( 'get_option' )->alias(
 		function ( string $name, $default = false ) use ( $term_key ) {
-			if ( 'ink_membership_plan_products' === $name ) {
-				return array( 1 => 101, 6 => 106, 12 => 112 );
-			}
 			if ( TemplateStore::OPTION === $name ) {
 				return array(
 					PurchaseActivation::ACTIVATED_TEMPLATE_KEY => array( 'enabled' => true ),
@@ -388,7 +382,7 @@ test( 'the activation thank-you sends once when BOTH the base and the per-term t
 			return $default;
 		}
 	);
-	Functions\when( 'apply_filters' )->returnArg( 2 );
+	ink_pin_plan_products();
 	Functions\when( 'get_userdata' )->justReturn( ink_userdata( 'lid@ink.test', 'Jan', 'jan' ) );
 	Functions\expect( 'wp_mail' )->once()->andReturn( true );
 
@@ -444,8 +438,7 @@ test( 'the activation handler stores nothing (no card data, no meta/option write
  */
 test( 'purchaseUrl hands off to the WooCommerce checkout for a valid 4.1 plan', function (): void {
 	// 4.1 product map: 6-month term → product 106.
-	Functions\when( 'get_option' )->justReturn( array( 6 => 106 ) );
-	Functions\when( 'apply_filters' )->returnArg( 2 );
+	ink_pin_plan_products( array( 6 => 106 ) );
 	Functions\when( 'wc_get_checkout_url' )->justReturn( 'https://ink.test/betaal/' );
 	Functions\when( 'add_query_arg' )->alias( __NAMESPACE__ . '\ink_add_query_arg' );
 
@@ -477,8 +470,7 @@ test( 'purchaseUrl hands off to the WooCommerce checkout for a valid 4.1 plan', 
  * spot that the naive `?`-only stub masked.
  */
 test( 'purchaseUrl appends add-to-cart with & when the checkout URL already has a query string', function (): void {
-	Functions\when( 'get_option' )->justReturn( array( 6 => 106 ) );
-	Functions\when( 'apply_filters' )->returnArg( 2 );
+	ink_pin_plan_products( array( 6 => 106 ) );
 	// A checkout URL that ALREADY has a query string (e.g. a page-id permalink).
 	Functions\when( 'wc_get_checkout_url' )->justReturn( 'https://ink.test/?page_id=42' );
 	Functions\when( 'add_query_arg' )->alias( __NAMESPACE__ . '\ink_add_query_arg' );

@@ -69,6 +69,7 @@ class MigrateAll {
 		return array(
 			array( 'sanitise', 'ink migrate-sanitise' ),
 			array( 'pages', 'ink ensure-pages' ),
+			array( 'lidmaatskap-produkte', 'ink provision-lidmaatskap' ),
 			array( 'users', 'ink migrate-users' ),
 			array( 'tiers', 'ink derive-tiers' ),
 			array( 'writer-names', 'ink import-writer-names' ),

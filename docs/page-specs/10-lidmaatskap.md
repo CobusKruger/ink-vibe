@@ -11,7 +11,7 @@ Membership is what lets a writer publish their own work outside competitions (se
 
 ## 2. Plans and prices
 
-- Three fixed terms: **1, 6 and 12 months** (`Entitlement\LidmaatskapTerm`). Prices are not in code: they are read from the WooCommerce products at runtime (`MembershipPlans`, product map option `ink_membership_plan_products`); an unmapped or priceless plan shows "Prys binnekort beskikbaar" and a disabled "Binnekort beskikbaar" button. Prices show in whole rand with a per-month line ("R60 per maand", "R50 per maand"; boards: R60, R300, R600). No savings or percent-off framing anywhere (FR-4).
+- Three fixed terms: **1, 6 and 12 months** (`Entitlement\LidmaatskapTerm`). Prices are not in code: they are read from the WooCommerce products at runtime (`MembershipPlans` takes each term's product from the WooCommerce Memberships plan of that length, so linking a product to a plan is the only setup; no option or map exists; `wp ink provision-lidmaatskap`, the `lidmaatskap-produkte` step of `migrate-all`, creates the three products once at cutover at R70, R400 and R700, and never touches a linked product again); an unmapped or priceless plan shows "Prys binnekort beskikbaar" and a disabled "Binnekort beskikbaar" button. Prices show in whole rand with a per-month line ("R60 per maand", "R50 per maand"; boards: R60, R300, R600). No savings or percent-off framing anywhere (FR-4).
 - Every plan can be bought with automatic renewal. The default card is the 6-month one when sellable, else the first sellable.
 - One membership per cart (D54): choosing another term just replaces the line; quantity never exceeds 1 (`SingleMembership`).
 - Signing in is required to buy (D53): a visitor who picks a term is sent to Meld aan and back.

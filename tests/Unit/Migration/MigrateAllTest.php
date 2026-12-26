@@ -77,8 +77,15 @@ test( 'verdict flags silent and all-zero steps but accepts real work and already
 	expect( MigrateAll::verdict( 'pages', 'Success: Stelselbladsye: 0 geskep, 11 reeds daar, 0 herstel.' ) )->toBe( MigrateAll::VERDICT_OK );
 } );
 
+test( 'the lidmaatskap products exist before any step reads memberships', function (): void {
+	$ids = array_map( static fn ( array $s ): string => $s[0], MigrateAll::steps() );
+
+	expect( array_search( 'lidmaatskap-produkte', $ids, true ) )->toBeLessThan( array_search( 'users', $ids, true ) )
+		->and( array_search( 'lidmaatskap-produkte', $ids, true ) )->toBeLessThan( array_search( 'verify-subscriptions', $ids, true ) );
+} );
+
 test( 'pending skips succeeded steps on resume, and --from restarts at a step', function (): void {
-	$state = array( 'sanitise' => array( 'status' => 'ok' ), 'pages' => array( 'status' => 'ok' ), 'users' => array( 'status' => 'ok' ), 'tiers' => array( 'status' => 'failed' ) );
+	$state = array( 'sanitise' => array( 'status' => 'ok' ), 'pages' => array( 'status' => 'ok' ), 'lidmaatskap-produkte' => array( 'status' => 'ok' ), 'users' => array( 'status' => 'ok' ), 'tiers' => array( 'status' => 'failed' ) );
 
 	expect( MigrateAll::pending( $state )[0] )->toBe( 'tiers' );
 	expect( MigrateAll::pending( $state, 'users' )[0] )->toBe( 'users' );
@@ -107,7 +114,7 @@ test( 'a clean run executes every step in order and records them', function (): 
 
 	expect( $report['failed'] )->toBeFalse();
 	expect( count( $o->ran ) )->toBe( count( MigrateAll::steps() ) );
-	expect( $o->ran[3] )->toBe( 'ink derive-tiers' );
+	expect( $o->ran[4] )->toBe( 'ink derive-tiers' );
 	expect( $o->saved['verify-media']['status'] )->toBe( 'ok' );
 } );
 

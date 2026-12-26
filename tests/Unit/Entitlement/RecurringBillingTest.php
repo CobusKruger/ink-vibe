@@ -753,7 +753,7 @@ test( 'revoking unpauses Payfast while the membership is active, never after', f
 test( 'switching term updates Payfast with the new price and frequency', function (): void {
 	Functions\when( 'wp_unslash' )->returnArg( 1 );
 	Functions\when( 'absint' )->alias( static fn ( $v ): int => abs( (int) $v ) );
-	Functions\when( 'get_option' )->alias( static fn ( $key, $default = false ) => MembershipPlans::OPTION_PRODUCTS === $key ? array( 1 => 101, 6 => 106, 12 => 112 ) : $default );
+	ink_pin_plan_products();
 	Functions\when( 'wc_get_product' )->alias(
 		static fn ( $id ) => new class( (int) $id ) {
 			public function __construct( private int $id ) {}

@@ -115,24 +115,21 @@ function ink_le_userdata( string $email, string $display = 'Jan', string $login 
 }
 
 /**
- * The 4.1 product map drives `LidmaatskapTerm` resolution: 1mo→101, 6mo→106, 12mo→112.
- * Drive both the product map AND the per-term/base toggles via `get_option` READS.
+ * The plan-derived product map drives `LidmaatskapTerm` resolution: 1mo→101, 6mo→106, 12mo→112
+ * (pinned through the override filter). The per-term/base toggles are driven via `get_option` READS.
  *
  * @param array<string, array<string, bool>> $toggles Per-key toggle rows for TemplateStore::OPTION.
  */
 function ink_le_get_option( array $toggles = array() ): void {
 	Functions\when( 'get_option' )->alias(
 		function ( string $name, $default = false ) use ( $toggles ) {
-			if ( 'ink_membership_plan_products' === $name ) {
-				return array( 1 => 101, 6 => 106, 12 => 112 );
-			}
 			if ( TemplateStore::OPTION === $name ) {
 				return $toggles;
 			}
 			return $default;
 		}
 	);
-	Functions\when( 'apply_filters' )->returnArg( 2 );
+	ink_pin_plan_products();
 }
 
 /**

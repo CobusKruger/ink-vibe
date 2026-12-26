@@ -33,9 +33,11 @@ defined( 'ABSPATH' ) || exit;
  *    `function_exists()`-guarded runtime lookup) — there is NO `60`/`300`/`600`
  *    literal in this class. A redakteur changing a price/term in WooCommerce
  *    admin needs no `ink-core` edit.
- *  - The product MAPPING is config: a single `ink_`-prefixed option
- *    ({@see OPTION_PRODUCTS}) holding a `term-months => product_id` map,
- *    fail-safe empty (an unset/garbled value yields no mapping, never a fatal).
+ *  - The product MAPPING is derived, not configured (owner, 2026-12-26): each
+ *    WooCommerce Memberships plan knows its access length (1 month, 6 months,
+ *    1 year) and the product(s) that grant it, so a term's product is the one
+ *    linked to the plan of that length ({@see derivedMap()}). A redakteur links a
+ *    product to a plan in WooCommerce and nothing else needs setting.
  *
  * Every plan can be bought with automatic renewal (owner ruling 2026-12-05, Story 4.9:
  * Payfast recurring billing, {@see RecurringBilling}); there is still no discount/savings
@@ -49,24 +51,13 @@ defined( 'ABSPATH' ) || exit;
 class MembershipPlans {
 
 	/**
-	 * The single `ink_`-prefixed option holding the plan→product mapping.
+	 * The `ink_`-prefixed filter that layers over the plan-derived map.
 	 *
-	 * Shape: `array<int $term_months, int $wc_product_id>`. Admin/migration sets
-	 * it; this class never hardcodes a product id (only the fixed term set is
-	 * INK-held). Fail-safe empty when unset or non-array.
-	 */
-	public const OPTION_PRODUCTS = 'ink_membership_plan_products';
-
-	/**
-	 * The `ink_`-prefixed filter that layers over the {@see OPTION_PRODUCTS} option.
-	 *
-	 * The "no producer" gap (FIX-D): nothing else writes the option yet, so the
-	 * registry would always return null in practice. This filter lets site config
-	 * (or a later admin UI / the Lidmaatskap admin surface) SUPPLY or OVERRIDE the
-	 * `term-months => product_id` map without an `ink-core` code change — the
-	 * configurable-mapping seam FR-4 / AC-2 promises. The option-derived (and
-	 * key-normalised) map is the filter's default value; a hook may add or replace
-	 * rows. Single-source const so the filter name is never an inline bare literal.
+	 * The map is derived from the WooCommerce Memberships plans ({@see derivedMap()}).
+	 * This filter is the override seam for code that must pin a term to a specific
+	 * product; the derived (key-normalised) map is its default value and a hook may
+	 * add or replace rows. Single-source const so the filter name is never an inline
+	 * bare literal.
 	 */
 	public const FILTER_PRODUCTS = 'ink_membership_plan_products';
 
@@ -101,8 +92,8 @@ class MembershipPlans {
 	/**
 	 * The WooCommerce product id mapped to a term, or null when unmapped.
 	 *
-	 * Reads the config option fail-safe: a non-array (unset/garbled) value yields
-	 * null; a missing/zero row yields null. Never hardcodes a product id.
+	 * Reads the plan-derived map fail-safe: a missing or zero row yields null.
+	 * Never hardcodes a product id.
 	 *
 	 * @param LidmaatskapTerm $term The fixed term.
 	 * @return int|null The mapped product id, or null when unmapped.
@@ -180,28 +171,132 @@ class MembershipPlans {
 	}
 
 	/**
-	 * The resolved `term-months => product_id` map (option + filter, int-keyed).
+	 * The resolved `term-months => product_id` map (plan-derived + filter, int-keyed).
 	 *
-	 * Reads the {@see OPTION_PRODUCTS} option fail-safe (a non-array unset/garbled
-	 * value collapses to an empty map), then:
-	 *  - NORMALISES the keys to `int` (FIX-C): a migration/admin write could store
-	 *    string keys (`'1'`, `'01'`, `' 1'`) that don't all PHP-normalise to the
-	 *    int the lookup uses, so each key is cast via `(int) trim()` into a rebuilt
-	 *    map — a plausible string-keyed write still resolves;
-	 *  - layers the {@see FILTER_PRODUCTS} filter over it (FIX-D): site config / a
-	 *    later admin UI can SUPPLY or OVERRIDE rows without an `ink-core` edit
-	 *    (closing the "no producer" gap). The filtered result is normalised again
-	 *    and re-guarded so a filter returning a non-array or string keys is
-	 *    fail-safe.
+	 * Starts from {@see derivedMap()} (the products linked to the Memberships plans),
+	 * layers the {@see FILTER_PRODUCTS} filter over it, and normalises the keys to
+	 * `int` so a filter returning string keys, or a non-array, is fail-safe.
 	 *
 	 * @return array<int, mixed> The int-keyed product map (possibly empty).
 	 */
 	private function productMap(): array {
-		$option_map = get_option( self::OPTION_PRODUCTS, array() );
-
-		$map = apply_filters( self::FILTER_PRODUCTS, $this->normaliseKeys( $option_map ) );
+		$map = apply_filters( self::FILTER_PRODUCTS, $this->derivedMap() );
 
 		return $this->normaliseKeys( $map );
+	}
+
+	/**
+	 * The `term-months => product_id` map read off the WooCommerce Memberships plans.
+	 *
+	 * A plan belongs to a term when its access length is exactly 1 month, 6 months
+	 * or 1 year ({@see monthsOfPlan()}); its product is the first linked product that
+	 * still exists. A plan with no live product, or with any other length, adds no row.
+	 * Not cached: the provisioning step links products mid-request and every later
+	 * read in that request must see them.
+	 *
+	 * @return array<int, int> Term months to product id.
+	 */
+	private function derivedMap(): array {
+		$map = array();
+
+		foreach ( $this->membershipPlans() as $plan ) {
+			$months = $this->monthsOfPlan( $plan );
+
+			if ( null === $months || isset( $map[ $months ] ) ) {
+				continue;
+			}
+
+			$product_id = $this->linkedProductId( $plan );
+
+			if ( null !== $product_id ) {
+				$map[ $months ] = $product_id;
+			}
+		}
+
+		return $map;
+	}
+
+	/**
+	 * The WooCommerce Memberships plan whose access length is the term, or null.
+	 *
+	 * Lets the provisioning step find the plan to link a new product to; the plan
+	 * is the single place a term is tied to its product.
+	 *
+	 * @param LidmaatskapTerm $term The fixed term.
+	 * @return object|null The Memberships plan object.
+	 */
+	public function planFor( LidmaatskapTerm $term ): ?object {
+		foreach ( $this->membershipPlans() as $plan ) {
+			if ( $this->monthsOfPlan( $plan ) === $term->months() ) {
+				return $plan;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * The first product linked to a plan that still exists, or null.
+	 *
+	 * @param object $plan A Memberships plan.
+	 * @return int|null The product id.
+	 */
+	public function linkedProductId( object $plan ): ?int {
+		if ( ! method_exists( $plan, 'get_product_ids' ) ) {
+			return null;
+		}
+
+		foreach ( (array) $plan->get_product_ids() as $product_id ) {
+			$product_id = Scalar::asInt( $product_id );
+
+			if ( $product_id > 0 && is_object( wc_get_product( $product_id ) ) ) {
+				return $product_id;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * A plan's access length in whole months, or null when it is not a month/year length.
+	 *
+	 * "1 months" is 1, "6 months" is 6, "1 years" is 12; days and weeks never map.
+	 *
+	 * @param object $plan A Memberships plan.
+	 * @return int|null The length in months.
+	 */
+	private function monthsOfPlan( object $plan ): ?int {
+		if ( ! method_exists( $plan, 'get_access_length_amount' ) || ! method_exists( $plan, 'get_access_length_period' ) ) {
+			return null;
+		}
+
+		$amount = Scalar::asInt( $plan->get_access_length_amount() );
+		$period = (string) $plan->get_access_length_period();
+
+		if ( $amount <= 0 ) {
+			return null;
+		}
+
+		return match ( $period ) {
+			'months' => $amount,
+			'years'  => $amount * 12,
+			default  => null,
+		};
+	}
+
+	/**
+	 * Every WooCommerce Memberships plan, or none when WooCommerce Memberships is absent.
+	 *
+	 * A `protected` seam so the derivation is unit-testable without WooCommerce.
+	 *
+	 * @return list<object>
+	 */
+	protected function membershipPlans(): array {
+		if ( ! function_exists( 'wc_memberships_get_membership_plans' ) || ! $this->isWooCommerceAvailable() ) {
+			return array();
+		}
+
+		return array_values( array_filter( (array) wc_memberships_get_membership_plans(), 'is_object' ) );
 	}
 
 	/**

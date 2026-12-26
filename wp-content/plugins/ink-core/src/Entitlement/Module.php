@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Ink\Entitlement;
 
 use Ink\Kernel\Module as ModuleContract;
-use Ink\Kernel\Scalar;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -104,23 +103,11 @@ final class Module implements ModuleContract {
 	 *
 	 * Dispatched once by the Kernel on `init` (via `Plugin::registerModules()`).
 	 *
-	 * Story 4.1 registers the PRODUCT-MAPPING SETTING — the `term-months =>
-	 * product_id` map ({@see MembershipPlans::OPTION_PRODUCTS}) that drives which
-	 * WooCommerce product each plan slot resolves its runtime price from. Without
-	 * this, nothing could populate the mapping and the registry would always return
-	 * null in practice (the "no producer" gap). `register_setting()` declares the
-	 * option's existence, type, and a fail-safe `is_array`-guarded sanitiser so a
-	 * later admin UI (the Lidmaatskap admin surface) — or `update_option()` /
-	 * `wp i18n`-style scripting — has a documented, sanitised persisted store. The
-	 * map can ALSO be supplied/overridden without persistence via the
-	 * {@see MembershipPlans::FILTER_PRODUCTS} filter (the config seam), so site
-	 * config needs no `ink-core` edit.
-	 *
-	 * The plan registry itself ({@see MembershipPlans}) stays a passive, config-
-	 * driven ACCESSOR consumed on demand through {@see Api} — it owns no runtime
-	 * hooks. The 4.3 {@see SubmissionGate} (`can_submit()`) is likewise a pure
-	 * on-demand runtime evaluation — it registers NO hook (AD-6), so this method is
-	 * unchanged by Story 4.3.
+	 * Story 4.1's plan registry ({@see MembershipPlans}) is a passive accessor consumed
+	 * on demand through {@see Api}: it owns no hooks and no setting. Which product sells
+	 * which term is read off the WooCommerce Memberships plans (owner, 2026-12-26), so
+	 * there is nothing to register here. The 4.3 {@see SubmissionGate} (`can_submit()`)
+	 * is likewise a pure on-demand evaluation and registers no hook (AD-6).
 	 *
 	 * Story 4.2 wires the {@see PurchaseActivation} collaborator (the one-
 	 * collaborator-per-concern house style, mirroring `Accounts\Module →
@@ -144,15 +131,10 @@ final class Module implements ModuleContract {
 	 * check + the Action-Scheduler/WC availability seams + the fail-safe-OFF per-term
 	 * toggles, so wiring it unconditionally is safe on a WC / Action-Scheduler-absent
 	 * install (graceful no-op, no fatal).
-	 *
-	 * `registerSettings()` is called DIRECTLY (not via a nested `add_action(
-	 * 'init', … )`): this method is itself invoked from the Kernel's module
-	 * dispatch, which already runs on `init`, so a second `add_action( 'init',
-	 * … )` from within that running hook would never fire.
 	 */
 	public function register(): void {
-		$this->registerSettings();
-
+		// Once-off: gives each plan its product at cutover (owner, 2026-12-26).
+		( new PlanProvisioning() )->register();
 		( new PurchaseActivation() )->register();
 		( new StorefrontSuppression() )->register();
 		( new LifecycleEmails() )->register();
@@ -168,63 +150,5 @@ final class Module implements ModuleContract {
 		// WC Memberships' own English member e-mails are off; INK sends its own (ruling D32).
 		( new MembershipsEmails() )->register();
 		// The staff note to a member, in Afrikaans (ruling D49).
-	}
-
-	/**
-	 * Register the `ink_membership_plan_products` option as a sanitised setting.
-	 *
-	 * The persisted store for the product mapping (FIX-D): a `term-months =>
-	 * product_id` array, fail-safe empty. The `sanitize_callback` coerces any
-	 * payload through {@see sanitizeProductMap()} so a non-array / non-scalar write
-	 * can never reach the lookup (the Epic-2 "non-scalar to coercion" bug class).
-	 * Mirrors {@see \Ink\Accounts\Approval::registerMeta()}' single-source-const +
-	 * registered-default + guarded-sanitiser house style.
-	 */
-	public function registerSettings(): void {
-		register_setting(
-			'ink_entitlement',
-			MembershipPlans::OPTION_PRODUCTS,
-			array(
-				'type'              => 'array',
-				'default'           => array(),
-				'sanitize_callback' => array( self::class, 'sanitizeProductMap' ),
-				'show_in_rest'      => false,
-			)
-		);
-	}
-
-	/**
-	 * Sanitise the product-mapping option to an `int term-months => int product_id` array.
-	 *
-	 * Fail-safe: a non-array payload collapses to an empty map; each row is kept
-	 * only when both the key and the value coerce to a positive int (a term length
-	 * and a product id are both positive ints). No raw value reaches persistence.
-	 *
-	 * @param mixed $value The submitted option value.
-	 * @return array<int, int> The sanitised map.
-	 */
-	public static function sanitizeProductMap( mixed $value ): array {
-		if ( ! is_array( $value ) ) {
-			return array();
-		}
-
-		$clean = array();
-
-		foreach ( $value as $key => $product_id ) {
-			// Array keys are inherently int|string; only the value needs the guard
-			// (the Epic-2 "non-scalar to coercion" bug class).
-			if ( ! Scalar::safe( $product_id ) ) {
-				continue;
-			}
-
-			$term_months = (int) trim( (string) $key );
-			$product_id  = (int) $product_id;
-
-			if ( $term_months > 0 && $product_id > 0 ) {
-				$clean[ $term_months ] = $product_id;
-			}
-		}
-
-		return $clean;
 	}
 }

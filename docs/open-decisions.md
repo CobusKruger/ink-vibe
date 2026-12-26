@@ -20,6 +20,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 
 - Done 2026-12-06: D44 user menu (board MenuGebruiker), the Gradering pill, the Biblioteek item page, the Tuis winner and In die kollig cards, the hero announced and partner states.
 - D39 cover band height, D40 hero badges on `--tint-lg`, D45 "Begin skryf" header button style: read the boards and match them.
+- D40 hero badge, competition section: closed (owner, 2026-12-20). Every competition hero badge (Kompetisies, Aankondiging, Uitslae, gala) is the solid gold pill with dark text, one shared rule in `kompetisies.css` (`.ink-komp-held__kenteken.ink-pill--gold`). The 15% gold tint on the Aankondiging and Uitslae boards is superseded. Other pages' hero badges: no `--tint-lg` on any board except Tuis.
 - D41 Gedigte podium 8 or 9: closed (owner, 2026-12-20). The podium lists the entries that placed: 9 with three winners per Gradering, more when entries share a position, fewer when a Gradering has fewer than three. No code change.
 - D42 `SectionHeader` adoption: adopt it where a board uses it.
 - **Still to build (mine, no decision needed):**
@@ -41,7 +42,7 @@ Copy and files still needed (everything supplied so far is built and listed unde
 - **To verify on nuwe-ink (not decisions):**
   - One real cancel at Payfast (the Payfast plugin is not in the repo, so the cancel-link rewrite is untested).
   - The new screens in a browser.
-  - A real membership purchase (needs the product map `ink_membership_plan_products` and the WooCommerce pages).
+  - A real membership purchase (needs the three lidmaatskap products, which `wp ink provision-lidmaatskap` creates and links to the plans, and the WooCommerce pages).
 
 ## Closed (for reference)
 

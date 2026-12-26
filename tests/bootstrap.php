@@ -160,3 +160,71 @@ if ( ! class_exists( 'WP_REST_Response' ) ) {
 if ( ! class_exists( 'WP_User_Query' ) ) {
 	require_once __DIR__ . '/stubs/class-wp-user-query.php';
 }
+
+if ( ! function_exists( 'ink_pin_plan_products' ) ) {
+	/**
+	 * Pin the lidmaatskap term-to-product map for a unit test.
+	 *
+	 * The map is read off the WooCommerce Memberships plans, which unit tests do not load, so
+	 * a test supplies it through the registry's override filter. Every other filter passes its
+	 * value through, as `apply_filters( ..., returnArg( 2 ) )` did before.
+	 *
+	 * @param mixed $map Term months to product id (any other value stands for a garbled filter result).
+	 */
+	function ink_pin_plan_products( mixed $map = array( 1 => 101, 6 => 106, 12 => 112 ) ): void {
+		\Brain\Monkey\Functions\when( 'apply_filters' )->alias(
+			static fn ( string $hook, $value = null ) => 'ink_membership_plan_products' === $hook ? $map : $value
+		);
+	}
+}
+
+if ( ! function_exists( 'ink_plan_double' ) ) {
+	/**
+	 * A stand-in Memberships plan: its access length and the products linked to it.
+	 *
+	 * @param int       $amount Access length amount.
+	 * @param string    $period Access length period (`months`, `years`, `weeks`).
+	 * @param list<int> $linked Linked product ids.
+	 */
+	function ink_plan_double( int $amount, string $period, array $linked ): object {
+		return new class( $amount, $period, $linked ) {
+			/** @param list<int> $linked */
+			public function __construct( private int $amount, private string $period, private array $linked ) {}
+
+			public function get_access_length_amount(): int {
+				return $this->amount;
+			}
+
+			public function get_access_length_period(): string {
+				return $this->period;
+			}
+
+			/** @return list<int> */
+			public function get_product_ids(): array {
+				return $this->linked;
+			}
+		};
+	}
+}
+
+if ( ! function_exists( 'ink_plans_registry' ) ) {
+	/**
+	 * A plan registry whose Memberships plans are the given doubles and WooCommerce is present.
+	 *
+	 * @param list<object> $plans The plan doubles.
+	 */
+	function ink_plans_registry( array $plans ): \Ink\Entitlement\MembershipPlans {
+		return new class( $plans ) extends \Ink\Entitlement\MembershipPlans {
+			/** @param list<object> $plans */
+			public function __construct( private array $plans ) {}
+
+			protected function membershipPlans(): array {
+				return $this->plans;
+			}
+
+			protected function isWooCommerceAvailable(): bool {
+				return true;
+			}
+		};
+	}
+}

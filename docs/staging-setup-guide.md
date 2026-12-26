@@ -239,6 +239,16 @@ wp theme delete ink-v2   # legacy theme; keep a default theme installed as fallb
 
 > **On a dev/rehearsal copy FluentSMTP is also deactivated** (`tools/rehearsal-prep.mjs` does this together with the list above; by hand: `wp plugin deactivate fluent-smtp`). The prod database brings its settings with it: it would send through prod's mail server (`mail.ink.org.za`) with prod's account. `INK_MAIL_SINK` still redirects every recipient, so members are safe, but the mail would leave the machine and bounce on prod's account instead of landing in Local's Mailpit. Keep it on production (4b).
 
+### 4a-bis. Non-live safety switches (owner ruling 2026-12-26)
+
+Safe by default: a site is **live only if `wp-config.php` has `define( 'INK_LIVE_SITE', true );`**. Without it (local, staging, any fresh copy):
+
+- **Mail** is never delivered to the real recipient. Every `wp_mail()` is recorded in **Tools → E-poslogboek**; it goes nowhere, or only to `INK_MAIL_SINK` if that is defined. Keep FluentSMTP deactivated.
+- **Payments** are off: no gateway is offered, the Payfast ITN endpoint answers 403, and the pay buttons are disabled with a notice. To test with the Payfast sandbox, add `define( 'INK_PAYMENTS_ENABLED', true );`.
+- **Logins** are limited to administrators and users with the **Toetser** role (`ink_tester`, created automatically). Give a user that role to let them test. Accounts whose e-mail is in `define( 'INK_TESTER_EMAILS', 'a@x.test,b@x.test' );` (wp-config.php) count as testers too, which survives a database refresh. Everyone else is refused, including existing sessions and application passwords.
+
+**Cutover:** add `define( 'INK_LIVE_SITE', true );` to production's `wp-config.php` or all three stay locked.
+
 ### 4b. Keep / install the production plugin set (active on staging **and** production)
 
 | Plugin | Source | Notes |
@@ -336,7 +346,7 @@ Behavioural configuration that isn't captured in the migration. See each runbook
 
 ### WooCommerce Memberships
 - **Do not conflate** membership status (paid access) with `ink_writer_tier` (Bronze/Silver/Gold/Meester pools) — they are separate concepts.
-- Products are already configured (R60/1mo, R300/6mo, R600/12mo; PayFast fixed-term, no auto-renew).
+- Products come from `wp ink provision-lidmaatskap` (the `lidmaatskap-produkte` step of `migrate-all`): one product per plan, linked to it, at R70/1mo, R400/6mo, R700/12mo. After that the price is edited on the product in WooCommerce. The plans must already exist, with access lengths of 1 month, 6 months and 1 year.
 
 ### Patchstack
 - Connect the site to your Patchstack account for CVE monitoring.
@@ -411,6 +421,7 @@ The steps `wp ink migrate-all` runs, in order. Each can also be run on its own; 
 |---|---------|---------|
 | 1 | `ink migrate-sanitise` | Strip transients + finished Action Scheduler rows |
 | 2 | `ink ensure-pages` | Create the system Pages the theme's templates and links need |
+| 2a | `ink provision-lidmaatskap` | Create the three lidmaatskap products and link each to its Memberships plan (skips plans that already have one) |
 | 3 | `ink migrate-users` | Collapse non-staff onto `subscriber`; optional legacy-meta clean |
 | 4 | `ink derive-tiers` | Derive each writer's gradering from the old result posts (Gedigte wins) |
 | 5 | `ink verify-subscriptions` | Read-only WooCommerce Memberships report |

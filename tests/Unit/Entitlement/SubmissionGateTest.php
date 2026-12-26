@@ -449,7 +449,7 @@ test( 'Api::can_submit delegates to the gate', function (): void {
 	Functions\when( 'wc_memberships_get_user_memberships' )->justReturn(
 		array( ink_membership( $future, 'active', array( 101 ) ) )
 	);
-	Functions\when( 'get_option' )->justReturn( array( 1 => 101 ) );
+	ink_pin_plan_products( array( 1 => 101 ) );
 	Functions\when( 'current_datetime' )->justReturn( $now );
 
 	expect( \Ink\Entitlement\Api::can_submit( 7 ) )->toBeTrue();
